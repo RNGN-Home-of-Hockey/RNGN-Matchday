@@ -1,8 +1,8 @@
 {
   "audio_storage": "/player-audio/<nhl_player_id>.mp3",
-  "eliteprospects_audio_matched": 563,
-  "eliteprospects_profiles_resolved": 780,
-  "matched": 575,
+  "eliteprospects_audio_matched": 564,
+  "eliteprospects_profiles_resolved": 782,
+  "matched": 576,
   "nhl_audio_fallback_matched": 12,
   "players": {
     "8470613": {
@@ -11573,6 +11573,29 @@
       "team_tri": "CHI",
       "upstream_verified": true,
       "weight_kg": 88
+    },
+    "8483455": {
+      "audio_cached": true,
+      "audio_local_path": "/player-audio/8483455.mp3",
+      "birth_country": "USA",
+      "birth_date": "2004-03-30",
+      "eliteprospects_id": "603668",
+      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Isaac%20Howard",
+      "eliteprospects_slug": "isaac-howard",
+      "eliteprospects_url": "https://www.eliteprospects.com/player/603668/isaac-howard",
+      "first_name": "Isaac",
+      "full_name_en": "Isaac Howard",
+      "height_cm": 178,
+      "last_name": "Howard",
+      "player_id": 8483455,
+      "position_code": "L",
+      "pronunciation_source": "eliteprospects_player_audio",
+      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/isaac_howard.mp3",
+      "shoots_catches": "L",
+      "sweater_number": 53,
+      "team_tri": "EDM",
+      "upstream_verified": true,
+      "weight_kg": 84
     },
     "8483457": {
       "audio_cached": true,
@@ -28308,6 +28331,29 @@
       "upstream_verified": true,
       "weight_kg": 88
     },
+    "8483455": {
+      "audio_cached": true,
+      "audio_local_path": "/player-audio/8483455.mp3",
+      "birth_country": "USA",
+      "birth_date": "2004-03-30",
+      "eliteprospects_id": "603668",
+      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Isaac%20Howard",
+      "eliteprospects_slug": "isaac-howard",
+      "eliteprospects_url": "https://www.eliteprospects.com/player/603668/isaac-howard",
+      "first_name": "Isaac",
+      "full_name_en": "Isaac Howard",
+      "height_cm": 178,
+      "last_name": "Howard",
+      "player_id": 8483455,
+      "position_code": "L",
+      "pronunciation_source": "eliteprospects_player_audio",
+      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/isaac_howard.mp3",
+      "shoots_catches": "L",
+      "sweater_number": 53,
+      "team_tri": "EDM",
+      "upstream_verified": true,
+      "weight_kg": 84
+    },
     "8483457": {
       "audio_cached": true,
       "audio_local_path": "/player-audio/8483457.mp3",
@@ -28943,6 +28989,27 @@
       "team_tri": "MIN",
       "upstream_verified": true,
       "weight_kg": 81
+    },
+    "8483532": {
+      "audio_cached": false,
+      "birth_country": "CAN",
+      "birth_date": "1999-03-03",
+      "eliteprospects_id": "445991",
+      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Clay%20Stevenson",
+      "eliteprospects_slug": "clay-stevenson",
+      "eliteprospects_url": "https://www.eliteprospects.com/player/445991/clay-stevenson",
+      "first_name": "Clay",
+      "full_name_en": "Clay Stevenson",
+      "height_cm": 196,
+      "last_name": "Stevenson",
+      "player_id": 8483532,
+      "position_code": "G",
+      "pronunciation_available": false,
+      "reason": "no_verified_audio",
+      "shoots_catches": "L",
+      "sweater_number": 33,
+      "team_tri": "WSH",
+      "weight_kg": 91
     },
     "8483546": {
       "audio_cached": false,
@@ -31330,7 +31397,7 @@
       "weight_kg": 92
     }
   },
-  "roster_players": 807,
+  "roster_players": 809,
   "source": "eliteprospects_player_audio_with_nhl_fallback",
   "source_pattern": "https://files.eliteprospects.com/layout/player_audio/<normalized_player_name>.mp3",
   "unresolved": [
@@ -36058,6 +36125,27 @@
       "sweater_number": 21,
       "team_tri": "WSH",
       "weight_kg": 113
+    },
+    {
+      "audio_cached": false,
+      "birth_country": "CAN",
+      "birth_date": "1999-03-03",
+      "eliteprospects_id": "445991",
+      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Clay%20Stevenson",
+      "eliteprospects_slug": "clay-stevenson",
+      "eliteprospects_url": "https://www.eliteprospects.com/player/445991/clay-stevenson",
+      "first_name": "Clay",
+      "full_name_en": "Clay Stevenson",
+      "height_cm": 196,
+      "last_name": "Stevenson",
+      "player_id": 8483532,
+      "position_code": "G",
+      "pronunciation_available": false,
+      "reason": "no_verified_audio",
+      "shoots_catches": "L",
+      "sweater_number": 33,
+      "team_tri": "WSH",
+      "weight_kg": 91
     },
     {
       "audio_cached": false,
