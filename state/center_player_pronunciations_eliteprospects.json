@@ -1,8 +1,8 @@
 {
   "audio_storage": "/player-audio/<nhl_player_id>.mp3",
-  "eliteprospects_audio_matched": 563,
-  "eliteprospects_profiles_resolved": 779,
-  "matched": 574,
+  "eliteprospects_audio_matched": 562,
+  "eliteprospects_profiles_resolved": 777,
+  "matched": 573,
   "nhl_audio_fallback_matched": 11,
   "players": {
     "8470613": {
@@ -4374,29 +4374,6 @@
       "team_tri": "TOR",
       "upstream_verified": true,
       "weight_kg": 89
-    },
-    "8477573": {
-      "audio_cached": true,
-      "audio_local_path": "/player-audio/8477573.mp3",
-      "birth_country": "GBR",
-      "birth_date": "1994-02-07",
-      "eliteprospects_id": "101430",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Nathan%20Walker",
-      "eliteprospects_slug": "nathan-walker",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/101430/nathan-walker",
-      "first_name": "Nathan",
-      "full_name_en": "Nathan Walker",
-      "height_cm": 175,
-      "last_name": "Walker",
-      "player_id": 8477573,
-      "position_code": "L",
-      "pronunciation_source": "eliteprospects_player_audio",
-      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/nathan_walker.mp3",
-      "shoots_catches": "L",
-      "sweater_number": 26,
-      "team_tri": "STL",
-      "upstream_verified": true,
-      "weight_kg": 87
     },
     "8477810": {
       "audio_cached": true,
@@ -17873,29 +17850,6 @@
       "upstream_verified": true,
       "weight_kg": 89
     },
-    "8477573": {
-      "audio_cached": true,
-      "audio_local_path": "/player-audio/8477573.mp3",
-      "birth_country": "GBR",
-      "birth_date": "1994-02-07",
-      "eliteprospects_id": "101430",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Nathan%20Walker",
-      "eliteprospects_slug": "nathan-walker",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/101430/nathan-walker",
-      "first_name": "Nathan",
-      "full_name_en": "Nathan Walker",
-      "height_cm": 175,
-      "last_name": "Walker",
-      "player_id": 8477573,
-      "position_code": "L",
-      "pronunciation_source": "eliteprospects_player_audio",
-      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/nathan_walker.mp3",
-      "shoots_catches": "L",
-      "sweater_number": 26,
-      "team_tri": "STL",
-      "upstream_verified": true,
-      "weight_kg": 87
-    },
     "8477810": {
       "audio_cached": true,
       "audio_local_path": "/player-audio/8477810.mp3",
@@ -21317,27 +21271,6 @@
       "sweater_number": 73,
       "team_tri": "WSH",
       "weight_kg": 104
-    },
-    "8479591": {
-      "audio_cached": false,
-      "birth_country": "USA",
-      "birth_date": "1996-09-09",
-      "eliteprospects_id": "196603",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Michael%20Eyssimont",
-      "eliteprospects_slug": "michael-eyssimont",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/196603/michael-eyssimont",
-      "first_name": "Michael",
-      "full_name_en": "Michael Eyssimont",
-      "height_cm": 183,
-      "last_name": "Eyssimont",
-      "player_id": 8479591,
-      "position_code": "C",
-      "pronunciation_available": false,
-      "reason": "no_verified_audio",
-      "shoots_catches": "L",
-      "sweater_number": 81,
-      "team_tri": "BOS",
-      "weight_kg": 89
     },
     "8479619": {
       "audio_cached": true,
@@ -31284,7 +31217,7 @@
       "weight_kg": 92
     }
   },
-  "roster_players": 806,
+  "roster_players": 804,
   "source": "eliteprospects_player_audio_with_nhl_fallback",
   "source_pattern": "https://files.eliteprospects.com/layout/player_audio/<normalized_player_name>.mp3",
   "unresolved": [
@@ -31665,27 +31598,6 @@
       "sweater_number": 30,
       "team_tri": "BOS",
       "weight_kg": 94
-    },
-    {
-      "audio_cached": false,
-      "birth_country": "USA",
-      "birth_date": "1996-09-09",
-      "eliteprospects_id": "196603",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Michael%20Eyssimont",
-      "eliteprospects_slug": "michael-eyssimont",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/196603/michael-eyssimont",
-      "first_name": "Michael",
-      "full_name_en": "Michael Eyssimont",
-      "height_cm": 183,
-      "last_name": "Eyssimont",
-      "player_id": 8479591,
-      "position_code": "C",
-      "pronunciation_available": false,
-      "reason": "no_verified_audio",
-      "shoots_catches": "L",
-      "sweater_number": 81,
-      "team_tri": "BOS",
-      "weight_kg": 89
     },
     {
       "audio_cached": false,
