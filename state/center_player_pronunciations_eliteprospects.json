@@ -1,7 +1,7 @@
 {
   "audio_storage": "/player-audio/<nhl_player_id>.mp3",
   "eliteprospects_audio_matched": 561,
-  "eliteprospects_profiles_resolved": 777,
+  "eliteprospects_profiles_resolved": 776,
   "matched": 573,
   "nhl_audio_fallback_matched": 12,
   "players": {
@@ -30757,27 +30757,6 @@
       "team_tri": "NYI",
       "weight_kg": 88
     },
-    "8485383": {
-      "audio_cached": false,
-      "birth_country": "CAN",
-      "birth_date": "2007-06-16",
-      "eliteprospects_id": "577215",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Jake%20O%27Brien",
-      "eliteprospects_slug": "jake-o-brien",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/577215/jake-o-brien",
-      "first_name": "Jake",
-      "full_name_en": "Jake O'Brien",
-      "height_cm": 188,
-      "last_name": "O'Brien",
-      "player_id": 8485383,
-      "position_code": "C",
-      "pronunciation_available": false,
-      "reason": "no_verified_audio",
-      "shoots_catches": "R",
-      "sweater_number": 44,
-      "team_tri": "SEA",
-      "weight_kg": 86
-    },
     "8485388": {
       "audio_cached": true,
       "audio_local_path": "/player-audio/8485388.mp3",
@@ -31217,7 +31196,7 @@
       "weight_kg": 92
     }
   },
-  "roster_players": 804,
+  "roster_players": 803,
   "source": "eliteprospects_player_audio_with_nhl_fallback",
   "source_pattern": "https://files.eliteprospects.com/layout/player_audio/<normalized_player_name>.mp3",
   "unresolved": [
@@ -34433,27 +34412,6 @@
       "sweater_number": 57,
       "team_tri": "SEA",
       "weight_kg": 80
-    },
-    {
-      "audio_cached": false,
-      "birth_country": "CAN",
-      "birth_date": "2007-06-16",
-      "eliteprospects_id": "577215",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Jake%20O%27Brien",
-      "eliteprospects_slug": "jake-o-brien",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/577215/jake-o-brien",
-      "first_name": "Jake",
-      "full_name_en": "Jake O'Brien",
-      "height_cm": 188,
-      "last_name": "O'Brien",
-      "player_id": 8485383,
-      "position_code": "C",
-      "pronunciation_available": false,
-      "reason": "no_verified_audio",
-      "shoots_catches": "R",
-      "sweater_number": 44,
-      "team_tri": "SEA",
-      "weight_kg": 86
     },
     {
       "audio_cached": false,
