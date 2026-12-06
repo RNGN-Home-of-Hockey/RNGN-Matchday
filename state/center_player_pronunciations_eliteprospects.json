@@ -1,8 +1,8 @@
 {
   "audio_storage": "/player-audio/<nhl_player_id>.mp3",
-  "eliteprospects_audio_matched": 564,
-  "eliteprospects_profiles_resolved": 782,
-  "matched": 577,
+  "eliteprospects_audio_matched": 562,
+  "eliteprospects_profiles_resolved": 780,
+  "matched": 575,
   "nhl_audio_fallback_matched": 13,
   "players": {
     "8470613": {
@@ -10194,29 +10194,6 @@
       "upstream_verified": true,
       "weight_kg": 104
     },
-    "8482125": {
-      "audio_cached": true,
-      "audio_local_path": "/player-audio/8482125.mp3",
-      "birth_country": "SWE",
-      "birth_date": "2002-01-23",
-      "eliteprospects_id": "344808",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Alexander%20Holtz",
-      "eliteprospects_slug": "alexander-holtz",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/344808/alexander-holtz",
-      "first_name": "Alexander",
-      "full_name_en": "Alexander Holtz",
-      "height_cm": 183,
-      "last_name": "Holtz",
-      "player_id": 8482125,
-      "position_code": "R",
-      "pronunciation_source": "eliteprospects_player_audio",
-      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/alexander_holtz.mp3",
-      "shoots_catches": "R",
-      "sweater_number": 10,
-      "team_tri": "VGK",
-      "upstream_verified": true,
-      "weight_kg": 87
-    },
     "8482137": {
       "audio_cached": true,
       "audio_local_path": "/player-audio/8482137.mp3",
@@ -10768,29 +10745,6 @@
       "team_tri": "MIN",
       "upstream_verified": true,
       "weight_kg": 97
-    },
-    "8482663": {
-      "audio_cached": true,
-      "audio_local_path": "/player-audio/8482663.mp3",
-      "birth_country": "USA",
-      "birth_date": "2003-03-04",
-      "eliteprospects_id": "512163",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Dylan%20Duke",
-      "eliteprospects_slug": "dylan-duke",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/512163/dylan-duke",
-      "first_name": "Dylan",
-      "full_name_en": "Dylan Duke",
-      "height_cm": 178,
-      "last_name": "Duke",
-      "player_id": 8482663,
-      "position_code": "L",
-      "pronunciation_source": "eliteprospects_player_audio",
-      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/dylan_duke.mp3",
-      "shoots_catches": "L",
-      "sweater_number": 53,
-      "team_tri": "TBL",
-      "upstream_verified": true,
-      "weight_kg": 83
     },
     "8482665": {
       "audio_cached": true,
@@ -26134,29 +26088,6 @@
       "upstream_verified": true,
       "weight_kg": 104
     },
-    "8482125": {
-      "audio_cached": true,
-      "audio_local_path": "/player-audio/8482125.mp3",
-      "birth_country": "SWE",
-      "birth_date": "2002-01-23",
-      "eliteprospects_id": "344808",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Alexander%20Holtz",
-      "eliteprospects_slug": "alexander-holtz",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/344808/alexander-holtz",
-      "first_name": "Alexander",
-      "full_name_en": "Alexander Holtz",
-      "height_cm": 183,
-      "last_name": "Holtz",
-      "player_id": 8482125,
-      "position_code": "R",
-      "pronunciation_source": "eliteprospects_player_audio",
-      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/alexander_holtz.mp3",
-      "shoots_catches": "R",
-      "sweater_number": 10,
-      "team_tri": "VGK",
-      "upstream_verified": true,
-      "weight_kg": 87
-    },
     "8482137": {
       "audio_cached": true,
       "audio_local_path": "/player-audio/8482137.mp3",
@@ -27065,29 +26996,6 @@
       "team_tri": "MIN",
       "upstream_verified": true,
       "weight_kg": 97
-    },
-    "8482663": {
-      "audio_cached": true,
-      "audio_local_path": "/player-audio/8482663.mp3",
-      "birth_country": "USA",
-      "birth_date": "2003-03-04",
-      "eliteprospects_id": "512163",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Dylan%20Duke",
-      "eliteprospects_slug": "dylan-duke",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/512163/dylan-duke",
-      "first_name": "Dylan",
-      "full_name_en": "Dylan Duke",
-      "height_cm": 178,
-      "last_name": "Duke",
-      "player_id": 8482663,
-      "position_code": "L",
-      "pronunciation_source": "eliteprospects_player_audio",
-      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/dylan_duke.mp3",
-      "shoots_catches": "L",
-      "sweater_number": 53,
-      "team_tri": "TBL",
-      "upstream_verified": true,
-      "weight_kg": 83
     },
     "8482665": {
       "audio_cached": true,
@@ -31422,7 +31330,7 @@
       "weight_kg": 92
     }
   },
-  "roster_players": 809,
+  "roster_players": 807,
   "source": "eliteprospects_player_audio_with_nhl_fallback",
   "source_pattern": "https://files.eliteprospects.com/layout/player_audio/<normalized_player_name>.mp3",
   "unresolved": [
