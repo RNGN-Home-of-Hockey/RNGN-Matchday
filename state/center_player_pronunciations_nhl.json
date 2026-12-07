@@ -259,7 +259,7 @@
     },
     "BUF": {
       "matched": 0,
-      "roster": 26,
+      "roster": 27,
       "source_url": "https://www.nhl.com/sabres/team/pronunciation-guide"
     },
     "CAR": {
@@ -274,17 +274,17 @@
     },
     "CGY": {
       "matched": 0,
-      "roster": 24,
+      "roster": 25,
       "source_url": "https://www.nhl.com/flames/team/pronunciation-guide"
     },
     "CHI": {
       "matched": 0,
-      "roster": 26,
+      "roster": 27,
       "source_url": "https://www.nhl.com/blackhawks/team/pronunciation-guide"
     },
     "COL": {
       "matched": 0,
-      "roster": 25,
+      "roster": 26,
       "source_url": "https://www.nhl.com/avalanche/team/pronunciation-guide"
     },
     "DAL": {
@@ -294,7 +294,7 @@
     },
     "DET": {
       "matched": 0,
-      "roster": 24,
+      "roster": 25,
       "source_url": "https://www.nhl.com/redwings/team/pronunciation-guide"
     },
     "EDM": {
@@ -309,22 +309,22 @@
     },
     "LAK": {
       "matched": 0,
-      "roster": 24,
+      "roster": 23,
       "source_url": "https://www.nhl.com/kings/team/pronunciation-guide"
     },
     "MIN": {
       "matched": 0,
-      "roster": 25,
+      "roster": 24,
       "source_url": "https://www.nhl.com/wild/team/pronunciation-guide"
     },
     "MTL": {
       "matched": 0,
-      "roster": 26,
+      "roster": 25,
       "source_url": "https://www.nhl.com/canadiens/team/pronunciation-guide"
     },
     "NJD": {
       "matched": 0,
-      "roster": 23,
+      "roster": 25,
       "source_url": "https://www.nhl.com/devils/team/pronunciation-guide"
     },
     "NSH": {
@@ -339,7 +339,7 @@
     },
     "NYR": {
       "matched": 27,
-      "roster": 28,
+      "roster": 30,
       "source_url": "https://www.nhl.com/rangers/team/pronunciation-guide"
     },
     "OTT": {
@@ -349,42 +349,42 @@
     },
     "PHI": {
       "matched": 0,
-      "roster": 24,
+      "roster": 25,
       "source_url": "https://www.nhl.com/flyers/team/pronunciation-guide"
     },
     "PIT": {
       "matched": 0,
-      "roster": 27,
+      "roster": 26,
       "source_url": "https://www.nhl.com/penguins/team/pronunciation-guide"
     },
     "SEA": {
       "matched": 0,
-      "roster": 26,
+      "roster": 27,
       "source_url": "https://www.nhl.com/kraken/team/pronunciation-guide"
     },
     "SJS": {
       "matched": 0,
-      "roster": 25,
+      "roster": 24,
       "source_url": "https://www.nhl.com/sharks/team/pronunciation-guide"
     },
     "STL": {
       "matched": 0,
-      "roster": 26,
+      "roster": 24,
       "source_url": "https://www.nhl.com/blues/team/pronunciation-guide"
     },
     "TBL": {
       "matched": 0,
-      "roster": 25,
+      "roster": 28,
       "source_url": "https://www.nhl.com/lightning/team/pronunciation-guide"
     },
     "TOR": {
       "matched": 0,
-      "roster": 29,
+      "roster": 26,
       "source_url": "https://www.nhl.com/mapleleafs/team/pronunciation-guide"
     },
     "UTA": {
       "matched": 0,
-      "roster": 28,
+      "roster": 27,
       "source_url": "https://www.nhl.com/mammoth/team/pronunciation-guide"
     },
     "VAN": {
@@ -399,7 +399,7 @@
     },
     "WPG": {
       "matched": 0,
-      "roster": 25,
+      "roster": 24,
       "source_url": "https://www.nhl.com/jets/team/pronunciation-guide"
     },
     "WSH": {
