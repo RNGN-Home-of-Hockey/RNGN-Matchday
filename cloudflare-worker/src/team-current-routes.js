@@ -110,7 +110,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
 
   const winlineCenterResponse = await handleWinlineCenterIngest(request.clone(), env, path);
   if (winlineCenterResponse) return winlineCenterResponse;
-  const winlineFeedProbeResponse = await handleWinlineFeedProbe(request.clone(), path);
+  const winlineFeedProbeResponse = await handleWinlineFeedProbe(request.clone(), path, env);
   if (winlineFeedProbeResponse) return winlineFeedProbeResponse;
 
   const centerV9Response = await handleTelegramCenterV9Enhancer(request.clone(), env, path);

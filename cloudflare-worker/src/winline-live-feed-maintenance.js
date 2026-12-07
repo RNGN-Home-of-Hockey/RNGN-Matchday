@@ -1,3 +1,4 @@
+import { winlineFetch } from "./winline-relay.js";
 const LIVE_FEEDS=[
   {key:"live_mainsports_eng",url:"https://back.winline.ru/banners/live_mainsports_eng"},
   {key:"liveeng",url:"https://back.winline.ru/banners/liveeng"},
@@ -31,7 +32,7 @@ export async function runWinlineLiveFeedMaintenance(env,{force=false,nowMs=Date.
 
   let stage="fetch",feed,persisted;
   try{
-    feed=await fetchNhlLiveFeedWithFallback(fetchImpl,candidates);
+    feed=await fetchNhlLiveFeedWithFallback(winlineFetch(env,fetchImpl),candidates);
     stage="persist";
     persisted=await persistLive(env.DB,feed.mapped,new Date(nowMs).toISOString());
   }catch(error){

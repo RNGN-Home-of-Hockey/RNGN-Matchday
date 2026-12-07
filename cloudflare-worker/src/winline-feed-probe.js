@@ -1,3 +1,4 @@
+import { winlineFetch } from "./winline-relay.js";
 const PREFIX="/api/winline/feed-probe";
 const FEEDS={
   prematch:"https://back.winline.ru/banners/prematch",
@@ -12,23 +13,23 @@ const FEEDS={
 const HOCKEY_RE=/хокке|hockey|нхл|nhl/i;
 const INTERESTING_KEY_RE=/(sport|league|tournament|champ|event|match|game|team|participant|opponent|home|away|name|title|id|odd|coef|price|line|start|time|date|market|outcome|factor|value)/i;
 
-export async function handleWinlineFeedProbe(request,path){
+export async function handleWinlineFeedProbe(request,path,env){
   if(!path.startsWith(PREFIX))return null;
   if(request.method!=="GET")return json({ok:false,error:"method_not_allowed"},405);
   const url=new URL(request.url),feed=url.searchParams.get("feed")||"prematch_mainsports";
   if(feed==="all"){
     const out={};
-    for(const key of Object.keys(FEEDS))out[key]=await probeOne(key);
+    for(const key of Object.keys(FEEDS))out[key]=await probeOne(key,env);
     return json({ok:true,feeds:out});
   }
   if(!FEEDS[feed])return json({ok:false,error:"unknown_feed",allowed:Object.keys(FEEDS)},400);
-  return json({ok:true,feed,probe:await probeOne(feed)});
+  return json({ok:true,feed,probe:await probeOne(feed,env)});
 }
 
-async function probeOne(key){
+async function probeOne(key,env){
   const target=FEEDS[key],controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
-    const r=await fetch(target,{signal:controller.signal,headers:{accept:"application/json,text/plain,*/*","user-agent":"HOH-NHL-Center/20 Winline feed probe"}});
+    const r=await winlineFetch(env)(target,{signal:controller.signal,headers:{accept:"application/json,text/plain,*/*","user-agent":"HOH-NHL-Center/20 Winline feed probe"}});
     const text=await r.text(),result={
       url:target,status:r.status,ok:r.ok,content_type:r.headers.get("content-type")||null,
       bytes:new TextEncoder().encode(text).length,raw_head:text.slice(0,1800)

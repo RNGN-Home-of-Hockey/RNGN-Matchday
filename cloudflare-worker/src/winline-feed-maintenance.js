@@ -1,3 +1,4 @@
+import { winlineFetch } from "./winline-relay.js";
 const FEED_URL="https://back.winline.ru/banners/prematch_mainsports_eng";
 const META_KEY="winline_feed_sync_state";
 const MARKET_TYPE="main_1x2_regular";
@@ -37,7 +38,7 @@ export async function runWinlineFeedMaintenance(env,{force=false,nowMs=Date.now(
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
   let response,text;
   try{
-    response=await fetch(FEED_URL,{signal:controller.signal,headers:{accept:"application/xml,text/xml,*/*","user-agent":"HOH-NHL-Center Winline ingest/1.0"}});
+    response=await winlineFetch(env)(FEED_URL,{signal:controller.signal,headers:{accept:"application/xml,text/xml,*/*","user-agent":"HOH-NHL-Center Winline ingest/1.0"}});
     if(!response.ok)throw new Error("Winline HTTP "+response.status);
     text=await response.text();
   }finally{clearTimeout(timer)}
