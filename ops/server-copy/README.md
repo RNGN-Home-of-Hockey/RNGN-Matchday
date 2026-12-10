@@ -1,0 +1,69 @@
+# The app on the Moscow server (no VPN in Russia)
+
+Since 2026-12 the Moscow server (ssh `hoh`) cannot reach `*.workers.dev`, so the door
+`hoh.109-172-113-187.sslip.io` (`/etc/hoh-app/app.caddy`, a reverse proxy to the Worker) stops answering.
+The fix is the one the tennis app uses (RNGN-Home-of-Hockey/BOLSHE-Live-Center `ops/server-copy/`): the same
+Worker code runs on the server under `wrangler dev --local`, with its own copy of the D1 base.
+
+| What | Where |
+|---|---|
+| the copy | `hoh-app-copy.service`, user `hohapp`, code `/opt/hoh-app-copy`, `127.0.0.1:8142` |
+| its base | `/var/lib/hoh-app-copy/state/v3/d1/miniflare-D1DatabaseObject/*.sqlite` |
+| settings and secrets | `/opt/hoh-app-copy/.dev.vars` (600), written by `devvars.py mode copy|main`; typed secrets in `/etc/hoh-app/secrets.env` (root, 600) |
+| the schedule | `hoh-app-copy-tick.timer`, every minute: `tick.sh` fires the three crons of `wrangler.jsonc` by name |
+| base from Cloudflare | `hoh-app-copy-sync.timer`, hourly at :37: `sync.sh` → `pull_d1.py` (SELECTs over `/d1/database/{id}/raw`, token "D1 Read" in `/etc/hoh-app/cloudflare.env`), checked, swapped in with one rename |
+| backup | `hoh-app-copy-backup.timer`, 06:50 Moscow: `/var/backups/hoh-app-copy`, 14 kept |
+| old bot after the switch | `hoh-app-copy-bot.service` (`bot_poll.py`, getUpdates → `POST /api/telegram`), off until the switch |
+| separate address | `hoh-copy.109-172-113-187.sslip.io` (`/etc/hoh-app/app-copy.caddy`) |
+
+Deploy, both sides, from the repository root on the work PC: `bash ops/server-copy/deploy.sh`
+(Cloudflare through the workflow `deploy-cloudflare.yml`, then the same commit to the server, its migrations, a
+restart and a health check). First install on a clean server: unpack the code into `/opt/hoh-app-copy`, then
+`bash /opt/hoh-app-copy/ops/server-copy/setup.sh`.
+
+## Two switches in the code (`cloudflare-worker/src/server-copy-mode.js`)
+
+- `SPARE_MODE=1`: no schedule, and the Telegram bots (webhook, polling, menu button) are left alone. For Cloudflare
+  after the switch, or its cron would keep polling the product bot and setting the old bot's webhook.
+- `TELEGRAM_LEGACY_POLLING=1`: the app never sets the old bot's webhook (the server reads that bot with getUpdates).
+
+Both are off unless set, so Cloudflare behaves as before.
+
+## Modes of the copy
+
+`copy` (now): Cloudflare is the main one. The copy holds no bot, GitHub or VK token, `CLOUDFLARE_CRON_ENABLED=0`,
+no notifications, no Winline sync: it shows the pages and sends nothing anywhere. Its writes are wiped by the
+hourly sync.
+
+`main` (after the owner's "yes"): the same switches Cloudflare has today, all secrets, `PUBLIC_BASE_URL` = the main
+address. The sync timer is OFF from then on (it would wipe the server's new data); `/var/lib/hoh-app-copy/MAIN`
+makes `sync.sh` refuse to run.
+
+## The switch (only with the owner's "yes"; outside NHL games, i.e. not at night or in the Moscow morning)
+
+1. The owner types the secrets on the server (hidden input, same values as on Cloudflare):
+   `ssh -t hoh sudo python3 /opt/hoh-app-copy/ops/server-copy/devvars.py secrets`
+2. Cloudflare becomes the spare: `SPARE_MODE: "1"` and `CLOUDFLARE_CRON_ENABLED: "0"` in `wrangler.jsonc` vars,
+   merged to main (the workflow deploys it). From then on Cloudflare polls no bot and dispatches nothing.
+3. On the server, one block:
+   ```
+   systemctl start hoh-app-copy-sync.service            # the last pull (wait for it to end)
+   systemctl disable --now hoh-app-copy-sync.timer && touch /var/lib/hoh-app-copy/MAIN
+   python3 /opt/hoh-app-copy/ops/server-copy/devvars.py mode main && systemctl restart hoh-app-copy
+   systemctl enable --now hoh-app-copy-bot.service
+   ```
+4. Caddy: in `/etc/hoh-app/app.caddy` the `reverse_proxy https://hoh-nhl-daily-results.rngn.workers.dev {...}` block
+   becomes `reverse_proxy 127.0.0.1:8142 { flush_interval -1 }` (keep the file as `app.caddy.bak-before-switch`),
+   then `systemctl restart hoh-clips-caddy` (a second without every site of the server).
+
+Back to Cloudflare: the `.bak` of `app.caddy` back + Caddy restart, `SPARE_MODE` off on Cloudflare,
+`devvars.py mode copy` + restart on the server, `systemctl disable --now hoh-app-copy-bot`. The data written on the
+server in between stays only on the server (the latest backup has it).
+
+## Known gaps at the switch
+
+- Two GitHub workflows write straight into the Cloudflare base: `sync-nba-winline.yml` (every 10 min) and
+  `sync-nhl-milestones.yml` (daily). After the switch their rows reach only Cloudflare, not the server.
+- The repository's Refresh workflows change data files (salaries, pronunciations, YouTube list) and redeploy
+  Cloudflare by themselves; the server gets them only with `deploy.sh`.
+- `hoh-clip-push.service` pushes the clip index to workers.dev; the copy reads the clip index from the server itself.
