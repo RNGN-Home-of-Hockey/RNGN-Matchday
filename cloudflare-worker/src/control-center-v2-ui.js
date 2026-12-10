@@ -18,7 +18,7 @@ function browserApp(){
   const num=(v,d=1)=>Number.isFinite(Number(v))?Number(v).toFixed(d):'—';
   const state={tab:'overview',teamWindow:20,teamRows:[],playerTeam:'',playerQuery:'',players:[]};
 
-  function operatorKey(){try{return sessionStorage.getItem('hohOperatorToken')||''}catch(_){return ''}}function askOperatorKey(){let k='';try{k=String(prompt('Ключ оператора')||'').trim()}catch(_){k=''}try{if(k)sessionStorage.setItem('hohOperatorToken',k);else sessionStorage.removeItem('hohOperatorToken')}catch(_){}return k}
+  function operatorKey(){try{return sessionStorage.getItem('hohOperatorToken')||''}catch(_){return ''}}function askOperatorKey(){let k='';try{k=String(prompt('Служебный ключ')||'').trim()}catch(_){k=''}try{if(k)sessionStorage.setItem('hohOperatorToken',k);else sessionStorage.removeItem('hohOperatorToken')}catch(_){}return k}
   async function api(url,retry=true){const headers={};const key=operatorKey();if(key)headers.Authorization='Bearer '+key;const r=await fetch(url,{headers,cache:'no-store'});const d=await r.json().catch(()=>({}));if(r.status===401){const fresh=operatorKey();if(retry&&((fresh&&fresh!==key)||askOperatorKey()))return api(url,false);throw new Error('Нужен служебный ключ')}if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
   function busy(text='Загрузка…'){$('#content').innerHTML=`<div class="empty">${esc(text)}</div>`}
   function fail(e){$('#content').innerHTML=`<div class="empty error">${esc(e.message||e)}</div>`}

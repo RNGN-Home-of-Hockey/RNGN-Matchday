@@ -39,7 +39,9 @@ const req = (path, key) => new Request('https://example.test' + path, key ? { he
 assert.equal(await isServiceAuthorized(req('/x'), env), false, 'no header');
 assert.equal(await isServiceAuthorized(req('/x', 'wrong'), env), false, 'wrong key');
 assert.equal(await isServiceAuthorized(req('/x', MANAGEMENT), env), true, 'management key');
-assert.equal(await isServiceAuthorized(req('/x', OPERATOR), env), true, 'operator key');
+assert.equal(await isServiceAuthorized(req('/x', OPERATOR), env), false, 'operator key does not open service GETs');
+assert.equal(await isServiceAuthorized(req('/x', OPERATOR), env, { operator: true }), true, 'operator key opens the console');
+assert.equal(await isServiceAuthorized(req('/x', MANAGEMENT), env, { operator: true }), true, 'management key opens the console');
 assert.equal(await isServiceAuthorized(req('/x', 'anything'), {}), false, 'empty secrets never match');
 
 // The gate runs before any handler: without a key every protected path is 401, even with no D1.
@@ -48,6 +50,8 @@ for (const path of protectedPaths) {
   assert.equal(res.status, 401, path + ' without key');
   const wrong = await worker.fetch(req(path, 'wrong'), env);
   assert.equal(wrong.status, 401, path + ' with wrong key');
+  const operator = await worker.fetch(req(path, OPERATOR), env);
+  assert.equal(operator.status, 401, path + ' with the operator key');
 }
 // With a key the request passes the gate (handlers may still answer 503 without D1).
 for (const path of ['/api/control/overview', '/api/telegram-app/data-status']) {
@@ -57,9 +61,11 @@ for (const path of ['/api/control/overview', '/api/telegram-app/data-status']) {
 
 // Operator console: no open mode any more.
 const db = { prepare() { throw new Error('D1 must not be touched without a key'); } };
-const openAttempt = { BROADCAST_OPERATOR_OPEN: '1', MANAGEMENT_API_SECRET: MANAGEMENT, DB: db };
+const openAttempt = { BROADCAST_OPERATOR_OPEN: '1', MANAGEMENT_API_SECRET: MANAGEMENT, BROADCAST_OPERATOR_KEY: OPERATOR, DB: db };
 let res = await handleBroadcastOperatorRequest(req('/api/broadcast/operator/actions'), openAttempt, '/api/broadcast/operator/actions');
 assert.equal(res.status, 401, 'BROADCAST_OPERATOR_OPEN must no longer open the console');
+res = await handleBroadcastOperatorRequest(req('/api/broadcast/operator/actions', 'wrong'), openAttempt, '/api/broadcast/operator/actions');
+assert.equal(res.status, 401, 'a wrong key does not open the console');
 res = await handleBroadcastOperatorRequest(req('/api/broadcast/operator/status'), openAttempt, '/api/broadcast/operator/status');
 const status = await res.json();
 assert.equal(status.operator_key_required, true);

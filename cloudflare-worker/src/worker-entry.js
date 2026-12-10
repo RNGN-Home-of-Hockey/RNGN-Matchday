@@ -41,7 +41,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = stripTrailingSlash(url.pathname);
-    // Internal status/probe GETs need the service key (MANAGEMENT_API_SECRET or BROADCAST_OPERATOR_KEY).
+    // Internal status/probe GETs need the service key (MANAGEMENT_API_SECRET; the operator key is not enough).
     if (isProtectedServicePath(path) && !(await isServiceAuthorized(request, env))) {
       return jsonResponse({ ok: false, error: "unauthorized" }, 401);
     }

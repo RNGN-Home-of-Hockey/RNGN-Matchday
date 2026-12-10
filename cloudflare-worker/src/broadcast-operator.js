@@ -55,7 +55,7 @@ export async function handleBroadcastOperatorRequest(request, env, path) {
     });
   }
   if (!env.DB) return json({ok:false,error:"missing_d1_binding"},503);
-  if (!(await isServiceAuthorized(request,env))) return json({ok:false,error:"unauthorized"},401);
+  if (!(await isServiceAuthorized(request,env,{operator:true}))) return json({ok:false,error:"unauthorized"},401);
 
   if (path === "/api/broadcast/operator/actions") {
     if (request.method !== "GET") return json({ok:false,error:"method_not_allowed"},405);

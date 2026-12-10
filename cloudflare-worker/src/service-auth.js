@@ -1,9 +1,8 @@
 // Service keys for the operator console and internal read-only endpoints.
 //
-// MANAGEMENT_API_SECRET  full service key (also used by POST maintenance routes).
-// BROADCAST_OPERATOR_KEY optional key for broadcast operators: it opens the operator
-//                        console and the service GETs below, but not the POST
-//                        maintenance routes that check MANAGEMENT_API_SECRET alone.
+// MANAGEMENT_API_SECRET  full service key: service GETs below, the operator console and the
+//                        POST maintenance routes. Not handed to operators.
+// BROADCAST_OPERATOR_KEY key for broadcast operators: opens /api/broadcast/operator/* only.
 
 // GET endpoints that expose internal state or call external services on demand.
 // Routes polled by deploy/audit workflows (vk/status, vk/discovery, winline/live/status,
@@ -32,10 +31,11 @@ export function isProtectedServicePath(path) {
   return PROTECTED_PREFIXES.some(prefix => path.startsWith(prefix));
 }
 
-export async function isServiceAuthorized(request, env) {
+export async function isServiceAuthorized(request, env, { operator = false } = {}) {
   const provided = bearerToken(request);
   if (!provided) return false;
-  for (const name of ["MANAGEMENT_API_SECRET", "BROADCAST_OPERATOR_KEY"]) {
+  const names = operator ? ["MANAGEMENT_API_SECRET", "BROADCAST_OPERATOR_KEY"] : ["MANAGEMENT_API_SECRET"];
+  for (const name of names) {
     const expected = String(env?.[name] || "").trim();
     if (expected && await secureEqual(provided, expected)) return true;
   }
