@@ -1,0 +1,7 @@
+[Unit]
+Description=HOH NHL Center copy: daily base copy at 06:50 Moscow time
+[Timer]
+OnCalendar=*-*-* 03:50:00 UTC
+Persistent=true
+[Install]
+WantedBy=timers.target

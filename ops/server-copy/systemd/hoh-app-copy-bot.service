@@ -1,0 +1,13 @@
+[Unit]
+Description=HOH NHL Center: pull the OLD bot's updates from Telegram and hand them to the copy (only after the switch: no webhook can reach this server)
+After=network-online.target hoh-app-copy.service
+Wants=network-online.target
+
+[Service]
+User=hohapp
+ExecStart=/usr/bin/python3 /opt/hoh-app-copy/ops/server-copy/bot_poll.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

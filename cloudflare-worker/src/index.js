@@ -1,4 +1,5 @@
 import { importCurrentTeams, importGame } from "./data-core-importer.js";
+import { legacyBotPolled, spareMode } from "./server-copy-mode.js";
 
 const DEFAULT_TARGET_CHAT = "-1003167239288";
 const DEFAULT_REPOSITORY = "RNGN-Home-of-Hockey/RNGN-Matchday";
@@ -354,6 +355,9 @@ function legacyWebhookUrl(env) {
 }
 
 export async function ensureLegacyTelegramWebhook(env) {
+  if (spareMode(env) || legacyBotPolled(env)) {
+    return { ok: true, skipped: spareMode(env) ? "spare_mode" : "polled_by_server" };
+  }
   if (!env.TELEGRAM_BOT_TOKEN) {
     return { ok: false, error: "missing_TELEGRAM_BOT_TOKEN" };
   }

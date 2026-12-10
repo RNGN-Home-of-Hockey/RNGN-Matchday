@@ -1,4 +1,5 @@
 import worker, { ensureLegacyTelegramWebhook } from "./index.js";
+import { spareMode } from "./server-copy-mode.js";
 import { withWebSession } from "./telegram-center-web-login.js";
 import { getBackfillStatus, runBackfillStep } from "./data-core-backfill.js";
 import { getBackfillJob, runPersistentBackfillTick } from "./data-core-backfill-job.js";
@@ -125,6 +126,8 @@ export default {
 
   async scheduled(controller, env, ctx) {
     const cron = String(controller?.cron || "");
+    // the spare of the two copies (server-copy-mode.js) runs no schedule: the main one does it all
+    if (spareMode(env)) return;
 
     if (cron === "* * * * *") {
       // every task leaves a row in cron_task_runs (cron-task-log.js): a task cut off by the platform leaves none

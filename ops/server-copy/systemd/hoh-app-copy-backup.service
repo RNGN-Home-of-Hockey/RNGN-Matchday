@@ -1,0 +1,7 @@
+[Unit]
+Description=HOH NHL Center copy: daily copy of the app base to /var/backups/hoh-app-copy (keeps 14)
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/hoh-app-copy/ops/server-copy/backup.py /var/lib/hoh-app-copy/state /var/backups/hoh-app-copy
+Nice=10
+IOSchedulingClass=idle

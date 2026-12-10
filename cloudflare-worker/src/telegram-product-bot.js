@@ -1,6 +1,7 @@
 import { handleAdminMessage, handleAdminCallback } from "./telegram-center-admin-bot.js";
 import { handleWebLoginUpdate } from "./telegram-center-web-login.js";
 import { startLink, withAppLink } from "./telegram-center-app-links.js";
+import { spareMode } from "./server-copy-mode.js";
 const DEFAULT_CENTER_WEBHOOK_URL = "https://hoh-nhl-daily-results.rngn.workers.dev/telegram/center?v=20260921-1";
 const CENTER_WEBHOOK_REFRESH_KEY = "telegram_center_webhook_refresh_v3";
 const CENTER_WEBHOOK_REFRESH_MS = 6 * 60 * 60 * 1000;
@@ -331,6 +332,7 @@ async function repairCenterWebhook(request, env) {
 }
 
 export async function ensureTelegramCenterWebhook(env, { force = false } = {}) {
+  if (spareMode(env)) return { ok: false, mode: "webhook", error: "spare_mode" };
   const token = String(env.TELEGRAM_CENTER_BOT_TOKEN || "").trim();
   const secret = await telegramWebhookSecret(env);
   const expectedWebhook = String(env.TELEGRAM_CENTER_WEBHOOK_URL || "").trim() || DEFAULT_CENTER_WEBHOOK_URL;
@@ -433,6 +435,7 @@ export async function ensureTelegramCenterWebhook(env, { force = false } = {}) {
 
 
 export async function ensureTelegramCenterPolling(env, { force = false } = {}) {
+  if (spareMode(env)) return { ok: false, mode: "polling", error: "spare_mode" };
   const token = String(env.TELEGRAM_CENTER_BOT_TOKEN || "").trim();
   if (!token) return { ok: false, mode: "polling", error: "missing_telegram_center_token" };
 
