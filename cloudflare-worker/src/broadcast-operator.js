@@ -3,6 +3,7 @@ import { buildPlayerMarketInsights } from "./player-market-insights.js";
 import { BROADCAST_CARD_CSS } from "./broadcast-card-theme.js";
 import { applyTeamGrammar, applyDisplayTeamGrammar } from "./team-russian-grammar.js";
 import { broadcastMarketText } from "./broadcast-market-text.js";
+import { isServiceAuthorized, serviceKeyConfigured } from "./service-auth.js";
 
 const NHL_BASE = "https://api-web.nhle.com/v1";
 const ALLOWED_STATUSES = new Set(["draft","preview","shown","hidden"]);
@@ -49,13 +50,12 @@ export async function handleBroadcastOperatorRequest(request, env, path) {
     if (request.method !== "GET") return json({ok:false,error:"method_not_allowed"},405);
     return json({
       ok:true,
-      operator_key_configured:Boolean(String(env.MANAGEMENT_API_SECRET||"").trim()),
-      operator_key_required:String(env.BROADCAST_OPERATOR_OPEN||"")!=="1"
+      operator_key_configured:serviceKeyConfigured(env),
+      operator_key_required:true
     });
   }
   if (!env.DB) return json({ok:false,error:"missing_d1_binding"},503);
-  const openBroadcastOperator=String(env.BROADCAST_OPERATOR_OPEN||"")==="1";
-  if (!openBroadcastOperator && !(await managementAuthorized(request,env))) return json({ok:false,error:"unauthorized"},401);
+  if (!(await isServiceAuthorized(request,env))) return json({ok:false,error:"unauthorized"},401);
 
   if (path === "/api/broadcast/operator/actions") {
     if (request.method !== "GET") return json({ok:false,error:"method_not_allowed"},405);
@@ -665,22 +665,15 @@ function localized(v){if(!v)return"";if(typeof v==="string")return v;return v.de
 function pct(v){return `${Math.round(Number(v||0)*100)}%`}
 function textField(v,fallback,max){return String(v===undefined?fallback:v||"").trim().slice(0,max)}
 
-async function managementAuthorized(request,env){
-  const expected=String(env.MANAGEMENT_API_SECRET||"").trim();
-  const auth=request.headers.get("authorization")||"";
-  const match=/^Bearer\s+(.+)$/i.exec(auth.trim());
-  return Boolean(expected&&match&&await secureEqual(match[1].trim(),expected));
-}
-async function secureEqual(a,b){const e=new TextEncoder();const [da,db]=await Promise.all([crypto.subtle.digest("SHA-256",e.encode(a)),crypto.subtle.digest("SHA-256",e.encode(b))]);const aa=new Uint8Array(da),bb=new Uint8Array(db);if(aa.length!==bb.length)return false;let d=0;for(let i=0;i<aa.length;i++)d|=aa[i]^bb[i];return d===0}
 function json(payload,status=200){return new Response(JSON.stringify(payload),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}})}
 function html(body,{cache="public, max-age=180"}={}){return new Response(body,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":cache,"X-Content-Type-Options":"nosniff"}})}
 function js(body){return new Response(body,{headers:{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}})}
 
 function browserApp(){
   const $=s=>document.querySelector(s);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let token=sessionStorage.getItem('hohOperatorToken')||'';let game=new URLSearchParams(location.search).get('game')||'';let matchup=null;let persisted=[];
-  async function api(url,opts={}){const headers={...(opts.headers||{})};if(token)headers.Authorization='Bearer '+token;if(opts.body&&!headers['Content-Type'])headers['Content-Type']='application/json';const r=await fetch(url,{...opts,headers,cache:'no-store'});const d=await r.json().catch(()=>({}));if(r.status===401)throw new Error('Нужен Operator key');if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
-  function ensureToken(){if(token)return true;token=prompt('Operator key')||'';if(token)sessionStorage.setItem('hohOperatorToken',token);return Boolean(token)}
+  let token=(()=>{try{return sessionStorage.getItem('hohOperatorToken')||''}catch(_){return ''}})();let game=new URLSearchParams(location.search).get('game')||'';let matchup=null;let persisted=[];
+  async function api(url,opts={}){const headers={...(opts.headers||{})};if(token)headers.Authorization='Bearer '+token;if(opts.body&&!headers['Content-Type'])headers['Content-Type']='application/json';const r=await fetch(url,{...opts,headers,cache:'no-store'});const d=await r.json().catch(()=>({}));if(r.status===401){token='';try{sessionStorage.removeItem('hohOperatorToken')}catch(_){}throw new Error('Неверный или пустой ключ оператора')}if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
+  function ensureToken(){if(token)return true;try{token=String(prompt('Ключ оператора')||'').trim()}catch(_){token=''}try{if(token)sessionStorage.setItem('hohOperatorToken',token)}catch(_){}return Boolean(token)}
   async function load(){try{if(!/^\d+$/.test(game)){const list=await fetch('/api/broadcast/games',{cache:'no-store'}).then(r=>r.json());game=String(list.games?.[0]?.game_pk||'');if(!game){input();return}history.replaceState(null,'','/broadcast/operator?game='+encodeURIComponent(game))}$('#content').innerHTML='<div class="empty">Загрузка…</div>';const [m,b]=await Promise.all([fetch('/api/matchup/'+game+'?window=20&min_confidence=0',{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||('matchup HTTP '+r.status));return d}),fetch('/api/broadcast/games/'+game,{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||('broadcast HTTP '+r.status));return d})]);matchup=m;persisted=b.persisted_cards||[];render()}catch(e){$('#content').innerHTML='<div class="empty error">'+esc(e.message)+'</div>'}}
   function input(){$('#content').innerHTML='<div class="empty"><h2>Game ID</h2><input id="game"><button id="go">Открыть</button></div>';$('#go').onclick=()=>{game=$('#game').value.trim();location.href='/broadcast/operator?game='+encodeURIComponent(game)}}
   function render(){const g=matchup.game;$('#content').innerHTML=`<section class="hero"><div><div class="eyebrow">OPERATOR · MANUAL ONLY</div><h1>${esc(g.away_tri)} — ${esc(g.home_tri)}</h1><p>${esc(g.start_utc||'')}</p></div><div class="links"><a href="/matchup?game=${game}">Matchup Lab</a><a href="/broadcast?game=${game}">Broadcast</a><a href="/broadcast/overlay?game=${game}" target="_blank">Overlay этого матча</a></div></section><section class="grid"><article class="panel"><h3>Market Lab → draft</h3>${(matchup.top_markets||[]).map((m,i)=>`<div class="candidate"><span><b>${esc(m.label)}</b><small>${Math.round(Number(m.combined_rate)*100)}% · conf ${m.confidence}</small></span><button data-market="${i}">В черновик</button></div>`).join('')}</article><article class="panel"><h3>Player cards → draft</h3>${(matchup.player_markets||[]).map((c,i)=>`<div class="candidate"><span><b>${esc(c.market?.label||c.title)}</b><small>${esc(c.value||'')} · score ${Math.round(Number(c.score||0))}</small></span><button data-player="${i}">В черновик</button></div>`).join('')||'<div class="empty small">Нет player cards</div>'}</article></section><section class="panel"><h3>Persisted Broadcast cards</h3><div id="saved">${savedHtml()}</div></section>`;document.querySelectorAll('[data-market]').forEach(b=>b.onclick=()=>draftMarket(Number(b.dataset.market),b));document.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>draftPlayer(Number(b.dataset.player),b));bindSaved()}

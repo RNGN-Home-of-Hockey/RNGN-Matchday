@@ -35,14 +35,15 @@ npx wrangler deploy
 After deploy, configure Telegram:
 
 ```powershell
-$worker = "https://hoh-nhl-daily-results.<your-subdomain>.workers.dev"
-Invoke-WebRequest -Method Post -Uri "$worker/api/setup-webhook?secret=hook-123"
+$worker = "<worker base URL>"
+$auth = @{ Authorization = "Bearer $env:MANAGEMENT_API_SECRET" }
+Invoke-WebRequest -Method Post -Uri "$worker/api/setup-webhook" -Headers $auth
 ```
 
 To send the menu again:
 
 ```powershell
-Invoke-WebRequest -Method Post -Uri "$worker/api/menu?secret=hook-123&chat=-1003167239288"
+Invoke-WebRequest -Method Post -Uri "$worker/api/menu?chat=-1003167239288" -Headers $auth
 ```
 
 ## Optional: Move Polling To Cloudflare Cron

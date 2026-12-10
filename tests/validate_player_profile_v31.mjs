@@ -296,6 +296,10 @@ const seasonAxes = (id) => JSON.parse(raw.prepare("SELECT axes_json FROM player_
 
   // the game: a week later again; EA closed — the season portraits are still made, the next try in 12 hours
   const WEEK = NOW + 7 * 86400 * 1000 + 60 * 1000;
+  // The worker stamps updated_at with the real clock (CURRENT_TIMESTAMP), while this test runs on the
+  // fake clock of 14.10. Put the last good runs back on the fake clock, or they look fresh "a week later".
+  setMetaTime("player_profiles_v31c", "2026-10-14 20:45:00");
+  setMetaTime("player_game_ratings_v1", "2026-10-14 20:00:00");
   site.asked.length = 0;
   site.down = true;
   const r4 = await runPlayerProfileMaintenance(env, { now: WEEK, fetcher });
