@@ -30,10 +30,11 @@ if [ -z "${SKIP_CF:-}" ]; then
 fi
 
 if [ -z "${SKIP_SERVER:-}" ]; then
-  git archive HEAD | ssh -o BatchMode=yes hoh 'set -e
+  # core.autocrlf=false: on Windows git archive would otherwise turn the scripts into CRLF
+  git -c core.autocrlf=false archive HEAD | ssh -o BatchMode=yes hoh 'set -e
     APP=/opt/hoh-app-copy; DATA=/var/lib/hoh-app-copy
     before=$(sha256sum $APP/package.json 2>/dev/null | cut -c1-16 || true)
-    tar -x -C $APP && chown -R hohapp:hohapp $APP && chmod +x $APP/ops/server-copy/*.sh
+    mkdir -p $APP && tar -x -C $APP && chown -R hohapp:hohapp $APP && chmod +x $APP/ops/server-copy/*.sh
     run() { sudo -u hohapp env HOME=$DATA PATH=/opt/node22/bin:/usr/bin:/bin CI=1 WRANGLER_SEND_METRICS=false sh -c "cd $APP && $1"; }
     [ "$before" = "$(sha256sum $APP/package.json | cut -c1-16)" ] || run "npm install --no-audit --no-fund --loglevel=error"
     run "node_modules/.bin/wrangler d1 migrations apply hoh-data-core --local --persist-to $DATA/state" | tail -2
