@@ -26,10 +26,12 @@ SECRETS_FILE = pathlib.Path(os.environ.get('SECRETS_FILE', '/etc/hoh-app/secrets
 SECRETS = [   # the names `wrangler secret list` shows for hoh-nhl-daily-results (2026-12-10)
     'TELEGRAM_CENTER_BOT_TOKEN', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_WEBHOOK_VERIFY_SECRET', 'MANAGEMENT_API_SECRET',
     'GITHUB_DISPATCH_TOKEN', 'WINLINE_RELAY_TOKEN', 'VK_ACCESS_TOKEN', 'VK_REFRESH_TOKEN', 'VK_DEVICE_ID',
-    'HOH_CLIPS_BASE',
+    'HOH_CLIPS_BASE', 'BROADCAST_OPERATOR_KEY',
 ]
 # safe in the copy while Cloudflare is the main one: they send nothing by themselves
-COPY_SECRETS = ['TELEGRAM_WEBHOOK_VERIFY_SECRET', 'MANAGEMENT_API_SECRET', 'WINLINE_RELAY_TOKEN', 'HOH_CLIPS_BASE']
+# (BROADCAST_OPERATOR_KEY: the broadcast desk's key since PR 70, which drops BROADCAST_OPERATOR_OPEN)
+COPY_SECRETS = ['TELEGRAM_WEBHOOK_VERIFY_SECRET', 'MANAGEMENT_API_SECRET', 'WINLINE_RELAY_TOKEN', 'HOH_CLIPS_BASE',
+                'BROADCAST_OPERATOR_KEY']
 # Cloudflare main: the copy reads and shows; no GitHub dispatch, no Telegram, no Winline sync (wiped hourly anyway)
 COPY = {
     'CLOUDFLARE_CRON_ENABLED': '0',
