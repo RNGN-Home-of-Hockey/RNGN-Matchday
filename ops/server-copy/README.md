@@ -53,7 +53,7 @@ makes `sync.sh` refuse to run.
    systemctl enable --now hoh-app-copy-bot.service
    ```
 4. Caddy: in `/etc/hoh-app/app.caddy` the `reverse_proxy https://hoh-nhl-daily-results.rngn.workers.dev {...}` block
-   becomes `reverse_proxy 127.0.0.1:8142 { flush_interval -1 }` (keep the file as `app.caddy.bak-before-switch`),
+   becomes `reverse_proxy 127.0.0.1:8142 { flush_interval -1; header_up CF-Connecting-IP {remote_host} }` (the Worker trusts that header for the clip-index push, so Caddy must set it to the real client) (keep the file as `app.caddy.bak-before-switch`),
    then `systemctl restart hoh-clips-caddy` (a second without every site of the server).
 
 Back to Cloudflare: the `.bak` of `app.caddy` back + Caddy restart, `SPARE_MODE` off on Cloudflare,

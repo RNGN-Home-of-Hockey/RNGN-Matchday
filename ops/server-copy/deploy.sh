@@ -42,7 +42,7 @@ if [ -z "${SKIP_SERVER:-}" ]; then
     install -m 644 $APP/ops/server-copy/systemd/hoh-app-copy*.service $APP/ops/server-copy/systemd/hoh-app-copy*.timer /etc/systemd/system/
     systemctl daemon-reload
     systemctl restart hoh-app-copy
-    for i in $(seq 1 30); do sleep 3; code=$(curl -s -o /dev/null -m 10 -w "%{http_code}" http://127.0.0.1:8142/api/data-core/health || true); [ "$code" = 200 ] && break; done
-    echo "copy /api/data-core/health: $code"; [ "$code" = 200 ]'
+    for i in $(seq 1 30); do sleep 3; code=$(curl -s -o /dev/null -m 10 -w "%{http_code}" http://127.0.0.1:8142/api/telegram-app/bootstrap || true); [ "$code" = 200 ] && break; done
+    echo "copy /api/telegram-app/bootstrap: $code"; [ "$code" = 200 ]'
 fi
 git log -1 --format='deployed %h %s'

@@ -31,4 +31,4 @@ systemctl daemon-reload
 systemctl enable --now hoh-app-copy.service hoh-app-copy-tick.timer hoh-app-copy-backup.timer
 if [ -f /etc/hoh-app/cloudflare.env ] && [ ! -f "$DATA/MAIN" ]; then systemctl enable --now hoh-app-copy-sync.timer; fi
 sleep 15
-curl -s -m 20 -o /dev/null -w "copy /api/data-core/health: %{http_code}\n" http://127.0.0.1:8142/api/data-core/health || true
+curl -s -m 20 -o /dev/null -w "copy /api/telegram-app/bootstrap: %{http_code}\n" http://127.0.0.1:8142/api/telegram-app/bootstrap || true
