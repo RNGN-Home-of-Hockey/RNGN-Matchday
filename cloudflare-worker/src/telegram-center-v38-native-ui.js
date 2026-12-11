@@ -103,7 +103,7 @@ export function nativeApp() {
   S.buzz = buzz;
   const hapticKind = (target) => {
     if (!target || !target.closest) return "";
-    if (target.closest("[data-v29-bet]")) return "medium";
+    if (target.closest("[data-v29-pick],[data-v29-sc-save]")) return "medium";
     if (target.closest(".tab,[data-v19-date],[data-theme]")) return "select";
     if (target.closest("button,[role=button],[data-v19-game],[data-player],[data-team],.v15Market")) return "light";
     return "";

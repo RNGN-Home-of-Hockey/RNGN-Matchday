@@ -35,7 +35,7 @@ function fakeTelegram({ colorScheme = "dark", initData = "user=1&hash=x", start_
 function makeApp({ telegram = null, storage = {}, url = "https://x.test/telegram-app-v24", home = true, light = true } = {}) {
   const html = `<!doctype html><html class="${light ? "v15Light" : ""}"><head></head><body><div class="app">
 <nav id="tabs" class="tabs">${["games", "broadcasts", "teams", "players", "follows"].map((t, i) => `<button class="tab${i ? "" : " active"}" data-tab="${t}">${t}</button>`).join("")}</nav>
-<main id="view">${home ? '<section class="v27Home"><button data-v29-bet="home">Победа хозяев</button><p id="plain">текст</p></section>' : ""}</main></div></body></html>`;
+<main id="view">${home ? '<section class="v27Home"><button data-v29-pick="home">Победа хозяев</button><a data-v29-bet="x" href="#">ставка</a><p id="plain">текст</p></section>' : ""}</main></div></body></html>`;
   const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
   const { window } = dom, { document } = window;
   for (const [k, v] of Object.entries(storage)) window.localStorage.setItem(k, v);
@@ -68,7 +68,7 @@ function makeApp({ telegram = null, storage = {}, url = "https://x.test/telegram
   assert.equal(isLight(), false, "dark is the main theme");
   assert.equal(window.localStorage.getItem("hoh-center-theme"), "dark", "the core layer paints the same theme on the next start");
   assert.equal(window.localStorage.getItem("hoh-center-theme-choice"), null, "a default is not the viewer's pick");
-  document.querySelector("[data-v29-bet]").click();
+  document.querySelector("[data-v29-pick]").click();
   assert.equal(window.HOHV38.back(), false, "nothing to go back from on the home screen");
   window.close();
 }
@@ -180,7 +180,7 @@ function makeApp({ telegram = null, storage = {}, url = "https://x.test/telegram
 {
   const telegram = fakeTelegram();
   const { window, document } = makeApp({ telegram });
-  document.querySelector("[data-v29-bet]").click();
+  document.querySelector("[data-v29-pick]").click();
   assert.deepEqual(telegram.calls.impact, ["medium"], "a prediction is felt");
   await tick(60);
   document.querySelector('.tab[data-tab="teams"]').click();
@@ -202,7 +202,7 @@ function makeApp({ telegram = null, storage = {}, url = "https://x.test/telegram
   // the web version (no initData) never vibrates
   const telegram = fakeTelegram({ initData: "" });
   const { window, document } = makeApp({ telegram });
-  document.querySelector("[data-v29-bet]").click();
+  document.querySelector("[data-v29-pick]").click();
   assert.deepEqual(telegram.calls.impact, []);
   window.close();
 }
