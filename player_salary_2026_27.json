@@ -2,9 +2,9 @@
   "season": "2026-27",
   "source": "MarkerZone NHL salaries 2026-27",
   "source_url": "https://www.markerzone.com/hockey/stats/nhl/salaries.php?a=168",
-  "generated_at": "2026-12-09T19:22:13.627751+00:00",
-  "nhl_pool": 809,
-  "source_contracts": 1493,
+  "generated_at": "2026-12-11T05:00:23.910158+00:00",
+  "nhl_pool": 807,
+  "source_contracts": 1495,
   "players": {
     "8484153": {
       "team": "ANA",
@@ -499,7 +499,7 @@
       "match_score": null
     },
     "8482762": {
-      "team": "SEA",
+      "team": "DET",
       "position": "D",
       "full_name_en": "Simon Edvinsson",
       "nhl_name": "Simon Edvinsson",
@@ -6114,6 +6114,18 @@
       "match_method": "exact_name",
       "match_score": null
     },
+    "8482634": {
+      "team": "BOS",
+      "position": "C",
+      "full_name_en": "Alex Steeves",
+      "nhl_name": "Alex Steeves",
+      "salary_cash": 1700000,
+      "cap_hit": 1625000,
+      "aav": 1625000,
+      "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Alex-Steeves-43147",
+      "match_method": "exact_name_position",
+      "match_score": null
+    },
     "8480848": {
       "team": "",
       "position": "C",
@@ -7266,18 +7278,6 @@
       "match_method": "exact_name",
       "match_score": null
     },
-    "8484388": {
-      "team": "UTA",
-      "position": "C",
-      "full_name_en": "Daniil But",
-      "nhl_name": "Daniil But",
-      "salary_cash": 855000,
-      "cap_hit": 972500,
-      "aav": 972500,
-      "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Daniil-But-68461",
-      "match_method": "exact_name",
-      "match_score": null
-    },
     "8484177": {
       "team": "",
       "position": "RW",
@@ -7347,18 +7347,6 @@
       "cap_hit": 965000,
       "aav": 965000,
       "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Jakub-Dobes-64326",
-      "match_method": "exact_name_position",
-      "match_score": null
-    },
-    "8484236": {
-      "team": "NYR",
-      "position": "C",
-      "full_name_en": "Carey Terrance",
-      "nhl_name": "Carey Terrance",
-      "salary_cash": 850000,
-      "cap_hit": 961667,
-      "aav": 961667,
-      "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Carey-Terrance-65892",
       "match_method": "exact_name_position",
       "match_score": null
     },
@@ -7734,18 +7722,6 @@
       "match_method": "exact_name_position",
       "match_score": null
     },
-    "8484759": {
-      "team": "OTT",
-      "position": "D",
-      "full_name_en": "Carter Yakemchuk",
-      "nhl_name": "Carter Yakemchuk",
-      "salary_cash": 877500,
-      "cap_hit": 941667,
-      "aav": 941667,
-      "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Carter-Yakemchuk-64843",
-      "match_method": "exact_name_position",
-      "match_score": null
-    },
     "8483481": {
       "team": "",
       "position": "C",
@@ -8058,6 +8034,18 @@
       "match_method": "exact_name",
       "match_score": null
     },
+    "8484168": {
+      "team": "SEA",
+      "position": "C",
+      "full_name_en": "Oscar Fisker-Molgaard",
+      "nhl_name": "Oscar Fisker Molgaard",
+      "salary_cash": 855000,
+      "cap_hit": 914166,
+      "aav": 914166,
+      "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Oscar-Fisker-Molgaard-68497",
+      "match_method": "exact_name_position",
+      "match_score": null
+    },
     "8482518": {
       "team": "",
       "position": "C",
@@ -8250,18 +8238,6 @@
       "match_method": "exact_name_position",
       "match_score": null
     },
-    "8478452": {
-      "team": "BUF",
-      "position": "D",
-      "full_name_en": "Caleb Jones",
-      "nhl_name": "Caleb Jones",
-      "salary_cash": 900000,
-      "cap_hit": 900000,
-      "aav": 900000,
-      "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Caleb-Jones-33925",
-      "match_method": "exact_name_position",
-      "match_score": null
-    },
     "8481534": {
       "team": "VGK",
       "position": "RW",
@@ -8355,6 +8331,18 @@
       "cap_hit": 896666,
       "aav": 896666,
       "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Adam-Engstrom-66635",
+      "match_method": "exact_name_position",
+      "match_score": null
+    },
+    "8484238": {
+      "team": "ANA",
+      "position": "C",
+      "full_name_en": "Anton Wahlberg",
+      "nhl_name": "Anton Wahlberg",
+      "salary_cash": 850000,
+      "cap_hit": 893333,
+      "aav": 893333,
+      "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Anton-Wahlberg-68493",
       "match_method": "exact_name_position",
       "match_score": null
     },
@@ -9006,18 +8994,6 @@
       "match_method": "exact_name",
       "match_score": null
     },
-    "8475413": {
-      "team": "NYR",
-      "position": "C",
-      "full_name_en": "Justin Dowling",
-      "nhl_name": "Justin Dowling",
-      "salary_cash": 850000,
-      "cap_hit": 850000,
-      "aav": 850000,
-      "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Justin-Dowling-17857",
-      "match_method": "exact_name_position",
-      "match_score": null
-    },
     "8479346": {
       "team": "STL",
       "position": "C",
@@ -9099,6 +9075,18 @@
       "cap_hit": 850000,
       "aav": 850000,
       "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Filip-Hallander-58082",
+      "match_method": "exact_name_position",
+      "match_score": null
+    },
+    "8478424": {
+      "team": "",
+      "position": "C",
+      "full_name_en": "Jansen Harkins",
+      "nhl_name": "Jansen Harkins",
+      "salary_cash": 850000,
+      "cap_hit": 850000,
+      "aav": 850000,
+      "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Jansen-Harkins-33863",
       "match_method": "exact_name_position",
       "match_score": null
     },
@@ -9219,6 +9207,18 @@
       "cap_hit": 850000,
       "aav": 850000,
       "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Logan-Mailloux-62780",
+      "match_method": "exact_name_position",
+      "match_score": null
+    },
+    "8483397": {
+      "team": "",
+      "position": "C",
+      "full_name_en": "Marc McLaughlin",
+      "nhl_name": "Marc McLaughlin",
+      "salary_cash": 850000,
+      "cap_hit": 850000,
+      "aav": 850000,
+      "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Marc-McLaughlin-43142",
       "match_method": "exact_name_position",
       "match_score": null
     },
@@ -9412,18 +9412,6 @@
       "aav": 850000,
       "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Henry-Thrun-63198",
       "match_method": "exact_name_position",
-      "match_score": null
-    },
-    "8479362": {
-      "team": "",
-      "position": "LW",
-      "full_name_en": "Riley Tufte",
-      "nhl_name": "Riley Tufte",
-      "salary_cash": 850000,
-      "cap_hit": 850000,
-      "aav": 850000,
-      "source_url": "https://www.markerzone.com/hockey/stats/nhl/player/Riley-Tufte-51715",
-      "match_method": "exact_name",
       "match_score": null
     },
     "8481532": {
@@ -9805,14 +9793,6 @@
       "best_score": 0.3333
     },
     {
-      "full_name_en": "Alex Steeves",
-      "team": "BOS",
-      "position": "C",
-      "salary_cash": 1700000,
-      "aav": 1625000,
-      "best_score": 0.48
-    },
-    {
       "full_name_en": "Jacob Bernard-Docker",
       "team": "DET",
       "position": "D",
@@ -9850,7 +9830,7 @@
       "position": "C",
       "salary_cash": 1350000,
       "aav": 1350000,
-      "best_score": 0.25
+      "best_score": 0.24
     },
     {
       "full_name_en": "Juuso Parssinen",
@@ -9890,7 +9870,7 @@
       "position": "D",
       "salary_cash": 1150000,
       "aav": 1150000,
-      "best_score": 0.5217
+      "best_score": 0.3333
     },
     {
       "full_name_en": "Carson Soucy",
@@ -9938,7 +9918,7 @@
       "position": "G",
       "salary_cash": 922500,
       "aav": 1075000,
-      "best_score": 0.3333
+      "best_score": 0.3243
     },
     {
       "full_name_en": "Jack Berglund",
@@ -9955,6 +9935,14 @@
       "salary_cash": 922500,
       "aav": 1075000,
       "best_score": 0.3333
+    },
+    {
+      "full_name_en": "Jaxon Cover",
+      "team": "OTT",
+      "position": "LW",
+      "salary_cash": 922500,
+      "aav": 1075000,
+      "best_score": 0.4348
     },
     {
       "full_name_en": "Caleb Desnoyers",
@@ -9986,7 +9974,7 @@
       "position": "D",
       "salary_cash": 922500,
       "aav": 1075000,
-      "best_score": 0.4615
+      "best_score": 0.4138
     },
     {
       "full_name_en": "Chase Harrington",
@@ -10018,7 +10006,7 @@
       "position": "C",
       "salary_cash": 922500,
       "aav": 1075000,
-      "best_score": 0.3478
+      "best_score": 0.3333
     },
     {
       "full_name_en": "Aram Minnetian",
@@ -10026,7 +10014,7 @@
       "position": "D",
       "salary_cash": 922500,
       "aav": 1075000,
-      "best_score": 0.4167
+      "best_score": 0.3704
     },
     {
       "full_name_en": "Blake Montgomery",
@@ -10042,7 +10030,7 @@
       "position": "LW",
       "salary_cash": 922500,
       "aav": 1075000,
-      "best_score": 0.4
+      "best_score": 0.3571
     },
     {
       "full_name_en": "Adam Novotny",
@@ -10170,7 +10158,7 @@
       "position": "C",
       "salary_cash": 922500,
       "aav": 1050000,
-      "best_score": 0.4
+      "best_score": 0.3846
     },
     {
       "full_name_en": "Eric Pohlkamp",
@@ -10242,7 +10230,7 @@
       "position": "C",
       "salary_cash": 922500,
       "aav": 1025000,
-      "best_score": 0.2609
+      "best_score": 0.25
     },
     {
       "full_name_en": "Riley Thompson",
@@ -10322,7 +10310,7 @@
       "position": "LW",
       "salary_cash": 850000,
       "aav": 1013750,
-      "best_score": 0.4348
+      "best_score": 0.3846
     },
     {
       "full_name_en": "Hayes Hundley",
@@ -10330,7 +10318,7 @@
       "position": "D",
       "salary_cash": 877500,
       "aav": 1010000,
-      "best_score": 0.4348
+      "best_score": 0.3846
     },
     {
       "full_name_en": "Alexander Bilecki",
@@ -10354,7 +10342,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 1007500,
-      "best_score": 0.3704
+      "best_score": 0.3125
     },
     {
       "full_name_en": "Gabriel Eliasson",
@@ -10426,7 +10414,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 1002500,
-      "best_score": 0.2727
+      "best_score": 0.1481
     },
     {
       "full_name_en": "Josh Brown",
@@ -10546,7 +10534,15 @@
       "position": "G",
       "salary_cash": 850000,
       "aav": 995000,
-      "best_score": 0.48
+      "best_score": 0.3684
+    },
+    {
+      "full_name_en": "Owen Griffin",
+      "team": "",
+      "position": "C",
+      "salary_cash": 850000,
+      "aav": 995000,
+      "best_score": 0.2609
     },
     {
       "full_name_en": "Petr Sikora",
@@ -10794,7 +10790,7 @@
       "position": "C",
       "salary_cash": 877500,
       "aav": 974167,
-      "best_score": 0.5714
+      "best_score": 0.4706
     },
     {
       "full_name_en": "Justin Carbonneau",
@@ -10859,6 +10855,14 @@
       "salary_cash": 855000,
       "aav": 972500,
       "best_score": 0.4545
+    },
+    {
+      "full_name_en": "Daniil But",
+      "team": "UTA",
+      "position": "C",
+      "salary_cash": 855000,
+      "aav": 972500,
+      "best_score": 0.2105
     },
     {
       "full_name_en": "Jack Devine",
@@ -11050,7 +11054,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 965000,
-      "best_score": 0.2727
+      "best_score": 0.1905
     },
     {
       "full_name_en": "Alexei Medvedev",
@@ -11074,7 +11078,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 965000,
-      "best_score": 0.3333
+      "best_score": 0.3243
     },
     {
       "full_name_en": "Daniil Prokhorov",
@@ -11147,6 +11151,14 @@
       "salary_cash": 850000,
       "aav": 961667,
       "best_score": 0.2143
+    },
+    {
+      "full_name_en": "Carey Terrance",
+      "team": "NYR",
+      "position": "C",
+      "salary_cash": 850000,
+      "aav": 961667,
+      "best_score": 0.3704
     },
     {
       "full_name_en": "Oiva Keskinen",
@@ -11242,7 +11254,7 @@
       "position": "G",
       "salary_cash": 850000,
       "aav": 956667,
-      "best_score": 0.5217
+      "best_score": 0.3846
     },
     {
       "full_name_en": "Jimmy Lombardi",
@@ -11298,7 +11310,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 955000,
-      "best_score": 0.2727
+      "best_score": 0.2609
     },
     {
       "full_name_en": "Ludvig Jansson",
@@ -11378,7 +11390,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 952500,
-      "best_score": 0.6087
+      "best_score": 0.5385
     },
     {
       "full_name_en": "Grant Slukynsky",
@@ -11466,7 +11478,7 @@
       "position": "D",
       "salary_cash": 855000,
       "aav": 950000,
-      "best_score": 0.8571
+      "best_score": 0.2
     },
     {
       "full_name_en": "Abram Wiebe",
@@ -11570,7 +11582,7 @@
       "position": "G",
       "salary_cash": 850000,
       "aav": 946250,
-      "best_score": 0.2609
+      "best_score": 0.25
     },
     {
       "full_name_en": "Jesse Kiiskinen",
@@ -11602,7 +11614,7 @@
       "position": "RW",
       "salary_cash": 850000,
       "aav": 945000,
-      "best_score": 0.2727
+      "best_score": 0.0952
     },
     {
       "full_name_en": "Connor Punnett",
@@ -11642,7 +11654,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 945000,
-      "best_score": 0.4167
+      "best_score": 0.3784
     },
     {
       "full_name_en": "Owen Allard",
@@ -11650,7 +11662,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 944166,
-      "best_score": 0.2857
+      "best_score": 0.2
     },
     {
       "full_name_en": "Tristan Broz",
@@ -11722,7 +11734,7 @@
       "position": "LW",
       "salary_cash": 850000,
       "aav": 942500,
-      "best_score": 0.3333
+      "best_score": 0.32
     },
     {
       "full_name_en": "Ayrton Martino",
@@ -11770,7 +11782,7 @@
       "position": "RW",
       "salary_cash": 850000,
       "aav": 942500,
-      "best_score": 0.3636
+      "best_score": 0.3429
     },
     {
       "full_name_en": "Cole Beaudoin",
@@ -11794,7 +11806,7 @@
       "position": "RW",
       "salary_cash": 877500,
       "aav": 941667,
-      "best_score": 0.2727
+      "best_score": 0.24
     },
     {
       "full_name_en": "Tij Iginla",
@@ -11802,7 +11814,7 @@
       "position": "LW",
       "salary_cash": 877500,
       "aav": 941667,
-      "best_score": 0.3
+      "best_score": 0.2105
     },
     {
       "full_name_en": "Adam Jiricek",
@@ -11826,7 +11838,7 @@
       "position": "RW",
       "salary_cash": 877500,
       "aav": 941667,
-      "best_score": 0.3333
+      "best_score": 0.32
     },
     {
       "full_name_en": "Marek Vanacker",
@@ -11835,6 +11847,14 @@
       "salary_cash": 877500,
       "aav": 941667,
       "best_score": 0.5185
+    },
+    {
+      "full_name_en": "Carter Yakemchuk",
+      "team": "OTT",
+      "position": "D",
+      "salary_cash": 877500,
+      "aav": 941667,
+      "best_score": 0.2564
     },
     {
       "full_name_en": "Oleksii Kryvonos",
@@ -11978,7 +11998,7 @@
       "position": "G",
       "salary_cash": 850000,
       "aav": 937500,
-      "best_score": 0.3704
+      "best_score": 0.3077
     },
     {
       "full_name_en": "Terrell Goldsmith",
@@ -11986,7 +12006,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 936111,
-      "best_score": 0.2963
+      "best_score": 0.1538
     },
     {
       "full_name_en": "Jakub Stancl",
@@ -12034,7 +12054,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 935000,
-      "best_score": 0.3
+      "best_score": 0.2105
     },
     {
       "full_name_en": "Cole O'Hara",
@@ -12058,7 +12078,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 934166,
-      "best_score": 0.3077
+      "best_score": 0.2759
     },
     {
       "full_name_en": "Damian Clara",
@@ -12202,7 +12222,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 930000,
-      "best_score": 0.4211
+      "best_score": 0.3333
     },
     {
       "full_name_en": "Hiroki Gojsic",
@@ -12282,7 +12302,7 @@
       "position": "RW",
       "salary_cash": 850000,
       "aav": 928334,
-      "best_score": 0.4348
+      "best_score": 0.3333
     },
     {
       "full_name_en": "Connor Clattenburg",
@@ -12306,7 +12326,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 926666,
-      "best_score": 0.4348
+      "best_score": 0.3077
     },
     {
       "full_name_en": "Sam Lipkin",
@@ -12314,7 +12334,7 @@
       "position": "LW",
       "salary_cash": 850000,
       "aav": 926666,
-      "best_score": 0.3
+      "best_score": 0.1053
     },
     {
       "full_name_en": "Samuel Blais",
@@ -12450,7 +12470,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 920000,
-      "best_score": 0.4
+      "best_score": 0.2857
     },
     {
       "full_name_en": "Filip Bystedt",
@@ -12509,14 +12529,6 @@
       "best_score": 0.2222
     },
     {
-      "full_name_en": "Oscar Fisker-Molgaard",
-      "team": "SEA",
-      "position": "C",
-      "salary_cash": 855000,
-      "aav": 914166,
-      "best_score": 0.375
-    },
-    {
       "full_name_en": "Carson Rehkopf",
       "team": "SEA",
       "position": "C",
@@ -12562,7 +12574,7 @@
       "position": "D",
       "salary_cash": 900000,
       "aav": 912500,
-      "best_score": 0.4
+      "best_score": 0.3684
     },
     {
       "full_name_en": "Cayden Primeau",
@@ -12714,7 +12726,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 906666,
-      "best_score": 0.24
+      "best_score": 0.2308
     },
     {
       "full_name_en": "Domenic DiVincentiis",
@@ -12746,7 +12758,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 905000,
-      "best_score": 0.3636
+      "best_score": 0.2857
     },
     {
       "full_name_en": "Jordan Gustafson",
@@ -12811,6 +12823,14 @@
       "salary_cash": 900000,
       "aav": 900000,
       "best_score": 0.25
+    },
+    {
+      "full_name_en": "Caleb Jones",
+      "team": "BUF",
+      "position": "D",
+      "salary_cash": 900000,
+      "aav": 900000,
+      "best_score": 0.0833
     },
     {
       "full_name_en": "Akil Thomas",
@@ -12933,14 +12953,6 @@
       "best_score": 0.3704
     },
     {
-      "full_name_en": "Anton Wahlberg",
-      "team": "ANA",
-      "position": "C",
-      "salary_cash": 850000,
-      "aav": 893333,
-      "best_score": 0.3478
-    },
-    {
       "full_name_en": "David Goyette",
       "team": "PHI",
       "position": "C",
@@ -12970,7 +12982,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 891666,
-      "best_score": 0.3636
+      "best_score": 0.3478
     },
     {
       "full_name_en": "Andrew Cristall",
@@ -13058,7 +13070,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 883334,
-      "best_score": 0.3478
+      "best_score": 0.25
     },
     {
       "full_name_en": "Saige Weinstein",
@@ -13098,7 +13110,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 877500,
-      "best_score": 0.4444
+      "best_score": 0.4
     },
     {
       "full_name_en": "Jack Ahcan",
@@ -13138,7 +13150,7 @@
       "position": "G",
       "salary_cash": 850000,
       "aav": 875000,
-      "best_score": 0.2727
+      "best_score": 0.1905
     },
     {
       "full_name_en": "Joel Blomqvist",
@@ -13154,7 +13166,7 @@
       "position": "LW",
       "salary_cash": 850000,
       "aav": 875000,
-      "best_score": 0.3478
+      "best_score": 0.3077
     },
     {
       "full_name_en": "Gavin Brindley",
@@ -13186,7 +13198,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 875000,
-      "best_score": 0.4167
+      "best_score": 0.3704
     },
     {
       "full_name_en": "Cameron Dineen",
@@ -13210,7 +13222,7 @@
       "position": "RW",
       "salary_cash": 850000,
       "aav": 875000,
-      "best_score": 0.4545
+      "best_score": 0.32
     },
     {
       "full_name_en": "Jack Finley",
@@ -13226,7 +13238,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 875000,
-      "best_score": 0.3333
+      "best_score": 0.2963
     },
     {
       "full_name_en": "Patrick Giles",
@@ -13434,7 +13446,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 875000,
-      "best_score": 0.4167
+      "best_score": 0.3478
     },
     {
       "full_name_en": "Luke Tuch",
@@ -13498,7 +13510,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 871668,
-      "best_score": 0.3333
+      "best_score": 0.2609
     },
     {
       "full_name_en": "Niko Huuhtanen",
@@ -13522,7 +13534,7 @@
       "position": "D",
       "salary_cash": 855000,
       "aav": 865000,
-      "best_score": 0.4348
+      "best_score": 0.3846
     },
     {
       "full_name_en": "Gavin Hayes",
@@ -13546,7 +13558,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 865000,
-      "best_score": 0.4348
+      "best_score": 0.3846
     },
     {
       "full_name_en": "Ludwig Persson",
@@ -13578,7 +13590,7 @@
       "position": "RW",
       "salary_cash": 855000,
       "aav": 860000,
-      "best_score": 0.4348
+      "best_score": 0.3636
     },
     {
       "full_name_en": "Ashton McCann",
@@ -13586,7 +13598,7 @@
       "position": "LW",
       "salary_cash": 775000,
       "aav": 860000,
-      "best_score": 0.3478
+      "best_score": 0.3077
     },
     {
       "full_name_en": "Bryce Montgomery",
@@ -13618,7 +13630,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.3636
+      "best_score": 0.32
     },
     {
       "full_name_en": "Nick Abruzzese",
@@ -13666,7 +13678,7 @@
       "position": "RW",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.25
+      "best_score": 0.2222
     },
     {
       "full_name_en": "Ethan Bear",
@@ -13730,7 +13742,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.4348
+      "best_score": 0.3077
     },
     {
       "full_name_en": "Tyler Boucher",
@@ -13738,7 +13750,7 @@
       "position": "LW",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.3478
+      "best_score": 0.3077
     },
     {
       "full_name_en": "Xavier Bourgault",
@@ -13746,7 +13758,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.3846
+      "best_score": 0.2963
     },
     {
       "full_name_en": "Skyler Brind'Amour",
@@ -13754,7 +13766,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.2857
+      "best_score": 0.2759
     },
     {
       "full_name_en": "Brendan Brisson",
@@ -13826,7 +13838,7 @@
       "position": "LW",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.4
+      "best_score": 0.3571
     },
     {
       "full_name_en": "Cole Clayton",
@@ -13882,7 +13894,7 @@
       "position": "LW",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.32
+      "best_score": 0.3077
     },
     {
       "full_name_en": "Jared Davidson",
@@ -13890,7 +13902,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.5
+      "best_score": 0.2609
     },
     {
       "full_name_en": "Zach Dean",
@@ -13909,6 +13921,14 @@
       "best_score": 0.3333
     },
     {
+      "full_name_en": "Justin Dowling",
+      "team": "NYR",
+      "position": "C",
+      "salary_cash": 850000,
+      "aav": 850000,
+      "best_score": 0.24
+    },
+    {
       "full_name_en": "Josh Dunne",
       "team": "",
       "position": "C",
@@ -13922,7 +13942,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.5714
+      "best_score": 0.4167
     },
     {
       "full_name_en": "MacKenzie Entwistle",
@@ -13986,7 +14006,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.5
+      "best_score": 0.3158
     },
     {
       "full_name_en": "Jacob Gaucher",
@@ -14066,15 +14086,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.2857
-    },
-    {
-      "full_name_en": "Jansen Harkins",
-      "team": "",
-      "position": "C",
-      "salary_cash": 850000,
-      "aav": 850000,
-      "best_score": 0.32
+      "best_score": 0.2
     },
     {
       "full_name_en": "Jordan Harris",
@@ -14306,7 +14318,7 @@
       "position": "RW",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.3636
+      "best_score": 0.32
     },
     {
       "full_name_en": "John Leonard",
@@ -14402,7 +14414,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.32
+      "best_score": 0.2857
     },
     {
       "full_name_en": "Spencer Martin",
@@ -14418,7 +14430,7 @@
       "position": "LW",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.3478
+      "best_score": 0.2727
     },
     {
       "full_name_en": "Aidan McDonough",
@@ -14443,14 +14455,6 @@
       "salary_cash": 850000,
       "aav": 850000,
       "best_score": 0.4167
-    },
-    {
-      "full_name_en": "Marc McLaughlin",
-      "team": "",
-      "position": "C",
-      "salary_cash": 850000,
-      "aav": 850000,
-      "best_score": 0.3571
     },
     {
       "full_name_en": "Jaycob Megna",
@@ -14562,7 +14566,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.32
+      "best_score": 0.2857
     },
     {
       "full_name_en": "Alexander Nylander",
@@ -14610,7 +14614,7 @@
       "position": "G",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.381
+      "best_score": 0.3333
     },
     {
       "full_name_en": "Scott Perunovich",
@@ -14618,7 +14622,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.2308
+      "best_score": 0.08
     },
     {
       "full_name_en": "Dylan Peterson",
@@ -14698,7 +14702,7 @@
       "position": "RW",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.3333
+      "best_score": 0.2857
     },
     {
       "full_name_en": "James Reimer",
@@ -14714,7 +14718,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.25
+      "best_score": 0.24
     },
     {
       "full_name_en": "Olivier Rodrigue",
@@ -14770,7 +14774,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.3333
+      "best_score": 0.087
     },
     {
       "full_name_en": "Zachary Sawchenko",
@@ -14794,7 +14798,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.3478
+      "best_score": 0.2308
     },
     {
       "full_name_en": "Donovan Sebrango",
@@ -14914,7 +14918,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.4
+      "best_score": 0.2857
     },
     {
       "full_name_en": "Ryan Suzuki",
@@ -14994,7 +14998,7 @@
       "position": "RW",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.3077
+      "best_score": 0.2222
     },
     {
       "full_name_en": "William Trudeau",
@@ -15002,7 +15006,15 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.48
+      "best_score": 0.3571
+    },
+    {
+      "full_name_en": "Riley Tufte",
+      "team": "",
+      "position": "LW",
+      "salary_cash": 850000,
+      "aav": 850000,
+      "best_score": 0.3333
     },
     {
       "full_name_en": "Ryan Tverberg",
@@ -15042,7 +15054,7 @@
       "position": "D",
       "salary_cash": 850000,
       "aav": 850000,
-      "best_score": 0.3636
+      "best_score": 0.1905
     },
     {
       "full_name_en": "Marshall Warren",
@@ -15130,7 +15142,7 @@
       "position": "C",
       "salary_cash": 850000,
       "aav": 812500,
-      "best_score": 0.4762
+      "best_score": 0.3636
     },
     {
       "full_name_en": "Mitchell Gibson",
