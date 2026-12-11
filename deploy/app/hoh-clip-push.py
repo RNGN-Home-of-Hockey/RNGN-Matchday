@@ -17,6 +17,10 @@ import urllib.request
 
 DIR = "/opt/hoh-highlights/public_clips"
 URL = os.environ.get("HOH_PUSH_URL", "https://hoh-nhl-daily-results.rngn.workers.dev/api/telegram-center-v26/clip-index")
+# Since 2026-12-11 the app runs on this server (hoh-app-copy, 127.0.0.1:8142): HOH_PUSH_URL points there and
+# HOH_PUSH_IP names this server, sent as CF-Connecting-IP (the header Cloudflare would set; Caddy overwrites it
+# for outside requests, so only a push from this machine can carry it).
+PUSH_IP = os.environ.get("HOH_PUSH_IP", "").strip()
 STATE = os.path.join(os.environ.get("STATE_DIRECTORY", "/var/lib/hoh-clip-push"), "last")
 RESEND_SECONDS = 300
 
@@ -48,6 +52,7 @@ def main():
     body = gzip.compress(b'{"index":' + index + b',"covers":' + covers + b"}")
     request = urllib.request.Request(URL, data=body, method="POST", headers={
         "Content-Type": "application/json", "Content-Encoding": "gzip", "User-Agent": "hoh-clip-push/1",
+        **({"CF-Connecting-IP": PUSH_IP} if PUSH_IP else {}),
     })
     try:
         with urllib.request.urlopen(request, timeout=25) as response:

@@ -22,5 +22,7 @@ hoh-copy.109-172-113-187.sslip.io {
 
 	reverse_proxy 127.0.0.1:8142 {
 		flush_interval -1
+		# the Worker trusts CF-Connecting-IP (clip-index push): only the real client address may reach it
+		header_up CF-Connecting-IP {remote_host}
 	}
 }
