@@ -34,6 +34,8 @@ if [ -z "${SKIP_SERVER:-}" ]; then
   git -c core.autocrlf=false archive HEAD | ssh -o BatchMode=yes hoh 'set -e
     APP=/opt/hoh-app-copy; DATA=/var/lib/hoh-app-copy
     before=$(sha256sum $APP/package.json 2>/dev/null | cut -c1-16 || true)
+    # stopped while the files change: wrangler dev rebuilds on every file and would serve half a tree
+    systemctl stop hoh-app-copy
     mkdir -p $APP && tar -x -C $APP && chown -R hohapp:hohapp $APP && chmod +x $APP/ops/server-copy/*.sh
     run() { sudo -u hohapp env HOME=$DATA PATH=/opt/node22/bin:/usr/bin:/bin CI=1 WRANGLER_SEND_METRICS=false sh -c "cd $APP && $1"; }
     [ "$before" = "$(sha256sum $APP/package.json | cut -c1-16)" ] || run "npm install --no-audit --no-fund --loglevel=error"
@@ -41,7 +43,7 @@ if [ -z "${SKIP_SERVER:-}" ]; then
     run "node_modules/.bin/wrangler d1 execute hoh-data-core --local --persist-to $DATA/state --file tools/refresh_team_current_snapshots.sql" >/dev/null
     install -m 644 $APP/ops/server-copy/systemd/hoh-app-copy*.service $APP/ops/server-copy/systemd/hoh-app-copy*.timer /etc/systemd/system/
     systemctl daemon-reload
-    systemctl restart hoh-app-copy
+    systemctl start hoh-app-copy
     for i in $(seq 1 30); do sleep 3; code=$(curl -s -o /dev/null -m 10 -w "%{http_code}" http://127.0.0.1:8142/api/telegram-app/bootstrap || true); [ "$code" = 200 ] && break; done
     echo "copy /api/telegram-app/bootstrap: $code"; [ "$code" = 200 ]'
 fi
