@@ -2,8 +2,9 @@ name: Sync NBA Winline Line
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '*/10 * * * *'
+  # Schedule off (2026-12-10): GitHub runners are not on the Winline allowlist and
+  # tools/sync_winline_nba.js only looks for preseason events, so every run kept the
+  # 07.10 seed. Bring it back through the hoh Winline relay, like the NHL feed.
   push:
     branches: [main]
     paths:

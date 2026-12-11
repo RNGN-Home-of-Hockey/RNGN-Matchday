@@ -2,7 +2,8 @@ import { strict as assert } from 'node:assert';
 import { compatibleOperatorLease, handleBroadcastOperatorRequest } from '../cloudflare-worker/src/broadcast-operator.js';
 
 const leases=new Map();
-const env={BROADCAST_OPERATOR_OPEN:'1',DB:{prepare(sql){return statement(sql)}}};
+const KEY='operator-test-key';
+const env={BROADCAST_OPERATOR_KEY:KEY,DB:{prepare(sql){return statement(sql)}}};
 const gamePk=2026020999;
 
 let r=await lease('POST','operator-alpha','Альфа');
@@ -23,7 +24,7 @@ assert.equal(shared.shared,true);
 assert.equal(shared.lease.operator_id,'operator-alpha');
 
 r=await handleBroadcastOperatorRequest(
-  new Request('https://example.test/api/broadcast/operator/leases/'+gamePk),
+  new Request('https://example.test/api/broadcast/operator/leases/'+gamePk,{headers:{authorization:'Bearer '+KEY}}),
   env,
   '/api/broadcast/operator/leases/'+gamePk
 );
@@ -47,7 +48,7 @@ console.log('BROADCAST_OPERATOR_SHARED_ACCESS_OK');
 function lease(method,operator_id,operator_name){
   return handleBroadcastOperatorRequest(new Request('https://example.test/api/broadcast/operator/leases/'+gamePk,{
     method,
-    headers:{'content-type':'application/json'},
+    headers:{'content-type':'application/json',authorization:'Bearer '+KEY},
     body:JSON.stringify({operator_id,operator_name}),
   }),env,'/api/broadcast/operator/leases/'+gamePk);
 }
