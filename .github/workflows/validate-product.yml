@@ -235,6 +235,7 @@ jobs:
           node tests/validate_hosts_v35.mjs
           node tests/validate_week_v37.mjs
           node tests/validate_native_v38.mjs
+          node tests/validate_app_links.mjs
           node tests/validate_broadcast_live_situations.mjs
           node tests/validate_web_login.mjs
 

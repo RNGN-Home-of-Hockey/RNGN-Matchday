@@ -8,6 +8,7 @@
 //   GET  /api/telegram-center-v29/leaderboard?period=week|month|season
 //   GET  /api/telegram-center-v29/status             counts only, for the checks
 import { predictionsApp } from "./telegram-center-v29-predictions-ui.js";
+import { withAppLink } from "./telegram-center-app-links.js";
 import {
   GAME_TYPES, PERIODS, DIGEST_FROM_HOUR, DIGEST_TO_HOUR, DEFAULT_TIMEZONE, PEER_MIN_PICKS,
   levelOf, nhlDateOf, addDays, dayStartUtc, isOpen, settleGame, periodRange, fanLabel, digestText, localParts, validScore, XP_RULES,
@@ -642,7 +643,7 @@ export async function runFanPredictionDigest(env, { now = Date.now(), dryRun = f
     `).bind(key, id, "fan_morning_digest", "fan", "morning", null, JSON.stringify({ local_date: local.date, picks: (rows.results || []).length })).run();
     if (!(Number(reserved?.meta?.changes ?? reserved?.changes ?? 0) > 0)) { summary.skipped_duplicate++; continue; }
     try {
-      await send(token, id, text, { inline_keyboard: [[{ text: "Прогнозы на сегодня", web_app: { url: String(env.TELEGRAM_MINI_APP_URL || "").trim() || MINI_APP_URL } }]] });
+      await send(token, id, text, { inline_keyboard: [[{ text: "Прогнозы на сегодня", web_app: { url: withAppLink(String(env.TELEGRAM_MINI_APP_URL || "").trim() || MINI_APP_URL, "predict") } }]] });
       await markReported(id);
       summary.sent++;
     } catch (error) {

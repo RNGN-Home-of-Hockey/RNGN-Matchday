@@ -1,3 +1,4 @@
+import { matchKeyboard } from "./telegram-center-app-links.js";
 const NHL = "https://api-web.nhle.com/v1";
 const ESPN_INJURIES = "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries";
 const LIVE = new Set(["LIVE","CRIT","INTERMISSION"]);
@@ -88,10 +89,10 @@ async function dispatch(env,game,relevant,ctx,event,dryRun,summary){
     summary.planned++;
     const cap=Math.max(1,Math.min(...matchesList.map(s=>Number(s.max_pushes_per_day)||12)));
     if(!dryRun&&!canSendNow(summary,userId,cap)){continue}
-    if(dryRun){summary.events.push({game_pk:game.game_pk,user_id:userId,type:event.type,text:event.text,subscriptions:matchesList.map(minSub),cap});if(event.type==="reminder_15m")summary.game_reminders++;continue}
+    if(dryRun){summary.events.push({game_pk:game.game_pk,user_id:userId,type:event.type,text:event.text,reply_markup:matchKeyboard(env,game.game_pk,event.type),subscriptions:matchesList.map(minSub),cap});if(event.type==="reminder_15m")summary.game_reminders++;continue}
     const payload=JSON.stringify({engine:"center-v2",game_pk:game.game_pk,type:event.type,subscriptions:matchesList.map(minSub)});
     if(!(await reserve(env.DB,event.key,userId,event.type,game.game_pk,payload))){summary.skipped_duplicate++;continue}
-    try{await sendCenter(env,userId,event.text);markSent(summary,userId);summary.sent++;if(event.type==="reminder_15m")summary.game_reminders++}
+    try{await sendCenter(env,userId,event.text,{reply_markup:matchKeyboard(env,game.game_pk,event.type)});markSent(summary,userId);summary.sent++;if(event.type==="reminder_15m")summary.game_reminders++}
     catch(error){summary.failed++;await env.DB.prepare(`DELETE FROM notification_log WHERE notification_key=? AND telegram_user_id=?;`).bind(event.key,userId).run().catch(()=>{});summary.events.push({game_pk:game.game_pk,user_id:userId,type:event.type,error:errorText(error)})}
   }
 }
@@ -315,11 +316,11 @@ async function processPlayerPostgameReports(env,game,relevant,ctx,userPrefs,now,
     if(!blocks.length)continue;
     const key=`center:player-report:${game.game_pk}`,text=`🏒 <b>${html(game.away.tri)} ${html(score(game.away.score))} : ${html(score(game.home.score))} ${html(game.home.tri)}</b>\n📊 <b>СТАТИСТИКА ВАШИХ ИГРОКОВ</b>\n\n${blocks.join("\n\n────────────\n\n")}`;
     summary.planned++;
-    if(dryRun){summary.player_reports++;summary.events.push({game_pk:game.game_pk,user_id:userId,type:"player_postgame_report",players:blocks.length,text});continue}
+    if(dryRun){summary.player_reports++;summary.events.push({game_pk:game.game_pk,user_id:userId,type:"player_postgame_report",players:blocks.length,text,reply_markup:matchKeyboard(env,game.game_pk,"final")});continue}
     const cap=Math.max(1,Math.min(...list.map(x=>Number(x.max_pushes_per_day)||12)));
     if(!canSendNow(summary,userId,cap))continue;
     if(!(await reserve(env.DB,key,userId,"player_postgame_report",game.game_pk,JSON.stringify({players:blocks.length})))){summary.skipped_duplicate++;continue}
-    try{await sendCenter(env,userId,text,{parse_mode:"HTML"});markSent(summary,userId);summary.sent++;summary.player_reports++}catch(error){summary.failed++;await env.DB.prepare(`DELETE FROM notification_log WHERE notification_key=? AND telegram_user_id=?;`).bind(key,userId).run().catch(()=>{});summary.events.push({game_pk:game.game_pk,user_id:userId,type:"player_postgame_report",error:errorText(error)})}
+    try{await sendCenter(env,userId,text,{parse_mode:"HTML",reply_markup:matchKeyboard(env,game.game_pk,"final")});markSent(summary,userId);summary.sent++;summary.player_reports++}catch(error){summary.failed++;await env.DB.prepare(`DELETE FROM notification_log WHERE notification_key=? AND telegram_user_id=?;`).bind(key,userId).run().catch(()=>{});summary.events.push({game_pk:game.game_pk,user_id:userId,type:"player_postgame_report",error:errorText(error)})}
   }
 }
 function boxscorePlayerMap(box){const out=new Map(),root=box?.playerByGameStats||box?.playerByGameStats?.playerByGameStats||{};for(const side of ["awayTeam","homeTeam"]){const team=root?.[side]||{};for(const section of ["forwards","defense","defensemen","goalies"]){for(const p of team?.[section]||[]){const id=positive(p.playerId||p.id);if(id)out.set(String(id),{...p,__goalie:section==="goalies"})}}}return out}
@@ -350,7 +351,9 @@ function canSendNow(summary,userId,cap){
 }
 function markSent(summary,userId){const d=summary?._delivery;if(!d)return;d.used=Number(d.used||0)+1;d.sentToday.set(Number(userId),Number(d.sentToday.get(Number(userId))||0)+1)}
 async function reserve(db,key,user,type,game,payload){const r=await db.prepare(`INSERT OR IGNORE INTO notification_log (notification_key,telegram_user_id,notification_type,subject_type,subject_key,game_pk,payload_json) VALUES (?,?,?,?,?,?,?);`).bind(key,user,type,"game",String(game),game,payload).run();return Number(r?.meta?.changes??r?.changes??0)>0}
-async function sendCenter(env,user,text,options={}){const token=String(env.TELEGRAM_CENTER_BOT_TOKEN||"").trim();if(!token)throw new Error("missing_telegram_center_token");const payload={chat_id:user,text,disable_web_page_preview:true};if(options.parse_mode)payload.parse_mode=options.parse_mode;if(options.reply_markup)payload.reply_markup=options.reply_markup;const r=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.description||`Telegram ${r.status}`)}
+async function sendCenter(env,user,text,options={}){const token=String(env.TELEGRAM_CENTER_BOT_TOKEN||"").trim();if(!token)throw new Error("missing_telegram_center_token");const payload={chat_id:user,text,disable_web_page_preview:true};if(options.parse_mode)payload.parse_mode=options.parse_mode;if(options.reply_markup)payload.reply_markup=options.reply_markup;const r=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),d=await r.json().catch(()=>({}));if((!r.ok||!d.ok)&&r.status===400&&appButtonOnly(payload.reply_markup))return sendCenter(env,user,text,{...options,reply_markup:null});if(!r.ok||!d.ok)throw new Error(d.description||`Telegram ${r.status}`)}
+// the button that opens the app is an extra: if Telegram refuses the message with it (400), the message goes without it
+function appButtonOnly(markup){const rows=markup?.inline_keyboard||[];return rows.length>0&&rows.every(row=>(row||[]).every(b=>b?.web_app))}
 async function fetchJson(url){const r=await fetch(url,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error(`NHL HTTP ${r.status}`);return r.json()}
 function html(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function chunks(values,size=90){const out=[];for(let i=0;i<(values||[]).length;i+=size)out.push(values.slice(i,i+size));return out}

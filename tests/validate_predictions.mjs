@@ -430,7 +430,7 @@ const API = "/api/telegram-center-v29";
   assert.deepEqual(sent.map((x) => x.chatId), [101, 102, 106], "in the order of the ids, up to the budget of the run");
   assert.equal(sent[0].token, TOKEN);
   assert.equal(sent[0].markup.inline_keyboard[0][0].text, "Прогнозы на сегодня");
-  assert.match(sent[0].markup.inline_keyboard[0][0].web_app.url, /\/telegram-app-v24$/, "the button opens the app");
+  assert.match(sent[0].markup.inline_keyboard[0][0].web_app.url, /\/telegram-app-v24\?go=predict$/, "the button opens the app on the predictions");
   assert.equal(first.deferred_budget, 6, "the rest waits for the next run (five minutes later)");
   assert.equal(first.failed, 0);
   const reported = (uid) => db.raw.prepare("SELECT COUNT(*) n FROM fan_predictions WHERE telegram_user_id=? AND reported_at IS NOT NULL").get(uid).n;
