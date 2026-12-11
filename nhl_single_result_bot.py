@@ -292,6 +292,28 @@ def _roster_name_map(data: dict) -> Dict[int, str]:
     return out
 
 
+# gamePk -> {player_id: team tri} for everyone dressed in that match (play-by-play rosterSpots).
+MATCH_ROSTER_TEAMS: Dict[int, Dict[int, str]] = {}
+
+
+def _roster_team_map(data: dict, home_tri: str = "", away_tri: str = "") -> Dict[int, str]:
+    """Player id -> team abbreviation for the match roster."""
+    team_by_id: Dict[int, str] = {}
+    for side, fallback in (("homeTeam", home_tri), ("awayTeam", away_tri)):
+        team = data.get(side) or {}
+        tid = _first_int(team.get("id"))
+        tri = _upper_str(team.get("abbrev")) or _upper_str(fallback)
+        if tid and tri:
+            team_by_id[tid] = tri
+    out: Dict[int, str] = {}
+    for spot in data.get("rosterSpots") or []:
+        pid = _first_int(spot.get("playerId"))
+        tri = team_by_id.get(_first_int(spot.get("teamId")), "")
+        if pid and tri:
+            out[pid] = tri
+    return out
+
+
 def _player_name_from_id(details: dict, roster_names: Dict[int, str], *keys: str) -> str:
     for key in keys:
         pid = _first_int(details.get(key))
@@ -343,6 +365,31 @@ def load_sportsru_names(path: str = SPORTSRU_NAMES_PATH) -> Dict[int, str]:
         if pid > 0 and name and _contains_cyrillic(name):
             out[pid] = name
     dbg("Sports.ru names loaded:", len(out))
+    return out
+
+
+# Player id -> full Sports.ru Russian name ("Брэди Ткачак"); filled lazily and by on-demand lookups.
+SPORTSRU_FULL_NAMES: Dict[int, str] = {}
+
+
+def load_sportsru_full_names(path: str = SPORTSRU_NAMES_PATH) -> Dict[int, str]:
+    """Player-id -> full Russian name, used only to add first-name initials."""
+    p = pathlib.Path(path)
+    if not p.exists():
+        return {}
+    try:
+        raw = json.loads(p.read_text("utf-8") or "{}")
+    except Exception:
+        return {}
+    out: Dict[int, str] = {}
+    for raw_id, raw_name in (raw or {}).items():
+        try:
+            pid = int(raw_id)
+        except Exception:
+            continue
+        name = _clean_person_name(str(raw_name or ""))
+        if pid > 0 and name and _contains_cyrillic(name):
+            out[pid] = name
     return out
 
 
@@ -578,6 +625,7 @@ def resolve_event_people_from_sportsru(
         if short_ru:
             if pid > 0:
                 names_by_id[pid] = short_ru
+                SPORTSRU_FULL_NAMES.setdefault(pid, _clean_person_name(full_ru))
             print(f"[INFO] Sports.ru on-demand resolved {pid or '-'}: {current} -> {short_ru}")
             return short_ru
 
@@ -645,6 +693,93 @@ def apply_sportsru_names(events: List[ScoringEvent], names_by_id: Dict[int, str]
                 translated.append(names_by_id.get(pid, original))
             ev.assists = _clean_assists(translated)
     return events
+
+
+def _surname_key(name: str) -> str:
+    return _clean_person_name(name).lower().replace("ё", "е")
+
+
+def teammate_initial_labels(
+    roster_teams: Dict[int, str],
+    full_names: Dict[int, str],
+    short_names: Optional[Dict[int, str]] = None,
+) -> Dict[int, str]:
+    """Player id -> "И. Фамилия" for teammates who share a Russian surname.
+
+    Brothers (Ткачак, Хьюз) on the same team must be told apart; namesakes on
+    different teams keep the plain surname.
+    """
+    short_names = short_names or {}
+    groups: Dict[Tuple[str, str], List[int]] = {}
+    for pid, team in roster_teams.items():
+        full = _clean_person_name(full_names.get(pid, ""))
+        surname = _sportsru_short_name(full) if full else _clean_person_name(short_names.get(pid, ""))
+        if not surname or not team:
+            continue
+        groups.setdefault((str(team).upper(), _surname_key(surname)), []).append(pid)
+
+    labels: Dict[int, str] = {}
+    for pids in groups.values():
+        if len(set(pids)) < 2:
+            continue
+        first_names: Dict[int, Tuple[str, str]] = {}
+        for pid in sorted(set(pids)):
+            full = _clean_person_name(full_names.get(pid, ""))
+            surname = _sportsru_short_name(full) if full else ""
+            given = full[: len(full) - len(surname)].strip() if surname and full.endswith(surname) else ""
+            if surname and given and _contains_cyrillic(given):
+                first_names[pid] = (given, surname)
+        initials = {pid: given[0].upper() for pid, (given, _) in first_names.items()}
+        for pid, (given, surname) in first_names.items():
+            clash = sum(1 for other in initials.values() if other == initials[pid]) > 1
+            first = given.split()[0] if clash else f"{initials[pid]}."
+            labels[pid] = f"{first} {surname}"
+    return labels
+
+
+def apply_teammate_initials(
+    events: List[ScoringEvent],
+    labels: Dict[int, str],
+    names_by_id: Optional[Dict[int, str]] = None,
+) -> List[ScoringEvent]:
+    """Replace bare surnames with "И. Фамилия" for players listed in labels."""
+    if not labels:
+        return events
+    names_by_id = names_by_id or {}
+    for ev in events:
+        if ev.scorer_id and int(ev.scorer_id) in labels:
+            ev.scorer = labels[int(ev.scorer_id)]
+        ids = [int(x or 0) for x in ev.assist_ids]
+        if ids and any(pid in labels for pid in ids):
+            # Rebuild from ids: two brothers assisting the same goal would
+            # otherwise be collapsed into one "Ткачак" by de-duplication.
+            rebuilt: List[str] = []
+            for idx, pid in enumerate(ids):
+                if pid in labels:
+                    rebuilt.append(labels[pid])
+                elif pid in names_by_id:
+                    rebuilt.append(names_by_id[pid])
+                elif idx < len(ev.assists):
+                    rebuilt.append(ev.assists[idx])
+            ev.assists = _clean_assists(rebuilt)
+    return events
+
+
+def _shootout_winner_needs_official_name(
+    events: List[ScoringEvent],
+    labels: Dict[int, str],
+    sportsru_winner: Optional[SRUShootoutWinner],
+) -> bool:
+    """Sports.ru gives the shootout winner without an id; prefer the labelled official one."""
+    if not sportsru_winner or not sportsru_winner.scorer_ru or not labels:
+        return False
+    sru_key = _surname_key(_sportsru_short_name(sportsru_winner.scorer_ru))
+    for ev in events:
+        if ev.period_type == "SHOOTOUT" and ev.is_shootout_winner and ev.scorer_id:
+            label = labels.get(int(ev.scorer_id))
+            if label and _surname_key(label).endswith(sru_key):
+                return True
+    return False
 
 
 def _is_valid_player_name(s: str) -> bool:
@@ -917,6 +1052,7 @@ def fetch_scoring_official(gamePk: int, home_tri: str, away_tri: str) -> Tuple[L
     data = http_get_json(PBP_FMT.format(gamePk=gamePk))
     plays = data.get("plays", []) or []
     roster_names = _roster_name_map(data)
+    MATCH_ROSTER_TEAMS[int(gamePk)] = _roster_team_map(data, home_tri, away_tri)
     events: List[ScoringEvent] = []
 
     official_has_shootout = False
@@ -1457,6 +1593,18 @@ def build_game_result_for_meta(
     sru_home, sru_away, sru_so_winner, _ = fetch_sportsru_goals(meta.home_tri, meta.away_tri)
     merged = merge_official_with_sportsru(evs, sru_home, sru_away, meta.home_tri, meta.away_tri)
     merged = apply_sportsru_names(merged, sportsru_names)
+    # Brothers on one team ("Б. Ткачак", "М. Ткачак") get a first-name initial.
+    if not SPORTSRU_FULL_NAMES:
+        SPORTSRU_FULL_NAMES.update(load_sportsru_full_names())
+    roster_teams = dict(MATCH_ROSTER_TEAMS.get(int(meta.gamePk), {}))
+    for ev in merged:
+        for pid in [ev.scorer_id, *ev.assist_ids]:
+            if pid:
+                roster_teams.setdefault(int(pid), ev.team_for)
+    labels = teammate_initial_labels(roster_teams, SPORTSRU_FULL_NAMES, sportsru_names)
+    merged = apply_teammate_initials(merged, labels, sportsru_names)
+    if _shootout_winner_needs_official_name(merged, labels, sru_so_winner):
+        sru_so_winner = None
     # Hard publication guard: unresolved English scorer/assist names must fail
     # the run instead of leaking into Telegram.
     assert_no_english_scoring_names(merged, official_has_shootout, sru_so_winner)
