@@ -296,6 +296,7 @@ jobs:
         run: |
           node tests/validate_broadcast_operator.mjs
           node tests/validate_broadcast_operator_leases.mjs
+          node tests/validate_service_auth.mjs
           node tests/validate_broadcast_live_visibility.mjs
           node tests/validate_broadcast_game_list.mjs
           node tests/validate_broadcast_air_score.mjs

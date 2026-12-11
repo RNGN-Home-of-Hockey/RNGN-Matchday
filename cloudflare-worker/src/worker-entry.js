@@ -27,6 +27,7 @@ import { handleVkOauthStore } from "./vk-oauth-helper.js";
 import { getPostgameIngestionStatus, runPostgameFinalizer } from "./postgame-finalizer.js";
 import { broadcastInsightAnalyticsSummary } from "./broadcast-insight-history.js";
 import { runFanPredictionDigest, runFanPredictionSettlement } from "./telegram-center-v29-predictions.js";
+import { isProtectedServicePath, isServiceAuthorized } from "./service-auth.js";
 
 const CANARY_SEASON = "20242025";
 const CANARY_START_DATE = "2024-10-04";
@@ -40,6 +41,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = stripTrailingSlash(url.pathname);
+    // Internal status/probe GETs need the service key (MANAGEMENT_API_SECRET; the operator key is not enough).
+    if (isProtectedServicePath(path) && !(await isServiceAuthorized(request, env))) {
+      return jsonResponse({ ok: false, error: "unauthorized" }, 401);
+    }
     // «Войти через Telegram» on the website: a valid session key becomes the Telegram initData of that person
     if (path.startsWith("/api/")) request = await withWebSession(request, env);
 

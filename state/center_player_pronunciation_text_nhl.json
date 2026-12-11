@@ -1,10 +1,10 @@
 {
   "match_methods": {
-    "exact": 761,
+    "exact": 755,
     "first_last_unique": 1,
-    "unique_surname_alias": 20
+    "unique_surname_alias": 21
   },
-  "matched": 782,
+  "matched": 777,
   "players": {
     "8470613": {
       "full_name_en": "Brent Burns",
@@ -564,15 +564,6 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "CBJ"
     },
-    "8475752": {
-      "full_name_en": "Tyler Pitlick",
-      "match_method": "exact",
-      "player_id": 8475752,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(PIHT-lihk, TIGH-luhr)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "MIN"
-    },
     "8475753": {
       "full_name_en": "Justin Faulk",
       "match_method": "exact",
@@ -761,15 +752,6 @@
       "pronunciation_text": "(MAN-suhn, JAWSH)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "COL"
-    },
-    "8476316": {
-      "full_name_en": "Laurent Brossoit",
-      "match_method": "exact",
-      "player_id": 8476316,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(brah-SWAH, lohr-AHNT)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "ANA"
     },
     "8476331": {
       "full_name_en": "Dylan DeMelo",
@@ -1482,6 +1464,15 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "UTA"
     },
+    "8477320": {
+      "full_name_en": "Anton Blidh",
+      "match_method": "exact",
+      "player_id": 8477320,
+      "pronunciation_source": "official_nhl_2025_26_pdf",
+      "pronunciation_text": "(BLIHD, AN-tawn)",
+      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
+      "team_tri": "NYR"
+    },
     "8477335": {
       "full_name_en": "Kyle Burroughs",
       "match_method": "exact",
@@ -2074,7 +2065,7 @@
       "pronunciation_source": "official_nhl_2025_26_pdf",
       "pronunciation_text": "(EHNG-luhnd, an-DRAY-uhs)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "DET"
+      "team_tri": "CGY"
     },
     "8477986": {
       "full_name_en": "Brandon Montour",
@@ -2409,6 +2400,15 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "ANA"
     },
+    "8478424": {
+      "full_name_en": "Jansen Harkins",
+      "match_method": "exact",
+      "player_id": 8478424,
+      "pronunciation_source": "official_nhl_2025_26_pdf",
+      "pronunciation_text": "(HAHR-kihnz, YAN-suhn)",
+      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
+      "team_tri": "TBL"
+    },
     "8478427": {
       "full_name_en": "Sebastian Aho",
       "match_method": "exact",
@@ -2516,15 +2516,6 @@
       "pronunciation_text": "(WAH-thuhr-spoon, PAHR-kuhr)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "VGK"
-    },
-    "8478452": {
-      "full_name_en": "Caleb Jones",
-      "match_method": "exact",
-      "player_id": 8478452,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(JOHNZ, KAY-lehb)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "BUF"
     },
     "8478454": {
       "full_name_en": "Noah Juulsen",
@@ -3020,15 +3011,6 @@
       "pronunciation_text": "(WOHL, JOH-sehf)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "PHI"
-    },
-    "8479362": {
-      "full_name_en": "Riley Tufte",
-      "match_method": "exact",
-      "player_id": 8479362,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(TUHF-tee, RIGH-lee)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "NJD"
     },
     "8479365": {
       "full_name_en": "Trent Frederic",
@@ -4452,15 +4434,6 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "PHI"
     },
-    "8481550": {
-      "full_name_en": "Adam Beckman",
-      "match_method": "exact",
-      "player_id": 8481550,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(BEHK-muhn, A-duhm)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "COL"
-    },
     "8481551": {
       "full_name_en": "Colten Ellis",
       "match_method": "exact",
@@ -4686,15 +4659,6 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "DAL"
     },
-    "8481655": {
-      "full_name_en": "Cole Schwindt",
-      "match_method": "exact",
-      "player_id": 8481655,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(SHWIHNT, KOHL)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "FLA"
-    },
     "8481656": {
       "full_name_en": "Aliaksei Protas",
       "match_method": "exact",
@@ -4784,15 +4748,6 @@
       "pronunciation_text": "(LEE, AWN-dray)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "LAK"
-    },
-    "8481743": {
-      "full_name_en": "Marc Del Gaizo",
-      "match_method": "exact",
-      "player_id": 8481743,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(DEHL GIGH-zoh, MAHRK)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "NYR"
     },
     "8481754": {
       "full_name_en": "Nikita Nesterenko",
@@ -5226,6 +5181,15 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "NYR"
     },
+    "8482194": {
+      "full_name_en": "Ethan Edwards",
+      "match_method": "exact",
+      "player_id": 8482194,
+      "pronunciation_source": "official_nhl_2025_26_pdf",
+      "pronunciation_text": "(EDH-wuhrdz, EE-thuhn)",
+      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
+      "team_tri": "NJD"
+    },
     "8482201": {
       "full_name_en": "Gage Goncalves",
       "match_method": "exact",
@@ -5378,6 +5342,15 @@
       "pronunciation_text": "(MUHR-kuhr-ee, LOO-kuhs)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "TBL"
+    },
+    "8482634": {
+      "full_name_en": "Alex Steeves",
+      "match_method": "exact",
+      "player_id": 8482634,
+      "pronunciation_source": "official_nhl_2025_26_pdf",
+      "pronunciation_text": "(STEEVZ, AL-ehx)",
+      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
+      "team_tri": "BOS"
     },
     "8482641": {
       "full_name_en": "Matt Kiersted",
@@ -5802,15 +5775,6 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "TBL"
     },
-    "8482953": {
-      "full_name_en": "Taylor Makar",
-      "match_method": "exact",
-      "player_id": 8482953,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(ma-KAHR, TAY-luhr)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "COL"
-    },
     "8482964": {
       "full_name_en": "Arber Xhekaj",
       "match_method": "exact",
@@ -5829,15 +5793,6 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "CBJ"
     },
-    "8482993": {
-      "full_name_en": "Avery Hayes",
-      "match_method": "exact",
-      "player_id": 8482993,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(HAYZ, AY-v’ree)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "PIT"
-    },
     "8483017": {
       "full_name_en": "Frederic Brunet",
       "match_method": "exact",
@@ -5855,6 +5810,15 @@
       "pronunciation_text": "(BAYNZ, ARSH-deep)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "VAN"
+    },
+    "8483397": {
+      "full_name_en": "Marc McLaughlin",
+      "match_method": "exact",
+      "player_id": 8483397,
+      "pronunciation_source": "official_nhl_2025_26_pdf",
+      "pronunciation_text": "(muh-GLAHK-lihn, MAHRK)",
+      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
+      "team_tri": "NJD"
     },
     "8483398": {
       "full_name_en": "Declan Carlile",
@@ -5910,14 +5874,14 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "CBJ"
     },
-    "8483436": {
-      "full_name_en": "Artem Duda",
-      "match_method": "exact",
-      "player_id": 8483436,
+    "8483441": {
+      "full_name_en": "Quinn Finley",
+      "match_method": "unique_surname_alias",
+      "player_id": 8483441,
       "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(DOO-duh, AR-tehm)",
+      "pronunciation_text": "(FIHN-lee, JAK)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "UTA"
+      "team_tri": "NYI"
     },
     "8483442": {
       "full_name_en": "Jagger Firkus",
@@ -5954,15 +5918,6 @@
       "pronunciation_text": "(GREEN, RIGH-uhn)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "CHI"
-    },
-    "8483455": {
-      "full_name_en": "Isaac Howard",
-      "match_method": "exact",
-      "player_id": 8483455,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(HOW-uhrd, IGH-zihk)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "EDM"
     },
     "8483457": {
       "full_name_en": "Lane Hutson",
@@ -6125,15 +6080,6 @@
       "pronunciation_text": "(NEHM-ehts, see-MOHN)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "CGY"
-    },
-    "8483497": {
-      "full_name_en": "Jani Nyman",
-      "match_method": "exact",
-      "player_id": 8483497,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(NOO-mahn, YAH-nee)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "SEA"
     },
     "8483499": {
       "full_name_en": "Liam Ohgren",
@@ -6576,15 +6522,6 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "MTL"
     },
-    "8484221": {
-      "full_name_en": "Calum Ritchie",
-      "match_method": "exact",
-      "player_id": 8484221,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(RIHCH-ee, KAL-uhm)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "NYI"
-    },
     "8484227": {
       "full_name_en": "Will Smith",
       "match_method": "exact",
@@ -6611,6 +6548,15 @@
       "pronunciation_text": "(SOON-ee-ehv, IGH-dar)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "CGY"
+    },
+    "8484238": {
+      "full_name_en": "Anton Wahlberg",
+      "match_method": "exact",
+      "player_id": 8484238,
+      "pronunciation_source": "official_nhl_2025_26_pdf",
+      "pronunciation_text": "(WAHL-buhrg, AN-tawn)",
+      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
+      "team_tri": "ANA"
     },
     "8484240": {
       "full_name_en": "Tom Willander",
@@ -6648,15 +6594,6 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "COL"
     },
-    "8484262": {
-      "full_name_en": "Travis Mitchell",
-      "match_method": "exact",
-      "player_id": 8484262,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(MIH-chuhl, TRA-vihs)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "ANA"
-    },
     "8484287": {
       "full_name_en": "Cole McWard",
       "match_method": "exact",
@@ -6683,15 +6620,6 @@
       "pronunciation_text": "(MEHT-sa, ZAK)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "BUF"
-    },
-    "8484310": {
-      "full_name_en": "Tristan Allard",
-      "match_method": "exact",
-      "player_id": 8484310,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(a-LAHRD, TRIHS-tuhn)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "TBL"
     },
     "8484321": {
       "full_name_en": "Nikolas Matinpalo",
@@ -6720,15 +6648,6 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "PHI"
     },
-    "8484388": {
-      "full_name_en": "Daniil But",
-      "match_method": "exact",
-      "player_id": 8484388,
-      "pronunciation_source": "official_nhl_2025_26_pdf",
-      "pronunciation_text": "(BOOT, da-NIHL)",
-      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
-      "team_tri": "UTA"
-    },
     "8484403": {
       "full_name_en": "Florian Xhekaj",
       "match_method": "exact",
@@ -6746,6 +6665,15 @@
       "pronunciation_text": "(MEW-luhr, TY)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "VAN"
+    },
+    "8484464": {
+      "full_name_en": "Noah Chadwick",
+      "match_method": "exact",
+      "player_id": 8484464,
+      "pronunciation_source": "official_nhl_2025_26_pdf",
+      "pronunciation_text": "(CHAD-wihk, NOH-uh)",
+      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
+      "team_tri": "TOR"
     },
     "8484471": {
       "full_name_en": "Emmitt Finnie",
@@ -6864,6 +6792,15 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "DAL"
     },
+    "8484834": {
+      "full_name_en": "Ben Steeves",
+      "match_method": "exact",
+      "player_id": 8484834,
+      "pronunciation_source": "official_nhl_2025_26_pdf",
+      "pronunciation_text": "(STEEVZ, BEHN)",
+      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
+      "team_tri": "NJD"
+    },
     "8484859": {
       "full_name_en": "Stian Solberg",
       "match_method": "exact",
@@ -6963,6 +6900,15 @@
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "NYI"
     },
+    "8485385": {
+      "full_name_en": "Braeden Cootes",
+      "match_method": "exact",
+      "player_id": 8485385,
+      "pronunciation_source": "official_nhl_2025_26_pdf",
+      "pronunciation_text": "(KOOTZ, BRAY-dehn)",
+      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
+      "team_tri": "VAN"
+    },
     "8485388": {
       "full_name_en": "Victor Eklund",
       "match_method": "exact",
@@ -6989,6 +6935,15 @@
       "pronunciation_text": "(KIHN-duhl, BEHN-juh-mihn)",
       "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
       "team_tri": "PIT"
+    },
+    "8485467": {
+      "full_name_en": "Luke Haymes",
+      "match_method": "exact",
+      "player_id": 8485467,
+      "pronunciation_source": "official_nhl_2025_26_pdf",
+      "pronunciation_text": "(HAYMZ, LEWK)",
+      "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
+      "team_tri": "TOR"
     },
     "8485468": {
       "full_name_en": "Trey Taylor",
@@ -7045,17 +7000,10 @@
       "team_tri": "SJS"
     }
   },
-  "roster_players": 811,
+  "roster_players": 807,
   "source": "official_nhl_2025_26_pronunciation_guide",
   "source_url": "https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Pronunciations.pdf",
   "unresolved": [
-    {
-      "first_name": "Roger",
-      "full_name_en": "Roger McQueen",
-      "last_name": "McQueen",
-      "player_id": 8485400,
-      "team_tri": "ANA"
-    },
     {
       "first_name": "James",
       "full_name_en": "James Hagens",
@@ -7120,6 +7068,13 @@
       "team_tri": "LAK"
     },
     {
+      "first_name": "Dylan",
+      "full_name_en": "Dylan Gambrell",
+      "last_name": "Gambrell",
+      "player_id": 8479580,
+      "team_tri": "MIN"
+    },
+    {
       "first_name": "Vitali",
       "full_name_en": "Vitali Pinchuk",
       "last_name": "Pinchuk",
@@ -7181,6 +7136,13 @@
       "last_name": "Misa",
       "player_id": 8485402,
       "team_tri": "SJS"
+    },
+    {
+      "first_name": "Oscar",
+      "full_name_en": "Oscar Fisker Molgaard",
+      "last_name": "Fisker Molgaard",
+      "player_id": 8484168,
+      "team_tri": "SEA"
     },
     {
       "first_name": "Dillon",
