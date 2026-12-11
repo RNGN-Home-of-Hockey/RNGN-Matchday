@@ -65,6 +65,10 @@ import { handleTelegramCenterV33 } from "./telegram-center-v33-fan.js";
 import { handleTelegramCenterV34 } from "./telegram-center-v34-recap.js";
 import { handleTelegramCenterV35 } from "./telegram-center-v35-hosts.js";
 import { handleTelegramCenterV37 } from "./telegram-center-v37-week.js";
+import { handleTelegramCenterV38 } from "./telegram-center-v38-native.js";
+import { handleTelegramCenterV39 } from "./telegram-center-v39-me.js";
+import { handleTelegramCenterV40 } from "./telegram-center-v40-guest.js";
+import { handleTelegramCenterV41 } from "./telegram-center-v41-first.js";
 import { handleWebLogin } from "./telegram-center-web-login.js";
 
 export async function handleTeamCurrentRequest(request, env, path) {
@@ -92,6 +96,14 @@ export async function handleTeamCurrentRequest(request, env, path) {
   if (centerV35Response) return centerV35Response;
   const centerV37Response = await handleTelegramCenterV37(request, env, path);
   if (centerV37Response) return centerV37Response;
+  const centerV38Response = await handleTelegramCenterV38(request, env, path);
+  if (centerV38Response) return centerV38Response;
+  const centerV39Response = await handleTelegramCenterV39(request, env, path);
+  if (centerV39Response) return centerV39Response;
+  const centerV40Response = await handleTelegramCenterV40(request, env, path);
+  if (centerV40Response) return centerV40Response;
+  const centerV41Response = await handleTelegramCenterV41(request, env, path);
+  if (centerV41Response) return centerV41Response;
 
   // the Home of Hockey logo by the month of the calendar (the owner's prepared file, 2026-10-19)
   if ((path === "/telegram-app/goalie-bg.webp" || path === "/telegram-app/hoh-logo.png") && request.method === "GET" && env.ASSETS?.fetch) {
@@ -213,6 +225,10 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v34-recap.js?build=34.0",
       "/telegram-app/v35-hosts.js?build=35.1",
       "/telegram-app/v37-week.js?build=37.0",
+      "/telegram-app/v38-native.js?build=38.0",
+      "/telegram-app/v39-me.js?build=39.0",
+      "/telegram-app/v40-guest.js?build=40.0",
+      "/telegram-app/v41-first.js?build=41.0",
       "/telegram-app/game-follow.js?build=25.0.1",
       "/telegram-app/preferences.js?build=25.0.1"
     ]) body = body.replace('</body>', '<script src="'+src+'"></script></body>');

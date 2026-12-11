@@ -1,5 +1,6 @@
 import { handleAdminMessage, handleAdminCallback } from "./telegram-center-admin-bot.js";
 import { handleWebLoginUpdate } from "./telegram-center-web-login.js";
+import { startLink, withAppLink } from "./telegram-center-app-links.js";
 const DEFAULT_CENTER_WEBHOOK_URL = "https://hoh-nhl-daily-results.rngn.workers.dev/telegram/center?v=20260921-1";
 const CENTER_WEBHOOK_REFRESH_KEY = "telegram_center_webhook_refresh_v3";
 const CENTER_WEBHOOK_REFRESH_MS = 6 * 60 * 60 * 1000;
@@ -129,7 +130,8 @@ export async function handleTelegramProductBotRequest(request, env, path) {
   }
 
   const centerText = "🏒 HOH NHL Center\n\nТвой персональный центр NHL:\n\n• игроки\n• команды\n• матчи\n• уведомления\n• статистика";
-  const miniApp = miniAppUrl(request, env);
+  // "/start match_…" (a link from a post or a message) opens the app on that screen; a plain /start as before
+  const miniApp = withAppLink(miniAppUrl(request, env), startLink(message.text));
 
   const primary = await telegramRequest(env, "sendMessage", {
     chat_id: chatId,
@@ -877,7 +879,7 @@ async function processPolledCenterUpdate(env, update) {
   if (!chatId) return { retry: false, handled: false };
 
   const centerText = "🏒 HOH NHL Center\n\nТвой персональный центр NHL:\n\n• игроки\n• команды\n• матчи\n• уведомления\n• статистика";
-  const miniApp = versionedMiniAppUrl(String(env.TELEGRAM_MINI_APP_URL || "").trim() || CENTER_DEFAULT_MINI_APP_URL);
+  const miniApp = withAppLink(versionedMiniAppUrl(String(env.TELEGRAM_MINI_APP_URL || "").trim() || CENTER_DEFAULT_MINI_APP_URL), startLink(message.text));
   const primary = await telegramRequest(env, "sendMessage", {
     chat_id: chatId,
     text: centerText,
