@@ -1,0 +1,22 @@
+[Unit]
+Description=HOH NHL Center: copy of the Cloudflare Worker hoh-nhl-daily-results on this server (workerd via wrangler, 127.0.0.1:8142)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=hohapp
+Group=hohapp
+WorkingDirectory=/opt/hoh-app-copy
+Environment=PATH=/opt/node22/bin:/usr/local/bin:/usr/bin:/bin
+Environment=HOME=/var/lib/hoh-app-copy
+Environment=CI=1
+Environment=WRANGLER_SEND_METRICS=false
+ExecStart=/opt/hoh-app-copy/node_modules/.bin/wrangler dev --local --ip 127.0.0.1 --port 8142 --persist-to /var/lib/hoh-app-copy/state --show-interactive-dev-session=false
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

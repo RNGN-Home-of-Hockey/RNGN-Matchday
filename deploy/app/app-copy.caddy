@@ -1,0 +1,26 @@
+# HOH NHL Center: the COPY of the app that runs on this server (hoh-app-copy.service, 127.0.0.1:8142: the same Worker
+# code under workerd, its base pulled from Cloudflare every hour). Made 2026-12-10, when this server could no longer
+# reach *.workers.dev. Repository: RNGN-Matchday ops/server-copy/. Lives in /etc/hoh-app/; imported by
+# /etc/hoh-clips/Caddyfile with one line next to the main one:   import /etc/hoh-app/app-copy.caddy
+# The main address hoh.109-172-113-187.sslip.io (app.caddy) is NOT changed by this file.
+hoh-copy.109-172-113-187.sslip.io {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+
+	encode zstd gzip
+
+	header {
+		-Server
+		X-Robots-Tag "noindex, nofollow"
+	}
+
+	# the address itself opens the app
+	redir / /telegram-app-v24 302
+
+	reverse_proxy 127.0.0.1:8142 {
+		flush_interval -1
+	}
+}

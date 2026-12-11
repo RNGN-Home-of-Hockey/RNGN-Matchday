@@ -1,0 +1,7 @@
+[Unit]
+Description=HOH NHL Center copy: hourly base sync from Cloudflare (turn OFF on the switch)
+[Timer]
+OnCalendar=*:37
+Persistent=true
+[Install]
+WantedBy=timers.target

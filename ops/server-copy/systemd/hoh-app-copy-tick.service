@@ -1,0 +1,6 @@
+[Unit]
+Description=HOH NHL Center copy: the cron tick of wrangler.jsonc (workerd under wrangler does not fire the schedule itself)
+[Service]
+Type=oneshot
+User=hohapp
+ExecStart=/opt/hoh-app-copy/ops/server-copy/tick.sh

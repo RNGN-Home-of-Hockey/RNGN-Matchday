@@ -1,0 +1,7 @@
+[Unit]
+Description=HOH NHL Center copy: pull the whole D1 base hoh-data-core from Cloudflare (needs /etc/hoh-app/cloudflare.env; OFF after the switch)
+[Service]
+Type=oneshot
+ExecStart=/opt/hoh-app-copy/ops/server-copy/sync.sh
+TimeoutStartSec=50min
+Nice=10
