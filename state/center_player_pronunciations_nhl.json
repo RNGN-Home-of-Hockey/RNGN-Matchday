@@ -1,5 +1,5 @@
 {
-  "matched": 27,
+  "matched": 26,
   "players": {
     "8476459": {
       "context": "Mika Zibanejad MEE-kah • zih-BAN-ih-jad LISTEN ð",
@@ -145,15 +145,6 @@
       "source_url": "https://www.nhl.com/rangers/team/pronunciation-guide",
       "team_tri": "NYR"
     },
-    "8482073": {
-      "context": "Braden Schneider BRAY-duhn • SHNIGH-duhr LISTEN ð",
-      "full_name_en": "Braden Schneider",
-      "player_id": 8482073,
-      "pronunciation_source": "nhl.com_team_pronunciation_guide",
-      "pronunciation_url": "https://media.d3.nhle.com/video/private/t_document/prd/q1g8x014nilofqrrlf01.mp3",
-      "source_url": "https://www.nhl.com/rangers/team/pronunciation-guide",
-      "team_tri": "NYR"
-    },
     "8482109": {
       "context": "Alexis Lafreniere a-LEHX-ee • la-frehn-YAIR LISTEN ð",
       "full_name_en": "Alexis Lafrenière",
@@ -254,7 +245,7 @@
     },
     "BOS": {
       "matched": 0,
-      "roster": 25,
+      "roster": 26,
       "source_url": "https://www.nhl.com/bruins/team/pronunciation-guide"
     },
     "BUF": {
@@ -279,7 +270,7 @@
     },
     "CHI": {
       "matched": 0,
-      "roster": 27,
+      "roster": 26,
       "source_url": "https://www.nhl.com/blackhawks/team/pronunciation-guide"
     },
     "COL": {
@@ -289,12 +280,12 @@
     },
     "DAL": {
       "matched": 0,
-      "roster": 26,
+      "roster": 25,
       "source_url": "https://www.nhl.com/stars/team/pronunciation-guide"
     },
     "DET": {
       "matched": 0,
-      "roster": 24,
+      "roster": 25,
       "source_url": "https://www.nhl.com/redwings/team/pronunciation-guide"
     },
     "EDM": {
@@ -338,13 +329,13 @@
       "source_url": "https://www.nhl.com/islanders/team/pronunciation-guide"
     },
     "NYR": {
-      "matched": 27,
-      "roster": 30,
+      "matched": 26,
+      "roster": 31,
       "source_url": "https://www.nhl.com/rangers/team/pronunciation-guide"
     },
     "OTT": {
       "matched": 0,
-      "roster": 23,
+      "roster": 25,
       "source_url": "https://www.nhl.com/senators/team/pronunciation-guide"
     },
     "PHI": {
@@ -354,12 +345,12 @@
     },
     "PIT": {
       "matched": 0,
-      "roster": 25,
+      "roster": 26,
       "source_url": "https://www.nhl.com/penguins/team/pronunciation-guide"
     },
     "SEA": {
       "matched": 0,
-      "roster": 27,
+      "roster": 25,
       "source_url": "https://www.nhl.com/kraken/team/pronunciation-guide"
     },
     "SJS": {
@@ -369,17 +360,17 @@
     },
     "STL": {
       "matched": 0,
-      "roster": 24,
+      "roster": 25,
       "source_url": "https://www.nhl.com/blues/team/pronunciation-guide"
     },
     "TBL": {
       "matched": 0,
-      "roster": 28,
+      "roster": 27,
       "source_url": "https://www.nhl.com/lightning/team/pronunciation-guide"
     },
     "TOR": {
       "matched": 0,
-      "roster": 28,
+      "roster": 30,
       "source_url": "https://www.nhl.com/mapleleafs/team/pronunciation-guide"
     },
     "UTA": {
@@ -389,7 +380,7 @@
     },
     "VAN": {
       "matched": 0,
-      "roster": 29,
+      "roster": 28,
       "source_url": "https://www.nhl.com/canucks/team/pronunciation-guide"
     },
     "VGK": {
