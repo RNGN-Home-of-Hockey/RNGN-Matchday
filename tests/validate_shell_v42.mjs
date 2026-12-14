@@ -1,6 +1,6 @@
-// v42: the new look, the main one since 2026-12-14 — the tabs at the bottom (Главное · Матчи · Игра · Таблица · Я) that press the
-// old tabs, «Игра» and «Я» as two views of the old "Мои", the week strip with the month calendar behind a tap, today's predictions
-// in «Игра», the countdown in the match of the day. /app is the permanent address; the older addresses give the same page.
+// v42: the new look, the main one since 2026-12-14 — the tabs at the bottom (Главное · Матчи · Трибуна · Таблица · Профиль) that
+// press the old tabs, «Трибуна» and «Профиль» as two views of the old "Мои", the week strip with the month calendar behind a tap,
+// today's predictions behind one button in «Трибуна» (the cards: tests/validate_tribune_v42.mjs), the countdown in the match of the day. /app is the permanent address; the older addresses give the same page.
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { handleTelegramCenterV42, SCRIPT_PATH, APP_PATH, PREVIEW_PATH, CLASSIC_PATH, BUILD } from "../cloudflare-worker/src/telegram-center-v42-shell.js";
@@ -91,7 +91,7 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
 {
   const { window, document, root, nav, shown, pressed } = makeApp();
   const buttons = [...document.querySelectorAll("#v42Nav button")];
-  assert.deepEqual(buttons.map((b) => b.textContent.trim()), ["Главное", "Матчи", "Игра", "Таблица", "Профиль"]);
+  assert.deepEqual(buttons.map((b) => b.textContent.trim()), ["Главное", "Матчи", "Трибуна", "Таблица", "Профиль"]);
   assert.ok(buttons.every((b) => b.querySelector("svg")), "every tab has an icon");
   assert.equal(document.getElementById("v42Nav").parentNode, document.body, "outside the page that the older layers redraw");
   assert.ok(root.classList.contains("v42") && root.classList.contains("v42Root"));
@@ -126,7 +126,7 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   assert.equal(root.dataset.v42Tab, "matches");
   document.querySelector('.tab[data-tab="follows"]').click();
   await tick(120);
-  assert.equal(root.dataset.v42Tab, "game", "the level, the streak and the rating are in «Игра»");
+  assert.equal(root.dataset.v42Tab, "game", "the level, the streak and the rating are in «Трибуна»");
 
   // an inner page (a match, a player): the bar and the title step aside, the way back returns them
   document.getElementById("tabs").style.display = "none";
@@ -162,18 +162,12 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   for (const s of ME) assert.equal(shown(el(s)), false, `${s} belongs to «Я»`);
   await tick(150);
   assert.deepEqual(asked, ["/api/telegram-center-v29/slate"], "one request for today's games");
-  const box = document.getElementById("v42Game");
+  const box = document.querySelector("#v42Bar .v42Play");
   assert.ok(box && box.closest("#v42Top"), "today's predictions are above the old blocks, outside the redrawn page");
   assert.match(box.textContent, /Прогнозы на сегодня/);
-  assert.match(box.querySelector(".v42CardHead span").textContent, /осталось 1 из 2/);
-  assert.deepEqual([...box.querySelectorAll(".v29Slot.v29CardSlot")].map((x) => x.dataset.v29Game), ["11", "12", "13"], "the predictions layer draws its buttons in these slots");
-  assert.match(box.querySelector(".v42PickTeams").textContent, /Эдмонтон Ойлерз.*Монреаль Канадиенс/s);
+  assert.match(box.querySelector("small").textContent, /^Осталось 1 из 2/);
+  assert.equal(document.querySelectorAll("#v42Top .v29Slot").length, 0, "no second list of today's games: one button opens the cards");
   assert.equal(nav("game").querySelector("i").textContent, "1", "the badge: predictions still to make");
-  // the buttons drawn inside by the other layer survive the next looks at the page
-  box.querySelector(".v29Slot").innerHTML = "<button data-v29-pick=\"home\">MTL</button>";
-  window.HOHV42.sync();
-  await tick(150);
-  assert.equal(document.querySelectorAll("#v42Game [data-v29-pick]").length, 1);
 
   nav("me").click();
   assert.deepEqual(pressed, ["follows"], "the same old tab: no second load");
@@ -182,7 +176,7 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   for (const s of ME.slice(1).filter((x) => x !== "#v22ProfileCard")) assert.equal(shown(el(s)), true, `${s} is in «Профиль»`);
   assert.equal(shown(el("#v22ProfileCard")), false, "the old «Профиль и комментарии» card: its button moved into the head of the tab");
   for (const s of GAME) assert.equal(shown(el(s)), false, `${s} left «Я»`);
-  assert.equal(document.getElementById("v42Game"), null);
+  assert.equal(document.querySelector(".v42Play"), null);
   // no-spoilers moved here from the eye in the old row
   const row = document.querySelector("[data-v42-spoilers]");
   assert.equal(row.getAttribute("aria-checked"), "false");
@@ -205,19 +199,20 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   const { window, document, nav } = makeApp({ view: FOLLOWS, slate: { ok: true, signed_in: false, games: [game(21), game(22)] } });
   nav("game").click();
   await tick(150);
-  assert.match(document.querySelector("#v42Game .v42CardHead span").textContent, /^2 матча$/);
+  assert.match(document.querySelector("#v42Bar .v42Play small").textContent, /^2 матча · первый через 1 ч 30 мин$/);
   assert.equal(nav("game").querySelector("i"), null);
   window.close();
   const empty = makeApp({ view: FOLLOWS, slate: { ok: true, signed_in: true, games: [] } });
   empty.nav("game").click();
   await tick(150);
-  assert.match(empty.document.getElementById("v42Game").textContent, /Сегодня матчей нет/);
+  assert.match(empty.document.getElementById("v42Bar").textContent, /Сегодня матчей нет/);
+  assert.equal(empty.document.querySelector(".v42Play"), null);
   empty.window.close();
   // the data did not come: the block is not shown, the old blocks stay
   const failed = makeApp({ view: FOLLOWS });
   failed.nav("game").click();
   await tick(150);
-  assert.equal(failed.document.getElementById("v42Game"), null);
+  assert.equal(failed.document.querySelector(".v42Play"), null);
   assert.equal(failed.shown(failed.document.querySelector("#view > #v29Me")), true);
   failed.window.close();
 }
@@ -295,7 +290,7 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   window.close();
 }
 
-// ---- 3b) «Матчи» is not «Игра» twice: a small mark in the list, the prediction itself is made in «Игра» ----------------------------------
+// ---- 3b) «Матчи» is not «Трибуна» twice: a small mark in the list, the prediction itself is made on the cards of «Трибуна» ----------------------------------
 {
   const ROWS = `<div class="v19Archive"><section class="v19Cal"></section><div class="v19BroadcastList">
 <article class="v19Broadcast" data-v19-game="41"><div class="v19BroadcastText"><div class="v29Slot v29CardSlot"><div class="v29Vote compact"><div class="v29Btns"><button data-v29-pick="away">EDM</button></div></div></div></div></article>
@@ -313,11 +308,10 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   assert.equal(shown(document.querySelector('[data-v19-game="42"] .v29Offer')), true, "the partner's plaque stays in the list");
   chips[0].click();
   assert.equal(opened, 0, "the chip does not open the match");
-  assert.equal(root.dataset.v42Tab, "game", "it leads to «Игра»");
+  assert.equal(root.dataset.v42Tab, "game", "it leads to «Трибуна»");
   await tick(150);
-  assert.ok(document.querySelector('#v42Game .v29Slot[data-v29-game="41"]').closest(".v42Pick").classList.contains("v42Flash"), "to the very game");
-  const css = document.getElementById("v42css").textContent;
-  assert.match(css, /html\.v42 #v42Game\{[^}]*background:radial-gradient/, "«Игра» has its own dark arena");
+  assert.ok(document.querySelector('#v42Deck .v29Slot[data-v29-game="41"]'), "to the card of the very game");
+  assert.ok(root.classList.contains("v42DeckOpen"));
   window.close();
 }
 
@@ -398,7 +392,7 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   late.window.HOHV42.sync();
   assert.equal(late.root.dataset.v42Tab, "me");
   await tick(60);
-  assert.equal(late.root.dataset.v42Tab, "me", "not «Главное» and not «Игра»");
+  assert.equal(late.root.dataset.v42Tab, "me", "not «Главное» and not «Трибуна»");
   assert.ok(late.root.classList.contains("v42Going"), "still only the placeholder");
   // the content never comes: the page is not left hidden
   await tick(1500);
