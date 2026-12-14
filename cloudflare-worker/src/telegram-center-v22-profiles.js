@@ -63,7 +63,7 @@ async function putMe(request,env){
     const t=await env.DB.prepare("SELECT tri_code FROM teams WHERE tri_code=? LIMIT 1").bind(favTeam).first();
     if(!t)return json({ok:false,error:"invalid_favorite_team"},400);
   }
-  const theme=body?.theme_mode===undefined?(current?.theme_mode||"light"):String(body.theme_mode||"").toLowerCase();
+  const theme=body?.theme_mode===undefined?(current?.theme_mode||"dark"):String(body.theme_mode||"").toLowerCase();
   if(!["dark","light"].includes(theme))return json({ok:false,error:"invalid_theme"},400);
   const noSpoilers=body?.no_spoilers===undefined?Boolean(Number(current?.no_spoilers||0)):Boolean(body.no_spoilers);
 

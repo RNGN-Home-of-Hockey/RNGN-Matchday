@@ -81,17 +81,16 @@ function makeApp({ telegram = null, storage = {}, url = "https://x.test/telegram
   window.close();
 }
 
-// ---- 2) the theme follows Telegram and its changes -----------------------------------------------------------------------------------------------
+// ---- 2) dark is the main theme, also in a light Telegram (owner 14.12.2026) -------------------------------------------------------------------
 {
   const telegram = fakeTelegram({ colorScheme: "light" });
-  const { window, isLight } = makeApp({ telegram, storage: { "hoh-center-theme": "light", "hoh-center-theme-default-24.7": "1" }, light: false });
-  assert.equal(isLight(), true, "light Telegram, light app");
-  assert.equal(telegram.calls.header.at(-1), "#f5f6fa");
-  assert.equal(telegram.calls.background.at(-1), "#f5f6fa");
+  const { window, isLight } = makeApp({ telegram, storage: { "hoh-center-theme": "light", "hoh-center-theme-default-24.7": "1" }, light: true });
+  assert.equal(isLight(), false, "light Telegram, still the dark app");
+  assert.equal(telegram.calls.header.at(-1), "#07080d");
+  assert.equal(telegram.calls.background.at(-1), "#07080d");
   telegram.tg.colorScheme = "dark";
   telegram.events.themeChanged();
-  assert.equal(isLight(), false, "the app switches together with Telegram");
-  assert.equal(telegram.calls.header.at(-1), "#07080d");
+  assert.equal(isLight(), false);
   assert.equal(window.localStorage.getItem("hoh-center-theme"), "dark");
   assert.equal(window.HOHV15.theme(), "dark", "older layers read the same theme");
   window.close();
@@ -112,10 +111,10 @@ function makeApp({ telegram = null, storage = {}, url = "https://x.test/telegram
   window.close();
 }
 {
-  // … but only once: later the stored value is just a copy of the current theme
+  // a stored light that was never picked (the old default) gives way to the dark one
   const telegram = fakeTelegram({ colorScheme: "light" });
-  const { isLight } = makeApp({ telegram, storage: { "hoh-center-theme": "dark", "hoh-center-theme-v38": "1" } });
-  assert.equal(isLight(), true);
+  const { isLight } = makeApp({ telegram, storage: { "hoh-center-theme": "light", "hoh-center-theme-v38": "1" } });
+  assert.equal(isLight(), false);
 }
 
 // ---- 3) the viewer's own pick wins over Telegram, a default set by an older layer does not --------------------------------------------------------
@@ -134,7 +133,7 @@ function makeApp({ telegram = null, storage = {}, url = "https://x.test/telegram
   telegram.events.themeChanged();
   assert.equal(isLight(), true, "Telegram no longer overrides the pick");
   window.HOHV38.followTelegramTheme();
-  assert.equal(isLight(), false, "back to the theme of Telegram");
+  assert.equal(isLight(), false, "back to the main, dark theme");
   window.close();
 }
 

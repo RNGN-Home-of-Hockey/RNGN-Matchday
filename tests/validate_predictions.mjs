@@ -588,7 +588,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   hero.querySelector("[data-v29-skip]").click();
   await tick(10);
   assert.equal(text(hero.querySelector(".v29DoneT")), "Ваш прогноз: TBL");
-  assert.match(text(hero.querySelector(".v29Line")), /^Болельщики: TBL 88% — 13% NYR · можно поменять до \d\d:\d\d$/);
+  assert.match(text(hero.querySelector(".v29Line")), /^Болельщики: TBL 88% — 13% NYR · начало через 2 ч$/, "no «можно поменять до 3:30» (owner 14.12.2026): how soon it starts");
   assert.equal(text(hero.querySelector("[data-v29-sc-open]")), "🎯 Угадать точный счёт · +25 XP");
   assert.equal(ctx.box.calls.filter((c) => c.method === "POST").length, 1, "skipping the score sends nothing");
   hero.querySelector("[data-v29-sc-open]").click();
@@ -659,7 +659,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   assert.deepEqual(ctx.box.calls.filter((c) => c.method === "POST").at(-1).body, { game_pk: 9002, pick: "home", score: { home: 5, away: 4 } });
   assert.equal(text(slotOf(9002).querySelector(".v29DoneT")), "Ваш прогноз: NYR · 4:5", "saved: the pick with its score");
   assert.ok(!slotOf(9002).querySelector("[data-v29-sc-open]"), "no invitation once the score is set");
-  assert.match(text(slotOf(9002).querySelector(".v29Line")), /^Болельщики: TBL 75% — 25% NYR · можно поменять до/);
+  assert.match(text(slotOf(9002).querySelector(".v29Line")), /^Болельщики: TBL 75% — 25% NYR · начало через/);
   // «Изменить» → the same team → the saved score again; unchanged it is not sent again
   slotOf(9002).querySelector("[data-v29-edit]").click();
   await tick(10);
@@ -1085,11 +1085,15 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
     assert.equal(o.getAttribute("href"), "/go/winline?game_pk=9002");
     assert.equal(o.target, "_blank");
     assert.ok(!/Выберите/.test(text(hero)), "the hint is gone after the pick");
-    // a bigger price: thousands with a space; no line in regulation time: no bet at all
+    // a bigger price: thousands with a space; a price above 4 is not offered (owner 14.12.2026: «не огромные»)
     ctx.S.state.games.set(9002, { ...ctx.S.state.games.get(9002), offer: { ...offer, regulation: 3.45 } });
     ctx.S.mountAll();
     await tick(40);
     assert.equal(text(hero.querySelector(".v29OfWin")), "+2 450 ₽ на счёт при ставке 1000 ₽");
+    ctx.S.state.games.set(9002, { ...ctx.S.state.games.get(9002), offer: { ...offer, regulation: 4.6 } });
+    ctx.S.mountAll();
+    await tick(40);
+    assert.equal(hero.querySelector(".v29Offer"), null, "4.60: too big a price, no bet");
     ctx.S.state.games.set(9002, { ...ctx.S.state.games.get(9002), offer: { win: 1.62, regulation: null, minus15: 3.1 } });
     ctx.S.mountAll();
     await tick(40);
@@ -1104,7 +1108,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
     assert.ok(!/Выберите/.test(text(ctx.document.querySelector(".v27Hero"))));
     ctx.window.close();
   }
-  // the cards of "Матчи": the compact offer, the odds of an open card give way, a game that is on keeps them
+  // the cards of "Матчи": no offer there (owner 14.12.2026: «не перегружать»), the odds of an open card give way, a game that is on keeps them
   {
     const games = [
       block(9004, "BOS", "SJS", { open: false, state: "LIVE", votes: { total: 3, home: 2, away: 1 } }),
@@ -1120,10 +1124,8 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
     assert.ok(cardOf(9001).classList.contains("v29Asked") && cardOf(9002).classList.contains("v29Asked"), "open games: the vote first");
     assert.ok(!cardOf(9004).classList.contains("v29Asked") && !cardOf(9010).classList.contains("v29Asked"), "a game that is on or over keeps its odds");
     assert.ok(!/Выберите/.test(text(cardOf(9001))), "the cards are too narrow for the hint");
-    const co = cardOf(9002).querySelector(".v29Offer.compact");
-    assert.ok(co, "the compact offer in the card");
-    assert.equal(text(co.querySelector(".v29OfMain")), "Победа TBL в основное время", "a pick made before: the bet at once");
-    assert.equal(text(co.querySelector(".v29OfWin")), "+1 050 ₽ на счёт при ставке 1000 ₽");
+    assert.equal(cardOf(9002).querySelector(".v29Offer"), null, "the list of «Матчи» shows no bet, even with a pick");
+    assert.equal(text(cardOf(9002).querySelector(".v29DoneT")), "Ваш прогноз: TBL", "the pick itself is there");
     // the personal facts of the games that are over
     assert.equal(text(cardOf(9010).querySelector(".v29Fact")), "Вы среди 25% болельщиков, которые верили в TBL");
     assert.equal(text(cardOf(9011).querySelector(".v29Fact")), "⭐ 5 угаданных подряд!", "a streak of 5 says more than the share");
@@ -1191,27 +1193,31 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
     const betFor = (x) => JSON.parse(JSON.stringify(ctx.S.betFor(x))); // out of the window of the page
     const keysOf = (score, extra) => [...new Set(Array.from({ length: 30 }, (_, i) => (betFor({ ...g(score, extra), game_pk: 9000 + i }) || {}).key))].sort();
     assert.deepEqual(betFor(g(null)), { key: "reg", odds: 2.17, title: "Победа NYR", sub: "в основное время" }, "no score: the win in regulation time, as before");
-    assert.deepEqual(keysOf({ home: 5, away: 2 }), ["h25", "over", "reg"], "5:2: the win, −2.5 and «больше»");
+    assert.deepEqual(keysOf({ home: 5, away: 2 }), ["h15", "over", "reg"], "5:2: the win, −1.5 and «больше» (owner 14.12.2026: «Эдмонтон 5:2 → тотал больше или фора −1,5»)");
+    assert.deepEqual(keysOf({ home: 5, away: 1 }), ["h25", "over", "reg"], "5:1: a four-goal win, −2.5");
     assert.deepEqual(keysOf({ home: 5, away: 3 }), ["h15", "over", "reg"], "5:3: two goals ahead is −1.5");
     assert.deepEqual(keysOf({ home: 2, away: 1 }), ["reg", "under"], "2:1: the win or «меньше» (the owner: «победу Анахайма и тотал меньше»)");
-    assert.deepEqual(keysOf({ home: 3, away: 0 }), ["btts", "h25", "reg", "under"], "3:0: a clean sheet adds «обе забьют — нет»");
+    assert.deepEqual(keysOf({ home: 3, away: 0 }, { offer: { ...offer, btts: { yes: 1.07, no: 3.4 } } }), ["btts", "h15", "reg", "under"], "3:0: a clean sheet adds «обе забьют — нет»");
+    assert.deepEqual(keysOf({ home: 3, away: 0 }), ["h15", "reg", "under"], "… but not at 7.0: too big a price");
     assert.deepEqual(keysOf({ home: 4, away: 3 }), ["over", "reg"]);
     // what each one says
     const find = (score, key, extra) => Array.from({ length: 30 }, (_, i) => betFor({ ...g(score, extra), game_pk: 9000 + i })).find((b) => b && b.key === key);
     assert.deepEqual(find({ home: 2, away: 1 }, "under"), { key: "under", odds: 3.25, title: "Тотал меньше 4,5", sub: "не больше 4 голов за матч", score: "1:2" }, "a goal to spare over the three of 2:1; the score as the app writes it (guests first)");
     assert.deepEqual(find({ home: 5, away: 2 }, "over"), { key: "over", odds: 1.66, title: "Тотал больше 5,5", sub: "6 голов и больше за матч", score: "2:5" });
     assert.deepEqual(find({ home: 5, away: 3 }, "over"), { key: "over", odds: 2.33, title: "Тотал больше 6,5", sub: "7 голов и больше за матч", score: "3:5" });
-    assert.deepEqual(find({ home: 5, away: 2 }, "h25"), { key: "h25", odds: 3.6, title: "NYR фора −2,5", sub: "победа в 3 шайбы и больше", score: "2:5" });
+    assert.deepEqual(find({ home: 5, away: 1 }, "h25"), { key: "h25", odds: 3.6, title: "NYR фора −2,5", sub: "победа в 3 шайбы и больше", score: "1:5" });
+    assert.deepEqual(find({ home: 5, away: 2 }, "h15"), { key: "h15", odds: 2.6, title: "NYR фора −1,5", sub: "победа в 2 шайбы и больше", score: "2:5" });
     assert.deepEqual(find({ home: 5, away: 3 }, "h15"), { key: "h15", odds: 2.6, title: "NYR фора −1,5", sub: "победа в 2 шайбы и больше", score: "3:5" });
-    assert.deepEqual(find({ home: 3, away: 0 }, "btts"), { key: "btts", odds: 7, title: "Обе забьют — нет", sub: "одна из команд не забьёт", score: "0:3" });
+    assert.deepEqual(find({ home: 3, away: 0 }, "btts", { offer: { ...offer, btts: { yes: 1.07, no: 3.4 } } }), { key: "btts", odds: 3.4, title: "Обе забьют — нет", sub: "одна из команд не забьёт", score: "0:3" });
     assert.equal(find({ home: 4, away: 2 }, "over", { offer: { ...offer, totals: { "3.5": { over: 1.5, under: 2.5 } } } }).sub, "4 гола и больше за матч", "«гола» after 4");
     // the guests' side: the same rules from their score
-    assert.deepEqual(keysOf({ home: 1, away: 4 }, { my: my({ home: 1, away: 4 }, "away") }), ["h25", "reg", "under"], "1:4 for the guests");
-    assert.equal(find({ home: 1, away: 4 }, "h25", { my: my({ home: 1, away: 4 }, "away") }).title, "ANA фора −2,5");
+    assert.deepEqual(keysOf({ home: 1, away: 4 }, { my: my({ home: 1, away: 4 }, "away") }), ["h15", "reg", "under"], "1:4 for the guests");
+    assert.equal(find({ home: 1, away: 4 }, "h15", { my: my({ home: 1, away: 4 }, "away") }).title, "ANA фора −1,5");
+    assert.equal(find({ home: 0, away: 4 }, "h25", { my: my({ home: 0, away: 4 }, "away") }).title, "ANA фора −2,5");
     // a price out of range (a sure thing or a lottery) is not offered; neither is a line that does not exist
-    assert.deepEqual(keysOf({ home: 4, away: 2 }, { offer: { ...offer, minus15: 9.5 } }), ["over", "reg"], "−1.5 at 9.5: not offered");
-    assert.deepEqual(keysOf({ home: 5, away: 2 }, { offer: { ...offer, minus25: 9.5 } }), ["h15", "over", "reg"], "−2.5 at 9.5: the −1.5 instead");
-    assert.deepEqual(keysOf({ home: 4, away: 1 }, { offer: { ...offer, totals: { "4.5": { over: 1.33, under: 3.25 } } } }), ["h25", "reg"], "5 goals: «меньше 4,5» would lose, so no total");
+    assert.deepEqual(keysOf({ home: 4, away: 2 }, { offer: { ...offer, minus15: 4.5 } }), ["over", "reg"], "−1.5 at 4.5: not offered");
+    assert.deepEqual(keysOf({ home: 5, away: 1 }, { offer: { ...offer, minus25: 4.5 } }), ["h15", "over", "reg"], "−2.5 at 4.5: the −1.5 instead");
+    assert.deepEqual(keysOf({ home: 4, away: 1 }, { offer: { ...offer, totals: { "4.5": { over: 1.33, under: 3.25 } } } }), ["h15", "reg"], "5 goals: «меньше 4,5» would lose, so no total");
     assert.deepEqual(keysOf({ home: 4, away: 3 }, { offer: { ...offer, totals: { "7.5": { over: 3.45, under: 1.31 } } } }), ["reg"], "7 goals: «больше 7,5» would lose");
     assert.deepEqual(keysOf({ home: 2, away: 0 }, { offer: { ...offer, btts: { yes: 1.07, no: 1.2 }, totals: {} } }), ["h15", "reg"], "no totals, «нет» at 1.2: the handicap and the win");
     // without the win in regulation time the other bets stay; a score against the pick, or no lines at all: as before
@@ -1230,7 +1236,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
         const won = Math.max(h, a), lost = Math.min(h, a), line = Number(String(b.title).replace(/^.* /, "").replace(",", "."));
         const ok = { reg: true, h15: won - lost >= 2, h25: won - lost >= 3, under: h + a < line, over: h + a > line, btts: lost === 0 }[b.key];
         assert.ok(ok, `${a}:${h} → ${b.title} would lose`);
-        assert.ok(b.odds >= 1.35 && b.odds <= 8 || b.key === "reg", `${b.title}: ${b.odds}`);
+        assert.ok(b.odds >= 1.35 && b.odds <= 4, `${b.title}: ${b.odds}`);
       }
     }
     ctx.window.close();
@@ -1242,7 +1248,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
     const o = ctx.document.querySelector(".v27Hero .v29Offer");
     assert.ok(o && o.classList.contains("fit"), "the bet under the score");
     const b = JSON.parse(JSON.stringify(ctx.S.betFor(ctx.S.state.games.get(9002))));
-    assert.equal(text(o.querySelector(".v29OfFor")), "Под ваш счёт 1:2");
+    assert.equal(text(o.querySelector(".v29OfFor")), "Ваш прогноз 1:2 — можно поставить");
     assert.equal(o.dataset.v29Bet, b.key);
     assert.equal(text(o.querySelector(".v29OfMain")), `${b.title} ${b.sub}`);
     assert.equal(text(o.querySelector(".v29OfOdds")), b.odds.toFixed(2));
@@ -1251,11 +1257,11 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
     ctx.window.close();
   }
   {
-    // no score: no «под ваш счёт»
+    // no score: «Ваш прогноз NYR — можно поставить»
     const ctx = makeApp({ games: [g(null, { game_pk: 9002 })] });
     await tick(250);
     const o = ctx.document.querySelector(".v27Hero .v29Offer");
-    assert.ok(o && !o.classList.contains("fit") && !o.querySelector(".v29OfFor"));
+    assert.equal(text(o.querySelector(".v29OfFor")), "Ваш прогноз NYR — можно поставить");
     assert.equal(text(o.querySelector(".v29OfMain")), "Победа NYR в основное время");
     ctx.window.close();
   }

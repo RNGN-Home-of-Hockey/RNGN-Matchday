@@ -40,6 +40,17 @@ export function predictionsApp() {
     const d = new Date(iso);
     return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   };
+  // «через 2 ч 15 мин» before a game of the next 24 hours, else the day and the time in the viewer's own time zone
+  const startText = (iso) => {
+    const d = new Date(iso);
+    const ms = d.getTime() - Date.now();
+    if (!(ms > 0)) return "";
+    if (ms <= 24 * 3600000) {
+      const min = Math.max(1, Math.round(ms / 60000)), h = Math.floor(min / 60), m = min % 60;
+      return `начало через ${h ? `${h} ч${m ? ` ${m} мин` : ""}` : `${m} мин`}`;
+    }
+    return `начало ${d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })} в ${clock(iso)}`;
+  };
   const LEVELS = [0, 20, 60, 120, 220, 380, 620, 1000, 1600, 2500]; // the XP of the levels 1–10
   const EXACT_XP = 25;
   const SCORE_MAX = 15;
@@ -196,7 +207,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const tri = my && g[my.pick] ? g[my.pick].tri : "";
     if (g.open) {
       if (st.pending.has(g.game_pk)) return { text: "Сохраняем…" };
-      if (my) return { text: `Ваш выбор: ${tri}${my.score ? `, счёт ${my.score.away}:${my.score.home}` : ""} · можно поменять до ${clock(g.start)}` };
+      if (my) return { text: [`Ваш выбор: ${tri}${my.score ? `, счёт ${my.score.away}:${my.score.home}` : ""}`, startText(g.start)].filter(Boolean).join(" · ") };
       // the match of the day and the match screen add what the pick opens (the cards of "Матчи" are too narrow for it)
       const hint = signedIn() ? "Выберите победителя, угадайте счёт — и покажем коэффициент Winline" : "";
       return { text: g.votes && g.votes.total ? `Проголосовали: ${g.votes.total} · с учётом ОТ и буллитов` : "Победа с учётом ОТ и буллитов", hint };
@@ -235,7 +246,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
   // полтора… 2-1 … тотал меньше… чтобы они были разные»): every bet of the list wins if the game ends with that score, and which one
   // is shown turns with the game and the score. Without a score: the win in regulation time.
   const BET_MIN = 1.35;
-  const BET_MAX = 8;
+  const BET_MAX = 4; // owner 14.12.2026: «кэфы адекватные, не огромные»
   const ruLine = (v) => String(v).replace(".", ",");
   const goalsWord = (n) => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "гола" : "голов");
   function totalBet(totals, sum) {
@@ -261,13 +272,13 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     if (!o || !my) return null;
     const tri = (g[my.pick] || {}).tri || "";
     const ok = (v) => Number(v) >= BET_MIN && Number(v) <= BET_MAX;
-    const reg = Number(o.regulation) > 1 ? { key: "reg", odds: Number(o.regulation), title: `Победа ${tri}`, sub: "в основное время" } : null;
+    const reg = ok(o.regulation) ? { key: "reg", odds: Number(o.regulation), title: `Победа ${tri}`, sub: "в основное время" } : null;
     const sc = my.score;
     if (!sc || !scoreFits(my.pick, sc)) return reg;
     const won = Math.max(sc.home, sc.away);
     const lost = Math.min(sc.home, sc.away);
     const list = reg ? [reg] : [];
-    if (won - lost >= 3 && ok(o.minus25)) list.push({ key: "h25", odds: Number(o.minus25), title: `${tri} фора −2,5`, sub: "победа в 3 шайбы и больше" });
+    if (won - lost >= 4 && ok(o.minus25)) list.push({ key: "h25", odds: Number(o.minus25), title: `${tri} фора −2,5`, sub: "победа в 3 шайбы и больше" });
     else if (won - lost >= 2 && ok(o.minus15)) list.push({ key: "h15", odds: Number(o.minus15), title: `${tri} фора −1,5`, sub: "победа в 2 шайбы и больше" });
     const total = totalBet(o.totals, won + lost);
     if (total) list.push(total);
@@ -280,7 +291,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const bet = betFor(g); // voteHtml asks for it on the «done» step only
     if (!bet) return "";
     const odds = bet.odds;
-    return `<a class="v29Offer${card ? " compact" : ""}${bet.score ? " fit" : ""}" data-v29-bet="${esc(bet.key)}" href="/go/winline?game_pk=${encodeURIComponent(g.game_pk)}" target="_blank" rel="noopener">${bet.score ? `<span class="v29OfFor">Под ваш счёт ${esc(bet.score)}</span>` : ""}<img class="v29OfLogo" src="/broadcast/winline-logo.png?asset=canonical-3" alt="WINLINE"><span class="v29OfMain"><b>${esc(bet.title)}</b> <span>${esc(bet.sub)}</span></span><span class="v29OfOdds">${odds.toFixed(2)}</span><span class="v29OfWin">+${fmtRub((odds - 1) * 1000)} ₽ на счёт при ставке 1000 ₽</span></a>`;
+    return `<a class="v29Offer${card ? " compact" : ""} fit" data-v29-bet="${esc(bet.key)}" href="/go/winline?game_pk=${encodeURIComponent(g.game_pk)}" target="_blank" rel="noopener"><span class="v29OfFor">Ваш прогноз ${esc(bet.score || (g[g.my.pick] || {}).tri || "")} — можно поставить</span><img class="v29OfLogo" src="/broadcast/winline-logo.png?asset=canonical-3" alt="WINLINE"><span class="v29OfMain"><b>${esc(bet.title)}</b> <span>${esc(bet.sub)}</span></span><span class="v29OfOdds">${odds.toFixed(2)}</span><span class="v29OfWin">+${fmtRub((odds - 1) * 1000)} ₽ на счёт при ставке 1000 ₽</span></a>`;
   }
 
   // the pick made: who, the score if set, «Изменить»; the fans' split; an invitation to the score if there is none
@@ -289,9 +300,9 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const sc = g.my.score ? ` · <b>${esc(g.my.score.away)}:${esc(g.my.score.home)}</b>` : "";
     const total = g.votes ? Number(g.votes.total) || 0 : 0;
     const share = (k) => Math.round((100 * (Number(g.votes[k]) || 0)) / total);
-    const split = g.votes && g.votes.home != null && total >= MIN_SPLIT_VOTES ? `Болельщики: ${esc(g.away.tri)} ${share("away")}% — ${share("home")}% ${esc(g.home.tri)} · ` : "";
+    const split = g.votes && g.votes.home != null && total >= MIN_SPLIT_VOTES ? `Болельщики: ${esc(g.away.tri)} ${share("away")}% — ${share("home")}% ${esc(g.home.tri)}${startText(g.start) ? " · " : ""}` : "";
     const invite = g.my.score ? "" : `<button type="button" class="v29ScOpen" data-v29-sc-open="${esc(g.game_pk)}">🎯 Угадать точный счёт · +${EXACT_XP} XP</button>`;
-    return `<div class="v29Done"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div><div class="v29Line">${split}можно поменять до ${esc(clock(g.start))}</div>${invite}`;
+    return `<div class="v29Done"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div>${split || startText(g.start) ? `<div class="v29Line">${split}${esc(startText(g.start))}</div>` : ""}${invite}`;
   }
 
   // the commentators of HOH on this game (2026-10-19): before one's own pick only how many; then who is for whom, 🎙 marked
@@ -310,11 +321,11 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
   // where a game that is over and had no votes shows nothing
   function voteHtml(g, mode) {
     if (!g) return "";
-    const card = mode === "card";
+    const card = mode === "card" || mode === "list";
     const stage = stageOf(g);
     const cls = `v29Vote${card ? " compact" : ""}`;
     if (stage === "score") return `<div class="${cls}" data-v29-stage="score">${scoreHtml(g)}</div>`;
-    if (stage === "done") return `<div class="${cls}" data-v29-stage="done">${doneHtml(g)}${hostsHtml(g)}${offerHtml(g, card)}</div>`;
+    if (stage === "done") return `<div class="${cls}" data-v29-stage="done">${doneHtml(g)}${hostsHtml(g)}${mode === "list" ? "" : offerHtml(g, card)}</div>`;
     const hide = !g.open && noSpoilers();
     const total = g.votes ? Number(g.votes.total) || 0 : 0;
     if (card && !g.open && !g.my && total === 0) return "";
@@ -492,7 +503,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
         want(pk);
         return;
       }
-      const html = voteHtml(g, slot.classList.contains("v29CardSlot") ? "card" : "full");
+      const html = voteHtml(g, slot.closest(".v19Broadcast") ? "list" : slot.classList.contains("v29CardSlot") ? "card" : "full");
       slot.hidden = !html;
       const box = slot.closest(".v27Hero,.v19Broadcast,#v26Root");
       if (box) box.classList.toggle("v29Asked", Boolean(html) && g.open && signedIn());

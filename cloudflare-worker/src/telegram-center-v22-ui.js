@@ -88,7 +88,7 @@ async function openSettings(){
   field('С какого года следите за хоккеем','hockey_since_year',p.hockey_since_year||'',4,false,'number','1900',String(year))+
   teamSelect(p.favorite_team_tri||'')+
   field('Любимый игрок','favorite_player',p.favorite_player||'',80,true)+
-  '<div class="v22Field"><label>Тема</label><select id="v22_theme_mode"><option value="light" '+(p.theme_mode!=='dark'?'selected':'')+'>Светлая</option><option value="dark" '+(p.theme_mode==='dark'?'selected':'')+'>Тёмная</option></select></div>'+
+  '<div class="v22Field"><label>Тема</label><select id="v22_theme_mode"><option value="dark" '+((H.theme?.()||p.theme_mode)!=='light'?'selected':'')+'>Тёмная</option><option value="light" '+((H.theme?.()||p.theme_mode)==='light'?'selected':'')+'>Светлая</option></select></div>'+
   '<div class="v22Field"><label>Без спойлеров</label><select id="v22_no_spoilers"><option value="0" '+(!p.no_spoilers?'selected':'')+'>Выключено</option><option value="1" '+(p.no_spoilers?'selected':'')+'>Включено</option></select></div>'+
   '</div><div class="v22Hint">Ник закреплён за профилем и используется в комментариях. После смены следующая смена доступна через 24 часа.</div>'+
   '<div class="v22Actions"><button id="v22Cancel">Назад</button><button class="save" id="v22Save">Сохранить</button></div></div>';
@@ -99,7 +99,7 @@ async function openSettings(){
     const body={};for(const k of ['display_username','profile_name','birth_date','city','hockey_since_year','favorite_team_tri','favorite_player','theme_mode']){const x=document.getElementById('v22_'+k);body[k]=x?.value||null}
     body.no_spoilers=document.getElementById('v22_no_spoilers')?.value==='1';
     if(avatarData)body.avatar_data_url=avatarData;
-    lastProfile=await H.api(API+'/me',{method:'PUT',body:JSON.stringify(body)});H.setTheme?.(body.theme_mode||'light');window.HOHSetNoSpoilers?.(body.no_spoilers);alert('Профиль сохранён');
+    lastProfile=await H.api(API+'/me',{method:'PUT',body:JSON.stringify(body)});H.setTheme?.(body.theme_mode||'dark');window.HOHSetNoSpoilers?.(body.no_spoilers);alert('Профиль сохранён');
   }catch(e){alert(e.message||e)}finally{btn.disabled=false}};
 }
 function field(label,key,value,max,wide=false,type='text',min='',maxNum=''){return '<div class="v22Field '+(wide?'wide':'')+'"><label>'+esc(label)+'</label><input id="v22_'+key+'" type="'+type+'" value="'+esc(value)+'" maxlength="'+max+'" '+(min?'min="'+min+'"':'')+' '+(maxNum?'max="'+maxNum+'"':'')+'></div>'}
@@ -115,7 +115,7 @@ function normalizePlayers(){
 function version(){document.querySelectorAll('.v15Version,.v19Version').forEach(x=>{if(x.textContent!=='V22')x.textContent='V22'})}
 
 css();placeEye();mountMine();normalizePlayers();version();H.decorateHomeOdds?.();
-me(true).then(d=>{const p=d?.profile,stored=localStorage.getItem('hoh-center-theme');if(!stored)H.setTheme?.('light');if(p?.exists)window.HOHSetNoSpoilers?.(Boolean(p.no_spoilers));syncSettingsButton()}).catch(()=>{});
+me(true).then(d=>{const p=d?.profile,stored=localStorage.getItem('hoh-center-theme');if(!stored)H.setTheme?.('dark');if(p?.exists)window.HOHSetNoSpoilers?.(Boolean(p.no_spoilers));syncSettingsButton()}).catch(()=>{});
 window.addEventListener('hoh-spoilers-change',async e=>{const enabled=Boolean(e.detail?.enabled);try{lastProfile=await H.api(API+'/me',{method:'PUT',body:JSON.stringify({no_spoilers:enabled})})}catch{}});
 let obsQueued=false;const obsRoot=document.documentElement;
 const obs=new MutationObserver(()=>{if(obsQueued)return;obsQueued=true;requestAnimationFrame(()=>{obsQueued=false;obs.disconnect();try{placeEye();mountMine();normalizePlayers();version();H.decorateHomeOdds?.();syncSettingsButton()}finally{obs.takeRecords();obs.observe(obsRoot,{childList:true,subtree:true})}})});

@@ -1,5 +1,5 @@
 // Live Center v38: the app behaves like a part of Telegram (stage 1 of the 2026-12-10 interface review).
-//  - the theme follows Telegram (dark is the main one) until the viewer picks one in the settings;
+//  - the dark theme is the main one (owner 14.12.2026: also in a light Telegram) until the viewer picks one in the settings;
 //  - the system "Back" button of Telegram works on every inner page;
 //  - taps answer with a light vibration, a prediction with a stronger one;
 //  - a link can open the app on a match, a player, a team, the predictions or a tab (startapp / ?go=).
@@ -26,11 +26,8 @@ export function nativeApp() {
   }
   let touched = false; // a theme set before the first tap is a default of an older layer, not a pick
   let own = 0; // > 0 while this layer clicks something itself: that is not a tap of the viewer
-  const systemTheme = () => {
-    if (inTelegram && isTheme(tg.colorScheme)) return tg.colorScheme;
-    try { if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light"; } catch {}
-    return "dark";
-  };
+  // owner 14.12.2026: the dark theme is the main one everywhere, also in a light Telegram; light only on the viewer's own pick
+  const systemTheme = () => "dark";
   const currentTheme = () => { const own = store.get(CHOICE); return isTheme(own) ? own : systemTheme(); };
   const paintTheme = () => {
     const theme = currentTheme(), light = theme === "light";
