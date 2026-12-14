@@ -230,7 +230,7 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
     if (!d) return "";
     const use = d.week && d.week.goals.length ? { w: d.week, title: "Лучшие голы недели" } : d.previous && d.previous.goals.length ? { w: d.previous, title: "Лучшие голы прошлой недели" } : null;
     if (!use) return '<div class="v43BestHead"><b>🔥 Лучшие голы недели</b></div><p class="v43Empty">Ставьте огонёк голам, которые понравились: один болельщик — один огонёк за гол. Самые «горячие» голы недели соберутся здесь.</p>';
-    const rows = use.w.goals.slice(0, 5).map((g, i) => {
+    const rows = use.w.goals.slice(0, 3).map((g, i) => { // three best goals, no more (owner 2026-12-14)
       const name = g.scorer_ru || g.scorer_en || "Гол";
       const score = g.away_score != null && g.home_score != null ? `${esc(g.away_tri || "")} ${Number(g.away_score)}:${Number(g.home_score)} ${esc(g.home_tri || "")}` : `${esc(g.away_tri || "")} — ${esc(g.home_tri || "")}`;
       const when = [g.period, g.time].filter(Boolean).join(" ");

@@ -13,19 +13,29 @@
 import { votesApp } from "./telegram-center-v43-votes-ui.js";
 import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predictions.js";
 import { loadGoalsPayload } from "./telegram-center-v26-goals.js";
+import { clipsBaseOf } from "./telegram-center-v26-covers.js";
 
 export const SCRIPT_PATH = "/telegram-app/v43-votes.js";
 export const BUILD = "43.0";
 const API = "/api/telegram-center-v43";
 export const MAX_GOALS = 60;
 const MAX_GAMES = 30;
-export const WEEK_TOP = 10;
+export const WEEK_TOP = 3; // owner 2026-12-14: «Лучшие голы недели» — три, не больше
 const MSK_MS = 3 * 3600000;
 const KEY = /^(\d{1,12}):(\d{1,9})$/;
 
 const int = (v) => { const n = Number(v); return Number.isSafeInteger(n) && n > 0 ? n : null; };
 const text = (v, max = 80) => { const s = String(v ?? "").trim(); return s ? s.slice(0, max) : null; };
 const score = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+// a clip or poster kept with an earlier address of the clip server (e.g. https://109-172-113-187.sslip.io) is given with
+// today's one: the files are the same, only the host changed
+export function rebaseClip(url, base) {
+  if (!url) return url;
+  try {
+    const u = new URL(String(url));
+    return /^\/(live|vod|covers)\//.test(u.pathname) ? `${base}${u.pathname}${u.search}` : url;
+  } catch { return url; }
+}
 const sqlTime = (ms) => new Date(ms).toISOString().slice(0, 19).replace("T", " ");
 
 // "1234:56,1234:57" → [{game_pk, event_id, key}]; junk and repeats are dropped, at most MAX_GOALS
@@ -147,13 +157,14 @@ async function votePost(request, env, goalsOf) {
 }
 
 async function bestOf(env, range, me) {
+  const base = clipsBaseOf(env);
   const rows = await env.DB.prepare(`SELECT * FROM goal_vote_goals WHERE first_vote_at>=? AND first_vote_at<? AND votes>0
     ORDER BY votes DESC, first_vote_at ASC LIMIT ?`).bind(range.from, range.to, WEEK_TOP).all();
   const list = (rows?.results || []).map((r) => ({
     key: `${r.game_pk}:${r.event_id}`, game_pk: Number(r.game_pk), event_id: Number(r.event_id), votes: Number(r.votes) || 0, mine: false,
     scorer_id: r.scorer_id ? Number(r.scorer_id) : null, scorer_ru: r.scorer_ru, scorer_en: r.scorer_en, team: r.team,
     away_tri: r.away_tri, home_tri: r.home_tri, away_score: r.away_score, home_score: r.home_score, period: r.period, time: r.time,
-    clip_url: r.clip_url, poster_url: r.poster_url,
+    clip_url: rebaseClip(r.clip_url, base), poster_url: rebaseClip(r.poster_url, base),
   }));
   if (me && list.length) {
     const games = [...new Set(list.map((g) => g.game_pk))];

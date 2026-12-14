@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { createHmac } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { JSDOM } from "jsdom";
-import { SCRIPT_PATH, BUILD, MAX_GOALS, parseKeys, weekOf, handleTelegramCenterV43 } from "../cloudflare-worker/src/telegram-center-v43-votes.js";
+import { SCRIPT_PATH, BUILD, MAX_GOALS, parseKeys, weekOf, handleTelegramCenterV43, rebaseClip } from "../cloudflare-worker/src/telegram-center-v43-votes.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -249,12 +249,12 @@ function makeApp({ signed = true, week = WEEK([]), fail = false } = {}) {
   window.close();
 }
 {
-  // the week list: the best five, the first one marked, its 🔥 works like any other; on a quiet Monday the last week is shown
+  // the week list: the best three (owner 2026-12-14), the first one marked, its 🔥 works like any other; on a quiet Monday the last week is shown
   const goals = Array.from({ length: 7 }, (_, i) => best(`${GAME}:${300 + i}`, 20 - i, `Игрок ${i + 1}`, i === 1));
   const { window, document, calls } = makeApp({ week: WEEK(goals) });
   await tick(250);
   const rows = [...document.querySelectorAll("#v43Best .v43Row")];
-  assert.equal(rows.length, 5);
+  assert.equal(rows.length, 3);
   assert.ok(rows[0].classList.contains("top"));
   assert.match(rows[0].textContent, /1.*Игрок 1.*EDM 0:1 MIN · 1-й 04:12.*20/s);
   assert.match(document.querySelector("#v43Best .v43BestHead small").textContent, /14 дек – 20 дек/);
@@ -295,5 +295,11 @@ function makeApp({ signed = true, week = WEEK([]), fail = false } = {}) {
   assert.ok(!b.classList.contains("on"), "the 🔥 that did not reach the server is taken back");
   down.window.close();
 }
+
+// clips kept with the old sslip.io address are given with today's address of the clip files (2026-12-14)
+assert.equal(rebaseClip("https://109-172-113-187.sslip.io/live/20261213/cbj-nyr/tg/a.mp4", "https://hoh.winpro.media"), "https://hoh.winpro.media/live/20261213/cbj-nyr/tg/a.mp4");
+assert.equal(rebaseClip("https://109-172-113-187.sslip.io/vod/20261213/cbj-nyr/_thumbs/a.jpg", "https://hoh.winpro.media"), "https://hoh.winpro.media/vod/20261213/cbj-nyr/_thumbs/a.jpg");
+assert.equal(rebaseClip("https://vk.com/video1", "https://hoh.winpro.media"), "https://vk.com/video1");
+assert.equal(rebaseClip(null, "https://hoh.winpro.media"), null);
 
 console.log("votes v43 validation passed");
