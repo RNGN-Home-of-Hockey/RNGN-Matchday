@@ -29,6 +29,7 @@ import { getPostgameIngestionStatus, runPostgameFinalizer } from "./postgame-fin
 import { broadcastInsightAnalyticsSummary } from "./broadcast-insight-history.js";
 import { runFanPredictionDigest, runFanPredictionSettlement } from "./telegram-center-v29-predictions.js";
 import { isProtectedServicePath, isServiceAuthorized } from "./service-auth.js";
+import { serveIcon, withIcons } from "./site-icons.js";
 
 const CANARY_SEASON = "20242025";
 const CANARY_START_DATE = "2024-10-04";
@@ -38,7 +39,7 @@ const WINLINE_PARTNER_URL = "https://p.winline.ru/s/hSJPscomBm?statid=2558_&sub4
 const WINLINE_NHL_URL = "https://winline.ru/stavki/sport/xokkej/ssha/nhl";
 const WINLINE_EVENT_WINDOW_MS = 45 * 24 * 60 * 60 * 1000;
 
-export default {
+const entry = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = stripTrailingSlash(url.pathname);
@@ -574,3 +575,13 @@ function stripTrailingSlash(path) {
 function jsonResponse(payload, status = 200) {
   return new Response(JSON.stringify(payload), {status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 }
+
+// the Home of Hockey icon: its files, and the links to them in the <head> of every page (site-icons.js)
+export default {
+  ...entry,
+  async fetch(request, env, ctx) {
+    const icon = await serveIcon(request, env, new URL(request.url).pathname);
+    if (icon) return icon;
+    return withIcons(request, await entry.fetch(request, env, ctx));
+  },
+};
