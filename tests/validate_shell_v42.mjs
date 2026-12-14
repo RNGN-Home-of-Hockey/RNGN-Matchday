@@ -60,7 +60,7 @@ const game = (pk, over = {}) => ({ game_pk: pk, start: new Date(Date.now() + 90 
   away: { tri: "EDM", name_ru: "Эдмонтон Ойлерз", logo: "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg" },
   home: { tri: "MTL", name_ru: "Монреаль Канадиенс", logo: "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg" }, ...over });
 
-function makeApp({ view = "", slate = null } = {}) {
+function makeApp({ view = "", slate = null, answers = null, auth = null } = {}) {
   const dom = new JSDOM(`<!doctype html><html><head></head><body><div class="app"><div class="v22NavRow"><nav class="tabs" id="tabs" style="display:grid">
 ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" data-tab="${id}">${label}</button>`).join("")}</nav>
 <button id="v21SpoilerToggle"></button><button id="v22SettingsToggle"></button></div><main id="view">${view}</main></div></body></html>`,
@@ -77,8 +77,9 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
     state: {},
     currentTab: () => document.querySelector(".tab.active")?.dataset.tab || "",
     tabsVisible: () => window.getComputedStyle(document.getElementById("tabs")).display !== "none",
-    api: async (url) => { asked.push(url); if (!slate) throw new Error("no data"); return slate; },
+    api: async (url) => { asked.push(url); if (answers && url in answers) return answers[url]; if (!slate) throw new Error("no data"); return slate; },
   };
+  if (auth) window.HOHAuth = auth;
   window.eval(script);
   const root = document.documentElement;
   const nav = (id) => document.querySelector(`#v42Nav [data-v42-tab="${id}"]`);
@@ -90,7 +91,7 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
 {
   const { window, document, root, nav, shown, pressed } = makeApp();
   const buttons = [...document.querySelectorAll("#v42Nav button")];
-  assert.deepEqual(buttons.map((b) => b.textContent.trim()), ["Главное", "Матчи", "Игра", "Таблица", "Я"]);
+  assert.deepEqual(buttons.map((b) => b.textContent.trim()), ["Главное", "Матчи", "Игра", "Таблица", "Профиль"]);
   assert.ok(buttons.every((b) => b.querySelector("svg")), "every tab has an icon");
   assert.equal(document.getElementById("v42Nav").parentNode, document.body, "outside the page that the older layers redraw");
   assert.ok(root.classList.contains("v42") && root.classList.contains("v42Root"));
@@ -177,8 +178,9 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   nav("me").click();
   assert.deepEqual(pressed, ["follows"], "the same old tab: no second load");
   assert.equal(root.dataset.v42Tab, "me");
-  assert.equal(document.getElementById("v42Title").textContent, "Я");
-  for (const s of ME.slice(1)) assert.equal(shown(el(s)), true, `${s} is in «Я»`);
+  assert.equal(document.getElementById("v42Title").textContent, "Профиль", "not a lone «Я» on top");
+  for (const s of ME.slice(1).filter((x) => x !== "#v22ProfileCard")) assert.equal(shown(el(s)), true, `${s} is in «Профиль»`);
+  assert.equal(shown(el("#v22ProfileCard")), false, "the old «Профиль и комментарии» card: its button moved into the head of the tab");
   for (const s of GAME) assert.equal(shown(el(s)), false, `${s} left «Я»`);
   assert.equal(document.getElementById("v42Game"), null);
   // no-spoilers moved here from the eye in the old row
@@ -220,6 +222,40 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   failed.window.close();
 }
 
+// ---- 2b) «Профиль»: the avatar, the name, the level and the streak instead of a lone «Я» ----------------------------------------------
+{
+  const answers = {
+    "/api/telegram-center-v22/me": { ok: true, user: { id: 7, first_name: "Игорь", username: "igor" }, profile: { display_username: "Знамя", avatar_url: null, favorite_team_tri: "MIN" } },
+    "/api/telegram-center-v29/me": { ok: true, level: { n: 3, name: "Знаток" }, streak: { current: 4, best: 6 } },
+  };
+  const auth = { signedIn: () => true, user: () => ({ id: 7, first_name: "Игорь", username: "igor" }), button: (l) => `<button data-hoh-login>${l}</button>` };
+  const { window, document, nav, asked } = makeApp({ view: FOLLOWS, answers, auth });
+  let opened = 0;
+  document.getElementById("view").insertAdjacentHTML("beforeend", '<button id="v22OpenProfile"></button>');
+  document.getElementById("v22OpenProfile").addEventListener("click", () => { opened += 1; });
+  nav("me").click();
+  await tick(150);
+  assert.ok(asked.includes("/api/telegram-center-v22/me") && asked.includes("/api/telegram-center-v29/me"));
+  const card = document.querySelector("#v42Bar .v42Me");
+  assert.ok(card && !card.classList.contains("guest"));
+  assert.equal(card.querySelector(".v42MeText b").textContent.trim(), "Знамя", "the nick of the app first");
+  assert.equal(card.querySelector(".v42Av").textContent, "З", "no photo: the first letter");
+  assert.match(card.querySelector(".v42MeText small").textContent, /@igor · уровень 3 · Знаток.*🔥 4/);
+  assert.ok(card.querySelector('.v42Fav[alt="MIN"]'), "the favourite team next to the name");
+  card.querySelector("[data-v42-edit]").click();
+  assert.equal(opened, 1, "«Настроить» opens the old profile editor");
+  assert.ok(document.querySelector("#v42Bar [data-v42-spoilers]"), "the settings stay under the card");
+  window.close();
+  // a guest: an invitation to sign in, no requests for a profile that is not there
+  const guest = makeApp({ view: FOLLOWS, answers, auth: { signedIn: () => false, user: () => null, button: (l) => `<button data-hoh-login>${l}</button>` } });
+  guest.nav("me").click();
+  await tick(150);
+  const g = guest.document.querySelector("#v42Bar .v42Me.guest");
+  assert.ok(g && /Гость/.test(g.textContent) && g.querySelector("[data-hoh-login]"));
+  assert.ok(!guest.asked.some((u) => /\/me$/.test(u)));
+  guest.window.close();
+}
+
 // ---- 3) «Матчи»: the week strip first, the month by a tap -------------------------------------------------------------------------------
 {
   const { window, document, root, nav, shown } = makeApp({ view: MATCHES });
@@ -259,6 +295,32 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   window.close();
 }
 
+// ---- 3b) «Матчи» is not «Игра» twice: a small mark in the list, the prediction itself is made in «Игра» ----------------------------------
+{
+  const ROWS = `<div class="v19Archive"><section class="v19Cal"></section><div class="v19BroadcastList">
+<article class="v19Broadcast" data-v19-game="41"><div class="v19BroadcastText"><div class="v29Slot v29CardSlot"><div class="v29Vote compact"><div class="v29Btns"><button data-v29-pick="away">EDM</button></div></div></div></div></article>
+<article class="v19Broadcast" data-v19-game="42"><div class="v19BroadcastText"><div class="v29Slot v29CardSlot"><div class="v29Vote compact" data-v29-stage="done"><div class="v29Done">Ваш прогноз: MTL</div><button class="v29Edit">Изменить</button></div><div class="v29Offer compact">WINLINE</div></div></div></article></div></div>`;
+  const slate = { ok: true, signed_in: true, games: [game(41), game(42, { my: { pick: "home" } })] };
+  const { window, document, root, nav, shown } = makeApp({ view: ROWS, slate });
+  let opened = 0;
+  document.querySelectorAll(".v19Broadcast").forEach((r) => r.addEventListener("click", () => { opened += 1; }));
+  nav("matches").click();
+  await tick(150);
+  const chips = [...document.querySelectorAll(".v42PickChip")];
+  assert.deepEqual(chips.map((c) => c.dataset.v42Pick), ["41"], "«＋ Прогноз» only where there is no prediction yet");
+  assert.equal(shown(document.querySelector('[data-v19-game="41"] .v29Btns')), false, "no vote buttons in the schedule");
+  assert.equal(shown(document.querySelector('[data-v19-game="42"] .v29Edit')), false, "my pick is a mark, not a form");
+  assert.equal(shown(document.querySelector('[data-v19-game="42"] .v29Offer')), true, "the partner's plaque stays in the list");
+  chips[0].click();
+  assert.equal(opened, 0, "the chip does not open the match");
+  assert.equal(root.dataset.v42Tab, "game", "it leads to «Игра»");
+  await tick(150);
+  assert.ok(document.querySelector('#v42Game .v29Slot[data-v29-game="41"]').closest(".v42Pick").classList.contains("v42Flash"), "to the very game");
+  const css = document.getElementById("v42css").textContent;
+  assert.match(css, /html\.v42 #v42Game\{[^}]*background:radial-gradient/, "«Игра» has its own dark arena");
+  window.close();
+}
+
 // ---- 4) the match of the day: how long until the start ----------------------------------------------------------------------------------
 {
   const HERO = `<section class="v27Home"><div class="v27Sec" data-sec="hero" style="order:4"><article class="v27Hero" data-game="31"><div class="v27HeroBody"><div class="v27HeroTeams"><div class="v27HeroMid"><span class="lab">Матч дня</span><strong>03:30</strong><small>завтра</small></div></div></div></article></div></section>`;
@@ -292,6 +354,56 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   assert.match(css, /env\(safe-area-inset-bottom/, "the bar keeps above the home indicator");
   assert.ok(!/Winline|v29-bet/i.test(css), "the partner's line is not touched");
   window.close();
+}
+
+// ---- 6) a tab switch shows no in-between frame (the owner, 2026-12-14: "for one frame it shows all the tabs at once") -------------
+{
+  const { window, document, root, nav } = makeApp({ view: "<section class=\"v27Home\"></section>" });
+  const view = document.getElementById("view");
+  const seen = [];
+  // the old app: a tap first draws its placeholder, the content comes later
+  document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+    seen.push(`${b.dataset.tab}:${root.dataset.v42Tab}:${root.classList.contains("v42Going")}`);
+    view.innerHTML = '<div class="empty">Загрузка...</div>';
+    setTimeout(() => { view.innerHTML = b.dataset.tab === "follows" ? FOLLOWS : b.dataset.tab === "broadcasts" ? MATCHES : '<div class="standSeg"></div><div class="division"></div>'; }, 40);
+  }));
+  nav("game").click();
+  assert.deepEqual(seen, ["follows:game:true"], "the new tab and the curtain are set before the old app draws anything");
+  const css = document.getElementById("v42css").textContent;
+  assert.match(css, /html\.v42Going #view\{opacity:0!important;transition:none!important\}/, "the curtain hides the page");
+  await tick(20);
+  assert.ok(root.classList.contains("v42Going"), "the placeholder of the old app is not shown");
+  assert.equal(root.dataset.v42Tab, "game");
+  await tick(60);
+  assert.ok(!root.classList.contains("v42Going"), "the content came: shown at once, with the filters of «Игра» already on");
+  assert.equal(window.getComputedStyle(document.querySelector("#view > .myRow")).display, "none", "no frame with all of «Мои»");
+  // «Игра» → «Я»: the same old tab, nothing to wait for
+  nav("me").click();
+  assert.ok(!root.classList.contains("v42Going"));
+  assert.equal(seen.length, 1);
+  // «Матчи» waits for the matches, not for any element
+  nav("matches").click();
+  assert.ok(root.classList.contains("v42Going"));
+  await tick(80);
+  assert.ok(!root.classList.contains("v42Going"));
+  assert.ok(document.querySelector("#v42Week"), "the week strip is there when the page appears");
+  window.close();
+  // the old app switches its tab a moment later than the tap: the bar does not jump back to the previous tab
+  const late = makeApp({ view: "<section class=\"v27Home\"></section>" });
+  late.document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopImmediatePropagation();
+    setTimeout(() => { late.document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b)); late.document.getElementById("view").innerHTML = '<div class="empty">Загрузка...</div>'; }, 30);
+  }, true));
+  late.nav("me").click();
+  late.window.HOHV42.sync();
+  assert.equal(late.root.dataset.v42Tab, "me");
+  await tick(60);
+  assert.equal(late.root.dataset.v42Tab, "me", "not «Главное» and not «Игра»");
+  assert.ok(late.root.classList.contains("v42Going"), "still only the placeholder");
+  // the content never comes: the page is not left hidden
+  await tick(1500);
+  assert.ok(!late.root.classList.contains("v42Going"), "at most 1.4 s of waiting");
+  late.window.close();
 }
 
 // a signed-in row with a pick keeps the team names: the pick goes under them, not instead of them

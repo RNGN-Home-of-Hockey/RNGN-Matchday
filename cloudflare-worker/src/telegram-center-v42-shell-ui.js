@@ -26,7 +26,7 @@ export function shellApp() {
     { id: "matches", old: "broadcasts", label: "Матчи", title: "Матчи" },
     { id: "game", old: "follows", label: "Игра", title: "Игра" },
     { id: "table", old: "teams", label: "Таблица", title: "Таблица" },
-    { id: "me", old: "follows", label: "Я", title: "Я" },
+    { id: "me", old: "follows", label: "Профиль", title: "Профиль" },
   ];
   // tab: the new tab · sub: what «Таблица» shows · cal: the month calendar is open · slate: today's games for the predictions
   const st = { tab: "home", sub: "teams", cal: false, slate: null, slateAt: 0, busy: false };
@@ -63,7 +63,8 @@ html.v42 .v27Hero :is(.v29Done,.v29DoneT,.v29Fact){color:#fff!important}
 html.v42 .v27Hero .v29Edit{background:rgba(255,255,255,.08)!important;color:#ff9a57!important}
 html.v42 .v27Hero .v29ScOpen{color:#ff9a57!important}
 html.v42 .v22NavRow{display:none!important}
-html.v42 .app{padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+/* the top: Telegram's own buttons lie over the page in the full screen mode, it gives their height in --tg-content-safe-area-inset-top */
+html.v42 .app{padding-top:calc(18px + max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px))!important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 html.v42:not(.v42Root) .app{padding-bottom:24px!important}
 html.v42 .v27Home,html.v42 .v27NewsPage{--c-lav:#ff7a33}
 html.v42.v15Light .v27Home,html.v42.v15Light .v27NewsPage{--c-lav:#d94a00}
@@ -74,14 +75,19 @@ html.v42:not(.v42Root) #v42Nav{display:none}
 #v42Nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;min-width:0;padding:0;border:0;background:none;color:#8a8fa3;font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.v15Light #v42Nav button{color:#737990}
 #v42Nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#v42Nav button.on{color:var(--v42-accent)}
+#v42Nav button.on,html.v15Light #v42Nav button.on{color:var(--v42-accent)}
 #v42Nav button.on svg{filter:drop-shadow(0 0 8px rgba(255,106,26,.5))}
 html.v15Light #v42Nav button.on svg{filter:none}
 #v42Nav i{position:absolute;top:7px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ff5a00;color:#fff;font-style:normal;font-size:10.5px;font-weight:900;line-height:17px;text-align:center;box-shadow:0 0 0 2px rgba(13,15,22,.9)}
 html.v15Light #v42Nav i{box-shadow:0 0 0 2px #fff}
 @media (min-width:760px){#v42Nav{left:50%;right:auto;width:720px;transform:translateX(-50%);border:1px solid rgba(255,255,255,.09);border-bottom:0}}
 
-#v42Top{display:grid;gap:10px;margin:0 0 12px;min-width:0}
+#v42Top{position:relative;display:grid;gap:10px;margin:0 0 12px;min-width:0}
+/* a tab switch: the page waits hidden for its content (see go()), a thin line says it is coming */
+html.v42 #view{transition:opacity .14s ease-out}
+html.v42Going #view{opacity:0!important;transition:none!important}
+html.v42Going #v42Top::after{content:"";position:absolute;left:0;bottom:-7px;height:2px;width:38%;border-radius:2px;background:var(--v42-accent);animation:v42Load .9s ease-in-out infinite}
+@keyframes v42Load{0%{left:0;width:12%}50%{left:30%;width:45%}100%{left:88%;width:12%}}
 html.v42:not(.v42Root) #v42Top{display:none}
 .v42Head small{display:block;margin-bottom:2px;font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;color:var(--v42-accent)}
 .v42Head b{display:block;font-size:26px;font-weight:900;line-height:1.05;letter-spacing:-.4px;color:var(--v42-ink)}
@@ -191,6 +197,22 @@ html.v42Root[data-v42-tab="game"] #view>:not(#v40Join):not(#v29Me):not(#v34Box):
 html.v42Root[data-v42-tab="me"] #view>:is(#v40Join,#v29Me,#v34Box,#v33Ach,#v35Hosts,#v35Ask,#v37Week){display:none!important}
 html.v42Root.v40Guest[data-v42-tab="me"] #view>#hohAccount{display:grid!important}
 
+.v42Me{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;border:1px solid var(--v42-line);border-radius:20px;background:radial-gradient(120% 140% at 0% 0%,rgba(255,90,0,.18),transparent 60%),var(--v42-card);color:var(--v42-ink);min-width:0}
+.v42Av{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;overflow:hidden;background:linear-gradient(150deg,#ff8a3d,#ff5a00);color:#fff;font-size:24px;font-weight:900;box-shadow:0 0 0 3px color-mix(in srgb,var(--v42-accent) 30%,transparent)}
+.v42Av img{width:100%;height:100%;object-fit:cover}
+.v42Me.guest .v42Av{background:var(--v42-chip);color:var(--v42-muted);box-shadow:none}
+.v42MeText{display:grid;gap:3px;min-width:0}
+.v42MeText b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:19px;font-weight:900;line-height:1.15;overflow-wrap:anywhere;hyphens:none}
+.v42MeText small{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:12.5px;font-weight:700;line-height:1.35;color:var(--v42-muted)}
+.v42Fav{width:18px;height:18px;object-fit:contain;flex:0 0 18px}
+.v42Streak{font-style:normal;color:var(--v42-accent);font-weight:900;white-space:nowrap}
+.v42MeEdit{min-height:34px;padding:0 12px;border:1px solid color-mix(in srgb,var(--v42-accent) 55%,transparent);border-radius:11px;background:none;color:var(--v42-accent);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.v42MeLogin{grid-column:1/-1}
+html.v42Root[data-v42-tab="me"] #view>#v15Theme{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:12px 14px!important;border:1px solid var(--v42-line)!important;border-radius:16px!important;background:var(--v42-card)!important;color:var(--v42-ink)!important;font-size:15px!important;font-weight:800!important}
+html.v42 #view #v15Theme [data-theme]{min-height:34px!important;padding:0 13px!important;border:1px solid var(--v42-line)!important;border-radius:10px!important;background:none!important;color:var(--v42-muted)!important;font:inherit!important;font-size:13px!important;font-weight:800!important}
+html.v42 #view #v15Theme [data-theme].on{border-color:#ff5a00!important;background:#ff5a00!important;color:#fff!important}
+.v42MeLogin .hohLoginBtn{width:100%}
+html.v42Root[data-v42-tab="me"] #view>#v22ProfileCard{display:none!important}
 .v42Card{display:grid;gap:10px;padding:14px;border:1px solid var(--v42-line);border-radius:18px;background:var(--v42-card);color:var(--v42-ink);min-width:0}
 .v42CardHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .v42CardHead b{font-size:17px;font-weight:900;line-height:1.2}
@@ -208,6 +230,39 @@ html.v42Root.v40Guest[data-v42-tab="me"] #view>#hohAccount{display:grid!importan
 .v42Pick .v29Vote.compact .v29Btn{min-height:30px;min-width:74px;padding:3px 9px;border-radius:9px}
 .v42Pick .v29Vote.compact .v29Btn img{width:16px;height:16px}
 .v42Pick .v29Vote.compact .v29Line{display:none}
+/* «Матчи» and «Игра» are no longer the same list twice (the owner, 2026-12-14): «Матчи» is the schedule and the score with a small
+   mark of my prediction, «Игра» is the arena where the predictions are made — its own dark look with big buttons, in both themes */
+html.v42Root[data-v42-tab="matches"] #v29MatchesHead{display:none!important}
+html.v42 #view .v19Broadcast .v29Vote.compact:not([data-v29-stage]) .v29Btns{display:none!important}
+html.v42 #view .v19Broadcast .v29Vote.compact:not([data-v29-stage]) .v29Line{display:none!important}
+html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] :is(.v29Edit,.v29ScOpen,.v29Line){display:none!important}
+html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] .v29Done{display:inline-flex!important;align-items:center!important;gap:6px!important;width:auto!important;min-height:0!important;margin:0!important;padding:4px 10px!important;border-radius:99px!important;font-size:12px!important;font-weight:800!important}
+html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] .v29Done img{width:16px!important;height:16px!important}
+.v42PickChip{justify-self:end;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 11px;border:1px dashed color-mix(in srgb,var(--v42-accent) 70%,transparent);border-radius:99px;background:none;color:var(--v42-accent);font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}
+html.v42 #v42Game{position:relative;overflow:hidden;gap:12px;border:0;border-radius:22px;background:radial-gradient(120% 80% at 100% -8%,rgba(255,90,0,.38),transparent 55%),linear-gradient(165deg,#1f1528,#0c0d14 72%);color:#fff;box-shadow:0 16px 38px rgba(0,0,0,.3)}
+html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22px;border:1px solid rgba(255,138,61,.3);pointer-events:none}
+#v42Game .v42CardHead b{font-size:19px;color:#fff}
+#v42Game .v42CardHead span{color:#c3c6d4}
+#v42Game .v42CardHead span.need{padding:3px 9px;border-radius:99px;background:#ff5a00;color:#fff}
+#v42Game .v42Pick{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"time teams" "slot slot";gap:8px 10px;padding:12px 0;border-top-color:rgba(255,255,255,.1)}
+#v42Game .v42Pick:first-child{padding-top:2px}
+#v42Game .v42Pick time{grid-area:time;align-self:start;padding-top:2px;color:#ff9a57}
+#v42Game .v42PickTeams{grid-area:teams}
+#v42Game .v42PickTeams span{color:#fff;font-size:14.5px}
+#v42Game .v42Pick .v29Slot{grid-area:slot}
+#v42Game .v42Pick .v29Vote.compact .v29Btns{grid-template-columns:1fr 1fr;gap:8px}
+#v42Game .v42Pick .v29Vote.compact .v29Btn{min-height:44px;border:1px solid rgba(255,255,255,.18)!important;border-radius:13px;background:rgba(255,255,255,.07)!important;color:#fff!important;font-size:14px}
+#v42Game .v42Pick .v29Vote.compact .v29Btn img{width:20px;height:20px}
+#v42Game .v42Pick .v29Btn[aria-pressed="true"]{border-color:#ff5a00!important;background:#ff5a00!important}
+#v42Game :is(.v29Done,.v29DoneT,.v29Fact,.v29Mid,.v29Line){color:#fff!important}
+#v42Game .v29Done{background:rgba(255,90,0,.14)!important}
+#v42Game .v29Edit{background:rgba(255,255,255,.08)!important;color:#ff9a57!important}
+#v42Game .v29ScOpen{color:#ff9a57!important}
+#v42Game .v42Note{color:#a9adbf}
+/* the partner's plaque keeps its own light card on the dark arena, as in the lists */
+#v42Game .v29Offer{background:#fff6ef!important;color:#0c0d14!important;border-color:#ffd2b3!important}
+#v42Game .v42Pick.v42Flash{animation:v42Flash 1.6s ease-out}
+@keyframes v42Flash{0%,30%{background:rgba(255,90,0,.22)}100%{background:transparent}}
 .v42Note{margin:0;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--v42-muted)}
 .v42Row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--v42-line);border-radius:16px;background:var(--v42-card);color:var(--v42-ink);font:inherit;text-align:left;cursor:pointer}
 .v42Row b{display:block;font-size:15px;font-weight:800}
@@ -243,14 +298,44 @@ html.v42Root.v40Guest[data-v42-tab="me"] #view>#hohAccount{display:grid!importan
     }
   }
 
+  // A tab switch (2026-12-14, the owner: "for one frame it shows all the tabs at once, then switches"): the old app first draws
+  // its own placeholder («Загрузка…» in the old style), the header strips of the new tab come a moment later, and the page jumped
+  // through all of that. Now the state of the new tab is set before the old button is pressed, and the page stays hidden until
+  // the new tab has real content (at most GOING_MS), then it fades in at once.
+  const GOING_MS = 1400;
+  const LOADING = ".empty,.v15Loading,.loading,.v42Wait";
+  function ready(tab) {
+    const view = document.getElementById("view");
+    if (!view) return true;
+    const real = [...view.children].some((c) => !c.matches(LOADING));
+    if (!real) return false;
+    if (tab === "home") return Boolean(view.querySelector(".v27Home"));
+    if (tab === "matches") return Boolean(view.querySelector(".v19Archive,.v19BroadcastList,.v19Cal"));
+    return true;
+  }
+  function settle() {
+    if (!st.going) return;
+    if (Date.now() - st.going.at < GOING_MS && (oldTab() !== st.going.old || !ready(st.going.tab))) return;
+    st.going = null;
+    root.classList.remove("v42Going");
+  }
+  S.settle = settle;
+
   function go(id) {
     const t = TABS.find((x) => x.id === id);
     if (!t) return;
     const old = id === "table" ? st.sub : t.old;
     const same = atRoot() && oldTab() === old;
     st.tab = id;
-    if (!same) { const b = oldButton(old); if (b) b.click(); }
+    root.dataset.v42Tab = id;
     try { window.scrollTo(0, 0); } catch {}
+    if (!same) {
+      st.going = { tab: id, old, from: atRoot() ? oldTab() : "", at: Date.now() };
+      root.classList.add("v42Going");
+      setTimeout(() => sync(), GOING_MS + 20);
+      const b = oldButton(old);
+      if (b) b.click();
+    }
     sync();
   }
   S.go = go;
@@ -258,6 +343,11 @@ html.v42Root.v40Guest[data-v42-tab="me"] #view>#hohAccount{display:grid!importan
   // the old tab is the truth: older layers and links (startapp, ?go=) press the old buttons themselves
   function derive() {
     const cur = oldTab();
+    if (st.going) {
+      if (cur === st.going.from) return; // the switch in progress knows its tab; the old app may not have switched yet
+      if (cur !== st.going.old) { st.going = null; root.classList.remove("v42Going"); } // someone else pressed another tab
+      else return;
+    }
     if (cur === "games") st.tab = "home";
     else if (cur === "broadcasts") st.tab = "matches";
     else if (cur === "teams" || cur === "players") { st.tab = "table"; st.sub = cur; }
@@ -302,6 +392,44 @@ html.v42Root.v40Guest[data-v42-tab="me"] #view>#hohAccount{display:grid!importan
   }
   // the vote buttons inside are drawn by the predictions layer: the block is rebuilt only when the list of games changes
   const gameKey = () => { const sl = st.slate; return sl ? `${sl.signed_in ? 1 : 0}|${sl.games.map((g) => `${g.game_pk}:${g.open ? 1 : 0}:${g.my ? 1 : 0}`).join(",")}` : `wait${st.slateAt ? 1 : 0}`; };
+
+  // ---- «Профиль» (was «Я» until 2026-12-14: the owner found a lone «Я» on top odd): who I am, my level, the settings ----------
+  const ME_V22 = "/api/telegram-center-v22/me", ME_V29 = "/api/telegram-center-v29/me";
+  const signedIn = () => { const a = window.HOHAuth; return a && typeof a.signedIn === "function" ? Boolean(a.signedIn()) : Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData); };
+  async function loadMe() {
+    if (st.meBusy || typeof H.api !== "function") return;
+    st.meBusy = true;
+    try {
+      await null;
+      if (!signedIn()) { st.me = { guest: true }; return; }
+      const [a, b] = await Promise.all([H.api(ME_V22).catch(() => null), H.api(ME_V29).catch(() => null)]);
+      st.me = { guest: false, profile: (a && a.profile) || null, user: (a && a.user) || null, level: (b && b.level) || null, streak: (b && b.streak) || null };
+    } catch {} finally {
+      st.meAt = Date.now();
+      st.meBusy = false;
+      sync();
+    }
+  }
+  function profileHtml() {
+    const me = st.me;
+    if (!me) return '<section class="v42Me v42Wait" aria-busy="true"><span class="v42Av"></span><span class="v42MeText"><b>Профиль</b><small>Загружаем…</small></span></section>';
+    if (me.guest) {
+      const btn = window.HOHAuth && typeof window.HOHAuth.button === "function" ? window.HOHAuth.button("Войти через Telegram") : "";
+      return `<section class="v42Me guest"><span class="v42Av" aria-hidden="true">?</span><span class="v42MeText"><b>Гость</b><small>Войдите, чтобы прогнозы, огоньки и уровень сохранялись</small></span>${btn ? `<div class="v42MeLogin">${btn}</div>` : ""}</section>`;
+    }
+    const tg = (window.HOHAuth && typeof window.HOHAuth.user === "function" && window.HOHAuth.user()) || me.user || {};
+    const p = me.profile || {};
+    const name = p.display_username || [tg.first_name, tg.last_name].filter(Boolean).join(" ") || tg.username || "Болельщик";
+    const photo = p.avatar_url || tg.photo_url || "";
+    const av = photo ? `<span class="v42Av"><img src="${esc(photo)}" alt=""></span>` : `<span class="v42Av" aria-hidden="true">${esc(String(name).trim().charAt(0).toUpperCase() || "?")}</span>`;
+    const bits = [];
+    if (tg.username && tg.username !== name) bits.push(`@${tg.username}`);
+    if (me.level && me.level.n) bits.push(/уровень/i.test(me.level.name || "") ? String(me.level.name).toLowerCase() : `уровень ${me.level.n}${me.level.name ? ` · ${me.level.name}` : ""}`);
+    const fire = me.streak && Number(me.streak.current) > 0 ? `<em class="v42Streak">🔥 ${Number(me.streak.current)}</em>` : "";
+    const fav = p.favorite_team_tri ? `<img class="v42Fav" src="https://assets.nhle.com/logos/nhl/svg/${esc(p.favorite_team_tri)}_light.svg" alt="${esc(p.favorite_team_tri)}">` : "";
+    return `<section class="v42Me">${av}<span class="v42MeText"><b>${esc(name)}</b><small>${fav}<span>${esc(bits.join(" · ")) || "Home of Hockey"}</span>${fire}</small></span><button type="button" class="v42MeEdit" data-v42-edit>Настроить</button></section>`;
+  }
+  const meKey = () => { const me = st.me; return me ? JSON.stringify([me.guest, me.profile && [me.profile.display_username, me.profile.avatar_url, me.profile.favorite_team_tri], me.level && me.level.n, me.streak && me.streak.current]) : "wait"; };
 
   const noSpoilers = () => root.classList.contains("hohNoSpoilers") || Boolean(document.querySelector("#v21SpoilerToggle.on"));
   function meHtml() {
@@ -350,12 +478,47 @@ html.v42Root.v40Guest[data-v42-tab="me"] #view>#hohAccount{display:grid!importan
       sync();
       return;
     }
+    if (t.closest("[data-v42-edit]")) {
+      const b = document.getElementById("v22OpenProfile");
+      if (b) b.click();
+      return;
+    }
     if (t.closest("[data-v42-month]")) { st.cal = !st.cal; sync(); return; }
     if (t.closest("[data-v42-spoilers]")) {
       const b = document.getElementById("v21SpoilerToggle");
       if (b) b.click();
       setTimeout(sync, 30);
     }
+  }
+
+  // «Матчи»: a row without my prediction gets «＋ Прогноз», which leads to the game in «Игра» (the buttons themselves live there)
+  function paintMarks() {
+    if (st.tab !== "matches") return;
+    document.querySelectorAll("#view .v19Broadcast[data-v19-game]").forEach((row) => {
+      const slot = row.querySelector(".v29CardSlot");
+      const want = Boolean(slot && slot.querySelector(".v29Vote:not([data-v29-stage]) .v29Btns"));
+      let chip = row.querySelector(".v42PickChip");
+      if (want && !chip) {
+        chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "v42PickChip";
+        chip.dataset.v42Pick = row.dataset.v19Game;
+        chip.innerHTML = '<span aria-hidden="true">＋</span> Прогноз';
+        slot.after(chip);
+      } else if (!want && chip) chip.remove();
+    });
+  }
+  function focusPick() {
+    if (!st.focus || st.tab !== "game" || st.going) return;
+    const slot = document.querySelector(`#v42Game .v29Slot[data-v29-game="${st.focus}"]`);
+    if (!slot) return;
+    const row = slot.closest(".v42Pick");
+    st.focus = null;
+    if (!row) return;
+    try { row.scrollIntoView({ block: "center" }); } catch {}
+    row.classList.remove("v42Flash");
+    void row.offsetWidth;
+    row.classList.add("v42Flash");
   }
 
   function paintBar(atTop) {
@@ -370,7 +533,9 @@ html.v42Root.v40Guest[data-v42-tab="me"] #view>#hohAccount{display:grid!importan
       const key = `game|${gameKey()}`;
       if (bar.dataset.v42Html !== key) { bar.innerHTML = gameHtml(); bar.dataset.v42Html = key; }
     } else if (st.tab === "me") {
-      setHtml(bar, meHtml());
+      if (!st.meBusy && (!st.meAt || Date.now() - st.meAt > FRESH_MS)) loadMe();
+      const key = `me|${meKey()}|${noSpoilers() ? 1 : 0}`;
+      if (bar.dataset.v42Html !== key) { bar.innerHTML = profileHtml() + meHtml(); bar.dataset.v42Html = key; }
     } else {
       setHtml(bar, "");
     }
@@ -414,7 +579,10 @@ html.v42Root.v40Guest[data-v42-tab="me"] #view>#hohAccount{display:grid!importan
       }
     });
     paintBar(atTop);
+    paintMarks();
     paintHero();
+    settle();
+    focusPick();
   }
   S.sync = sync;
 
@@ -422,11 +590,19 @@ html.v42Root.v40Guest[data-v42-tab="me"] #view>#hohAccount{display:grid!importan
   root.classList.add("v42");
   let pending = null;
   const soon = (ms) => { if (pending) return; pending = setTimeout(() => { pending = null; sync(); }, ms); };
-  if (typeof MutationObserver === "function" && document.body) new MutationObserver(() => soon(80)).observe(document.body, { childList: true, subtree: true });
+  if (typeof MutationObserver === "function" && document.body) new MutationObserver(() => { if (st.going) sync(); else soon(80); }).observe(document.body, { childList: true, subtree: true });
   // on window: several older layers stop the event on document before it could reach a listener there
   window.addEventListener("click", (e) => {
     const t = e.target && e.target.closest ? e.target : null;
     if (!t) return;
+    const chip = t.closest("[data-v42-pick]");
+    if (chip) {
+      // the row would open the match: the chip is a way to the prediction instead
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      st.focus = chip.dataset.v42Pick;
+      go("game");
+      return;
+    }
     if (t.closest("[data-v29-pick],[data-v29-sc-save],[data-v29-skip]")) setTimeout(() => { st.slateAt = 0; loadSlate(); }, 1500);
     else if (t.closest(".v19Cal [data-v19-date]")) { st.cal = false; setTimeout(sync, 60); }
     else setTimeout(sync, 60);

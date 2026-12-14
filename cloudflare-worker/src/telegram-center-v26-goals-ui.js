@@ -266,7 +266,7 @@ html.v15Light .v26Wl{border-color:#e4a176;background:#fff8f2}
     if (!p.goals.length) return `<div class="v26Note">${ph === "live" ? "Пока без голов." : "В этом матче не было голов."}</div>`;
     let notes = "";
     if (!p.clips.server_ok) notes = '<div class="v26Note">Видео временно недоступно, голы показаны без роликов.</div>';
-    return `<div class="v26List">${notes}${p.goals.map(goalHtml).join("")}</div>`;
+    return `<div class="v26List" data-v26-game="${esc(p.game_pk || state.gamePk || "")}">${notes}${p.goals.map(goalHtml).join("")}</div>`;
   }
 
   const goalSlot = () => document.querySelector(`[data-slot="${String(state.openEvent).replace(/"/g, "")}"]`);
