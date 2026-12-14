@@ -1,9 +1,11 @@
 // Live Center v42: the script of the new look (the tabs at the bottom, «Игра» and «Я», the poster of the match of the day,
-// compact matches). It is connected only on the preview page /telegram-app-next (team-current-routes.js).
+// compact matches). Since 2026-12-14 it is a part of the app on every address of it (team-current-routes.js).
 import { shellApp } from "./telegram-center-v42-shell-ui.js";
 
 export const SCRIPT_PATH = "/telegram-app/v42-shell.js";
-export const PREVIEW_PATH = "/telegram-app-next";
+export const APP_PATH = "/app"; // the permanent address of the app: always the current look, no version number
+export const PREVIEW_PATH = "/telegram-app-next"; // where the look was shown before it became the main one
+export const CLASSIC_PATH = "/telegram-app-classic"; // the look before v42
 export const BUILD = "42.0";
 
 export async function handleTelegramCenterV42(request, env, path) {

@@ -1,4 +1,4 @@
-// Live Center v42: the new look (stage 2 of the 2026-12-10 interface review). Served only on the preview address /telegram-app-next.
+// Live Center v42: the new look (stage 2 of the 2026-12-10 interface review). The main look of the app since 2026-12-14.
 //  - the tabs moved down, under the thumb: Главное · Матчи · Игра · Таблица · Я. The old row (tabs, the eye, the gear) is hidden
 //    but stays in the page: the new bar presses its buttons, so every older layer works as before;
 //  - «Игра» gathers what lived behind the gear: today's predictions, the level and the streak, the fans' rating, the
@@ -50,6 +50,18 @@ html.v42.v15Light body::before{background:linear-gradient(160deg,#e9edf4,#f5f6f9
 html.v42.v15Light #hohSil{background-image:linear-gradient(165deg,#8d97ad,#cdd3df)!important}
 html.v42:not(.v15Light) #hohSil{background-image:linear-gradient(165deg,#565c78,#2b2f45)!important}
 html.v42 .v40Demo em{background:#ff5a00!important}
+html.v42 .v15Kind{color:var(--v42-accent)!important}
+/* one accent on the signed-in blocks too: the older layers draw their own lilac */
+html.v42 .v29Done{border-color:color-mix(in srgb,var(--v42-accent) 55%,transparent)!important}
+html.v42 :is(.v29Edit,.v29ScOpen,.v29More,.v29Link,.v29Better b,.v33AchHead button,.v35Host button,.v35Mine small,.v15MineCountry){color:var(--v42-accent)!important;border-color:color-mix(in srgb,var(--v42-accent) 55%,transparent)!important}
+html.v42 :is(.v29Bar i,.v33Badge .bar i){background:linear-gradient(90deg,#ff8a3d,#ff5a00)!important}
+html.v42 :is(.v29Seg button.on,.v34Btns button,.v35Send,.v35Av,.v37Tag){background:#ff5a00!important;color:#fff!important}
+html.v42 .v37Week{box-shadow:none!important}
+html.v42 .v29Done{background:color-mix(in srgb,var(--v42-accent) 10%,transparent)!important}
+/* the poster of the match of the day is dark in both themes: my pick on it is drawn for a dark ground */
+html.v42 .v27Hero :is(.v29Done,.v29DoneT,.v29Fact){color:#fff!important}
+html.v42 .v27Hero .v29Edit{background:rgba(255,255,255,.08)!important;color:#ff9a57!important}
+html.v42 .v27Hero .v29ScOpen{color:#ff9a57!important}
 html.v42 .v22NavRow{display:none!important}
 html.v42 .app{padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 html.v42:not(.v42Root) .app{padding-bottom:24px!important}
@@ -116,6 +128,8 @@ html.v42 #view .v19Broadcast .v29Vote.compact .v29Btns{display:grid!important;gr
 html.v42 #view .v19Broadcast .v29Vote.compact .v29Btn{min-height:30px!important;min-width:74px!important;padding:3px 9px!important;border-radius:9px!important}
 html.v42 #view .v19Broadcast .v29Vote.compact .v29Btn img{width:16px!important;height:16px!important}
 html.v42 #view .v19Broadcast .v29Vote.compact .v29Line{display:none!important}
+/* a row with my pick (or the score form): the teams stay on the first line, the pick takes the whole width under them */
+html.v42 #view .v19Broadcast:has(.v29Vote:is([data-v29-stage="done"],[data-v29-stage="score"])){grid-template-columns:minmax(0,1fr)!important}
 html.v42 #view .v19Broadcast>.v19Thumb>img{width:92px!important;height:52px!important;border-radius:9px!important;object-fit:cover!important;display:block!important}
 html.v42 #view .v19Broadcast:has(>.v19Thumb>img){grid-template-columns:92px minmax(0,1fr)!important}
 html.v42 #view .v19Broadcast .v19ThumbTeams{background:none!important}
