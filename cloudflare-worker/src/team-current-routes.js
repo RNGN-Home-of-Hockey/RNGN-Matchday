@@ -69,6 +69,7 @@ import { handleTelegramCenterV38 } from "./telegram-center-v38-native.js";
 import { handleTelegramCenterV39 } from "./telegram-center-v39-me.js";
 import { handleTelegramCenterV40 } from "./telegram-center-v40-guest.js";
 import { handleTelegramCenterV41 } from "./telegram-center-v41-first.js";
+import { handleTelegramCenterV42, PREVIEW_PATH as NEXT_LOOK_PATH } from "./telegram-center-v42-shell.js";
 import { handleWebLogin } from "./telegram-center-web-login.js";
 
 export async function handleTeamCurrentRequest(request, env, path) {
@@ -104,6 +105,8 @@ export async function handleTeamCurrentRequest(request, env, path) {
   if (centerV40Response) return centerV40Response;
   const centerV41Response = await handleTelegramCenterV41(request, env, path);
   if (centerV41Response) return centerV41Response;
+  const centerV42Response = await handleTelegramCenterV42(request, env, path);
+  if (centerV42Response) return centerV42Response;
 
   // the Home of Hockey logo by the month of the calendar (the owner's prepared file, 2026-10-19)
   if ((path === "/telegram-app/goalie-bg.webp" || path === "/telegram-app/hoh-logo.png") && request.method === "GET" && env.ASSETS?.fetch) {
@@ -192,7 +195,9 @@ export async function handleTeamCurrentRequest(request, env, path) {
   const centerV8BrandResponse = handleTelegramCenterV8BrandAssets(request, path);
   if (centerV8BrandResponse) return centerV8BrandResponse;
 
-  if ((path === "/telegram-app-v24" || path === "/telegram-app") && request.method === "GET") {
+  // /telegram-app-next is the preview of the new look (v42): the same app plus one more layer, shown to the owner before it replaces the main screen
+  const nextLook = path === NEXT_LOOK_PATH;
+  if ((path === "/telegram-app-v24" || path === "/telegram-app" || nextLook) && request.method === "GET") {
     const cleanBaseResponse = handleTelegramCenterV8Ui(request, "/telegram-app");
     if (!cleanBaseResponse) return new Response("mini_app_shell_unavailable", { status: 503 });
     let body = await cleanBaseResponse.text();
@@ -229,6 +234,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v39-me.js?build=39.0",
       "/telegram-app/v40-guest.js?build=40.0",
       "/telegram-app/v41-first.js?build=41.0",
+      ...(nextLook ? ["/telegram-app/v42-shell.js?build=42.0"] : []),
       "/telegram-app/game-follow.js?build=25.0.1",
       "/telegram-app/preferences.js?build=25.0.1"
     ]) body = body.replace('</body>', '<script src="'+src+'"></script></body>');
@@ -239,6 +245,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "Expires":"0",
       "X-HOH-Mini-App-Build":"24.8.0",
       "X-HOH-Player-UI":"V24-canonical",
+      ...(nextLook ? {"X-HOH-Look":"next-42.0","X-Robots-Tag":"noindex"} : {}),
       "X-Content-Type-Options":"nosniff"
     }});
   }

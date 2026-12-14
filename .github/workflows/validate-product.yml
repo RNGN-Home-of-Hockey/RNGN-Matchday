@@ -239,6 +239,7 @@ jobs:
           node tests/validate_me_v39.mjs
           node tests/validate_guest_v40.mjs
           node tests/validate_first_v41.mjs
+          node tests/validate_shell_v42.mjs
           node tests/validate_broadcast_live_situations.mjs
           node tests/validate_web_login.mjs
 
