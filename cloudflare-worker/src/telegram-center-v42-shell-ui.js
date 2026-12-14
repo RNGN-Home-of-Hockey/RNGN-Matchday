@@ -1,8 +1,10 @@
 // Live Center v42: the new look (stage 2 of the 2026-12-10 interface review). The main look of the app since 2026-12-14.
 //  - the tabs moved down, under the thumb: Главное · Матчи · Игра · Таблица · Я. The old row (tabs, the eye, the gear) is hidden
 //    but stays in the page: the new bar presses its buttons, so every older layer works as before;
-//  - «Игра» gathers what lived behind the gear: today's predictions, the level and the streak, the fans' rating, the
-//    achievements, the hosts and the question of the week. «Я» is the profile, my teams and players, the look, no-spoilers;
+//  - «Трибуна» (was «Игра» until 2026-12-14: the owner found it the same list of today's games as «Матчи») is the fan's place,
+//    not a second schedule: «Мой сезон» (the place of the week, the streak, the accuracy, the level), one button «Играть» that
+//    opens today's predictions as cards, one game a screen, then the fans' rating, the achievements, the hosts and the question
+//    of the week. «Профиль» is the profile, my teams and players, the look, no-spoilers;
 //  - the home screen: the personal strip first, the match of the day as a poster with a countdown, the goals as a feed;
 //  - «Матчи»: the week strip and the compact rows of the chosen day first, the month calendar opens by a tap;
 //  - one accent, the orange of HOH; the dark theme is the main one (v38 already follows Telegram).
@@ -17,19 +19,20 @@ export function shellApp() {
   const ICON = {
     home: '<path d="M4 11.2 12 4l8 7.2V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/>',
     matches: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-    game: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".9" fill="currentColor"/>',
+    game: '<path d="M3.5 20.5h17M5 20.5v-4h4.5v-4H14v-4h5v12"/><path d="M14 4.5h5"/>',
     table: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18.5" cy="18" r="1.4" fill="currentColor"/>',
     me: '<circle cx="12" cy="8.2" r="3.9"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/>',
   };
   const TABS = [
     { id: "home", old: "games", label: "Главное", title: "Сегодня в НХЛ" },
     { id: "matches", old: "broadcasts", label: "Матчи", title: "Матчи" },
-    { id: "game", old: "follows", label: "Игра", title: "Игра" },
+    { id: "game", old: "follows", label: "Трибуна", title: "Трибуна" },
     { id: "table", old: "teams", label: "Таблица", title: "Таблица" },
     { id: "me", old: "follows", label: "Профиль", title: "Профиль" },
   ];
   // tab: the new tab · sub: what «Таблица» shows · cal: the month calendar is open · slate: today's games for the predictions
-  const st = { tab: "home", sub: "teams", cal: false, slate: null, slateAt: 0, busy: false };
+  // deck: the card of today's games open in «Трибуна» (its index), null = the cards are closed
+  const st = { tab: "home", sub: "teams", cal: false, slate: null, slateAt: 0, busy: false, deck: null };
   S.state = st;
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const plural = (n, one, few, many) => { const x = Math.abs(n) % 100, y = x % 10; return x > 10 && x < 20 ? many : y === 1 ? one : y >= 2 && y <= 4 ? few : many; };
@@ -218,20 +221,8 @@ html.v42Root[data-v42-tab="me"] #view>#v22ProfileCard{display:none!important}
 .v42CardHead b{font-size:17px;font-weight:900;line-height:1.2}
 .v42CardHead span{font-size:12px;font-weight:800;color:var(--v42-muted);white-space:nowrap}
 .v42CardHead span.need{color:var(--v42-accent)}
-.v42Picks{display:grid;gap:0}
-.v42Pick{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--v42-line)}
-.v42Pick:first-child{border-top:0;padding-top:0}
-.v42Pick time{font-size:14px;font-weight:900}
-.v42PickTeams{display:grid;gap:4px;min-width:0}
-.v42PickTeams span{display:flex;align-items:center;gap:7px;min-width:0;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.v42PickTeams img{width:20px;height:20px;flex:0 0 20px;object-fit:contain}
-.v42Pick .v29Slot{margin:0;min-width:0}
-.v42Pick .v29Vote.compact .v29Btns{display:grid;grid-template-columns:1fr;gap:4px}
-.v42Pick .v29Vote.compact .v29Btn{min-height:30px;min-width:74px;padding:3px 9px;border-radius:9px}
-.v42Pick .v29Vote.compact .v29Btn img{width:16px;height:16px}
-.v42Pick .v29Vote.compact .v29Line{display:none}
-/* «Матчи» and «Игра» are no longer the same list twice (the owner, 2026-12-14): «Матчи» is the schedule and the score with a small
-   mark of my prediction, «Игра» is the arena where the predictions are made — its own dark look with big buttons, in both themes */
+/* «Матчи» and «Трибуна» are no longer the same list twice (the owner, 2026-12-14): «Матчи» is the schedule and the score with a small
+   mark of my prediction, the prediction itself is made on the cards of «Трибуна» */
 html.v42Root[data-v42-tab="matches"] #v29MatchesHead{display:none!important}
 html.v42 #view .v19Broadcast .v29Vote.compact:not([data-v29-stage]) .v29Btns{display:none!important}
 html.v42 #view .v19Broadcast .v29Vote.compact:not([data-v29-stage]) .v29Line{display:none!important}
@@ -239,30 +230,65 @@ html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] :is(.v29Edit,.v29Sc
 html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] .v29Done{display:inline-flex!important;align-items:center!important;gap:6px!important;width:auto!important;min-height:0!important;margin:0!important;padding:4px 10px!important;border-radius:99px!important;font-size:12px!important;font-weight:800!important}
 html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] .v29Done img{width:16px!important;height:16px!important}
 .v42PickChip{justify-self:end;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 11px;border:1px dashed color-mix(in srgb,var(--v42-accent) 70%,transparent);border-radius:99px;background:none;color:var(--v42-accent);font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}
-html.v42 #v42Game{position:relative;overflow:hidden;gap:12px;border:0;border-radius:22px;background:radial-gradient(120% 80% at 100% -8%,rgba(255,90,0,.38),transparent 55%),linear-gradient(165deg,#1f1528,#0c0d14 72%);color:#fff;box-shadow:0 16px 38px rgba(0,0,0,.3)}
-html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22px;border:1px solid rgba(255,138,61,.3);pointer-events:none}
-#v42Game .v42CardHead b{font-size:19px;color:#fff}
-#v42Game .v42CardHead span{color:#c3c6d4}
-#v42Game .v42CardHead span.need{padding:3px 9px;border-radius:99px;background:#ff5a00;color:#fff}
-#v42Game .v42Pick{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"time teams" "slot slot";gap:8px 10px;padding:12px 0;border-top-color:rgba(255,255,255,.1)}
-#v42Game .v42Pick:first-child{padding-top:2px}
-#v42Game .v42Pick time{grid-area:time;align-self:start;padding-top:2px;color:#ff9a57}
-#v42Game .v42PickTeams{grid-area:teams}
-#v42Game .v42PickTeams span{color:#fff;font-size:14.5px}
-#v42Game .v42Pick .v29Slot{grid-area:slot}
-#v42Game .v42Pick .v29Vote.compact .v29Btns{grid-template-columns:1fr 1fr;gap:8px}
-#v42Game .v42Pick .v29Vote.compact .v29Btn{min-height:44px;border:1px solid rgba(255,255,255,.18)!important;border-radius:13px;background:rgba(255,255,255,.07)!important;color:#fff!important;font-size:14px}
-#v42Game .v42Pick .v29Vote.compact .v29Btn img{width:20px;height:20px}
-#v42Game .v42Pick .v29Btn[aria-pressed="true"]{border-color:#ff5a00!important;background:#ff5a00!important}
-#v42Game :is(.v29Done,.v29DoneT,.v29Fact,.v29Mid,.v29Line){color:#fff!important}
-#v42Game .v29Done{background:rgba(255,90,0,.14)!important}
-#v42Game .v29Edit{background:rgba(255,255,255,.08)!important;color:#ff9a57!important}
-#v42Game .v29ScOpen{color:#ff9a57!important}
-#v42Game .v42Note{color:#a9adbf}
-/* the partner's plaque keeps its own light card on the dark arena, as in the lists */
-#v42Game .v29Offer{background:#fff6ef!important;color:#0c0d14!important;border-color:#ffd2b3!important}
-#v42Game .v42Pick.v42Flash{animation:v42Flash 1.6s ease-out}
-@keyframes v42Flash{0%,30%{background:rgba(255,90,0,.22)}100%{background:transparent}}
+/* «Трибуна»: «Мой сезон» on a dark poster (both themes), the orange «Играть», the cards of today's games */
+html.v42 :is(.v42Season,#v42Deck){position:relative;border:0;border-radius:22px;background:radial-gradient(120% 80% at 100% -8%,rgba(255,90,0,.38),transparent 55%),linear-gradient(165deg,#1f1528,#0c0d14 72%);color:#fff;box-shadow:0 16px 38px rgba(0,0,0,.3)}
+html.v42 :is(.v42Season,#v42Deck)::before{content:"";position:absolute;inset:0;border-radius:22px;border:1px solid rgba(255,138,61,.3);pointer-events:none}
+.v42Season .v42CardHead b{font-size:19px;color:#fff}
+.v42Season .v42CardHead span{color:#c3c6d4}
+.v42Nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.v42Nums div{display:grid;gap:2px;justify-items:center;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.07);text-align:center}
+.v42Nums b{font-size:25px;font-weight:900;line-height:1.05}
+.v42Nums div:first-child b{color:#ff9a57}
+.v42Nums small{font-size:11px;font-weight:700;line-height:1.2;color:#c3c6d4}
+.v42Lvl{height:8px;border-radius:99px;background:rgba(255,90,0,.22);overflow:hidden}
+.v42Lvl i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8a3d,#ff5a00)}
+.v42Season .v42Note{color:#c3c6d4}
+.v42Form{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;font-weight:700;color:#c3c6d4}
+.v42Form i{width:9px;height:9px;border-radius:3px;background:rgba(255,255,255,.18)}
+.v42Form i.w{background:#ff7a26}
+.v42Form span{margin-right:4px}
+.v42Play{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:15px 16px;border:0;border-radius:18px;background:#ff5a00;color:#fff;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v42Play b{display:block;font-size:17px;font-weight:900}
+.v42Play small{display:block;margin-top:2px;font-size:13px;font-weight:700;color:#ffe3d1}
+.v42Play em{font-style:normal;font-size:15px;font-weight:900;white-space:nowrap}
+.v42Play.done{background:var(--v42-card);border:1px solid var(--v42-line);color:var(--v42-ink)}
+.v42Play.done small{color:var(--v42-muted)}
+.v42Play.done em{color:var(--v42-accent)}
+/* the cards: the page under them is hidden, one game takes the screen */
+html.v42Root.v42DeckOpen[data-v42-tab="game"] #view{display:none!important}
+#v42Deck{display:grid;gap:16px;padding:16px 14px 18px;touch-action:pan-y}
+.v42DeckTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.v42DeckTop button{min-height:36px;padding:0 4px;border:0;background:none;color:#ff9a57;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.v42DeckTop span{font-size:13px;font-weight:800;color:#c3c6d4}
+.v42Steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+.v42Steps i{height:5px;border-radius:9px;background:rgba(255,255,255,.16)}
+.v42Steps i.my{background:#ff5a00}
+.v42Steps i.on{background:#fff}
+.v42When{text-align:center;font-size:12px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:#ff9a57}
+.v42Duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;text-align:center}
+.v42Duel div{display:grid;justify-items:center;gap:8px;min-width:0}
+.v42Duel img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.v42Duel b{font-size:15.5px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.v42Duel>span{font-size:15px;font-weight:900;color:#9094a8}
+#v42Deck .v29Slot{margin:0}
+#v42Deck .v29Vote .v29Btns{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+#v42Deck .v29Vote .v29Btn{min-height:58px;border:1px solid rgba(255,255,255,.2)!important;border-radius:16px;background:rgba(255,255,255,.07)!important;color:#fff!important;font-size:15px}
+#v42Deck .v29Vote .v29Btn img{width:22px;height:22px}
+#v42Deck .v29Btn[aria-pressed="true"]{border-color:#ff5a00!important;background:#ff5a00!important}
+#v42Deck .v29Vote .v29Line{display:block!important}
+#v42Deck :is(.v29Done,.v29DoneT,.v29Fact,.v29Mid,.v29Line,.v29Pc){color:#fff!important}
+#v42Deck .v29Done{background:rgba(255,90,0,.14)!important}
+#v42Deck .v29Edit{background:rgba(255,255,255,.08)!important;color:#ff9a57!important}
+#v42Deck .v29ScOpen{color:#ff9a57!important}
+/* the partner's plaque keeps its own light card on the dark cards, as in the lists */
+#v42Deck .v29Offer{background:#fff6ef!important;color:#0c0d14!important;border-color:#ffd2b3!important}
+.v42DeckNav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v42DeckNav button{min-height:46px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:none;color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.v42DeckNav button.go{border-color:#ff5a00;background:#ff5a00}
+.v42DeckNav button:disabled{opacity:.35;cursor:default}
+#v42Deck .v42Note{color:#a9adbf;text-align:center}
+/* «Мой сезон» says the level, the streak and the place: the same lines of the older profile card are not repeated under it */
+html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29Bar,.v29Stats,.v29Streak){display:none!important}
 .v42Note{margin:0;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--v42-muted)}
 .v42Row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--v42-line);border-radius:16px;background:var(--v42-card);color:var(--v42-ink);font:inherit;text-align:left;cursor:pointer}
 .v42Row b{display:block;font-size:15px;font-weight:800}
@@ -326,6 +352,7 @@ html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22p
     if (!t) return;
     const old = id === "table" ? st.sub : t.old;
     const same = atRoot() && oldTab() === old;
+    st.deck = null; // a tap on any tab closes the cards, a tap on «Трибуна» itself leads back to its first screen
     st.tab = id;
     root.dataset.v42Tab = id;
     try { window.scrollTo(0, 0); } catch {}
@@ -378,20 +405,64 @@ html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22p
   }
   S.leftText = leftText;
 
-  function gameHtml() {
-    const sl = st.slate;
-    if (!sl) return st.slateAt ? "" : '<section class="v42Card" id="v42Game"><div class="v42CardHead"><b>Прогнозы на сегодня</b></div><p class="v42Note">Загружаем матчи…</p></section>';
-    const games = sl.games.filter((g) => g && g.game_pk && g.away && g.home);
-    const open = games.filter((g) => g.open).length, left = todo();
-    let side = `${games.length} ${plural(games.length, "матч", "матча", "матчей")}`;
-    let cls = "";
-    if (sl.signed_in && open) { side = left ? `осталось ${left} из ${open}` : "все сделаны ✓"; cls = left ? "need" : ""; }
-    const rows = games.map((g) => `<div class="v42Pick"><time>${esc(clock(g.start))}</time><div class="v42PickTeams"><span><img src="${esc(g.away.logo || "")}" alt="">${esc(g.away.name_ru || g.away.tri || "")}</span><span><img src="${esc(g.home.logo || "")}" alt="">${esc(g.home.name_ru || g.home.tri || "")}</span></div><div class="v29Slot v29CardSlot" data-v29-game="${esc(g.game_pk)}"></div></div>`).join("");
-    const body = games.length ? `<div class="v42Picks">${rows}</div><p class="v42Note">Победа с учётом овертайма и буллитов. Выбор можно менять до начала матча.</p>` : '<p class="v42Note">Сегодня матчей нет. Загляните завтра.</p>';
-    return `<section class="v42Card" id="v42Game"><div class="v42CardHead"><b>Прогнозы на сегодня</b>${games.length ? `<span class="${cls}">${esc(side)}</span>` : ""}</div>${body}</section>`;
+  // ---- «Трибуна» -----------------------------------------------------------------------------------------------------------------
+  const slateGames = () => (st.slate ? st.slate.games.filter((g) => g && g.game_pk && g.away && g.home) : []);
+  // «Мой сезон»: what the older profile card says in small type, said big — the place of the week, the streak, the accuracy
+  function seasonHtml() {
+    const me = st.me;
+    if (!me || me.guest || !me.level) return "";
+    const lv = me.level, wk = me.ranks && me.ranks.week, acc = me.stats && me.stats.accuracy;
+    const streak = me.streak ? Number(me.streak.current) || 0 : 0;
+    const next = lv.next ? `До уровня ${esc(lv.next.n)}${lv.next.name ? ` · ${esc(lv.next.name)}` : ""}: ${esc(lv.to_next)} XP` : "Высший уровень";
+    const recent = Array.isArray(me.recent) ? me.recent.slice(0, 10).reverse() : [];
+    const won = recent.filter((r) => r && r.result === "win").length;
+    const form = recent.length ? `<div class="v42Form"><span>Последние ${recent.length}: угадано ${won}</span>${recent.map((r) => `<i class="${r && r.result === "win" ? "w" : ""}" title="${esc(`${r.away_tri || ""}–${r.home_tri || ""}`)}"></i>`).join("")}</div>` : "";
+    return `<section class="v42Card v42Season"><div class="v42CardHead"><b>Мой сезон</b><span>${esc(`Ур. ${lv.n}${lv.name ? ` · ${lv.name}` : ""}`)}</span></div>`
+      + `<div class="v42Nums"><div><b>${wk && wk.rank ? `#${esc(wk.rank)}` : "—"}</b><small>место за неделю</small></div><div><b>${streak}</b><small>серия угаданных</small></div><div><b>${acc == null ? "—" : `${esc(acc)}%`}</b><small>точность</small></div></div>`
+      + `<div class="v42Lvl" aria-hidden="true"><i style="width:${Math.round(Math.max(0, Math.min(1, Number(lv.progress) || 0)) * 100)}%"></i></div><p class="v42Note">${next}</p>${form}</section>`;
   }
-  // the vote buttons inside are drawn by the predictions layer: the block is rebuilt only when the list of games changes
-  const gameKey = () => { const sl = st.slate; return sl ? `${sl.signed_in ? 1 : 0}|${sl.games.map((g) => `${g.game_pk}:${g.open ? 1 : 0}:${g.my ? 1 : 0}`).join(",")}` : `wait${st.slateAt ? 1 : 0}`; };
+  // «Прогнозы на сегодня»: one button instead of the second list of today's games
+  function playHtml() {
+    const sl = st.slate;
+    if (!sl) return st.slateAt ? "" : '<p class="v42Note v42Wait">Загружаем матчи…</p>';
+    const games = slateGames();
+    if (!games.length) return '<section class="v42Card"><div class="v42CardHead"><b>Прогнозы на сегодня</b></div><p class="v42Note">Сегодня матчей нет. Загляните завтра.</p></section>';
+    const open = games.filter((g) => g.open), left = todo();
+    let sub = `${games.length} ${plural(games.length, "матч", "матча", "матчей")}`;
+    if (sl.signed_in && open.length) sub = left ? `Осталось ${left} из ${open.length}` : "Все прогнозы сделаны ✓";
+    const first = open.map((g) => leftText(g.start, Date.now())).find(Boolean);
+    if (first && (left || !sl.signed_in)) sub += ` · первый ${first}`;
+    const done = sl.signed_in && open.length && !left;
+    return `<button type="button" class="v42Play${done ? " done" : ""}" data-v42-play><span><b>Прогнозы на сегодня</b><small>${esc(sub)}</small></span><em>${done || !open.length ? "Смотреть ›" : "Играть ›"}</em></button>`;
+  }
+  // the cards: one game a screen; the vote inside is drawn by the predictions layer in its slot
+  function deckHtml() {
+    const games = slateGames();
+    const i = Math.max(0, Math.min(games.length - 1, st.deck));
+    const g = games[i];
+    if (!g) return "";
+    const steps = games.map((x, k) => `<i class="${k === i ? "on" : x.my ? "my" : ""}"></i>`).join("");
+    const started = g.state && g.state !== "FUT" && g.state !== "PRE";
+    const when = started ? (g.state === "OFF" || g.state === "FINAL" ? "Матч завершён" : "Матч идёт") : [`Сегодня ${clock(g.start)}`, leftText(g.start, Date.now())].filter(Boolean).join(" · ");
+    const team = (t) => `<div><img src="${esc(t.logo || "")}" alt=""><b>${esc(t.name_ru || t.tri || "")}</b></div>`;
+    const last = i === games.length - 1;
+    return `<section id="v42Deck" data-v42-at="${i}" aria-label="Прогнозы на сегодня"><div class="v42DeckTop"><button type="button" data-v42-deck="close">‹ Трибуна</button><span>Матч ${i + 1} из ${games.length}</span></div>`
+      + `<div class="v42Steps" aria-hidden="true">${steps}</div><div class="v42When">${esc(when)}</div><div class="v42Duel">${team(g.away)}<span>vs</span>${team(g.home)}</div>`
+      + `<div class="v29Slot v29CardSlot" data-v29-game="${esc(g.game_pk)}"></div>`
+      + `<div class="v42DeckNav"><button type="button" data-v42-deck="prev"${i ? "" : " disabled"}>‹ Назад</button><button type="button" class="${g.my || !g.open ? "go" : ""}" data-v42-deck="${last ? "close" : "next"}">${last ? "Готово" : "Дальше ›"}</button></div>`
+      + '<p class="v42Note">Победа с учётом овертайма и буллитов. Выбор можно менять до начала матча.</p></section>';
+  }
+  function openDeck(at) {
+    const games = slateGames();
+    if (!games.length) return;
+    st.deck = Math.max(0, Math.min(games.length - 1, at));
+    try { window.scrollTo(0, 0); } catch {}
+    sync();
+  }
+  // the first game still to predict, else the first one
+  const firstTodo = () => { const games = slateGames(); const k = games.findIndex((g) => g.open && !g.my); return k < 0 ? 0 : k; };
+  // the block is rebuilt only when what it shows changes: the vote buttons inside belong to the predictions layer
+  const gameKey = () => { const sl = st.slate; return sl ? `${sl.signed_in ? 1 : 0}|${sl.games.map((g) => `${g.game_pk}:${g.open ? 1 : 0}:${g.my ? 1 : 0}:${g.state || ""}`).join(",")}` : `wait${st.slateAt ? 1 : 0}`; };
 
   // ---- «Профиль» (was «Я» until 2026-12-14: the owner found a lone «Я» on top odd): who I am, my level, the settings ----------
   const ME_V22 = "/api/telegram-center-v22/me", ME_V29 = "/api/telegram-center-v29/me";
@@ -403,7 +474,7 @@ html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22p
       await null;
       if (!signedIn()) { st.me = { guest: true }; return; }
       const [a, b] = await Promise.all([H.api(ME_V22).catch(() => null), H.api(ME_V29).catch(() => null)]);
-      st.me = { guest: false, profile: (a && a.profile) || null, user: (a && a.user) || null, level: (b && b.level) || null, streak: (b && b.streak) || null };
+      st.me = { guest: false, profile: (a && a.profile) || null, user: (a && a.user) || null, level: (b && b.level) || null, streak: (b && b.streak) || null, stats: (b && b.stats) || null, ranks: (b && b.ranks) || null, recent: (b && b.recent) || [] };
     } catch {} finally {
       st.meAt = Date.now();
       st.meBusy = false;
@@ -429,6 +500,7 @@ html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22p
     const fav = p.favorite_team_tri ? `<img class="v42Fav" src="https://assets.nhle.com/logos/nhl/svg/${esc(p.favorite_team_tri)}_light.svg" alt="${esc(p.favorite_team_tri)}">` : "";
     return `<section class="v42Me">${av}<span class="v42MeText"><b>${esc(name)}</b><small>${fav}<span>${esc(bits.join(" · ")) || "Home of Hockey"}</span>${fire}</small></span><button type="button" class="v42MeEdit" data-v42-edit>Настроить</button></section>`;
   }
+  const seasonKey = () => { const me = st.me; return me && !me.guest && me.level ? JSON.stringify([me.level.n, me.level.xp, me.streak && me.streak.current, me.ranks && me.ranks.week && me.ranks.week.rank, me.stats && me.stats.accuracy, (me.recent || []).map((r) => r && r.result).join("")]) : me ? "none" : "wait"; };
   const meKey = () => { const me = st.me; return me ? JSON.stringify([me.guest, me.profile && [me.profile.display_username, me.profile.avatar_url, me.profile.favorite_team_tri], me.level && me.level.n, me.streak && me.streak.current]) : "wait"; };
 
   const noSpoilers = () => root.classList.contains("hohNoSpoilers") || Boolean(document.querySelector("#v21SpoilerToggle.on"));
@@ -484,6 +556,14 @@ html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22p
       return;
     }
     if (t.closest("[data-v42-month]")) { st.cal = !st.cal; sync(); return; }
+    if (t.closest("[data-v42-play]")) { openDeck(firstTodo()); return; }
+    const deck = t.closest("[data-v42-deck]");
+    if (deck && st.deck != null) {
+      const step = deck.dataset.v42Deck;
+      if (step === "close") { st.deck = null; try { window.scrollTo(0, 0); } catch {} sync(); }
+      else openDeck(st.deck + (step === "prev" ? -1 : 1));
+      return;
+    }
     if (t.closest("[data-v42-spoilers]")) {
       const b = document.getElementById("v21SpoilerToggle");
       if (b) b.click();
@@ -502,23 +582,23 @@ html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22p
         chip = document.createElement("button");
         chip.type = "button";
         chip.className = "v42PickChip";
-        chip.dataset.v42Pick = row.dataset.v19Game;
         chip.innerHTML = '<span aria-hidden="true">＋</span> Прогноз';
         slot.after(chip);
       } else if (!want && chip) chip.remove();
+      if (chip && want) {
+        // a game of today leads to its card in «Трибуна»; a game of another day opens the match, where its vote is
+        const today = slateGames().some((g) => String(g.game_pk) === String(row.dataset.v19Game));
+        if (today && chip.dataset.v42Pick !== row.dataset.v19Game) chip.dataset.v42Pick = row.dataset.v19Game;
+        else if (!today && chip.dataset.v42Pick) delete chip.dataset.v42Pick;
+      }
     });
   }
+  // «＋ Прогноз» from «Матчи»: the cards open on that very game
   function focusPick() {
-    if (!st.focus || st.tab !== "game" || st.going) return;
-    const slot = document.querySelector(`#v42Game .v29Slot[data-v29-game="${st.focus}"]`);
-    if (!slot) return;
-    const row = slot.closest(".v42Pick");
+    if (!st.focus || st.tab !== "game" || st.going || !st.slate) return;
+    const k = slateGames().findIndex((g) => String(g.game_pk) === String(st.focus));
     st.focus = null;
-    if (!row) return;
-    try { row.scrollIntoView({ block: "center" }); } catch {}
-    row.classList.remove("v42Flash");
-    void row.offsetWidth;
-    row.classList.add("v42Flash");
+    openDeck(k < 0 ? firstTodo() : k);
   }
 
   function paintBar(atTop) {
@@ -527,11 +607,15 @@ html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22p
     if (st.tab === "table") {
       setHtml(bar, `<div class="v42Seg" role="tablist">${[["teams", "Команды"], ["players", "Игроки"]].map(([id, label]) => `<button type="button" role="tab" data-v42-sub="${id}" class="${st.sub === id ? "on" : ""}" aria-selected="${st.sub === id ? "true" : "false"}">${label}</button>`).join("")}</div>`);
     } else if (st.tab === "matches") {
+      // today's games tell which «＋ Прогноз» leads to the cards
+      if (!st.busy && (!st.slateAt || Date.now() - st.slateAt > FRESH_MS)) loadSlate();
       setHtml(bar, weekHtml());
     } else if (st.tab === "game") {
       if (!st.busy && (!st.slateAt || Date.now() - st.slateAt > FRESH_MS)) loadSlate();
-      const key = `game|${gameKey()}`;
-      if (bar.dataset.v42Html !== key) { bar.innerHTML = gameHtml(); bar.dataset.v42Html = key; }
+      if (!st.meBusy && (!st.meAt || Date.now() - st.meAt > FRESH_MS)) loadMe();
+      if (st.deck != null && !slateGames().length) st.deck = null;
+      const key = st.deck != null ? `deck|${st.deck}|${gameKey()}` : `game|${gameKey()}|${seasonKey()}`;
+      if (bar.dataset.v42Html !== key) { bar.innerHTML = st.deck != null ? deckHtml() : seasonHtml() + playHtml(); bar.dataset.v42Html = key; }
     } else if (st.tab === "me") {
       if (!st.meBusy && (!st.meAt || Date.now() - st.meAt > FRESH_MS)) loadMe();
       const key = `me|${meKey()}|${noSpoilers() ? 1 : 0}`;
@@ -564,6 +648,8 @@ html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22p
     if (root.dataset.v42Tab !== st.tab) root.dataset.v42Tab = st.tab;
     const calOpen = st.cal && st.tab === "matches";
     if (root.classList.contains("v42CalOpen") !== calOpen) root.classList.toggle("v42CalOpen", calOpen);
+    const deckOpen = st.deck != null && st.tab === "game";
+    if (root.classList.contains("v42DeckOpen") !== deckOpen) root.classList.toggle("v42DeckOpen", deckOpen);
     const t = TABS.find((x) => x.id === st.tab) || TABS[0];
     const title = document.getElementById("v42Title");
     if (title && title.textContent !== t.title) title.textContent = t.title;
@@ -579,6 +665,8 @@ html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22p
       }
     });
     paintBar(atTop);
+    const season = st.tab === "game" && Boolean(document.querySelector("#v42Bar .v42Season"));
+    if (root.classList.contains("v42Season") !== season) root.classList.toggle("v42Season", season);
     paintMarks();
     paintHero();
     settle();
@@ -607,6 +695,21 @@ html.v42 #v42Game::before{content:"";position:absolute;inset:0;border-radius:22p
     else if (t.closest(".v19Cal [data-v19-date]")) { st.cal = false; setTimeout(sync, 60); }
     else setTimeout(sync, 60);
   }, true);
+  // the cards follow a finger: a swipe to the left is the next game, to the right the previous one
+  let touch = null;
+  document.addEventListener("touchstart", (e) => {
+    const p = e.touches && e.touches[0];
+    touch = p && e.target && e.target.closest && e.target.closest("#v42Deck") ? { x: p.clientX, y: p.clientY } : null;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    const p = e.changedTouches && e.changedTouches[0];
+    if (!touch || !p || st.deck == null) { touch = null; return; }
+    const dx = p.clientX - touch.x, dy = p.clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+    const next = st.deck + (dx < 0 ? 1 : -1);
+    if (next >= 0 && next < slateGames().length) openDeck(next);
+  }, { passive: true });
   setInterval(paintHero, 30000);
   sync();
 }
