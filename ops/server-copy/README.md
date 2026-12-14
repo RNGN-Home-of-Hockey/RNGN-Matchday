@@ -14,6 +14,7 @@ Worker code runs on the server under `wrangler dev --local`, with its own copy o
 | base from Cloudflare | `hoh-app-copy-sync.timer`, hourly at :37: `sync.sh` → `pull_d1.py` (SELECTs over `/d1/database/{id}/raw`, token "D1 Read" in `/etc/hoh-app/cloudflare.env`), checked, swapped in with one rename |
 | backup | `hoh-app-copy-backup.timer`, 06:50 Moscow: `/var/backups/hoh-app-copy`, 14 kept |
 | old bot after the switch | `hoh-app-copy-bot.service` (`bot_poll.py`, getUpdates → `POST /api/telegram`), off until the switch |
+| public address | `https://hoh.winpro.media` (owner's domain, reg.ru; spares: `https://109.172.113.187`, `hoh.109-172-113-187.sslip.io`) — `/etc/hoh-app/app.caddy`, record in `deploy/app/app.caddy` |
 | separate address | `hoh-copy.109-172-113-187.sslip.io` (`/etc/hoh-app/app-copy.caddy`) |
 
 Deploy, both sides, from the repository root on the work PC: `bash ops/server-copy/deploy.sh`

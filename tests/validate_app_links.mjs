@@ -10,8 +10,8 @@ import { handleTelegramCenterV38, SCRIPT_PATH } from "../cloudflare-worker/src/t
 import { handleTelegramProductBotRequest, pollTelegramCenterUpdates } from "../cloudflare-worker/src/telegram-product-bot.js";
 import { runCenterNotificationTick } from "../cloudflare-worker/src/telegram-center-notification-engine.js";
 
-const DOOR = "https://109.172.113.187";
-const APP = `${DOOR}/telegram-app-v24`;
+const DOOR = "https://hoh.winpro.media";
+const APP = `${DOOR}/app`;
 
 // ---- 1) the links ----------------------------------------------------------------------------------------------------------------
 const GOOD = {

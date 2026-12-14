@@ -1,14 +1,15 @@
-# HOH NHL Center in a browser and on the phone home screen, without a VPN: https://hoh.109-172-113-187.sslip.io
+# HOH NHL Center in a browser and on the phone home screen, without a VPN: https://hoh.winpro.media
 # Imported by the clip server's /etc/hoh-clips/Caddyfile on the Moscow server (one line: import /etc/hoh-app/app.caddy);
-# this file lives in /etc/hoh-app/. The server is only the door: every request goes on to the Worker on Cloudflare
-# (hoh-nhl-daily-results.rngn.workers.dev), so nothing of the app runs or is stored here. Certificate: Let's Encrypt
-# TLS-ALPN on :443, like the clip host. When a real domain appears only the first line of the site changes.
-hoh.109-172-113-187.sslip.io {
-	tls {
-		issuer acme {
-			disable_http_challenge
-		}
-	}
+# this file lives in /etc/hoh-app/ (the server's copy is the one in force; this is its record, with the hidden folder of
+# /allgoals left out because the repository is public). Certificates: Let's Encrypt TLS-ALPN on :443, like the clip host.
+# 2026-12-14 (owner: «Да, на прямой IP»): the same app also on https://109.172.113.187, without the free name service
+# sslip.io, whose answers came and went (the app opened every other time). Let's Encrypt gives an IP address only
+# short-lived certificates (about 6 days, profile shortlived); Caddy renews them by itself. Both sites share the routes.
+# 2026-12-14: the owner's own name hoh.winpro.media (reg.ru, A record hoh -> 109.172.113.187) is the main address;
+# the IP and the sslip.io name stay as spares. A DDoS-protection proxy can later stand in front of the name: then
+# only the A record changes (to the proxy), and the certificate here keeps working through TLS-ALPN behind it or is
+# replaced by the proxy's.
+(hoh_app_routes) {
 
 	encode zstd gzip
 
@@ -17,11 +18,52 @@ hoh.109-172-113-187.sslip.io {
 		X-Robots-Tag "noindex, nofollow"
 	}
 
-	# the address itself opens the app
-	redir / /telegram-app-v24 302
-
-	reverse_proxy https://hoh-nhl-daily-results.rngn.workers.dev {
-		header_up Host hoh-nhl-daily-results.rngn.workers.dev
-		header_up X-Forwarded-Host {host}
+	# ВСЕ ГОЛЫ (owner 2026-11-13: hoh.<domain>/allgoals): the HoH clips page, served by nginx on :80 behind its own login
+	redir /allgoals /allgoals/ 308
+	handle_path /allgoals/* {
+		rewrite * /<hidden folder of the clips page, see the server copy>{uri}
+		reverse_proxy 127.0.0.1:80 {
+			header_up X-Forwarded-Prefix /allgoals
+		}
 	}
+
+	# the address itself opens the app (/app: the permanent address, always the current look)
+	redir / /app 302
+
+	# Since 2026-12-11 the app itself runs on THIS server (hoh-app-copy.service, 127.0.0.1:8142, RNGN-Matchday
+	# ops/server-copy): this server can no longer reach *.workers.dev. Before: reverse_proxy to
+	# hoh-nhl-daily-results.rngn.workers.dev (app.caddy.bak-before-switch-2026-12-11 next to this file).
+	reverse_proxy 127.0.0.1:8142 {
+		flush_interval -1
+		# the app trusts CF-Connecting-IP (clip-index push): only the real client address may reach it
+		header_up CF-Connecting-IP {remote_host}
+	}
+}
+
+hoh.winpro.media {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	import hoh_app_routes
+}
+
+hoh.109-172-113-187.sslip.io {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	import hoh_app_routes
+}
+
+109.172.113.187 {
+	tls {
+		issuer acme {
+			disable_http_challenge
+			profile shortlived
+		}
+	}
+	import hoh_app_routes
 }
