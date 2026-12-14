@@ -1,5 +1,5 @@
 // «Войти через Telegram» on the website (the app opened in a browser, e.g. through the no-VPN door
-// https://hoh.109-172-113-187.sslip.io), so predictions, points, «Мои», questions and achievements are the same Telegram
+// https://109.172.113.187), so predictions, points, «Мои», questions and achievements are the same Telegram
 // account as in the Mini App. The same scheme as the tennis app «Больше» (BOLSHE-Live-Center c3270a4):
 //   1. the site asks POST /api/web-login → a secret code (goes into the bot link) and 4 check digits, 10 minutes;
 //   2. the fan opens @HOH_NHL_Center_bot with /start login_<code>, sees the same 4 digits and presses «✅ Войти»;
