@@ -4,8 +4,10 @@
 // A goal and its clip are the same thing: the NHL `eventId` of the goal is the `event_id` the highlights engine
 // stores for the clip, so the join is exact. Names are Russian when the database knows the player.
 
-// the highlights server moved on 14 October 2026 (production also sets HOH_CLIPS_BASE)
-export const DEFAULT_CLIPS_BASE = "https://109-172-113-187.sslip.io";
+// the highlights server moved on 14 October 2026 (production may set HOH_CLIPS_BASE). Since 2026-12-14 the clips come from
+// the same address as the app (the Caddy of hoh.winpro.media serves the clip folders read-only): the name
+// 109-172-113-187.sslip.io depends on the free sslip.io name service, and with it the videos did not play.
+export const DEFAULT_CLIPS_BASE = "https://hoh.winpro.media";
 const CLIP_PENDING_WINDOW_MS = 4 * 60 * 60 * 1000;
 
 const num = (v) => {

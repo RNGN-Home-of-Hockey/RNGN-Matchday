@@ -27,6 +27,48 @@
 		}
 	}
 
+	# The goal clips, their pictures and the goals index from the same address as the app (2026-12-14: on the sslip.io
+	# name of the clip host the videos did not play). The same read-only rules as the clip host in /etc/hoh-clips/Caddyfile.
+	handle /index.json {
+		root * /opt/hoh-highlights/public_clips
+		header Cache-Control "public, max-age=15"
+		file_server
+	}
+	handle /covers.json {
+		root * /opt/hoh-highlights/public_clips
+		header Cache-Control "public, max-age=15"
+		file_server
+	}
+	handle_path /covers/* {
+		root * /opt/hoh-highlights/public_clips/covers
+		@cover path_regexp ^/\d{8,12}\.jpg$
+		handle @cover {
+			header Cache-Control "public, max-age=3600"
+			file_server
+		}
+		respond 404
+	}
+	handle_path /live/* {
+		root * /opt/hoh-highlights/clips_live
+		@clip path_regexp ^/\d\d\d\d\d\d\d\d/[a-z0-9-]+/((tg/)?[A-Za-z0-9._+-]+\.mp4|_thumbs/[A-Za-z0-9._+-]+\.jpg)$
+		handle @clip {
+			header Cache-Control "public, max-age=3600"
+			header X-Content-Type-Options nosniff
+			file_server
+		}
+		respond 404
+	}
+	handle_path /vod/* {
+		root * /opt/hoh-highlights/clips_vod
+		@clip path_regexp ^/\d\d\d\d\d\d\d\d/[a-z0-9-]+/((tg/)?[A-Za-z0-9._+-]+\.mp4|_thumbs/[A-Za-z0-9._+-]+\.jpg)$
+		handle @clip {
+			header Cache-Control "public, max-age=3600"
+			header X-Content-Type-Options nosniff
+			file_server
+		}
+		respond 404
+	}
+
 	# the address itself opens the app (/app: the permanent address, always the current look)
 	redir / /app 302
 
