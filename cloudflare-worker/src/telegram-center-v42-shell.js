@@ -6,7 +6,7 @@ export const SCRIPT_PATH = "/telegram-app/v42-shell.js";
 export const APP_PATH = "/app"; // the permanent address of the app: always the current look, no version number
 export const PREVIEW_PATH = "/telegram-app-next"; // where the look was shown before it became the main one
 export const CLASSIC_PATH = "/telegram-app-classic"; // the look before v42
-export const BUILD = "42.0";
+export const BUILD = "42.1";
 
 export async function handleTelegramCenterV42(request, env, path) {
   if (path !== SCRIPT_PATH) return null;
