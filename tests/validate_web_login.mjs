@@ -216,7 +216,7 @@ function page({ telegram = false, session = null, pending = null, responses = {}
   window.alert = () => {};
   if (telegram) window.Telegram = { WebApp: { initData: "query_id=1&hash=x", initDataUnsafe: { user: { id: 1 } } } };
   if (session) window.localStorage.setItem("hoh-web-session-v1", JSON.stringify(session));
-  if (pending) window.sessionStorage.setItem("hoh-web-login-v1", JSON.stringify(pending));
+  if (pending) window.localStorage.setItem("hoh-web-login-v1", JSON.stringify(pending));
   window.eval(script);
   return { window, document: window.document, calls };
 }
@@ -238,11 +238,11 @@ const LOGIN = { ok: true, code: "C".repeat(24), check: "4821", bot: "HOH_NHL_Cen
   assert.equal(sheet.querySelector("[data-hoh-check]").textContent, "4821");
   assert.equal(sheet.querySelector("a.hohLoginBtn").getAttribute("href"), LOGIN.bot_link);
   assert.equal(sheet.querySelector("a.hohAlt").getAttribute("href"), LOGIN.app_link);
-  assert.equal(JSON.parse(window.sessionStorage.getItem("hoh-web-login-v1")).code, LOGIN.code, "the waiting survives a reload of the tab");
+  assert.equal(JSON.parse(window.localStorage.getItem("hoh-web-login-v1")).code, LOGIN.code, "the waiting survives a reload of the tab");
   await tick(5300);
   assert.equal(polls, 2, "asked every 2.5 s");
   assert.equal(JSON.parse(window.localStorage.getItem("hoh-web-session-v1")).token, TOKEN_B);
-  assert.equal(window.sessionStorage.getItem("hoh-web-login-v1"), null);
+  assert.equal(window.localStorage.getItem("hoh-web-login-v1"), null);
   assert.equal(document.querySelector(".hohSheetBack"), null);
   window.close();
 }
@@ -306,6 +306,49 @@ const LOGIN = { ok: true, code: "C".repeat(24), check: "4821", bot: "HOH_NHL_Cen
   const ask = document.getElementById("v35Ask");
   assert.ok(ask && ask.querySelector("[data-hoh-login]"), "the login button instead of nothing");
   assert.match(ask.textContent, /Войдите через Telegram, чтобы задать вопрос комментаторам/);
+  window.close();
+}
+
+{
+  // the bot keeps listening within the minute: after an answer with updates it asks again, from the next update on, and stops on an
+  // empty answer that came at once (no busy loop). One request of 25 s a minute left it deaf for the rest of the minute.
+  const before = bot.length;
+  pendingUpdates = [message("/start")];
+  const r = await pollTelegramCenterUpdates(env);
+  assert.equal(r.ok, true, JSON.stringify(r));
+  const asks = bot.slice(before).filter((c) => c.method === "getUpdates");
+  assert.equal(asks.length, 2, "asked again within the same start");
+  assert.equal(r.rounds, 2);
+  assert.equal(asks[0].body.timeout, 25);
+  assert.ok(asks[1].body.timeout >= 4 && asks[1].body.timeout <= 25, `the second wait fits the minute: ${asks[1].body.timeout}`);
+  assert.equal(asks[1].body.offset, updateId + 1, "from the update after the handled one");
+  assert.equal(r.updates_processed, 1);
+  // the window can be switched off: one request, as before
+  const b2 = bot.length;
+  pendingUpdates = [message("/start")];
+  const r1 = await pollTelegramCenterUpdates({ ...env, TELEGRAM_CENTER_POLL_WINDOW_SECONDS: "0" });
+  assert.equal(r1.rounds, 1);
+  assert.equal(bot.slice(b2).filter((c) => c.method === "getUpdates").length, 1);
+}
+{
+  // the page was closed while the fan was in the bot (the browser inside Telegram does that) and opened anew: sessionStorage is empty
+  // there, so the waiting is kept in localStorage; two checks at once never go out (the key is handed out once)
+  let polls = 0, release;
+  const gate = new Promise((r) => { release = r; });
+  const { window, document, calls } = page({ pending: LOGIN, responses: { "GET /api/web-login": () => { polls += 1; return { ok: true, state: "waiting" }; } } });
+  assert.equal(window.sessionStorage.getItem("hoh-web-login-v1"), null);
+  await tick(60);
+  assert.ok(document.querySelector(".hohSheetBack .hohSheet"), "the sheet is back with the same code");
+  assert.ok(calls.some((c) => c.url === "/api/web-login?code=" + LOGIN.code), "the same code is asked about at once");
+  assert.match(document.querySelector("[data-hoh-state]").textContent, /вернитесь на эту страницу/);
+  const slow = window.fetch;
+  window.fetch = async (...a) => { await gate; return slow(...a); };
+  const n = polls;
+  for (let i = 0; i < 4; i += 1) window.document.dispatchEvent(new window.Event("visibilitychange"));
+  await tick(40);
+  release();
+  await tick(40);
+  assert.equal(polls, n + 1, "one check in flight, not four");
   window.close();
 }
 
