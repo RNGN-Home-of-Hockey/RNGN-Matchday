@@ -12,7 +12,7 @@ import { telegramAuth } from "../cloudflare-worker/src/telegram-center-v29-predi
 import { handleTelegramProductBotRequest, pollTelegramCenterUpdates } from "../cloudflare-worker/src/telegram-product-bot.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
 
-const DOOR = "https://hoh.109-172-113-187.sslip.io";
+const DOOR = "https://109.172.113.187";
 const sha = (v) => createHash("sha256").update(String(v)).digest("hex");
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
@@ -187,7 +187,7 @@ assert.ok(!logged.some((line) => line.includes(KEY) || line.includes(L.code)), "
   const start = sent("sendMessage");
   assert.equal(start.reply_markup.inline_keyboard[0][0].web_app.url, `${DOOR}/telegram-app-v24?build=24.8.0`);
   const v29 = fs.readFileSync(new URL("../cloudflare-worker/src/telegram-center-v29-predictions.js", import.meta.url), "utf8");
-  assert.match(v29, /const MINI_APP_URL = "https:\/\/hoh\.109-172-113-187\.sslip\.io\/telegram-app-v24";/, "the morning digest button too");
+  assert.match(v29, /const MINI_APP_URL = "https:\/\/109\.172\.113\.187\/telegram-app-v24";/, "the morning digest button too");
 }
 
 // ---- 8) the browser ---------------------------------------------------------------------------------------------------------
