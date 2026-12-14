@@ -1,0 +1,422 @@
+// Live Center v42: the new look (stage 2 of the 2026-12-10 interface review). Served only on the preview address /telegram-app-next.
+//  - the tabs moved down, under the thumb: Главное · Матчи · Игра · Таблица · Я. The old row (tabs, the eye, the gear) is hidden
+//    but stays in the page: the new bar presses its buttons, so every older layer works as before;
+//  - «Игра» gathers what lived behind the gear: today's predictions, the level and the streak, the fans' rating, the
+//    achievements, the hosts and the question of the week. «Я» is the profile, my teams and players, the look, no-spoilers;
+//  - the home screen: the personal strip first, the match of the day as a poster with a countdown, the goals as a feed;
+//  - «Матчи»: the week strip and the compact rows of the chosen day first, the month calendar opens by a tap;
+//  - one accent, the orange of HOH; the dark theme is the main one (v38 already follows Telegram).
+// The older layers are not changed. The function is served as text (fn.toString()), so it must not use anything from outside itself.
+export function shellApp() {
+  const H = window.HOHV15;
+  if (!H || window.HOHV42) return;
+  const S = (window.HOHV42 = {});
+  const root = document.documentElement;
+  const SLATE = "/api/telegram-center-v29/slate";
+  const FRESH_MS = 60000;
+  const ICON = {
+    home: '<path d="M4 11.2 12 4l8 7.2V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/>',
+    matches: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    game: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".9" fill="currentColor"/>',
+    table: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18.5" cy="18" r="1.4" fill="currentColor"/>',
+    me: '<circle cx="12" cy="8.2" r="3.9"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/>',
+  };
+  const TABS = [
+    { id: "home", old: "games", label: "Главное", title: "Сегодня в НХЛ" },
+    { id: "matches", old: "broadcasts", label: "Матчи", title: "Матчи" },
+    { id: "game", old: "follows", label: "Игра", title: "Игра" },
+    { id: "table", old: "teams", label: "Таблица", title: "Таблица" },
+    { id: "me", old: "follows", label: "Я", title: "Я" },
+  ];
+  // tab: the new tab · sub: what «Таблица» shows · cal: the month calendar is open · slate: today's games for the predictions
+  const st = { tab: "home", sub: "teams", cal: false, slate: null, slateAt: 0, busy: false };
+  S.state = st;
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const plural = (n, one, few, many) => { const x = Math.abs(n) % 100, y = x % 10; return x > 10 && x < 20 ? many : y === 1 ? one : y >= 2 && y <= 4 ? few : many; };
+  const oldTab = () => { const t = H.currentTab ? H.currentTab() : ""; return t === "mine" ? "follows" : t; };
+  const atRoot = () => !(H.state && H.state.profile) && (H.tabsVisible ? Boolean(H.tabsVisible()) : true);
+  const oldButton = (name) => document.querySelector(name === "follows" ? '.tab[data-tab="follows"],.tab[data-tab="mine"]' : `.tab[data-tab="${name}"]`);
+  const setHtml = (el, html) => { if (el && el.dataset.v42Html !== html) { el.innerHTML = html; el.dataset.v42Html = html; } };
+
+  function css() {
+    if (document.getElementById("v42css")) return;
+    const style = document.createElement("style");
+    style.id = "v42css";
+    style.textContent = `
+html.v42{--lav:#ff5a00;--lav2:#ff8a3d;--v42-accent:#ff6a1a;--v42-ink:#f7f7fb;--v42-muted:#9094a8;--v42-card:rgba(18,20,29,.84);--v42-line:#282b38;--v42-chip:rgba(255,255,255,.07)}
+html.v42.v15Light{--v42-accent:#e04f00;--v42-ink:#10121c;--v42-muted:#646a7e;--v42-card:rgba(255,255,255,.9);--v42-line:#e1e4ec;--v42-chip:rgba(16,18,28,.06)}
+html.v42.v15Light{background:#eef0f5!important}
+html.v42.v15Light body::before{background:linear-gradient(160deg,#e9edf4,#f5f6f9 52%,#fbf1ea)!important}
+html.v42.v15Light #hohSil{background-image:linear-gradient(165deg,#8d97ad,#cdd3df)!important}
+html.v42:not(.v15Light) #hohSil{background-image:linear-gradient(165deg,#565c78,#2b2f45)!important}
+html.v42 .v40Demo em{background:#ff5a00!important}
+html.v42 .v22NavRow{display:none!important}
+html.v42 .app{padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+html.v42:not(.v42Root) .app{padding-bottom:24px!important}
+html.v42 .v27Home,html.v42 .v27NewsPage{--c-lav:#ff7a33}
+html.v42.v15Light .v27Home,html.v42.v15Light .v27NewsPage{--c-lav:#d94a00}
+
+#v42Nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px));background:rgba(13,15,22,.88);border-top:1px solid rgba(255,255,255,.09);border-radius:20px 20px 0 0;-webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%);box-shadow:0 -8px 28px rgba(0,0,0,.32)}
+html.v15Light #v42Nav{background:rgba(255,255,255,.92);border-top-color:#e1e4ec;box-shadow:0 -8px 24px rgba(20,24,40,.09)}
+html.v42:not(.v42Root) #v42Nav{display:none}
+#v42Nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;min-width:0;padding:0;border:0;background:none;color:#8a8fa3;font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.v15Light #v42Nav button{color:#737990}
+#v42Nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#v42Nav button.on{color:var(--v42-accent)}
+#v42Nav button.on svg{filter:drop-shadow(0 0 8px rgba(255,106,26,.5))}
+html.v15Light #v42Nav button.on svg{filter:none}
+#v42Nav i{position:absolute;top:7px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ff5a00;color:#fff;font-style:normal;font-size:10.5px;font-weight:900;line-height:17px;text-align:center;box-shadow:0 0 0 2px rgba(13,15,22,.9)}
+html.v15Light #v42Nav i{box-shadow:0 0 0 2px #fff}
+@media (min-width:760px){#v42Nav{left:50%;right:auto;width:720px;transform:translateX(-50%);border:1px solid rgba(255,255,255,.09);border-bottom:0}}
+
+#v42Top{display:grid;gap:10px;margin:0 0 12px;min-width:0}
+html.v42:not(.v42Root) #v42Top{display:none}
+.v42Head small{display:block;margin-bottom:2px;font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;color:var(--v42-accent)}
+.v42Head b{display:block;font-size:26px;font-weight:900;line-height:1.05;letter-spacing:-.4px;color:var(--v42-ink)}
+#v42Bar:empty{display:none}
+#v42Bar{display:grid;gap:10px;min-width:0}
+
+.v42Seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--v42-line);border-radius:14px;background:var(--v42-card)}
+.v42Seg button{min-height:36px;border:0;border-radius:10px;background:none;color:var(--v42-muted);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.v42Seg button.on{background:#ff5a00;color:#fff}
+
+.v42Week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) auto;gap:5px;align-items:stretch}
+.v42Week button{display:grid;gap:1px;justify-items:center;align-content:center;min-height:54px;min-width:0;padding:4px 0;border:1px solid var(--v42-line);border-radius:13px;background:var(--v42-card);color:var(--v42-ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v42Week button small{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--v42-muted)}
+.v42Week button b{font-size:16px;font-weight:900;line-height:1.1}
+.v42Week button em{font-style:normal;font-size:10px;font-weight:800;color:var(--v42-muted)}
+.v42Week button.today b{color:var(--v42-accent)}
+.v42Week button.sel{border-color:#ff5a00;background:#ff5a00;color:#fff}
+.v42Week button.sel small,.v42Week button.sel em,.v42Week button.sel b{color:#fff}
+.v42Week button:disabled{opacity:.35;cursor:default}
+.v42Week button.v42Month{padding:4px 9px;gap:3px}
+.v42Week button.v42Month svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.v42Week button.v42Month.on{border-color:#ff5a00;color:var(--v42-accent)}
+html.v42:not(.v42CalOpen) #view .v19Cal{display:none!important}
+html.v42 #view .v19Cal{margin-bottom:10px}
+html.v42 #view .v19DateTitle{margin:2px 2px 8px}
+
+html.v42 #v29MatchesHead{margin:0 0 8px!important;padding:10px 12px!important;border-radius:14px!important}
+html.v42 #v29MatchesHead .v29FxE{display:none!important}
+html.v42 #v29MatchesHead .v29Fx{margin:0!important}
+html.v42 #view .v19BroadcastList{display:grid!important;gap:6px!important}
+html.v42 #view .v19Broadcast{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:6px 10px!important;margin:0!important;padding:8px 10px!important;min-height:0!important;border:1px solid var(--v42-line)!important;border-radius:14px!important;background:var(--v42-card)!important;box-shadow:none!important}
+html.v42 #view .v19Broadcast .v19Thumb{min-width:0!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important}
+html.v42 #view .v19Broadcast .v19ThumbTeams{display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;grid-template-areas:"mid away" "mid home"!important;align-items:center!important;gap:5px 8px!important;padding:0!important;min-height:0!important}
+html.v42 #view .v19Broadcast .v19ThumbTeams>[data-v19-side]{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;min-width:0!important;text-align:left!important}
+html.v42 #view .v19Broadcast .v19ThumbTeams>[data-v19-side="away"]{grid-area:away!important}
+html.v42 #view .v19Broadcast .v19ThumbTeams>[data-v19-side="home"]{grid-area:home!important}
+html.v42 #view .v19Broadcast .v19ThumbTeams img{width:22px!important;height:22px!important;flex:0 0 22px!important;margin:0!important;object-fit:contain!important}
+html.v42 #view .v19Broadcast .v19ThumbTeams span{font-size:13.5px!important;font-weight:700!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;color:var(--v42-ink)!important}
+html.v42 #view .v19Broadcast .v19CardMid{grid-area:mid!important;display:grid!important;justify-items:start!important;min-width:0!important;padding:0!important}
+html.v42 #view .v19Broadcast .v19CardMid i{font-style:normal!important;font-size:15px!important;font-weight:900!important;line-height:1.1!important;color:var(--v42-ink)!important;white-space:nowrap!important}
+html.v42 #view .v19Broadcast .v19BroadcastText{display:grid!important;gap:4px!important;min-width:0!important;padding:0!important}
+html.v42 #view .v19Broadcast .v29CardSlot{margin:0!important}
+html.v42 #view .v19Broadcast .v29Vote.compact .v29Btns{display:grid!important;grid-template-columns:1fr!important;gap:4px!important}
+html.v42 #view .v19Broadcast .v29Vote.compact .v29Btn{min-height:30px!important;min-width:74px!important;padding:3px 9px!important;border-radius:9px!important}
+html.v42 #view .v19Broadcast .v29Vote.compact .v29Btn img{width:16px!important;height:16px!important}
+html.v42 #view .v19Broadcast .v29Vote.compact .v29Line{display:none!important}
+html.v42 #view .v19Broadcast>.v19Thumb>img{width:92px!important;height:52px!important;border-radius:9px!important;object-fit:cover!important;display:block!important}
+html.v42 #view .v19Broadcast:has(>.v19Thumb>img){grid-template-columns:92px minmax(0,1fr)!important}
+html.v42 #view .v19Broadcast .v19ThumbTeams{background:none!important}
+html.v42 #view .v19Broadcast .v19Board{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"away mid" "home mid"!important;align-items:center!important;gap:3px 10px!important}
+html.v42 #view .v19Broadcast .v19Board>span{font-size:13.5px!important;font-weight:700!important;line-height:1.2!important;text-align:left!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v42 #view .v19Broadcast .v19Board>[data-v19-side="away"]{grid-area:away}
+html.v42 #view .v19Broadcast .v19Board>[data-v19-side="home"]{grid-area:home}
+html.v42 #view .v19Broadcast .v19Board>.v19CardMid{grid-area:mid!important;display:block!important;font-size:17px!important}
+html.v42 #view .v19Broadcast .v19Board>.v19CardMid i{font-size:17px!important}
+html.v42 #v29MatchesHead .v29FxT span{display:none!important}
+html.v42 #v29MatchesHead .hohNeedLogin{margin-top:6px!important}
+html.v42 #view .v19Day.h0{background:rgba(255,90,0,.08)!important}
+html.v42 #view .v19Day.h1{background:rgba(255,90,0,.17)!important}
+html.v42 #view .v19Day.h2{background:rgba(255,90,0,.28)!important}
+html.v42 #view .v19Day.h3{background:rgba(255,90,0,.42)!important}
+html.v42 #view .v19Day.sel{background:#ff5a00!important;color:#fff!important}
+html.v42 #view .v19Heat i.h0{background:rgba(255,90,0,.08)!important}
+html.v42 #view .v19Heat i.h1{background:rgba(255,90,0,.17)!important}
+html.v42 #view .v19Heat i.h2{background:rgba(255,90,0,.28)!important}
+html.v42 #view .v19Heat i.h3{background:rgba(255,90,0,.42)!important}
+html.v42 #view .v19Broadcast .v19BroadcastText>.top{display:none!important}
+
+html.v42 .v27Home>#v39Me{order:-3!important}
+html.v42 .v27Home>.v27Sec[data-sec="hero"],html.v42 .v27Home>#v37Week{order:-2!important}
+html.v42 .v27Hero{position:relative;border:0;border-radius:22px;background:radial-gradient(130% 95% at 50% -10%,#4a2206 0%,#1b1320 48%,#0b0c12 100%);color:#fff;box-shadow:0 16px 38px rgba(0,0,0,.34);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.v42 .v27Hero::before{content:"";position:absolute;inset:0;border-radius:22px;border:1px solid rgba(255,138,61,.28);pointer-events:none}
+html.v42 .v27HeroBody{padding:16px 14px 14px;gap:12px}
+html.v42 .v27HeroTeams img{width:64px;height:64px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+html.v42 .v27HeroTeams .nm{margin-top:6px;font-size:14px;font-weight:800;color:#fff}
+html.v42 .v27HeroTeams .rec{color:#a9adbf}
+html.v42 .v27HeroMid .lab{padding:3px 9px;border-radius:99px;background:#ff5a00;color:#fff;font-size:10px;letter-spacing:1px;margin-bottom:4px}
+html.v42 .v27HeroMid strong{font-size:34px;font-weight:900;letter-spacing:-.5px;color:#fff}
+html.v42 .v27HeroMid small{color:#c3c6d4}
+html.v42 .v27HeroMid .v42Count{display:block;margin-top:1px;font-size:11.5px;font-weight:800;color:#ff9a57;text-align:center;white-space:nowrap}
+html.v42 .v27Hero .v29Mid,html.v42 .v27Hero .v29Line{color:#c3c6d4!important}
+html.v42 .v27Hero .v29Btn{min-height:46px;border:1px solid rgba(255,255,255,.2)!important;border-radius:14px;background:rgba(255,255,255,.08)!important;color:#fff!important}
+html.v42 .v27Hero .v29Btn[aria-pressed="true"]{border-color:#ff5a00!important;background:#ff5a00!important;color:#fff!important}
+html.v42 .v27Hero .v29Btn b{color:#fff!important}
+html.v42 .v27Hero .v27Cta{border:1px solid rgba(255,255,255,.16)!important;border-radius:12px;background:rgba(255,255,255,.05)!important;color:#e7e8ee!important}
+html.v42 .v27Hero .v27Cta span{color:#e7e8ee!important}
+
+html.v42 .v27Home [data-sec="goals"] .v27Shelf{gap:10px}
+html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll){position:relative;flex:0 0 76%;max-width:320px;display:block;border-radius:18px;overflow:hidden;background:#0c0e14;color:#fff}
+html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .v27Poster{aspect-ratio:16/10;border-radius:0}
+html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.86));pointer-events:none}
+html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .nm{position:absolute;left:12px;right:12px;bottom:31px;z-index:1;padding:0;font-size:17px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .sc{position:absolute;left:12px;bottom:10px;z-index:1;padding:0;font-size:12.5px;color:#fff}
+html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .tm{position:absolute;right:12px;bottom:11px;z-index:1;padding:0;color:#d3d6e0}
+html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .v27Poster em{top:8px;bottom:auto;right:8px}
+html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .v27Poster .play{width:44px;height:44px;margin:-30px 0 0 -22px;background:rgba(255,90,0,.92)}
+html.v42 .v27GoalAll .v27Poster{background:linear-gradient(150deg,#ff5a00,#7a2600)!important}
+html.v42 .v39Bar{background:rgba(255,90,0,.18)}
+html.v42 .v39Bar span{background:linear-gradient(90deg,#ff8a3d,#ff5a00)}
+html.v42 .v39Todo.need{background:linear-gradient(150deg,rgba(255,90,0,.22),rgba(255,90,0,.06))}
+html.v42.v15Light .v39Todo.need{background:linear-gradient(150deg,#fff1e8,#fff8f3)}
+html.v42 .v39Login,html.v42 .v40Btn{background:#ff5a00}
+
+html.v42Root[data-v42-tab="game"] #view>:not(#v40Join):not(#v29Me):not(#v34Box):not(#v33Ach):not(#v35Hosts):not(#v35Ask):not(#v37Week){display:none!important}
+html.v42Root[data-v42-tab="me"] #view>:is(#v40Join,#v29Me,#v34Box,#v33Ach,#v35Hosts,#v35Ask,#v37Week){display:none!important}
+html.v42Root.v40Guest[data-v42-tab="me"] #view>#hohAccount{display:grid!important}
+
+.v42Card{display:grid;gap:10px;padding:14px;border:1px solid var(--v42-line);border-radius:18px;background:var(--v42-card);color:var(--v42-ink);min-width:0}
+.v42CardHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.v42CardHead b{font-size:17px;font-weight:900;line-height:1.2}
+.v42CardHead span{font-size:12px;font-weight:800;color:var(--v42-muted);white-space:nowrap}
+.v42CardHead span.need{color:var(--v42-accent)}
+.v42Picks{display:grid;gap:0}
+.v42Pick{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--v42-line)}
+.v42Pick:first-child{border-top:0;padding-top:0}
+.v42Pick time{font-size:14px;font-weight:900}
+.v42PickTeams{display:grid;gap:4px;min-width:0}
+.v42PickTeams span{display:flex;align-items:center;gap:7px;min-width:0;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v42PickTeams img{width:20px;height:20px;flex:0 0 20px;object-fit:contain}
+.v42Pick .v29Slot{margin:0;min-width:0}
+.v42Pick .v29Vote.compact .v29Btns{display:grid;grid-template-columns:1fr;gap:4px}
+.v42Pick .v29Vote.compact .v29Btn{min-height:30px;min-width:74px;padding:3px 9px;border-radius:9px}
+.v42Pick .v29Vote.compact .v29Btn img{width:16px;height:16px}
+.v42Pick .v29Vote.compact .v29Line{display:none}
+.v42Note{margin:0;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--v42-muted)}
+.v42Row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--v42-line);border-radius:16px;background:var(--v42-card);color:var(--v42-ink);font:inherit;text-align:left;cursor:pointer}
+.v42Row b{display:block;font-size:15px;font-weight:800}
+.v42Row small{display:block;margin-top:2px;font-size:12px;font-weight:600;line-height:1.35;color:var(--v42-muted)}
+.v42Switch{position:relative;width:46px;height:28px;border-radius:99px;background:var(--v42-chip);border:1px solid var(--v42-line);transition:background .15s}
+.v42Switch::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .15s}
+.v42Row[aria-checked="true"] .v42Switch{background:#ff5a00;border-color:#ff5a00}
+.v42Row[aria-checked="true"] .v42Switch::after{transform:translateX(18px)}
+`;
+    document.head.appendChild(style);
+  }
+
+  // ---- the frame: the title above the page and the bar below it ---------------------------------------------------------------
+  function frame() {
+    const view = document.getElementById("view");
+    if (view && !document.getElementById("v42Top")) {
+      const top = document.createElement("header");
+      top.id = "v42Top";
+      top.innerHTML = '<div class="v42Head"><small>Home of Hockey</small><b id="v42Title"></b></div><div id="v42Bar"></div>';
+      view.before(top);
+      top.addEventListener("click", onBar);
+    }
+    if (document.body && !document.getElementById("v42Nav")) {
+      const nav = document.createElement("nav");
+      nav.id = "v42Nav";
+      nav.setAttribute("aria-label", "Разделы");
+      nav.innerHTML = TABS.map((t) => `<button type="button" data-v42-tab="${t.id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t.id]}</svg><span>${t.label}</span></button>`).join("");
+      nav.addEventListener("click", (e) => {
+        const b = e.target && e.target.closest ? e.target.closest("[data-v42-tab]") : null;
+        if (b) { e.preventDefault(); go(b.dataset.v42Tab); }
+      });
+      document.body.appendChild(nav);
+    }
+  }
+
+  function go(id) {
+    const t = TABS.find((x) => x.id === id);
+    if (!t) return;
+    const old = id === "table" ? st.sub : t.old;
+    const same = atRoot() && oldTab() === old;
+    st.tab = id;
+    if (!same) { const b = oldButton(old); if (b) b.click(); }
+    try { window.scrollTo(0, 0); } catch {}
+    sync();
+  }
+  S.go = go;
+
+  // the old tab is the truth: older layers and links (startapp, ?go=) press the old buttons themselves
+  function derive() {
+    const cur = oldTab();
+    if (cur === "games") st.tab = "home";
+    else if (cur === "broadcasts") st.tab = "matches";
+    else if (cur === "teams" || cur === "players") { st.tab = "table"; st.sub = cur; }
+    else if (cur === "follows" && st.tab !== "game" && st.tab !== "me") st.tab = "game";
+  }
+
+  // ---- today's games for the predictions --------------------------------------------------------------------------------------
+  async function loadSlate() {
+    if (st.busy || typeof H.api !== "function") return;
+    st.busy = true;
+    try {
+      await null; // never finish inside the sync() that started the load
+      const d = await H.api(SLATE);
+      if (d && Array.isArray(d.games)) st.slate = d;
+    } catch {} finally {
+      st.slateAt = Date.now();
+      st.busy = false;
+      sync();
+    }
+  }
+  const clock = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  const todo = () => (st.slate && st.slate.signed_in ? st.slate.games.filter((g) => g && g.open && !g.my).length : 0);
+  function leftText(iso, now) {
+    const ms = new Date(iso).getTime() - now;
+    if (!(ms > 0) || ms > 24 * 3600000) return "";
+    const min = Math.max(1, Math.round(ms / 60000)), h = Math.floor(min / 60), m = min % 60;
+    return h ? `через ${h} ч${m ? ` ${m} мин` : ""}` : `через ${m} мин`;
+  }
+  S.leftText = leftText;
+
+  function gameHtml() {
+    const sl = st.slate;
+    if (!sl) return st.slateAt ? "" : '<section class="v42Card" id="v42Game"><div class="v42CardHead"><b>Прогнозы на сегодня</b></div><p class="v42Note">Загружаем матчи…</p></section>';
+    const games = sl.games.filter((g) => g && g.game_pk && g.away && g.home);
+    const open = games.filter((g) => g.open).length, left = todo();
+    let side = `${games.length} ${plural(games.length, "матч", "матча", "матчей")}`;
+    let cls = "";
+    if (sl.signed_in && open) { side = left ? `осталось ${left} из ${open}` : "все сделаны ✓"; cls = left ? "need" : ""; }
+    const rows = games.map((g) => `<div class="v42Pick"><time>${esc(clock(g.start))}</time><div class="v42PickTeams"><span><img src="${esc(g.away.logo || "")}" alt="">${esc(g.away.name_ru || g.away.tri || "")}</span><span><img src="${esc(g.home.logo || "")}" alt="">${esc(g.home.name_ru || g.home.tri || "")}</span></div><div class="v29Slot v29CardSlot" data-v29-game="${esc(g.game_pk)}"></div></div>`).join("");
+    const body = games.length ? `<div class="v42Picks">${rows}</div><p class="v42Note">Победа с учётом овертайма и буллитов. Выбор можно менять до начала матча.</p>` : '<p class="v42Note">Сегодня матчей нет. Загляните завтра.</p>';
+    return `<section class="v42Card" id="v42Game"><div class="v42CardHead"><b>Прогнозы на сегодня</b>${games.length ? `<span class="${cls}">${esc(side)}</span>` : ""}</div>${body}</section>`;
+  }
+  // the vote buttons inside are drawn by the predictions layer: the block is rebuilt only when the list of games changes
+  const gameKey = () => { const sl = st.slate; return sl ? `${sl.signed_in ? 1 : 0}|${sl.games.map((g) => `${g.game_pk}:${g.open ? 1 : 0}:${g.my ? 1 : 0}`).join(",")}` : `wait${st.slateAt ? 1 : 0}`; };
+
+  const noSpoilers = () => root.classList.contains("hohNoSpoilers") || Boolean(document.querySelector("#v21SpoilerToggle.on"));
+  function meHtml() {
+    const on = noSpoilers();
+    return `<button type="button" class="v42Row" role="switch" aria-checked="${on ? "true" : "false"}" data-v42-spoilers><span><b>Режим без спойлеров</b><small>Счёт и результаты скрыты, пока вы не посмотрели матч</small></span><span class="v42Switch" aria-hidden="true"></span></button>`;
+  }
+
+  const WD = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+  const CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  function weekHtml() {
+    const days = [...document.querySelectorAll("#view .v19Cal .v19Day[data-v19-date]")];
+    if (!days.length) return "";
+    const pick = days.find((d) => d.classList.contains("sel")) || days.find((d) => d.classList.contains("today")) || days[0];
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pick.dataset.v19Date || "");
+    if (!m) return "";
+    const utc = (x) => Date.UTC(Number(x[1]), Number(x[2]) - 1, Number(x[3]));
+    const base = utc(m);
+    // around today the strip is "yesterday, today and five days ahead"; any other week starts on its Monday
+    const now = days.find((d) => d.classList.contains("today"));
+    const tm = now ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(now.dataset.v19Date || "") : null;
+    const near = tm ? utc(tm) - 86400000 : NaN;
+    const start = base >= near && base <= near + 6 * 86400000 ? near : base - ((new Date(base).getUTCDay() + 6) % 7) * 86400000;
+    const byDate = new Map(days.map((d) => [d.dataset.v19Date, d]));
+    let out = "";
+    for (let i = 0; i < 7; i += 1) {
+      const at = new Date(start + i * 86400000);
+      const iso = at.toISOString().slice(0, 10);
+      const d = byDate.get(iso);
+      const count = d ? (d.querySelector(".v19Count") || {}).textContent || "" : "";
+      const cls = [d && d.classList.contains("sel") ? "sel" : "", d && d.classList.contains("today") ? "today" : ""].filter(Boolean).join(" ");
+      out += `<button type="button" class="${cls}" data-v42-date="${iso}"${d ? "" : " disabled"}${cls.includes("sel") ? ' aria-pressed="true"' : ""}><small>${WD[(at.getUTCDay() + 6) % 7]}</small><b>${Number(iso.slice(8))}</b><em>${esc(count.trim() || "·")}</em></button>`;
+    }
+    return `<div class="v42Week" id="v42Week">${out}<button type="button" class="v42Month${st.cal ? " on" : ""}" data-v42-month aria-expanded="${st.cal ? "true" : "false"}" aria-label="Календарь месяца">${CAL}<small>месяц</small></button></div>`;
+  }
+
+  function onBar(e) {
+    const t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    const seg = t.closest("[data-v42-sub]");
+    if (seg) { st.sub = seg.dataset.v42Sub; go("table"); return; }
+    const day = t.closest("[data-v42-date]");
+    if (day) {
+      const d = document.querySelector(`#view .v19Cal .v19Day[data-v19-date="${day.dataset.v42Date}"]`);
+      st.cal = false;
+      if (d) d.click();
+      sync();
+      return;
+    }
+    if (t.closest("[data-v42-month]")) { st.cal = !st.cal; sync(); return; }
+    if (t.closest("[data-v42-spoilers]")) {
+      const b = document.getElementById("v21SpoilerToggle");
+      if (b) b.click();
+      setTimeout(sync, 30);
+    }
+  }
+
+  function paintBar(atTop) {
+    const bar = document.getElementById("v42Bar");
+    if (!bar || !atTop) return;
+    if (st.tab === "table") {
+      setHtml(bar, `<div class="v42Seg" role="tablist">${[["teams", "Команды"], ["players", "Игроки"]].map(([id, label]) => `<button type="button" role="tab" data-v42-sub="${id}" class="${st.sub === id ? "on" : ""}" aria-selected="${st.sub === id ? "true" : "false"}">${label}</button>`).join("")}</div>`);
+    } else if (st.tab === "matches") {
+      setHtml(bar, weekHtml());
+    } else if (st.tab === "game") {
+      if (!st.busy && (!st.slateAt || Date.now() - st.slateAt > FRESH_MS)) loadSlate();
+      const key = `game|${gameKey()}`;
+      if (bar.dataset.v42Html !== key) { bar.innerHTML = gameHtml(); bar.dataset.v42Html = key; }
+    } else if (st.tab === "me") {
+      setHtml(bar, meHtml());
+    } else {
+      setHtml(bar, "");
+    }
+  }
+
+  // ---- the match of the day: how long until the puck drops -------------------------------------------------------------------
+  function paintHero() {
+    const hero = document.querySelector("#view .v27Hero[data-game]");
+    if (!hero) return;
+    if (!st.slate && !st.busy && !st.slateAt) loadSlate();
+    const mid = hero.querySelector(".v27HeroMid");
+    if (!mid) return;
+    const g = st.slate ? st.slate.games.find((x) => x && Number(x.game_pk) === Number(hero.dataset.game)) : null;
+    const text = g && g.state === "FUT" ? leftText(g.start, Date.now()) : "";
+    let el = mid.querySelector(".v42Count");
+    if (!text) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("span"); el.className = "v42Count"; mid.appendChild(el); }
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  function sync() {
+    frame();
+    derive();
+    const atTop = atRoot();
+    if (root.classList.contains("v42Root") !== atTop) root.classList.toggle("v42Root", atTop);
+    if (root.dataset.v42Tab !== st.tab) root.dataset.v42Tab = st.tab;
+    const calOpen = st.cal && st.tab === "matches";
+    if (root.classList.contains("v42CalOpen") !== calOpen) root.classList.toggle("v42CalOpen", calOpen);
+    const t = TABS.find((x) => x.id === st.tab) || TABS[0];
+    const title = document.getElementById("v42Title");
+    if (title && title.textContent !== t.title) title.textContent = t.title;
+    const n = todo();
+    document.querySelectorAll("#v42Nav [data-v42-tab]").forEach((b) => {
+      const on = b.dataset.v42Tab === st.tab;
+      if (b.classList.contains("on") !== on) b.classList.toggle("on", on);
+      if (on) { if (b.getAttribute("aria-current") !== "page") b.setAttribute("aria-current", "page"); } else if (b.hasAttribute("aria-current")) b.removeAttribute("aria-current");
+      if (b.dataset.v42Tab === "game") {
+        const badge = b.querySelector("i");
+        if (n > 0) { if (!badge) b.insertAdjacentHTML("beforeend", `<i aria-label="прогнозов не сделано: ${n}">${n}</i>`); else if (badge.textContent !== String(n)) badge.textContent = String(n); }
+        else if (badge) badge.remove();
+      }
+    });
+    paintBar(atTop);
+    paintHero();
+  }
+  S.sync = sync;
+
+  css();
+  root.classList.add("v42");
+  let pending = null;
+  const soon = (ms) => { if (pending) return; pending = setTimeout(() => { pending = null; sync(); }, ms); };
+  if (typeof MutationObserver === "function" && document.body) new MutationObserver(() => soon(80)).observe(document.body, { childList: true, subtree: true });
+  // on window: several older layers stop the event on document before it could reach a listener there
+  window.addEventListener("click", (e) => {
+    const t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    if (t.closest("[data-v29-pick],[data-v29-sc-save],[data-v29-skip]")) setTimeout(() => { st.slateAt = 0; loadSlate(); }, 1500);
+    else if (t.closest(".v19Cal [data-v19-date]")) { st.cal = false; setTimeout(sync, 60); }
+    else setTimeout(sync, 60);
+  }, true);
+  setInterval(paintHero, 30000);
+  sync();
+}
