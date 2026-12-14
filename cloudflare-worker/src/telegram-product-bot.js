@@ -9,9 +9,9 @@ const CENTER_POLL_OFFSET_KEY = "telegram_center_poll_offset_v1";
 const CENTER_POLL_STATUS_KEY = "telegram_center_poll_status_v1";
 const CENTER_POLL_SETUP_KEY = "telegram_center_poll_setup_v18";
 const CENTER_MINI_APP_BUILD = "24.8.0";
-const CENTER_CANONICAL_MINI_APP_PATH = "/telegram-app-v24";
+const CENTER_CANONICAL_MINI_APP_PATH = "/app"; // the permanent address (PR 77); /telegram-app-v24 opens the same app
 // the app opens through the Moscow door: no VPN needed in Telegram either (the webhook address stays on the Worker)
-const CENTER_DEFAULT_MINI_APP_URL = "https://109.172.113.187/telegram-app-v24?build=24.8.0";
+const CENTER_DEFAULT_MINI_APP_URL = "https://hoh.winpro.media/app?build=24.8.0"; // the owner's own name (2026-12-14), the Moscow server
 
 function centerDeliveryMode(env) {
   return String(env.TELEGRAM_CENTER_DELIVERY_MODE || "webhook").trim().toLowerCase() === "polling"

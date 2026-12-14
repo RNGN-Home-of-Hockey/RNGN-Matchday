@@ -1,7 +1,7 @@
 // Links from the bot's messages into the app (stage 1 of the 2026-12-10 interface review).
 // A button of the bot opens the app with "?go=<link>" in the address; the v38 layer of the app reads it and opens the screen.
 // The formats are the ones v38 understands: match_<id> · goals_<id> · player_<id> · team_<TRI> · news_<id> · predict · me · tab_<name>.
-const DEFAULT_APP_URL = "https://109.172.113.187/telegram-app-v24"; // through the Moscow door, as every app button of the bot
+const DEFAULT_APP_URL = "https://hoh.winpro.media/app"; // the owner's own name for the Moscow server, as every app button of the bot
 const TABS = new Set(["home", "games", "matches", "broadcasts", "teams", "players", "me", "follows"]);
 
 // A link the app will understand, in its canonical form, or "" — nothing else ever reaches a button.

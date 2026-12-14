@@ -168,7 +168,7 @@ function makeApp({ recap = RECAP, story = true, signedIn = true } = {}) {
   panel.querySelector("[data-v34-share]").click();
   await tick(30);
   assert.deepEqual(calls.fetch.map((f) => [f.url, f.method, f.type, f.init]), [["/api/telegram-center-v34/cards?period=month", "POST", "image/png", "query_id=AAE&hash=x"]], "the picture goes up signed by Telegram");
-  assert.deepEqual(JSON.parse(JSON.stringify(calls.story)), [{ url: "https://x.test/api/telegram-center-v34/cards/aaaaaaaaaaaaaaaaaaaaaaaa.png", opt: { text: "Мои итоги в HOH NHL Center 🏒", widget_link: { url: "https://109.172.113.187", name: "HOH NHL" } } }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.story)), [{ url: "https://x.test/api/telegram-center-v34/cards/aaaaaaaaaaaaaaaaaaaaaaaa.png", opt: { text: "Мои итоги в HOH NHL Center 🏒", widget_link: { url: "https://hoh.winpro.media", name: "HOH NHL" } } }]);
   panel.querySelector("[data-v34-save]").click();
   await tick(30);
   assert.equal(calls.fetch.length, 1, "the same picture is not uploaded twice");

@@ -6,7 +6,7 @@ export function recapApp() {
   if (!H || window.HOHV34) return;
   const R = (window.HOHV34 = {});
   const API = "/api/telegram-center-v34";
-  const SHARE_LINK = "https://109.172.113.187";
+  const SHARE_LINK = "https://hoh.winpro.media";
   const MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
   const st = { open: null, data: null, busy: false, url: null };
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

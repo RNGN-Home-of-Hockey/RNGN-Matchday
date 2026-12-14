@@ -12,7 +12,7 @@ import { telegramAuth } from "../cloudflare-worker/src/telegram-center-v29-predi
 import { handleTelegramProductBotRequest, pollTelegramCenterUpdates } from "../cloudflare-worker/src/telegram-product-bot.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
 
-const DOOR = "https://109.172.113.187";
+const DOOR = "https://hoh.winpro.media";
 const sha = (v) => createHash("sha256").update(String(v)).digest("hex");
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
@@ -56,7 +56,7 @@ globalThis.fetch = async (url, opts = {}) => {
   const body = opts.body ? JSON.parse(opts.body) : {};
   bot.push({ method: m[1], body });
   if (m[1] === "getUpdates") { const result = pendingUpdates; pendingUpdates = []; return new Response(JSON.stringify({ ok: true, result })); }
-  if (m[1] === "getChatMenuButton") return new Response(JSON.stringify({ ok: true, result: { type: "web_app", text: "Center", web_app: { url: `${DOOR}/telegram-app-v24?build=24.8.0` } } }));
+  if (m[1] === "getChatMenuButton") return new Response(JSON.stringify({ ok: true, result: { type: "web_app", text: "Center", web_app: { url: `${DOOR}/app?build=24.8.0` } } }));
   if (m[1] === "getWebhookInfo") return new Response(JSON.stringify({ ok: true, result: { url: "" } }));
   return new Response(JSON.stringify({ ok: true, result: true }));
 };
@@ -96,7 +96,7 @@ assert.match(ok.callback_data, /^wl:ok:\d+$/);
 assert.ok(!bot.some((x) => x.method === "sendMessage" && /HOH NHL Center/.test(x.body.text || "")), "the login does not also get the usual /start reply");
 // the polling setup keeps the «Приложение» button on the Moscow door
 const menu = bot.filter((x) => x.method === "setChatMenuButton").map((x) => x.body.menu_button?.web_app?.url).filter(Boolean);
-assert.ok(menu.length && menu.every((u) => u.startsWith(`${DOOR}/telegram-app-v24`)), `menu button: ${menu}`);
+assert.ok(menu.length && menu.every((u) => u.startsWith(`${DOOR}/app?`)), `menu button: ${menu}`);
 
 // «✅ Войти» — any user, not only an admin
 await viaPolling(press(ok.callback_data, 55));
@@ -185,9 +185,9 @@ assert.ok(!logged.some((line) => line.includes(KEY) || line.includes(L.code)), "
 {
   await viaWebhook(message("/start"));
   const start = sent("sendMessage");
-  assert.equal(start.reply_markup.inline_keyboard[0][0].web_app.url, `${DOOR}/telegram-app-v24?build=24.8.0`);
+  assert.equal(start.reply_markup.inline_keyboard[0][0].web_app.url, `${DOOR}/app?build=24.8.0`);
   const v29 = fs.readFileSync(new URL("../cloudflare-worker/src/telegram-center-v29-predictions.js", import.meta.url), "utf8");
-  assert.match(v29, /const MINI_APP_URL = "https:\/\/109\.172\.113\.187\/telegram-app-v24";/, "the morning digest button too");
+  assert.match(v29, /const MINI_APP_URL = "https:\/\/hoh\.winpro\.media\/app";/, "the morning digest button too");
 }
 
 // ---- 8) the browser ---------------------------------------------------------------------------------------------------------
