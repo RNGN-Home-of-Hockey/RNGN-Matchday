@@ -106,6 +106,10 @@ assert.match(script, /"Content-Encoding": "gzip"/);
 assert.match(script, /RESEND_SECONDS = 300/, "resent every 5 minutes even unchanged (the Worker trusts a copy for 10)");
 assert.ok(!/token|secret|password/i.test(script.replace(/No secrets\./, "")), "no secret in the public script");
 assert.match(fs.readFileSync(new URL("../deploy/app/hoh-clip-push.timer", import.meta.url), "utf8"), /OnUnitInactiveSec=30s/);
-assert.match(fs.readFileSync(new URL("../deploy/app/app.caddy", import.meta.url), "utf8"), /reverse_proxy https:\/\/hoh-nhl-daily-results\.rngn\.workers\.dev/);
+// since 2026-12-11 the door hands every request to the app on the same server; the push is trusted by CF-Connecting-IP,
+// so Caddy must set it to the real client
+const door = fs.readFileSync(new URL("../deploy/app/app.caddy", import.meta.url), "utf8");
+assert.match(door, /reverse_proxy 127\.0\.0\.1:8142 \{[^}]*header_up CF-Connecting-IP \{remote_host\}/);
+assert.match(door, /^hoh\.winpro\.media \{/m, "the owner's domain is a site of the door");
 
 console.log("clip push validation passed");
