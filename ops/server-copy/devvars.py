@@ -42,6 +42,10 @@ COPY = {
     'FULL_BACKFILL_ENABLED': '0',
     'TELEGRAM_LEGACY_POLLING': '1',
     'SPARE_MODE': '0',
+    # the Winline relay of the same server, straight on its local port: a local reader needs no token. Through the public
+    # door (winline-relay.…sslip.io, the code's default for Cloudflare) the relay answers 401 without WINLINE_RELAY_TOKEN,
+    # and the server main had none: no Winline odds from 11.12 to 14.12.2026.
+    'WINLINE_RELAY_URL': 'http://127.0.0.1:8140/banners/',
 }
 # the server main: the switches wrangler.jsonc has on Cloudflare today
 MAIN = dict(COPY, **{

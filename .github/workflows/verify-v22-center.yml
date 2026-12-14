@@ -110,12 +110,12 @@ jobs:
           if(!bg.r.ok)throw new Error('goalie background HTTP '+bg.r.status);
           if(!String(bg.r.headers.get('content-type')||'').includes('image/webp'))throw new Error('goalie background content-type '+bg.r.headers.get('content-type'));
           const v22nav=await text('/telegram-app/v22.js');
-          for(const x of ['v22SettingsToggle','grid-template-columns:repeat(4,minmax(0,1fr))','Мои и настройки',"body.theme_mode||'light'",'H.decorateHomeOdds','legacyGame','H.openGameV19'])if(!v22nav.includes(x))throw new Error('V22 navigation/settings missing '+x);
+          for(const x of ['v22SettingsToggle','grid-template-columns:repeat(4,minmax(0,1fr))','Мои и настройки',"body.theme_mode||'dark'",'H.decorateHomeOdds','legacyGame','H.openGameV19'])if(!v22nav.includes(x))throw new Error('V22 navigation/settings missing '+x);
           const v23player=await text('/telegram-app/v23-player.js');
           for(const x of ['/broadcast/winline-logo.png?asset=canonical-3','v23RecBrand','v23RecDuo','v23RecTrend','v23RecMarket','v23RecTopline','v23RecMatchup','.v23LastCover{aspect-ratio:16/9','TEAM_CITY','font:italic 950',"a.join('<br>')",'function uniqueTrends','function trendFamily','function recommendationFact','function playerPropOutcome','v31RecOdds','Проходило в ','Выборка: ','source_key=','loading="eager"'])if(!v23player.includes(x))throw new Error('V23 player UX missing '+x);
           if(v23player.includes('Команда: ')||v23player.includes('ОЦЕНКА HOH')||v23player.includes('Линия WINLINE')||v23player.includes('Последний подтверждённый матч'))throw new Error('V23 player page still contains obsolete copy');
           const v15core=await text('/telegram-app/v15-core.js');
-          if(!v15core.includes("localStorage.getItem('hoh-center-theme')||'light'"))throw new Error('light theme is not default');
+          if(!v15core.includes("localStorage.getItem('hoh-center-theme')||'dark'"))throw new Error('dark theme is not default');
           const v19=await text('/telegram-app/v19.js');
           for(const x of ['/broadcast/winline-logo.png?asset=canonical-3','v19WinlineLogo','video_fallback','data-v19-link','telegram-center-media/vk-cover',"b.textContent='Матчи'"])if(!v19.includes(x))throw new Error('V19 match UI regression fix missing '+x);
           const logoRes=await fetch(base+'/broadcast/winline-logo.png?asset=canonical-3',{cache:'no-store'});
