@@ -84,7 +84,7 @@ html.v15Light .hohSheet{background:#fff;color:#0c0d14;border-color:#e2e4ec}
     current = null;
     const back = document.querySelector(".hohSheetBack");
     if (back) back.remove();
-    if (!keepPending) write("sessionStorage", PENDING, null);
+    if (!keepPending) write("localStorage", PENDING, null);
   }
   function showLogin(d) {
     const old = document.querySelector(".hohSheetBack");
@@ -98,17 +98,19 @@ html.v15Light .hohSheet{background:#fff;color:#0c0d14;border-color:#e2e4ec}
       <div class="hohCode" data-hoh-check>${esc(d.check)}</div>
       <a class="hohLoginBtn" href="${esc(d.bot_link)}" target="_blank" rel="noopener"><span class="ic">${TG_ICON}</span><span>Открыть бота</span></a>
       <a class="hohAlt" href="${esc(d.app_link)}">Не открывается? Открыть приложение Telegram</a>
-      <div class="hohState" data-hoh-state>Ждём подтверждения в боте… Бот отвечает в течение минуты.</div></div>`;
+      <div class="hohState" data-hoh-state>Ждём подтверждения в боте… После «✅ Войти» вернитесь на эту страницу — вход завершится сам.</div></div>`;
     document.body.appendChild(back);
     back.addEventListener("click", (e) => { if (e.target === back || (e.target.closest && e.target.closest("[data-hoh-close]"))) closeLogin(); });
     clearInterval(timer);
     timer = setInterval(check, 2500);
   }
+  let checking = false; // the key is handed out once: two checks at once would make the second one read "expired"
   async function check() {
     const d = current;
-    if (!d) return;
+    if (!d || checking) return;
     let r;
-    try { r = await api("/api/web-login?code=" + encodeURIComponent(d.code)); } catch (e) { return; }
+    checking = true;
+    try { r = await api("/api/web-login?code=" + encodeURIComponent(d.code)); } catch (e) { return; } finally { checking = false; }
     if (d !== current) return;
     const state = document.querySelector("[data-hoh-state]");
     if (r.state === "ok" && r.token) {
@@ -119,7 +121,7 @@ html.v15Light .hohSheet{background:#fff;color:#0c0d14;border-color:#e2e4ec}
     } else if (r.state === "expired" || r.state === "declined") {
       clearInterval(timer);
       timer = null;
-      write("sessionStorage", PENDING, null);
+      write("localStorage", PENDING, null);
       if (state) state.innerHTML = `<span>${r.state === "expired" ? "Время на вход вышло." : "Вход отменён в боте."}</span>${button("Попробовать ещё раз")}`;
     }
   }
@@ -127,7 +129,7 @@ html.v15Light .hohSheet{background:#fff;color:#0c0d14;border-color:#e2e4ec}
     if (real) return;
     try {
       const d = await api("/api/web-login", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-      write("sessionStorage", PENDING, d);
+      write("localStorage", PENDING, d);
       showLogin(d);
     } catch (e) {
       alert(e && e.status === 429 ? "Слишком много попыток входа. Попробуйте через несколько минут." : "Не удалось начать вход. Проверьте интернет и попробуйте ещё раз.");
@@ -146,12 +148,13 @@ html.v15Light .hohSheet{background:#fff;color:#0c0d14;border-color:#e2e4ec}
     else if (t.closest("[data-hoh-logout]")) { e.preventDefault(); e.stopPropagation(); logout(); }
   }, true);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && timer) check(); });
-  // back from Telegram after the phone reloaded the tab: keep waiting for the same code
-  const pending = read("sessionStorage", PENDING);
+  // back from Telegram after the phone reloaded the tab or opened the page anew (the browser inside Telegram closes the page when it
+  // opens the bot): keep waiting for the same code. localStorage, not sessionStorage: a page opened anew has an empty sessionStorage
+  const pending = read("localStorage", PENDING);
   if (pending && !session && pending.code && Date.parse(pending.expires_at) > Date.now()) {
     const go = () => { showLogin(pending); check(); };
     if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
-  } else if (pending) write("sessionStorage", PENDING, null);
+  } else if (pending) write("localStorage", PENDING, null);
 
   // a session that ended on the server (signed out elsewhere, 180 days passed): forget it and start as a guest
   if (session) {

@@ -582,13 +582,24 @@ export async function pollTelegramCenterUpdates(env) {
     }
   }
 
+  // The poll is started once a minute. One getUpdates of 25 seconds left the bot deaf for the rest of the minute: a button pressed
+  // then was answered up to a minute later, after Telegram had dropped the press («Войти» of the website login looked dead).
+  // So the bot keeps listening, request after request, for most of the minute and stops before the next start: two getUpdates at
+  // once end each other with a 409.
+  const windowMs = Math.max(0, Math.min(55, Number(env.TELEGRAM_CENTER_POLL_WINDOW_SECONDS ?? 50) || 0)) * 1000;
+  const startedMs = Date.now();
+  let totalReceived = 0, totalProcessed = 0, latestOffset = lastOffset, rounds = 0;
+  for (;;) {
+  rounds += 1;
+  const leftSeconds = Math.floor((startedMs + windowMs - Date.now()) / 1000);
   const payload = {
-    timeout: 25,
+    timeout: rounds === 1 ? Math.min(25, Math.max(leftSeconds, 25)) : Math.min(25, leftSeconds - 1),
     limit: 100,
     allowed_updates: ["message", "callback_query"],
   };
-  if (lastOffset > 0) payload.offset = lastOffset + 1;
+  if (latestOffset > 0) payload.offset = latestOffset + 1;
 
+  const roundStartedMs = Date.now();
   const updatesResult = await telegramRequest(env, "getUpdates", payload);
   if (!updatesResult.ok) {
     const error = updatesResult.response?.description || updatesResult.error || "telegram_get_updates_failed";
@@ -598,34 +609,40 @@ export async function pollTelegramCenterUpdates(env) {
       error,
       updates_received: 0,
       updates_processed: 0,
-      last_offset: lastOffset,
+      last_offset: latestOffset,
     });
     console.log("telegram_center_poll_failed", { error });
     return { ok: false, error };
   }
 
   const updates = Array.isArray(updatesResult.response?.result) ? updatesResult.response.result : [];
-  let processed = 0;
-  let latestOffset = lastOffset;
+  let retry = false;
 
   for (const update of updates) {
     const updateId = Number(update?.update_id || 0);
     if (!Number.isSafeInteger(updateId) || updateId <= latestOffset) continue;
 
     const outcome = await processPolledCenterUpdate(env, update);
-    if (outcome.retry) break;
+    if (outcome.retry) { retry = true; break; }
 
     latestOffset = updateId;
-    processed += 1;
+    totalProcessed += 1;
     await writeCenterPollingOffset(env, latestOffset);
+  }
+  totalReceived += updates.length;
+
+  // again only while the minute lasts; an empty answer that came at once is not a long poll (a test, a proxy): no busy loop
+  const emptyAtOnce = !updates.length && Date.now() - roundStartedMs < 1000;
+  if (retry || emptyAtOnce || startedMs + windowMs - Date.now() < 5000) break;
   }
 
   const status = {
     ok: true,
     polled_at: pollStartedAt,
-    updates_received: updates.length,
-    updates_processed: processed,
+    updates_received: totalReceived,
+    updates_processed: totalProcessed,
     last_offset: latestOffset,
+    rounds,
     error: null,
   };
   await writeCenterPollingStatus(env, status);
