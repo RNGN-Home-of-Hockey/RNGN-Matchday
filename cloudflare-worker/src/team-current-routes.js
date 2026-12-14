@@ -69,7 +69,7 @@ import { handleTelegramCenterV38 } from "./telegram-center-v38-native.js";
 import { handleTelegramCenterV39 } from "./telegram-center-v39-me.js";
 import { handleTelegramCenterV40 } from "./telegram-center-v40-guest.js";
 import { handleTelegramCenterV41 } from "./telegram-center-v41-first.js";
-import { handleTelegramCenterV42, PREVIEW_PATH as NEXT_LOOK_PATH } from "./telegram-center-v42-shell.js";
+import { handleTelegramCenterV42, APP_PATH, CLASSIC_PATH, PREVIEW_PATH as NEXT_LOOK_PATH } from "./telegram-center-v42-shell.js";
 import { handleWebLogin } from "./telegram-center-web-login.js";
 
 export async function handleTeamCurrentRequest(request, env, path) {
@@ -195,9 +195,12 @@ export async function handleTeamCurrentRequest(request, env, path) {
   const centerV8BrandResponse = handleTelegramCenterV8BrandAssets(request, path);
   if (centerV8BrandResponse) return centerV8BrandResponse;
 
-  // /telegram-app-next is the preview of the new look (v42): the same app plus one more layer, shown to the owner before it replaces the main screen
-  const nextLook = path === NEXT_LOOK_PATH;
-  if ((path === "/telegram-app-v24" || path === "/telegram-app" || nextLook) && request.method === "GET") {
+  // The new look (v42) is the main one since 2026-12-14 (the owner: «сделаем это основным»). /app is the permanent address without a
+  // version number; the older addresses (the menu button of the bot, the links in its messages, the preview) give the same page, so no
+  // old link breaks. /telegram-app-classic keeps the look before v42: for a comparison and as the way back.
+  const classicLook = path === CLASSIC_PATH;
+  const appPage = path === APP_PATH || path === "/telegram-app-v24" || path === "/telegram-app" || path === NEXT_LOOK_PATH;
+  if ((appPage || classicLook) && request.method === "GET") {
     const cleanBaseResponse = handleTelegramCenterV8Ui(request, "/telegram-app");
     if (!cleanBaseResponse) return new Response("mini_app_shell_unavailable", { status: 503 });
     let body = await cleanBaseResponse.text();
@@ -234,7 +237,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v39-me.js?build=39.0",
       "/telegram-app/v40-guest.js?build=40.0",
       "/telegram-app/v41-first.js?build=41.0",
-      ...(nextLook ? ["/telegram-app/v42-shell.js?build=42.0"] : []),
+      ...(classicLook ? [] : ["/telegram-app/v42-shell.js?build=42.0"]),
       "/telegram-app/game-follow.js?build=25.0.1",
       "/telegram-app/preferences.js?build=25.0.1"
     ]) body = body.replace('</body>', '<script src="'+src+'"></script></body>');
@@ -245,7 +248,8 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "Expires":"0",
       "X-HOH-Mini-App-Build":"24.8.0",
       "X-HOH-Player-UI":"V24-canonical",
-      ...(nextLook ? {"X-HOH-Look":"next-42.0","X-Robots-Tag":"noindex"} : {}),
+      "X-HOH-Look": classicLook ? "classic" : "v42-42.0",
+      ...(classicLook ? {"X-Robots-Tag":"noindex"} : {}),
       "X-Content-Type-Options":"nosniff"
     }});
   }

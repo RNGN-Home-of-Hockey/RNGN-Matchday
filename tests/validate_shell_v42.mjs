@@ -1,9 +1,9 @@
-// v42: the new look on the preview address /telegram-app-next — the tabs at the bottom (Главное · Матчи · Игра · Таблица · Я) that
-// press the old tabs, «Игра» and «Я» as two views of the old "Мои", the week strip with the month calendar behind a tap, today's
-// predictions in «Игра», the countdown in the match of the day. The main address /telegram-app-v24 stays as it was.
+// v42: the new look, the main one since 2026-12-14 — the tabs at the bottom (Главное · Матчи · Игра · Таблица · Я) that press the
+// old tabs, «Игра» and «Я» as two views of the old "Мои", the week strip with the month calendar behind a tap, today's predictions
+// in «Игра», the countdown in the match of the day. /app is the permanent address; the older addresses give the same page.
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
-import { handleTelegramCenterV42, SCRIPT_PATH, PREVIEW_PATH, BUILD } from "../cloudflare-worker/src/telegram-center-v42-shell.js";
+import { handleTelegramCenterV42, SCRIPT_PATH, APP_PATH, PREVIEW_PATH, CLASSIC_PATH, BUILD } from "../cloudflare-worker/src/telegram-center-v42-shell.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -13,27 +13,40 @@ assert.equal((await handleTelegramCenterV42(new Request(`https://x.test${SCRIPT_
 assert.match(script, /^\(function\(\)\{const __name=/, "wrapped like the other layers");
 assert.doesNotThrow(() => new Function(script), "valid browser script");
 
-// ---- 0) the preview address has the new layer, the main address does not ----------------------------------------------------------
+// ---- 0) the new look is the main one: every address of the app gives the same page, the look before v42 keeps its own address -------
 {
+  assert.equal(APP_PATH, "/app");
   assert.equal(PREVIEW_PATH, "/telegram-app-next");
+  assert.equal(CLASSIC_PATH, "/telegram-app-classic");
   const page = async (path) => handleTeamCurrentRequest(new Request(`https://x.test${path}`), {}, path);
-  const nextRes = await page(PREVIEW_PATH);
-  assert.equal(nextRes.status, 200);
-  assert.equal(nextRes.headers.get("X-HOH-Look"), `next-${BUILD}`);
-  assert.equal(nextRes.headers.get("X-Robots-Tag"), "noindex");
-  const next = await nextRes.text();
   const tag = `<script src="/telegram-app/v42-shell.js?build=${BUILD}"></script>`;
-  const at = (s) => next.indexOf(s);
-  assert.ok(next.includes(tag), "the script is in the preview page");
+  const mainRes = await page(APP_PATH);
+  assert.equal(mainRes.status, 200, "the permanent address without a version number");
+  assert.equal(mainRes.headers.get("X-HOH-Look"), `v42-${BUILD}`);
+  assert.equal(mainRes.headers.get("X-Robots-Tag"), null);
+  assert.match(mainRes.headers.get("Cache-Control"), /no-store/, "the permanent address is never served stale");
+  const main = await mainRes.text();
+  const at = (s) => main.indexOf(s);
+  assert.ok(main.includes(tag), "the script is in the app");
   assert.ok(at("/telegram-app/v42-shell.js") > at("/telegram-app/v41-first.js") && at("/telegram-app/v42-shell.js") < at("/telegram-app/game-follow.js"));
-  for (const path of ["/telegram-app-v24", "/telegram-app"]) {
+  // the menu button of the bot, the links of its messages, the old short address and the preview: the same page, no redirect
+  // (a redirect could lose what Telegram passes to the app in the address)
+  for (const path of ["/telegram-app-v24", "/telegram-app", PREVIEW_PATH]) {
     const res = await page(path);
-    const main = await res.text();
-    assert.ok(!main.includes("v42-shell"), `${path} keeps the current look`);
-    assert.equal(res.headers.get("X-HOH-Look"), null);
-    if (path === "/telegram-app-v24") assert.equal(next.replace(tag, ""), main, "the preview is the same app plus one layer");
+    assert.equal(res.status, 200, `${path} answers itself`);
+    assert.equal(await res.text(), main, `${path} gives the same app as ${APP_PATH}`);
+    assert.equal(res.headers.get("X-HOH-Look"), `v42-${BUILD}`);
   }
+  assert.equal((await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24?build=24.8.0"), {}, "/telegram-app-v24")).status, 200, "the exact address of the menu button");
+  const classicRes = await page(CLASSIC_PATH);
+  assert.equal(classicRes.status, 200);
+  assert.equal(classicRes.headers.get("X-HOH-Look"), "classic");
+  assert.equal(classicRes.headers.get("X-Robots-Tag"), "noindex");
+  const classic = await classicRes.text();
+  assert.ok(!classic.includes("v42-shell"), "the look before v42 is kept for a comparison and as the way back");
+  assert.equal(main.replace(tag, ""), classic, "the new look is the same app plus one layer");
   assert.equal((await page(SCRIPT_PATH)).status, 200, "reachable through the main router");
+  assert.equal((await handleTeamCurrentRequest(new Request(`https://x.test${APP_PATH}`, { method: "POST" }), {}, APP_PATH))?.status ?? 404, 404, "only GET is a page");
 }
 
 const OLD_TABS = [["games", "Главное"], ["broadcasts", "Матчи"], ["teams", "Команды"], ["players", "Игроки"], ["follows", "Мои"]];
@@ -279,6 +292,13 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   assert.match(css, /env\(safe-area-inset-bottom/, "the bar keeps above the home indicator");
   assert.ok(!/Winline|v29-bet/i.test(css), "the partner's line is not touched");
   window.close();
+}
+
+// a signed-in row with a pick keeps the team names: the pick goes under them, not instead of them
+{
+  const { shellApp } = await import("../cloudflare-worker/src/telegram-center-v42-shell-ui.js");
+  assert.match(shellApp.toString(), /\.v19Broadcast:has\(\.v29Vote:is\(\[data-v29-stage="done"\],\[data-v29-stage="score"\]\)\)\{grid-template-columns:minmax\(0,1fr\)!important\}/);
+  assert.match(shellApp.toString(), /\.v29Seg button\.on,\.v34Btns button,\.v35Send,\.v35Av,\.v37Tag\)\{background:#ff5a00!important/, "one accent on the signed-in blocks");
 }
 
 console.log("shell v42 validation passed");
