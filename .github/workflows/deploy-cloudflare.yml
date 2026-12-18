@@ -50,6 +50,20 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" || { echo 'Missing GitHub secret CLOUDFLARE_API_TOKEN'; exit 2; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo 'Missing Cloudflare account id'; exit 2; }
           echo 'Cloudflare credentials are configured.'
+      # SPARE_MODE in wrangler.jsonc: Cloudflare is the spare of the Moscow server, it runs no schedule and leaves the
+      # bots alone (ops/server-copy/README.md). The checks below then expect exactly that; without it, the main mode.
+      - name: Read the role of Cloudflare (main or spare)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import {appendFileSync,readFileSync} from 'node:fs';
+          import {spareMode} from './cloudflare-worker/src/server-copy-mode.js';
+          const value=/^\s*"SPARE_MODE"\s*:\s*"([^"]*)"/m.exec(readFileSync('wrangler.jsonc','utf8'))?.[1];
+          const role=spareMode({SPARE_MODE:value})?'spare':'main';
+          appendFileSync(process.env.GITHUB_ENV,'CLOUDFLARE_ROLE='+role+'\n');
+          console.log('CLOUDFLARE_ROLE',role);
+          JS
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Apply pending D1 migrations
@@ -148,27 +162,35 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'JS'
           const url='https://hoh-nhl-daily-results.rngn.workers.dev/api/telegram/center/status';
+          const spare=process.env.CLOUDFLARE_ROLE==='spare';
+          // the spare never sets the bot up, so its status says ok:false with exactly this reason; the rest is checked below
+          const spareIdle=x=>x?.delivery_setup?.ok===false&&x.delivery_setup.error==='spare_mode';
+          const healthy=x=>spare?spareIdle(x):x?.ok===true;
+          // the menu button is set by the main side. The server is updated after Cloudflare (deploy.sh), so on a new build the
+          // button still opens the old one here: the spare must only know the new address itself
+          const APP_URL='https://hoh.winpro.media/app?build=24.8.0';
+          const menuReady=x=>spare?x?.mini_app_url===APP_URL:x?.menu_button_matches_build===true;
           let r=null,d=null;
           for(let i=0;i<15;i++){
             r=await fetch(url,{headers:{accept:'application/json'},cache:'no-store'});
             d=await r.json().catch(()=>({}));
             console.log('TELEGRAM_CENTER_STATUS_ATTEMPT',i+1,JSON.stringify(d));
-            if(r.ok&&d.ok&&d.runtime_marker==='telegram-center-2026-09-24-v24.2'&&d.menu_button_matches_build===true)break;
+            if(r.ok&&healthy(d)&&d.runtime_marker==='telegram-center-2026-09-24-v24.2'&&menuReady(d))break;
             await new Promise(res=>setTimeout(res,2000));
           }
           console.log('TELEGRAM_CENTER_STATUS',JSON.stringify(d));
           if(!r?.ok)throw new Error('Telegram Center status HTTP '+String(r?.status));
-          if(!d?.ok)throw new Error('Telegram Center unhealthy '+JSON.stringify(d));
+          if(!healthy(d))throw new Error('Telegram Center unhealthy (Cloudflare is '+(spare?'spare':'main')+') '+JSON.stringify(d));
           if(d.runtime_marker!=='telegram-center-2026-09-24-v24.2')throw new Error('Unexpected Telegram Center runtime '+String(d.runtime_marker));
           if(!d.center_token_configured||!d.webhook_secret_configured)throw new Error('Telegram Center credentials incomplete');
           if(!d.bot?.ok||!d.bot?.username)throw new Error('Telegram Center bot unavailable');
           if(d.delivery_mode!=='polling')throw new Error('Telegram Center is not in polling mode '+String(d.delivery_mode));
           if(!d.webhook?.ok||String(d.webhook.url||'')!=='')throw new Error('Telegram Center webhook was not disabled '+JSON.stringify(d.webhook));
-          if(!d.delivery_setup?.ok||d.delivery_setup?.mode!=='polling')throw new Error('Telegram Center polling setup failed '+JSON.stringify(d.delivery_setup));
+          if((!spare&&!d.delivery_setup?.ok)||d.delivery_setup?.mode!=='polling')throw new Error('Telegram Center polling setup failed '+JSON.stringify(d.delivery_setup));
           if(!d.commands?.ok||!(d.commands.items||[]).some(x=>x.command==='menu'))throw new Error('Telegram Center commands missing '+JSON.stringify(d.commands));
           if(!d.menu_button?.ok||d.menu_button?.value?.type!=='web_app')throw new Error('Telegram Center menu button missing '+JSON.stringify(d.menu_button));
-          if(String(d.menu_button?.value?.web_app?.url||'')!=='https://hoh.winpro.media/app?build=24.8.0')throw new Error('Telegram Center menu button is not on exact current build '+JSON.stringify(d.menu_button));
-          if(d.menu_button_matches_build!==true)throw new Error('Telegram Center menu build contract failed '+JSON.stringify(d));
+          if(!spare&&String(d.menu_button?.value?.web_app?.url||'')!==APP_URL)throw new Error('Telegram Center menu button is not on exact current build '+JSON.stringify(d.menu_button));
+          if(!menuReady(d))throw new Error('Telegram Center menu build contract failed '+JSON.stringify(d));
           const origin='https://hoh-nhl-daily-results.rngn.workers.dev';
           const browserAssets=['/telegram-app/v9.js','/telegram-app/v15-core.js','/telegram-app/v15-team.js','/telegram-app/v19.js','/telegram-app/v20.js','/telegram-app/v21.js','/telegram-app/v22.js','/telegram-app/v23-player.js','/telegram-app/v24-visual.js'];
           for(const asset of browserAssets){
@@ -234,7 +256,8 @@ jobs:
           const live=await fetch(base+'/api/winline/live/status',{cache:'no-store',headers:{accept:'application/json'}}).then(async r=>({r,d:await r.json().catch(()=>({}))}));
           if(!live.r.ok||live.d?.ok!==true)throw new Error('Winline live status unhealthy '+JSON.stringify(live.d));
           if(Number(live.d.cadence_target_seconds)!==60||Number(live.d.quote_max_age_seconds)!==90)throw new Error('Winline live cadence contract regressed '+JSON.stringify(live.d));
-          if(live.d.candidate_games>0&&live.d.healthy!==true)throw new Error('Winline live feed is stale with live candidates '+JSON.stringify(live.d));
+          // the spare has no schedule, so nobody refreshes its live odds
+          if(process.env.CLOUDFLARE_ROLE!=='spare'&&live.d.candidate_games>0&&live.d.healthy!==true)throw new Error('Winline live feed is stale with live candidates '+JSON.stringify(live.d));
           console.log('WINLINE_LIVE_STATUS_OK',JSON.stringify(live.d));
           JS
 
@@ -244,13 +267,17 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'JS'
           const url='https://hoh-nhl-daily-results.rngn.workers.dev/api/telegram/legacy/status';
+          // main: the webhook points here. Spare: the server reads this bot with getUpdates, any webhook would break that
+          const spare=process.env.CLOUDFLARE_ROLE==='spare';
+          const webhookOk=x=>spare
+            ?x?.webhook?.ok===true&&x.webhook.url===''&&x.repair?.skipped==='spare_mode'
+            :x?.webhook?.url==='https://hoh-nhl-daily-results.rngn.workers.dev/api/telegram';
           let last=null;
           for(let i=0;i<15;i++){
             const r=await fetch(url,{headers:{accept:'application/json'},cache:'no-store'});
             last=await r.json().catch(()=>({}));
             console.log('LEGACY_TELEGRAM_STATUS',i+1,JSON.stringify(last));
-            if(r.ok&&last?.ok&&last?.bot?.username==='hoh_nhl_daily_results_bot'&&
-               last?.webhook?.url==='https://hoh-nhl-daily-results.rngn.workers.dev/api/telegram'){
+            if(r.ok&&last?.ok&&last?.bot?.username==='hoh_nhl_daily_results_bot'&&webhookOk(last)){
               console.log('LEGACY_TELEGRAM_WEBHOOK_OK',JSON.stringify({
                 pending:last.webhook.pending_update_count,
                 last_error:last.webhook.last_error_message,
@@ -271,19 +298,22 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'JS'
           const url='https://hoh-nhl-daily-results.rngn.workers.dev/api/telegram/center/status';
+          // main: a fresh poll every minute. Spare: no polling at all, or both sides would take the same updates
+          const spare=process.env.CLOUDFLARE_ROLE==='spare';
           let last=null;
-          for(let i=0;i<50;i++){
+          for(let i=0;i<(spare?100:50);i++){
             const r=await fetch(url,{headers:{accept:'application/json'},cache:'no-store'});
             last=await r.json().catch(()=>({}));
             const at=Date.parse(String(last?.polling?.polled_at||''));
             const fresh=Number.isFinite(at)&&(Date.now()-at)<180000;
             console.log('TELEGRAM_CENTER_POLL_WAIT',i+1,JSON.stringify(last?.polling||null));
-            if(r.ok&&last?.delivery_mode==='polling'&&last?.webhook?.url===''&&fresh){
-              console.log('TELEGRAM_CENTER_POLLING_TICK_OK',JSON.stringify(last.polling));
+            if(r.ok&&last?.delivery_mode==='polling'&&last?.webhook?.url===''&&(spare?!fresh:fresh)){
+              console.log(spare?'TELEGRAM_CENTER_SPARE_NOT_POLLING_OK':'TELEGRAM_CENTER_POLLING_TICK_OK',JSON.stringify(last.polling));
               process.exit(0);
             }
             await new Promise(res=>setTimeout(res,2000));
           }
+          if(spare)throw new Error('Cloudflare is the spare but still polls the Telegram Center bot: '+JSON.stringify(last?.polling||null));
           throw new Error('Telegram Center polling cron did not produce a fresh tick: '+JSON.stringify(last?.polling||null));
           JS
 

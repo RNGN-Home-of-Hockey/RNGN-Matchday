@@ -30,6 +30,9 @@ restart and a health check). First install on a clean server: unpack the code in
 
 Both are off unless set, so Cloudflare behaves as before.
 
+The checks of `deploy-cloudflare.yml` read `SPARE_MODE` from `wrangler.jsonc`: on the spare they expect idle bots and no
+schedule, on the main one live bots (test: `tests/validate_deploy_cloudflare_roles.mjs`).
+
 ## Modes of the copy
 
 `copy` (now): Cloudflare is the main one. The copy holds no bot, GitHub or VK token, `CLOUDFLARE_CRON_ENABLED=0`,
