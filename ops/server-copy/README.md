@@ -61,6 +61,18 @@ Back to Cloudflare: the `.bak` of `app.caddy` back + Caddy restart, `SPARE_MODE`
 `devvars.py mode copy` + restart on the server, `systemctl disable --now hoh-app-copy-bot`. The data written on the
 server in between stays only on the server (the latest backup has it).
 
+## VK broadcasts
+
+The sync (cron `*/2`) needs `VK_REFRESH_TOKEN` and `VK_DEVICE_ID`. The server has its own VK login since 2026-12-18, not
+the one of Cloudflare: VK gives a new refresh key with every renewal, so two copies must not share one. The renewed keys
+live in the base (`data_core_meta`, `hoh_vk_oauth_*`), encrypted with `VK_REFRESH_TOKEN`: do not change it without a new login.
+
+A new login: open `https://hoh-nhl-daily-results.rngn.workers.dev/vk-oauth` (the callback VK app 54776626 accepts;
+hoh.winpro.media was not listed there on 2026-12-18), log in with an account that sees Home of Hockey, then type both values:
+`ssh -t hoh sudo python3 /opt/hoh-app-copy/ops/server-copy/devvars.py secrets VK_REFRESH_TOKEN VK_DEVICE_ID`,
+`devvars.py mode main`, `systemctl restart hoh-app-copy`.
+The state of the sync: `last_sync` and `last_error` in `/api/telegram-center-v18/vk/status`.
+
 ## Known gaps at the switch
 
 - Two GitHub workflows write straight into the Cloudflare base: `sync-nba-winline.yml` (every 10 min) and
