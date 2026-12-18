@@ -57,7 +57,7 @@ export function nativeApp() {
 
   // ---- the "Back" button of Telegram -----------------------------------------------------------------------------------------
   const backButton = tg && tg.BackButton && typeof tg.BackButton.show === "function" ? tg.BackButton : null;
-  const pageBack = () => document.querySelector("#v15Back") || document.querySelector("#view button#back");
+  const pageBack = () => document.querySelector("#v44Page [data-v44-close]") || document.querySelector("#v15Back") || document.querySelector("#view button#back");
   let backShown = null;
   const syncBack = () => {
     if (!backButton) return;
@@ -125,6 +125,7 @@ export function nativeApp() {
     if (kind === "player" && /^\d{4,10}$/.test(rest)) return { kind: "player", id: Number(rest) };
     if (kind === "team" && /^[A-Za-z]{2,4}$/.test(rest)) return { kind: "team", id: rest.toUpperCase() };
     if (kind === "news" && /^\d{1,12}$/.test(rest)) return { kind: "news", id: Number(rest) };
+    if (kind === "bracket" && !rest) return { kind: "bracket" };
     if (kind === "predict" || kind === "predictions") return { kind: "tab", id: "broadcasts" };
     if (kind === "tab" && TABS[rest.toLowerCase()]) return { kind: "tab", id: TABS[rest.toLowerCase()] };
     if (!rest && TABS[kind]) return { kind: "tab", id: TABS[kind] };
@@ -145,6 +146,7 @@ export function nativeApp() {
     if (!to) return false;
     try {
       if (to.kind === "tab") return clickTab(to.id);
+      if (to.kind === "bracket") return Boolean(window.HOHV44 && window.HOHV44.open());
       const ctx = { returnTab: "games" };
       if (to.kind === "match") {
         const open = H.openGameV26 || H.openGameV19 || H.openGame;
