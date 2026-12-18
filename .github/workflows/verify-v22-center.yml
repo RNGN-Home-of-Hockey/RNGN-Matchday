@@ -32,12 +32,65 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      - uses: actions/checkout@v5
+      # SPARE_MODE in wrangler.jsonc: Cloudflare is the spare of the Moscow server (ops/server-copy/README.md). It gets
+      # the new code first, so the code is checked there; but it runs no schedule, so the live data (VK links, news,
+      # Winline, the bot's button) is checked on the main side, the one the viewers open.
+      - name: Read the role of Cloudflare (main or spare)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import {appendFileSync,readFileSync} from 'node:fs';
+          import {spareMode} from './cloudflare-worker/src/server-copy-mode.js';
+          const value=/^\s*"SPARE_MODE"\s*:\s*"([^"]*)"/m.exec(readFileSync('wrangler.jsonc','utf8'))?.[1];
+          const role=spareMode({SPARE_MODE:value})?'spare':'main';
+          const live=role==='spare'?'https://hoh.winpro.media':'https://hoh-nhl-daily-results.rngn.workers.dev';
+          appendFileSync(process.env.GITHUB_ENV,'LIVE_BASE='+live+'\n');
+          console.log('CLOUDFLARE_ROLE',role,'LIVE_BASE',live);
+          JS
+      # A push starts this workflow and deploy-cloudflare.yml in the same second. The markers below are already in the
+      # previous build, so they cannot tell the new one: wait for the step "Deploy Worker" of this very commit. Only that
+      # step counts (the D1 import is before it); the checks after it have their own red or green.
+      - name: Wait for the deploy of this commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          const api=process.env.GITHUB_API_URL+'/repos/'+process.env.GITHUB_REPOSITORY+'/actions/';
+          const get=async path=>{
+            const r=await fetch(api+path,{headers:{accept:'application/vnd.github+json',authorization:'Bearer '+process.env.GH_TOKEN}});
+            if(!r.ok)throw new Error('GitHub API '+path+' HTTP '+r.status);
+            return r.json();
+          };
+          const runs='workflows/deploy-cloudflare.yml/runs?per_page=1';
+          const started=Date.now();
+          for(;;){
+            const seconds=Math.round((Date.now()-started)/1000);
+            let run=(await get(runs+'&head_sha='+process.env.GITHUB_SHA)).workflow_runs[0];
+            // a newer push replaced this deploy in the queue: the newer one carries this commit too
+            if(run?.conclusion==='cancelled')run=(await get(runs+'&branch=main')).workflow_runs[0];
+            if(!run&&seconds>=30){console.log('DEPLOY_WAIT no deploy for this commit, checking what is live');break}
+            if(run){
+              const steps=(await get('runs/'+run.id+'/jobs')).jobs.flatMap(job=>job.steps||[]);
+              const step=steps.find(x=>x.name==='Deploy Worker');
+              console.log('DEPLOY_WAIT',seconds+'s','run',run.id,run.status,'Deploy Worker:',step?.conclusion||step?.status||'not started');
+              if(step?.conclusion==='success')break;
+              if(step?.conclusion||run.status==='completed')throw new Error('the Worker of this commit was not deployed, see '+run.html_url);
+            }
+            if(seconds>480)throw new Error('the Worker of this commit was not deployed in 8 minutes');
+            await new Promise(resolve=>setTimeout(resolve,5000));
+          }
+          JS
       - name: Wait for Worker deploy
         shell: bash
         run: |
@@ -72,9 +125,11 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'JS'
           const base='https://hoh-nhl-daily-results.rngn.workers.dev';
-          async function raw(path,opts={}){const r=await fetch(base+path,{cache:'no-store',...opts});return {r,t:await r.text()}}
+          const liveBase=process.env.LIVE_BASE||base; // the main side, see "Read the role of Cloudflare"
+          async function raw(path,opts={},from=base){const r=await fetch(from+path,{cache:'no-store',...opts});return {r,t:await r.text()}}
           async function text(path){const {r,t}=await raw(path);if(!r.ok)throw new Error(path+' HTTP '+r.status);return t}
-          async function json(path){const {r,t}=await raw(path);if(!r.ok)throw new Error(path+' HTTP '+r.status+' '+t.slice(0,300));return JSON.parse(t)}
+          async function json(path,from=base){const {r,t}=await raw(path,{},from);if(!r.ok)throw new Error(from+path+' HTTP '+r.status+' '+t.slice(0,300));return JSON.parse(t)}
+          const live=path=>json(path,liveBase);
 
           const shell=await text('/telegram-app-v24?build=24.8.0');
           const oldUrlShell=await text('/telegram-app?build=24.8.0');
@@ -188,10 +243,10 @@ jobs:
           if(v15team.includes('async function nextOdds(')||v15team.includes('v15OddsMatch'))throw new Error('legacy team three-way odds panel remains');
           for(const x of ['v15SeriesSpoiler','HOHSetNoSpoilers','hoh-spoilers-change'])if(!v21.includes(x))throw new Error('spoiler contract missing '+x);
 
-          const leoLast=await json('/api/telegram-center-v18/players/8484153/last-game');
+          const leoLast=await live('/api/telegram-center-v18/players/8484153/last-game');
           if(!leoLast.game)throw new Error('Leo Carlsson last appearance missing');
           if(!leoLast.game.vk?.web_url&&!leoLast.game.vk?.app_url)throw new Error('Leo Carlsson last playoff appearance has no VK broadcast link '+JSON.stringify(leoLast.game));
-          const leoRec=await json('/api/telegram-center-v17/players/8484153/recommendation');
+          const leoRec=await live('/api/telegram-center-v17/players/8484153/recommendation');
           if(leoRec.ok!==true)throw new Error('Leo Carlsson recommendation endpoint failed '+JSON.stringify(leoRec));
           if(leoRec.recommendation){
             const m=leoRec.recommendation.market||{},e=leoRec.recommendation.evidence||{};
@@ -217,27 +272,29 @@ jobs:
           for(const x of ['limit=15','v20NewsExtra','v20More','v20CommentAvatar','width:22px!important','HOHEnsureCommentIdentity','.v20NewsExtra{display:none}','source_badge','HOME_NEWS_REFRESH_MS','setInterval','visibilitychange','mountHomeNews(true)'])if(!v20.includes(x))throw new Error('V20 upgrade missing '+x);
           if(v20.includes("H.openPlayer=async function(id){await oldPlayer(id);await mountPlayerNews"))throw new Error('player news still mounted');
 
-          const news=await json('/api/telegram-center-v20/news/home?limit=15&v='+Date.now());
+          const news=await live('/api/telegram-center-v20/news/home?limit=15&v='+Date.now());
           if(Number(news.refresh_interval_ms)!==600000)throw new Error('home news refresh interval mismatch '+JSON.stringify(news));
           console.log('V20_NEWS_SYNC',JSON.stringify(news.sync||null));
           if((news.news||[]).length<15)throw new Error('home news <15');
           const latestNewsMs=Math.max(...(news.news||[]).map(x=>Date.parse(String(x.published_at||x.created_at||''))).filter(Number.isFinite));
           if(!Number.isFinite(latestNewsMs)||Date.now()-latestNewsMs>30*60*60*1000)throw new Error('home news content stale latest='+String(news.news?.[0]?.published_at||news.news?.[0]?.created_at)+' title='+String(news.news?.[0]?.title||''));
           console.log('V20_LATEST_NEWS',new Date(latestNewsMs).toISOString(),String(news.news?.[0]?.title||''));
-          const newsStatusFresh=await json('/api/telegram-center-v20/news/status');
+          const newsStatusFresh=await live('/api/telegram-center-v20/news/status');
           const lastSyncAt=Date.parse(String(newsStatusFresh.last_home_sync?.at||''));
           if(!Number.isFinite(lastSyncAt)||Date.now()-lastSyncAt>20*60*1000)throw new Error('home news sync stale '+JSON.stringify(newsStatusFresh.last_home_sync));
-          const ovi=await json('/api/telegram-center-v20/players/8471214/news?limit=100');
+          const ovi=await live('/api/telegram-center-v20/players/8471214/news?limit=100');
           if(!(ovi.news||[]).length)throw new Error('exact Ovechkin news empty');
 
           const unauth=await raw('/api/telegram-center-v22/me');
           if(unauth.r.status!==401)throw new Error('profile API must require Telegram auth, got '+unauth.r.status);
           const centerStatus=await json('/api/telegram/center/status');
           if(String(centerStatus.mini_app_url||'')!=='https://hoh.winpro.media/app?build=24.8.0')throw new Error('Center mini app URL is not exact current build '+centerStatus.mini_app_url);
-          if(String(centerStatus.menu_button?.value?.web_app?.url||'')!==centerStatus.mini_app_url)throw new Error('Telegram menu button build mismatch '+JSON.stringify(centerStatus.menu_button));
-          if(centerStatus.menu_button_matches_build!==true)throw new Error('Telegram menu build contract false '+JSON.stringify(centerStatus));
+          // the main side sets the button, and it gets the new code after Cloudflare: compare the button with its own address
+          const liveCenter=await live('/api/telegram/center/status');
+          if(String(liveCenter.menu_button?.value?.web_app?.url||'')!==liveCenter.mini_app_url)throw new Error('Telegram menu button build mismatch '+JSON.stringify(liveCenter.menu_button));
+          if(liveCenter.menu_button_matches_build!==true)throw new Error('Telegram menu build contract false '+JSON.stringify(liveCenter));
 
-          const status=await json('/api/telegram-center-v19/status');
+          const status=await live('/api/telegram-center-v19/status');
           if(status.backfill?.done===false)throw new Error('VK full backfill incomplete');
           console.log('V22_PRODUCTION_OK',JSON.stringify({home_news:news.news.length,ovechkin_exact_news:ovi.news.length,vk_mapped:status.mapped_games,vk_unmapped:status.unmapped_games}));
           JS
