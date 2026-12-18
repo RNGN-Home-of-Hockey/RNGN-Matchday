@@ -13,10 +13,10 @@
 // The NHL stats reports are read every 6 hours into player_season_profiles (the season under its id, the five seasons under
 // "last5"), so the page reads three rows.
 import { playerProfileApp } from "./telegram-center-v31-player-profile-ui.js";
+import { fetchPlayerReport } from "./nhl-stats-report.js";
 
 export const SCRIPT_PATH = "/telegram-app/v31-player.js";
 const API = /^\/api\/telegram-center-v31\/players\/(\d{1,9})\/profile$/;
-const NHL_STATS = "https://api.nhle.com/stats/rest/en";
 const META_KEY = "player_profiles_v31c"; // c: own axes again, among the regulars (a new key: the first run rebuilds every portrait)
 const TRY_KEY = "player_profiles_v31c_try";
 const FRESH_MS = 6 * 3600 * 1000;
@@ -168,13 +168,6 @@ export function gameLayer(row) {
   return { game: String(row.game || "NHL"), overall: Number(row.overall) || null, axes: axes.map((a) => ({ key: a.key, label: a.label, value: groups[a.key] ?? null })) };
 }
 
-async function report(fetcher, path, exp, sort, aggregate = false) {
-  const r = await fetcher(`${NHL_STATS}/${path}?isAggregate=${aggregate}&isGame=false&start=0&limit=-1&sort=${sort}&cayenneExp=${encodeURIComponent(exp)}`, { headers: { Accept: "application/json", "User-Agent": "HOH-NHL-Center/31" }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(`nhl_stats_${path}_${r.status}`);
-  const d = await r.json();
-  return Array.isArray(d?.data) ? d.data : [];
-}
-
 export function currentSeason(now = Date.now()) {
   const d = new Date(now), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
   return m >= 9 ? `${y}${y + 1}` : `${y - 1}${y}`;
@@ -198,15 +191,15 @@ export async function runPlayerProfileMaintenance(env, { now = Date.now(), force
   if (!force && now - Number(tried?.meta_value) < RETRY_MS) return { ok: true, skipped: true, reason: "retry_later", game };
   await setMeta(db, TRY_KEY, String(now));
   const seasons = lastSeasons(season);
-  const one = `seasonId=${season} and gameTypeId=2`;
-  const all = `seasonId>=${seasons[4]} and seasonId<=${season} and gameTypeId=2`;
+  const one = { from: season };
+  const all = { from: seasons[4], to: season, aggregate: true };
   const [summary, realtime, goalies, summary5, realtime5, goalies5] = await Promise.all([
-    report(fetcher, "skater/summary", one, "points"),
-    report(fetcher, "skater/realtime", one, "hits"),
-    report(fetcher, "goalie/summary", one, "wins"),
-    report(fetcher, "skater/summary", all, "points", true),
-    report(fetcher, "skater/realtime", all, "hits", true),
-    report(fetcher, "goalie/summary", all, "wins", true),
+    fetchPlayerReport(fetcher, "skater/summary", one),
+    fetchPlayerReport(fetcher, "skater/realtime", one),
+    fetchPlayerReport(fetcher, "goalie/summary", one),
+    fetchPlayerReport(fetcher, "skater/summary", all),
+    fetchPlayerReport(fetcher, "skater/realtime", all),
+    fetchPlayerReport(fetcher, "goalie/summary", all),
   ]);
   if (summary.length < 100) return { ok: false, error: "nhl_stats_incomplete", skaters: summary.length };
   const layers = [
