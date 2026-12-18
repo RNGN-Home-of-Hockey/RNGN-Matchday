@@ -94,7 +94,7 @@ export function bracketApp(RULES, T) {
 .v44V{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;margin-bottom:12px;font-weight:700;font-size:14px}
 .v44V div{padding:14px;background:var(--m)}.v44V div+div{background:var(--ice);color:var(--iceInk)}.v44V b{display:block;font-size:38px;line-height:1.15;font-weight:900}
 .v44L{display:grid;grid-template-columns:30px minmax(0,1fr) 34px 40px;gap:8px;align-items:center;width:100%;min-height:50px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-weight:700!important;font-size:15px!important;padding:0}
-.v44L>span:nth-child(2){overflow-wrap:anywhere}.v44L b{text-align:right;font-size:18px;font-weight:900}.v44L.me{background:#1f2433;border-radius:10px;padding:0 6px}
+.v44Pre .v44L{grid-template-columns:minmax(0,1fr) 34px 20px}.v44L>span{overflow-wrap:anywhere}.v44L b{text-align:right;font-size:18px;font-weight:900}.v44L.me{background:#1f2433;border-radius:10px;padding:0 6px}
 .v44L mark{background:var(--ice);color:var(--iceInk);border-radius:6px;padding:2px 6px;font-size:12px;font-weight:800}
 .v44S{display:grid;gap:2px;background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:12px}
 .v44S div{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:700}.v44S div:first-child{font-size:22px;font-weight:900;margin-bottom:4px}
@@ -227,12 +227,12 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (!b) return `<p class="v44N">${st.boardAt ? "Таблица не загрузилась. Откройте её ещё раз чуть позже." : "Загружаем таблицу…"}</p>`;
     const side = (s, name) => `<div>${name}<b>${b.started ? (s.average == null ? "—" : dec(s.average)) : s.players}</b>${b.started ? "очков в среднем" : word(s.players, "сетка", "сетки", "сеток")}</div>`;
     const line = (r) => {
-      const inner = `<span>${r.rank && b.started ? r.rank : ""}</span><span>${esc(r.name)}${r.me ? " (вы)" : ""}${r.host && b.started ? " <mark>HOH</mark>" : ""}</span>${r.champion ? flag(r.champion) : "<span></span>"}<b>${b.started ? r.score : r.id ? "›" : ""}</b>`;
+      const inner = `${b.started ? `<span>${r.rank || ""}</span>` : ""}<span>${esc(r.name)}${r.me ? " (вы)" : ""}${r.host && b.started ? " <mark>HOH</mark>" : ""}</span>${r.champion ? flag(r.champion) : "<span></span>"}<b>${b.started ? r.score : r.id ? "›" : ""}</b>`;
       return r.id ? `<button type="button" class="v44L${r.me ? " me" : ""}" data-v44-one="${esc(r.id)}">${inner}</button>` : `<div class="v44L${r.me ? " me" : ""}">${inner}</div>`;
     };
     let html = `${b.test && !(st.d && st.d.test) ? '<div class="v44T">Результаты выдуманные: это проверка подсчёта.</div>' : ""}<div class="v44V">${side(b.fans, "Болельщики")}${side(b.hosts_side, "Комментаторы")}</div>`;
     if (!b.started) {
-      html += `<h3>Сетки комментаторов</h3>${b.hosts.length ? `<p class="v44N">Флаг показывает, кого выбрали чемпионом. Нажмите, чтобы увидеть всю сетку.</p>${b.hosts.map(line).join("")}` : '<p class="v44N">Комментаторы ещё заполняют свои сетки. Загляните позже.</p>'}`;
+      html += `<h3>Сетки комментаторов</h3>${b.hosts.length ? `<p class="v44N">Флаг показывает, кого выбрали чемпионом. Нажмите, чтобы увидеть всю сетку.</p><div class="v44Pre">${b.hosts.map(line).join("")}</div>` : '<p class="v44N">Комментаторы ещё заполняют свои сетки. Загляните позже.</p>'}`;
       return `${html}<p class="v44N" style="margin-top:14px">Сетки болельщиков откроются с первым матчем, ${esc(T.closes_ru)}.</p>`;
     }
     html += `<p class="v44N">Сыграно матчей: ${b.played} из ${b.total}${b.my_rank ? ` · ваше место: ${b.my_rank}` : ""}. Флаг показывает, кого выбрали чемпионом.</p>`;
@@ -247,7 +247,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     const views = st.other ? [["grp", "Группы"], ["po", "Плей-офф"]] : [["grp", "Группы"], ["po", "Плей-офф"], ["pic", "Картинка"], ["tab", "Таблица"]];
     const sub = st.other ? (st.other.host ? "Комментатор Home of Hockey" : "Сетка болельщика")
       : locked() ? (st.d.my ? `${points(st.d.my.score.total)}${st.d.my.rank ? ` · место ${st.d.my.rank}` : ""}` : "Турнир начался, сетки закрыты")
-        : st.d && st.d.my && !st.dirty ? `Сохранено. Менять можно до ${T.closes_ru}` : `Заполнено ${v.done} из ${v.total} · до ${T.closes_ru}`;
+        : st.d && st.d.my && !st.dirty ? `Сохранено · меняйте до ${T.closes_ru}` : `Заполнено ${v.done} из ${v.total} · до ${T.closes_ru}`;
     let body = "";
     if (!st.d && !st.at) body = '<p class="v44N">Загружаем…</p>';
     else if (!st.d) body = '<p class="v44N">Не получилось загрузить сетку. Проверьте связь.</p><button type="button" class="v44Go" data-v44-retry>Повторить</button>';
