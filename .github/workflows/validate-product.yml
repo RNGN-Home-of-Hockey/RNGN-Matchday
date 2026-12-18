@@ -230,6 +230,7 @@ jobs:
           node tests/validate_polish_batch.mjs
           node tests/validate_nav_v30.mjs
           node tests/validate_player_profile_v31.mjs
+          node tests/validate_nhl_stats_report.mjs
           node tests/validate_live_v32.mjs
           node tests/validate_fan_v33.mjs
           node tests/validate_clip_push.mjs

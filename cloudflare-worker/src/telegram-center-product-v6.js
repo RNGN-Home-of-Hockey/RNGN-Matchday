@@ -1,7 +1,8 @@
+import { leagueSeason } from "./nhl-stats-report.js";
+
 const API = "/api/telegram-center-v6";
 const SCRIPT_PATH = "/telegram-app/profile-v6.js";
 const NHL_WEB = "https://api-web.nhle.com/v1";
-const NHL_STATS = "https://api.nhle.com/stats/rest/en";
 
 export async function handleTelegramCenterProductV6(request, env, path) {
   if (path === SCRIPT_PATH) {
@@ -94,10 +95,7 @@ async function playerAnalytics(request,env,playerId){
     if(!player)return json({ok:false,error:"player_not_found"},404);
     const goalie=String(player.position_code||"").toUpperCase()==="G";
     const report=goalie?"goalie/summary":"skater/summary";
-    const exp=`seasonId=${season} and gameTypeId=2`;
-    const url=`${NHL_STATS}/${report}?isAggregate=false&isGame=false&start=0&limit=-1&sort=${encodeURIComponent(goalie?'wins':'points')}&cayenneExp=${encodeURIComponent(exp)}`;
-    const statsPayload=await fetchJson(url).catch(()=>({data:[]}));
-    const rows=Array.isArray(statsPayload?.data)?statsPayload.data:[];
+    const rows=await leagueSeason(report,season).catch(error=>{console.error("v6 player analytics",errorText(error));return []});
     const row=rows.find(x=>Number(x.playerId)===playerId)||null;
     const tri=upper(player.current_team_tri);
     const teamRows=rows.filter(x=>String(x.teamAbbrevs||x.teamAbbrev||"").toUpperCase().split(/[, ]+/).includes(tri));
