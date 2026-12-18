@@ -152,6 +152,22 @@ const linkOf = (db, pk) => db.raw.prepare("SELECT source_key FROM game_vk_broadc
   assert.equal(linkOf(db, 2026020090), `${OWNER}_456251694`);
 }
 
+// ---- 3b) no VK key at all (the server copy, 11–18 Dec 2026): the failure is visible in vk/status and the next good sync clears it
+{
+  const db = makeDb();
+  seed(db);
+  vk.page = [live(456251706, T("Юта Мэммот", "Торонто Мэйпл Лифс"))];
+  const lastError = () => db.raw.prepare("SELECT meta_value FROM data_core_meta WHERE meta_key='hoh_vk_video_last_error'").get()?.meta_value;
+  const calls = vk.videoCalls.length;
+  const r = await runVkBroadcastMaintenance({ DB: db });
+  assert.deepEqual(r, { ok: false, error: "missing_vk_refresh_credentials" });
+  assert.equal(vk.videoCalls.length, calls, "VK is not asked without a key");
+  assert.equal(JSON.parse(lastError()).error, "missing_vk_refresh_credentials", "the reason is saved");
+  const good = await runVkBroadcastMaintenance({ DB: db, VK_REFRESH_TOKEN: "R1", VK_DEVICE_ID: "dev" });
+  assert.equal(good.ok, true, JSON.stringify(good));
+  assert.equal(lastError(), "", "a good sync clears it");
+}
+
 // ---- 4) a new VK login from the owner: one link with a one-time code, no tokens copied by hand ----------------------------------------
 {
   const db = makeDb();

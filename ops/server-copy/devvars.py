@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """The copy's settings and secrets. Run on the server as root.
 
-    devvars.py secrets        the owner types the secrets one by one, hidden (Enter keeps the current value);
-                              they go to /etc/hoh-app/secrets.env (root, chmod 600), NOT to the running copy yet
+    devvars.py secrets [NAME ...]
+                              the owner types the secrets one by one, hidden (Enter keeps the current value), all of them
+                              or only the named ones; they go to /etc/hoh-app/secrets.env (root, chmod 600), NOT to the
+                              running copy yet
     devvars.py mode copy      Cloudflare is the main one: the copy shows the pages, sends nothing, holds no bot token
     devvars.py mode main      the switch (only with the owner's "yes"): the copy becomes the main one
     devvars.py show           names and switches only, never the secret values
@@ -57,6 +59,13 @@ MAIN = dict(COPY, **{
 })
 NEEDED_FOR_MAIN = ['TELEGRAM_CENTER_BOT_TOKEN', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_WEBHOOK_VERIFY_SECRET',
                    'GITHUB_DISPATCH_TOKEN']
+# the main one works without these, but a part of it stands still: said aloud, not refused
+WARN_FOR_MAIN = {
+    # both come from one VK login, see "VK broadcasts" in README.md (left empty at the switch: no new broadcasts
+    # from 11.12 to 18.12.2026)
+    'VK_REFRESH_TOKEN': 'no new VK broadcasts will appear on the site',
+    'VK_DEVICE_ID': 'the VK key cannot be renewed, no new VK broadcasts will appear on the site',
+}
 
 
 def read(path):
@@ -87,7 +96,11 @@ def main():
     secrets = read(SECRETS_FILE)
     if what == 'secrets':
         print('Secrets of hoh-nhl-daily-results, the same values as on Cloudflare. Input is hidden.')
-        for key in SECRETS:
+        names = sys.argv[2:] or SECRETS
+        unknown = [k for k in names if k not in SECRETS]
+        if unknown:
+            raise SystemExit(f'unknown names: {unknown}; known: {SECRETS}')
+        for key in names:
             have = 'set' if secrets.get(key) else 'empty'
             typed = getpass.getpass(f'{key} [{have}, Enter keeps it]: ').strip()
             if typed:
@@ -104,6 +117,9 @@ def main():
             if missing:
                 raise SystemExit(f'type the secrets first (devvars.py secrets): missing {missing}')
             values = dict(MAIN, **{k: v for k, v in secrets.items() if v})
+            for key, what_stops in WARN_FOR_MAIN.items():
+                if not secrets.get(key):
+                    print(f'WARNING: {key} is empty: {what_stops}')
         else:
             raise SystemExit('devvars.py mode copy | main')
         write(DEV_VARS, values, owner='hohapp')
