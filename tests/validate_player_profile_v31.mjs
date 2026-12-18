@@ -11,6 +11,7 @@ import {
   percentile, groupOf, gamePositionGroup, currentSeason, lastSeasons, computeProfiles, layerOf, gameGroups, gameLayer, matchGamePlayers,
   runPlayerProfileMaintenance, refreshGameRatings, handleTelegramCenterV31,
 } from "../cloudflare-worker/src/telegram-center-v31-player-profile.js";
+import { fetchPlayerReport } from "../cloudflare-worker/src/nhl-stats-report.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
 import { literal, inline, ratingsSql } from "../tools/import_game_ratings.mjs";
 import { handleTelegramCenterV23PlayerUi } from "../cloudflare-worker/src/telegram-center-v23-player-ui.js";
@@ -206,7 +207,7 @@ const LEAGUE5 = {
   realtime: times(LEAGUE.realtime, ["hits", "blockedShots", "takeaways"]),
   goalies: times(LEAGUE.goalies, ["gamesPlayed", "gamesStarted", "wins", "shutouts"]),
 };
-const nhl = { down: false, asked: [], skaters: null, five: null };
+const nhl = { down: false, asked: [], skaters: null, five: null, cut: false };
 const site = { down: false, asked: [], build: "TestBuild_123", short: false };
 const fill = (from, count) => Array.from({ length: count }, (_, i) => ea(20000 + from + i, "Filler", `Nobody${from + i}`, "Minnesota Wild", 0, "CEN", 70));
 const page = (n) => site.short ? { pageProps: { ratingDetails: { totalItems: EA_ITEMS.length, items: n === 1 ? EA_ITEMS : [] } } } : ({ pageProps: { ratingDetails: { totalItems: EA_ITEMS.length + 100, items: n === 1 ? EA_ITEMS.concat(fill(0, 41)) : n === 2 ? fill(41, 50) : n === 3 ? fill(91, 9) : [] } } });
@@ -222,15 +223,20 @@ const fetcher = async (url, init) => {
   nhl.asked.push(url);
   assert.equal(init.headers.Accept, "application/json");
   if (nhl.down) throw new Error("timeout");
-  assert.equal(u.searchParams.get("limit"), "-1", "the whole league in one page");
+  // the rules of the NHL stats API since 2026-12-17: any other form of the request is a 400
+  const refuse = (why) => new Response(JSON.stringify({ message: `Unsupported request (${why})` }), { status: 400 });
+  const limit = Number(u.searchParams.get("limit")), start = Number(u.searchParams.get("start"));
+  if (!(limit >= 1 && limit <= 100)) return refuse("PAGINATION");
+  if (u.searchParams.get("sort") !== '[{"property":"playerId","direction":"ASC"}]') return refuse("SORT");
   const report = u.pathname.replace("/stats/rest/en/", "");
   const five = u.searchParams.get("isAggregate") === "true";
-  assert.equal(u.searchParams.get("cayenneExp"), five ? "seasonId>=20222023 and seasonId<=20262027 and gameTypeId=2" : "seasonId=20262027 and gameTypeId=2", "the regular season of now, or the five regular seasons together");
+  assert.equal(u.searchParams.get("cayenneExp"), `gameTypeId=2 and seasonId<=20262027 and seasonId>=${five ? "20222023" : "20262027"}`, "the regular season of now, or the five regular seasons together");
   const data = five
     ? { "skater/summary": nhl.five || LEAGUE5.summary, "skater/realtime": LEAGUE5.realtime, "goalie/summary": LEAGUE5.goalies }[report]
     : { "skater/summary": nhl.skaters || LEAGUE.summary, "skater/realtime": LEAGUE.realtime, "goalie/summary": LEAGUE.goalies }[report];
   assert.ok(data, `unexpected report ${report} ${five ? "(five seasons)" : ""}`);
-  return new Response(JSON.stringify({ data }), { status: 200 });
+  const sorted = [...data].sort((a, b) => a.playerId - b.playerId);
+  return new Response(JSON.stringify({ data: nhl.cut && start ? [] : sorted.slice(start, start + limit), total: data.length }), { status: 200 });
 };
 const NOW = Date.parse("2026-10-14T20:00:00Z");
 const rows = (season) => raw.prepare("SELECT COUNT(*) AS n FROM player_season_profiles WHERE season_id=?").get(season).n;
@@ -243,7 +249,7 @@ const seasonAxes = (id) => JSON.parse(raw.prepare("SELECT axes_json FROM player_
   assert.deepEqual(r1, { ok: true, season: "20262027", players: 183, five: 183, game: { ok: true, game: "NHL 27", players: 8, missed: 101 } }, "160 skaters and 23 goalies who played; 8 of the game's players found");
   assert.equal(rows("20262027"), 183);
   assert.equal(rows(FIVE_KEY), 183, "the five seasons kept beside the season");
-  assert.equal(nhl.asked.length, 6, "three reports of the season, three of the five seasons");
+  assert.equal(nhl.asked.length, 10, "three reports of the season, three of the five seasons; the skaters in two pages");
   assert.deepEqual(site.asked, ["/games/nhl/ratings", ...[1, 2, 3].map((n) => `/_next/data/TestBuild_123/en/games/nhl/ratings.json?franchiseSlug=nhl&page=${n}`)], "the page, then the list until it is whole");
   const row = raw.prepare("SELECT * FROM player_season_profiles WHERE season_id='20262027' AND player_id=1").get();
   assert.equal(row.pos_group, "F");
@@ -280,6 +286,14 @@ const seasonAxes = (id) => JSON.parse(raw.prepare("SELECT axes_json FROM player_
   const r2 = await runPlayerProfileMaintenance(env, { now: NOW + 31 * 60 * 1000, fetcher });
   assert.equal(r2.ok, true);
   assert.equal(r2.players, 183);
+
+  // the NHL gives the first 100 rows and no more (2026-11-20: 100 skaters passed for the league, the ranks were of 1-3 players)
+  nhl.cut = true;
+  await assert.rejects(runPlayerProfileMaintenance(env, { now: NOW + 35 * 60 * 1000, fetcher, force: true }), /nhl_stats_skater\/(summary|realtime)_incomplete_100_of_16\d/, "a cut report is an error, not a smaller league");
+  nhl.cut = false;
+  assert.equal(seasonAxes(1).attack, axes.attack, "the portraits of before stay");
+  await assert.rejects(fetchPlayerReport(async () => new Response('{"message":"Unsupported request (SEASON)"}', { status: 400 }), "goalie/summary", { from: "20262027" }), /^Error: nhl_stats_goalie\/summary_400 Unsupported request \(SEASON\)$/, "the reason of the NHL is in the log");
+  await assert.rejects(fetchPlayerReport(async () => new Response('{"data":[]}', { status: 200 }), "goalie/summary", { from: "20262027" }), /unexpected_answer/, "no total: not known to be whole");
 
   nhl.skaters = SUMMARY;
   const r3 = await runPlayerProfileMaintenance(env, { now: NOW + 40 * 60 * 1000, fetcher, force: true });
