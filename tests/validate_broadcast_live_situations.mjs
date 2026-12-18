@@ -140,8 +140,9 @@ assert.deepEqual([st.COL.pp_rank, st.NJD.pp_rank, st.DAL.pp_rank, st.COL.pk_rank
   };
   const fetchImpl = async (url) => {
     fetches++;
-    assert.match(String(url), /seasonId%3D20262027/);
-    return new Response(JSON.stringify({ data: [...Array(32).keys()].map((i) => ({ teamId: i + 1, gamesPlayed: 7, powerPlayPct: i / 100, penaltyKillPct: 0.8 })) }), { status: 200 });
+    const q = new URL(url).searchParams;
+    assert.deepEqual([q.get("sort"), q.get("limit"), q.get("cayenneExp")], ['[{"property":"teamId","direction":"ASC"}]', "100", "gameTypeId=2 and seasonId<=20262027 and seasonId>=20262027"], "the only form the NHL accepts since 2026-12-17");
+    return new Response(JSON.stringify({ data: [...Array(32).keys()].map((i) => ({ teamId: i + 1, gamesPlayed: 7, powerPlayPct: i / 100, penaltyKillPct: 0.8 })), total: 32 }), { status: 200 });
   };
   const first = await loadSpecialTeams(db, { seasonId: "20262027", fetchImpl, nowMs: NOW });
   assert.equal(Object.keys(first).length, 32);

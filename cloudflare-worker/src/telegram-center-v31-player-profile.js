@@ -13,7 +13,7 @@
 // The NHL stats reports are read every 6 hours into player_season_profiles (the season under its id, the five seasons under
 // "last5"), so the page reads three rows.
 import { playerProfileApp } from "./telegram-center-v31-player-profile-ui.js";
-import { fetchPlayerReport } from "./nhl-stats-report.js";
+import { fetchStatsReport } from "./nhl-stats-report.js";
 
 export const SCRIPT_PATH = "/telegram-app/v31-player.js";
 const API = /^\/api\/telegram-center-v31\/players\/(\d{1,9})\/profile$/;
@@ -194,12 +194,12 @@ export async function runPlayerProfileMaintenance(env, { now = Date.now(), force
   const one = { from: season };
   const all = { from: seasons[4], to: season, aggregate: true };
   const [summary, realtime, goalies, summary5, realtime5, goalies5] = await Promise.all([
-    fetchPlayerReport(fetcher, "skater/summary", one),
-    fetchPlayerReport(fetcher, "skater/realtime", one),
-    fetchPlayerReport(fetcher, "goalie/summary", one),
-    fetchPlayerReport(fetcher, "skater/summary", all),
-    fetchPlayerReport(fetcher, "skater/realtime", all),
-    fetchPlayerReport(fetcher, "goalie/summary", all),
+    fetchStatsReport(fetcher, "skater/summary", one),
+    fetchStatsReport(fetcher, "skater/realtime", one),
+    fetchStatsReport(fetcher, "goalie/summary", one),
+    fetchStatsReport(fetcher, "skater/summary", all),
+    fetchStatsReport(fetcher, "skater/realtime", all),
+    fetchStatsReport(fetcher, "goalie/summary", all),
   ]);
   if (summary.length < 100) return { ok: false, error: "nhl_stats_incomplete", skaters: summary.length };
   const layers = [

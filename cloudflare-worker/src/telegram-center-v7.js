@@ -1,10 +1,10 @@
 import { runCenterRosterMaintenance } from "./telegram-center-roster-maintenance.js";
 import { runCenterNameMaintenance } from "./telegram-center-name-maintenance.js";
+import { leagueSeason } from "./nhl-stats-report.js";
 
 const PATH="/telegram-app";
 const API="/api/telegram-center-v7";
 const NHL="https://api-web.nhle.com/v1";
-const NHL_STATS="https://api.nhle.com/stats/rest/en";
 // the short names of the table (2026-10-19, variant A of the canvas: the full names do not fit next to the form)
 export const SHORT_RU={ANA:"Анахайм",BOS:"Бостон",BUF:"Баффало",CAR:"Каролина",CBJ:"Коламбус",CGY:"Калгари",CHI:"Чикаго",COL:"Колорадо",DAL:"Даллас",DET:"Детройт",EDM:"Эдмонтон",FLA:"Флорида",LAK:"Лос-Анджелес",MIN:"Миннесота",MTL:"Монреаль",NJD:"Нью-Джерси",NSH:"Нэшвилл",NYI:"Айлендерс",NYR:"Рейнджерс",OTT:"Оттава",PHI:"Филадельфия",PIT:"Питтсбург",SEA:"Сиэтл",SJS:"Сан-Хосе",STL:"Сент-Луис",TBL:"Тампа-Бэй",TOR:"Торонто",UTA:"Юта",VAN:"Ванкувер",VGK:"Вегас",WPG:"Виннипег",WSH:"Вашингтон"};
 const DIVISIONS={
@@ -156,11 +156,9 @@ async function playerSuggestions(env,playerId){
   let ids=[];
   for(const s of [season,fallback]){
     try{
-      const exp=`seasonId=${s} and gameTypeId=2`;
-      const d=await fetchJson(`${NHL_STATS}/skater/summary?isAggregate=false&isGame=false&start=0&limit=-1&sort=points&cayenneExp=${encodeURIComponent(exp)}`);
-      const rows=(d?.data||[]).filter(x=>String(x.teamAbbrevs||x.teamAbbrev||"").toUpperCase().split(/[, ]+/).includes(tri)&&Number(x.playerId)!==playerId).sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.goals||0)-Number(a.goals||0));
+      const rows=(await leagueSeason("skater/summary",s)).filter(x=>String(x.teamAbbrevs||x.teamAbbrev||"").toUpperCase().split(/[, ]+/).includes(tri)&&Number(x.playerId)!==playerId).sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.goals||0)-Number(a.goals||0));
       ids=rows.slice(0,3).map(x=>Number(x.playerId)).filter(Number.isSafeInteger);if(ids.length)break;
-    }catch{}
+    }catch(error){console.error("v7 player suggestions",errorText(error))}
   }
   if(!ids.length){const r=await env.DB.prepare(`SELECT player_id FROM players WHERE current_team_tri=? AND active=1 AND player_id<>? ORDER BY full_name_en LIMIT 3;`).bind(tri,playerId).all();ids=(r.results||[]).map(x=>Number(x.player_id))}
   let related=[];
