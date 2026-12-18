@@ -53,7 +53,7 @@ const state = (spare) => ({
     ok: !spare, runtime_marker: "telegram-center-2026-09-24-v24.2", center_token_configured: true, webhook_secret_configured: true,
     delivery_mode: "polling", bot: { ok: true, username: "HOH_NHL_Center_bot" }, webhook: { ok: true, url: "" },
     commands: { ok: true, items: [{ command: "menu" }] }, menu_button: { ok: true, value: { type: "web_app", web_app: { url: APP } } },
-    menu_button_matches_build: true,
+    mini_app_url: APP, menu_button_matches_build: true,
     delivery_setup: spare ? { ok: false, mode: "polling", error: "spare_mode" } : { ok: true, mode: "polling" },
     polling: { ok: true, polled_at: ago(spare ? 7 * 864e5 : 30e3) },
   },
@@ -108,7 +108,12 @@ fails(TICK, "spare", state(false), /still polls/, "a spare that polls the bot");
 fails(CENTER, "spare", broken(true, (d) => { d.center.delivery_setup.error = "telegram_set_webhook_failed"; }), /unhealthy/, "another setup error");
 fails(CENTER, "spare", broken(true, (d) => { d.center.bot = { ok: false }; }), /bot unavailable/, "a dead bot token");
 fails(CENTER, "spare", broken(true, (d) => { d.center.webhook.url = `${BASE}/telegram/center`; }), /webhook was not disabled/, "a webhook on the product bot");
-fails(CENTER, "spare", broken(true, (d) => { d.center.menu_button_matches_build = false; }), /menu build contract/, "a menu button of another build");
+// a new build: the server, updated after Cloudflare, has not moved the button yet. Red here would stop deploy.sh for good
+const oldButton = (d) => { d.center.menu_button.value.web_app.url = "https://hoh.winpro.media/app?build=24.7.0"; d.center.menu_button_matches_build = false; };
+passes(CENTER, "spare", broken(true, oldButton), "the button still opens the previous build");
+fails(CENTER, "main", broken(false, oldButton), /not on exact current build/, "the main mode sets the button itself");
+fails(CENTER, "spare", broken(true, (d) => { d.center.mini_app_url = "https://hoh.winpro.media/app?build=24.7.0"; }), /menu build contract/, "a spare with the old address");
+fails(CENTER, "spare", broken(true, (d) => { d.center.menu_button = { ok: false }; }), /menu button missing/, "no menu button at all");
 fails(LIVE, "spare", broken(true, (d) => { d.live.ok = false; }), /live status unhealthy/, "a broken live status");
 
 console.log("DEPLOY_CLOUDFLARE_ROLES_OK");
