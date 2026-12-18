@@ -1,8 +1,8 @@
 {
   "audio_storage": "/player-audio/<nhl_player_id>.mp3",
-  "eliteprospects_audio_matched": 556,
-  "eliteprospects_profiles_resolved": 774,
-  "matched": 570,
+  "eliteprospects_audio_matched": 555,
+  "eliteprospects_profiles_resolved": 773,
+  "matched": 569,
   "nhl_audio_fallback_matched": 14,
   "players": {
     "8470613": {
@@ -9158,29 +9158,6 @@
       "team_tri": "NJD",
       "upstream_verified": true,
       "weight_kg": 79
-    },
-    "8481560": {
-      "audio_cached": true,
-      "audio_local_path": "/player-audio/8481560.mp3",
-      "birth_country": "UZB",
-      "birth_date": "2001-06-26",
-      "eliteprospects_id": "316114",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Arthur%20Kaliyev",
-      "eliteprospects_slug": "arthur-kaliyev",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/316114/arthur-kaliyev",
-      "first_name": "Arthur",
-      "full_name_en": "Arthur Kaliyev",
-      "height_cm": 188,
-      "last_name": "Kaliyev",
-      "player_id": 8481560,
-      "position_code": "R",
-      "pronunciation_source": "eliteprospects_player_audio",
-      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/arthur_kaliyev.mp3",
-      "shoots_catches": "L",
-      "sweater_number": 48,
-      "team_tri": "MIN",
-      "upstream_verified": true,
-      "weight_kg": 96
     },
     "8481563": {
       "audio_cached": true,
@@ -24539,29 +24516,6 @@
       "upstream_verified": true,
       "weight_kg": 79
     },
-    "8481560": {
-      "audio_cached": true,
-      "audio_local_path": "/player-audio/8481560.mp3",
-      "birth_country": "UZB",
-      "birth_date": "2001-06-26",
-      "eliteprospects_id": "316114",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Arthur%20Kaliyev",
-      "eliteprospects_slug": "arthur-kaliyev",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/316114/arthur-kaliyev",
-      "first_name": "Arthur",
-      "full_name_en": "Arthur Kaliyev",
-      "height_cm": 188,
-      "last_name": "Kaliyev",
-      "player_id": 8481560,
-      "position_code": "R",
-      "pronunciation_source": "eliteprospects_player_audio",
-      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/arthur_kaliyev.mp3",
-      "shoots_catches": "L",
-      "sweater_number": 48,
-      "team_tri": "MIN",
-      "upstream_verified": true,
-      "weight_kg": 96
-    },
     "8481563": {
       "audio_cached": true,
       "audio_local_path": "/player-audio/8481563.mp3",
@@ -31100,7 +31054,7 @@
       "weight_kg": 92
     }
   },
-  "roster_players": 802,
+  "roster_players": 801,
   "source": "eliteprospects_player_audio_with_nhl_fallback",
   "source_pattern": "https://files.eliteprospects.com/layout/player_audio/<normalized_player_name>.mp3",
   "unresolved": [
