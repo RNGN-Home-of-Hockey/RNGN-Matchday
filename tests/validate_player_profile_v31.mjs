@@ -11,7 +11,7 @@ import {
   percentile, groupOf, gamePositionGroup, currentSeason, lastSeasons, computeProfiles, layerOf, gameGroups, gameLayer, matchGamePlayers,
   runPlayerProfileMaintenance, refreshGameRatings, handleTelegramCenterV31,
 } from "../cloudflare-worker/src/telegram-center-v31-player-profile.js";
-import { fetchPlayerReport } from "../cloudflare-worker/src/nhl-stats-report.js";
+import { fetchStatsReport } from "../cloudflare-worker/src/nhl-stats-report.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
 import { literal, inline, ratingsSql } from "../tools/import_game_ratings.mjs";
 import { handleTelegramCenterV23PlayerUi } from "../cloudflare-worker/src/telegram-center-v23-player-ui.js";
@@ -292,8 +292,8 @@ const seasonAxes = (id) => JSON.parse(raw.prepare("SELECT axes_json FROM player_
   await assert.rejects(runPlayerProfileMaintenance(env, { now: NOW + 35 * 60 * 1000, fetcher, force: true }), /nhl_stats_skater\/(summary|realtime)_incomplete_100_of_16\d/, "a cut report is an error, not a smaller league");
   nhl.cut = false;
   assert.equal(seasonAxes(1).attack, axes.attack, "the portraits of before stay");
-  await assert.rejects(fetchPlayerReport(async () => new Response('{"message":"Unsupported request (SEASON)"}', { status: 400 }), "goalie/summary", { from: "20262027" }), /^Error: nhl_stats_goalie\/summary_400 Unsupported request \(SEASON\)$/, "the reason of the NHL is in the log");
-  await assert.rejects(fetchPlayerReport(async () => new Response('{"data":[]}', { status: 200 }), "goalie/summary", { from: "20262027" }), /unexpected_answer/, "no total: not known to be whole");
+  await assert.rejects(fetchStatsReport(async () => new Response('{"message":"Unsupported request (SEASON)"}', { status: 400 }), "goalie/summary", { from: "20262027" }), /^Error: nhl_stats_goalie\/summary_400 Unsupported request \(SEASON\)$/, "the reason of the NHL is in the log");
+  await assert.rejects(fetchStatsReport(async () => new Response('{"data":[]}', { status: 200 }), "goalie/summary", { from: "20262027" }), /unexpected_answer/, "no total: not known to be whole");
 
   nhl.skaters = SUMMARY;
   const r3 = await runPlayerProfileMaintenance(env, { now: NOW + 40 * 60 * 1000, fetcher, force: true });

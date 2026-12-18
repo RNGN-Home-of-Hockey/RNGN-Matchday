@@ -1,10 +1,10 @@
 import salaryCache from "../../player_salary_2026_27.json" with { type: "json" };
 import fullNames from "../../ru_full_names.json" with { type: "json" };
 import { runCenterRosterMaintenance } from "./telegram-center-roster-maintenance.js";
+import { leagueSeason } from "./nhl-stats-report.js";
 
 const API="/api/telegram-center-v15";
 const NHL="https://api-web.nhle.com/v1";
-const NHL_STATS="https://api.nhle.com/stats/rest/en";
 
 export async function handleTelegramCenterV15PlayerData(request,env,path){
   if(!env?.DB)return null;
@@ -41,7 +41,7 @@ async function profile(env,id){
 async function playerRanks(id,season){
   if(!Number.isSafeInteger(id)||id<=0)return json({ok:false,error:"invalid_player_id"},400);
   try{
-    const exp=`seasonId=${season} and gameTypeId=2`,d=await fetchJson(`${NHL_STATS}/skater/summary?isAggregate=false&isGame=false&start=0&limit=-1&sort=points&cayenneExp=${encodeURIComponent(exp)}`),rows=Array.isArray(d?.data)?d.data:[],target=rows.find(x=>Number(x.playerId)===id)||null;
+    const rows=await leagueSeason("skater/summary",season),target=rows.find(x=>Number(x.playerId)===id)||null;
     if(!target)return json({ok:true,player_id:id,season,total:rows.length,ranks:{league:{},team:{}}});
     const tri=up(String(target.teamAbbrevs||target.teamAbbrev||"").split(/[, ]+/).filter(Boolean).pop()||""),teamRows=rows.filter(x=>String(x.teamAbbrevs||x.teamAbbrev||"").toUpperCase().split(/[, ]+/).includes(tri)),metrics={goals:x=>n(x.goals),assists:x=>n(x.assists),points:x=>n(x.points),games:x=>n(x.gamesPlayed)},league={},team={};
     for(const [k,fn] of Object.entries(metrics)){league[`${k}_rank`]=rankOf(rows,id,fn);team[`${k}_rank`]=rankOf(teamRows,id,fn)}

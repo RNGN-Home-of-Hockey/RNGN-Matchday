@@ -3,9 +3,10 @@
 // not the opportunities, so the percentage comes from the NHL. Kept in data_core_meta and refreshed at most every
 // 6 hours; if the NHL does not answer, the last saved numbers are used.
 
+import { fetchStatsReport } from "./nhl-stats-report.js";
+
 const META_KEY = "nhl_special_teams_v1";
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
-const SUMMARY_URL = "https://api.nhle.com/stats/rest/en/team/summary";
 
 export async function loadSpecialTeams(db, { seasonId, fetchImpl = fetch, nowMs = Date.now(), timeoutMs = 6000 } = {}) {
   const season = String(seasonId || "").trim();
@@ -45,11 +46,7 @@ export function specialTeamsFromSummary(rows, triById) {
 async function fetchSpecialTeams(db, season, fetchImpl, timeoutMs) {
   const ids = await db.prepare("SELECT tri_code,nhl_team_id FROM teams WHERE nhl_team_id IS NOT NULL;").all();
   const triById = new Map((ids.results || []).map((r) => [Number(r.nhl_team_id), String(r.tri_code).toUpperCase()]));
-  const url = `${SUMMARY_URL}?isAggregate=false&isGame=false&cayenneExp=${encodeURIComponent(`gameTypeId=2 and seasonId=${season}`)}`;
-  const response = await fetchImpl(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(timeoutMs) });
-  if (!response.ok) throw new Error(`NHL stats HTTP ${response.status}`);
-  const payload = await response.json();
-  return specialTeamsFromSummary(payload?.data, triById);
+  return specialTeamsFromSummary(await fetchStatsReport(fetchImpl, "team/summary", { from: season, timeoutMs }), triById);
 }
 
 async function readCache(db) {
