@@ -86,6 +86,20 @@ A refresh key works once, so only one run renews it at a time (the lock `hoh_vk_
 together after a hang of the app, and VK closed the login.
 The state of the sync: `last_sync` and `last_error` in `/api/telegram-center-v18/vk/status`.
 
+## Hangs at night (2026-12-16 and 2026-12-19)
+
+The server has one mirrored volume (`md2`: an Intel and a Crucial P2 drive), shared with the match recordings. Under hours of
+recording the Crucial drive falls behind: on 2026-12-19 at 02:22-03:00 UTC it was 90-100% busy with 0.1-1 s per operation, while the
+Intel one did the same writes mostly within 35 ms. The mirror waits for the slower drive, so `md2` took up to 10 s per operation (13 s later that morning), and
+the app went silent for up to 14 minutes. On 14-19 December no request took over 20 s in any ten minutes where `md2`
+answered within 0.1 s.
+
+How to check: `sar -d -p -f /var/log/sysstat/saDD -s 01:00:00 -e 05:00:00 | grep -E 'nvme|md2'` (columns `await`, `%util`).
+
+In this folder: `X_LOCAL_OBSERVABILITY=false` in `hoh-app-copy.service` stops wrangler's trace log, which wrote to the disk on
+every request (`tests/validate_server_trace_log_off.mjs`). The app's own base still lives on the same volume, so this makes
+hangs less likely but does not remove the cause: that is the drive.
+
 ## Known gaps at the switch
 
 - Two GitHub workflows write straight into the Cloudflare base: `sync-nba-winline.yml` (every 10 min) and
