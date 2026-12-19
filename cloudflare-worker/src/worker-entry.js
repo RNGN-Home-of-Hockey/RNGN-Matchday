@@ -50,7 +50,7 @@ const entry = {
     // «Войти через Telegram» on the website: a valid session key becomes the Telegram initData of that person
     if (path.startsWith("/api/")) request = await withWebSession(request, env);
 
-    const vkOauthResponse = handleVkOauthHelper(request, path);
+    const vkOauthResponse = handleVkOauthHelper(request, path, env);
     if (vkOauthResponse) return vkOauthResponse;
 
     const vkOauthStoreResponse = await handleVkOauthStore(request, env, path);

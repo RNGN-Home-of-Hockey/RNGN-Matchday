@@ -78,10 +78,12 @@ The sync (cron `*/2`) needs `VK_REFRESH_TOKEN` and `VK_DEVICE_ID`. The server ha
 the one of Cloudflare: VK gives a new refresh key with every renewal, so two copies must not share one. The renewed keys
 live in the base (`data_core_meta`, `hoh_vk_oauth_*`), encrypted with `VK_REFRESH_TOKEN`: do not change it without a new login.
 
-A new login: open `https://hoh-nhl-daily-results.rngn.workers.dev/vk-oauth` (the callback VK app 54776626 accepts;
-hoh.winpro.media was not listed there on 2026-12-18), log in with an account that sees Home of Hockey, then type both values:
-`ssh -t hoh sudo python3 /opt/hoh-app-copy/ops/server-copy/devvars.py secrets VK_REFRESH_TOKEN VK_DEVICE_ID`,
-`devvars.py mode main`, `systemctl restart hoh-app-copy`.
+A new login: `sudo -u hohapp python3 /opt/hoh-app-copy/ops/server-copy/vk_login_link.py` on the server prints a one-time link.
+Open it and log in with an account that sees Home of Hockey: the page (on the Cloudflare address, the only one VK app 54776626
+accepts) hands the keys straight to hoh.winpro.media. Nothing is copied by hand, no restart. `VK_REFRESH_TOKEN` in `.dev.vars`
+must stay: the keys in the base are encrypted with it.
+A refresh key works once, so only one run renews it at a time (the lock `hoh_vk_oauth_lock_v1`): on 2026-12-19 many runs did it
+together after a hang of the app, and VK closed the login.
 The state of the sync: `last_sync` and `last_error` in `/api/telegram-center-v18/vk/status`.
 
 ## Known gaps at the switch

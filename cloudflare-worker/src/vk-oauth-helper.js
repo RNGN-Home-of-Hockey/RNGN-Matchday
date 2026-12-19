@@ -1,14 +1,25 @@
 import { storeVkLogin } from "./telegram-center-vk-auth.js";
+import { spareMode } from "./server-copy-mode.js";
 
 const APP_ID = 54776626;
 const START_PATH = "/vk-oauth";
 const CALLBACK_PATH = "/vk-oauth/callback";
 const STORE_PATH = "/vk-oauth/store";
+// VK app 54776626 lets people log in only on the Cloudflare address, and Cloudflare is the spare since 2026-12-11. The page there
+// hands the keys of a one-time link to the main side, which takes them from that one address only.
+const MAIN_ORIGIN = "https://hoh.winpro.media";
+const LOGIN_ORIGIN = "https://hoh-nhl-daily-results.rngn.workers.dev";
 
 // The page opened with a one-time ?code= hands the new VK keys straight to the Worker (see storeVkLogin): nobody copies tokens.
 export async function handleVkOauthStore(request, env, path) {
   if (path !== STORE_PATH) return null;
-  const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+  const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", Vary: "Origin" };
+  if (request.headers.get("origin") === LOGIN_ORIGIN) {
+    headers["Access-Control-Allow-Origin"] = LOGIN_ORIGIN;
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: { ...headers, "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type" } });
+    }
+  }
   if (request.method !== "POST") return new Response(JSON.stringify({ ok: false, error: "method_not_allowed" }), { status: 405, headers });
   let body;
   try {
@@ -21,12 +32,12 @@ export async function handleVkOauthStore(request, env, path) {
   return new Response(JSON.stringify(out), { status: result.ok ? 200 : result.status || 400, headers });
 }
 
-export function handleVkOauthHelper(request, path) {
+export function handleVkOauthHelper(request, path, env = {}) {
   if (path !== START_PATH && path !== CALLBACK_PATH) return null;
   if (request.method !== "GET") return new Response("method_not_allowed", { status: 405 });
   const origin = new URL(request.url).origin;
   const redirectUrl = `${origin}${CALLBACK_PATH}`;
-  return new Response(page(redirectUrl), {
+  return new Response(page(redirectUrl, spareMode(env) ? MAIN_ORIGIN : ""), {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-store, no-cache, must-revalidate",
@@ -36,7 +47,7 @@ export function handleVkOauthHelper(request, path) {
   });
 }
 
-function page(redirectUrl) {
+function page(redirectUrl, storeOrigin) {
   const redirect = JSON.stringify(redirectUrl);
   return `<!doctype html>
 <html lang="ru">
@@ -71,7 +82,7 @@ function page(redirectUrl) {
   };
   function saveOnServer(data, device){
     status.textContent='Сохраняю вход на сервере HOH…';
-    return fetch('/vk-oauth/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:setupCode,access_token:data.access_token,refresh_token:data.refresh_token,device_id:device,expires_in:data.expires_in})})
+    return fetch('${storeOrigin}/vk-oauth/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:setupCode,access_token:data.access_token,refresh_token:data.refresh_token,device_id:device,expires_in:data.expires_in})})
       .then(function(r){return r.json().catch(function(){return {ok:false,error:'http_'+r.status};});})
       .then(function(j){
         if(j && j.ok){
