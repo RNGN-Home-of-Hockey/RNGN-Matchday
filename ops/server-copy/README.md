@@ -64,6 +64,14 @@ Back to Cloudflare: the `.bak` of `app.caddy` back + Caddy restart, `SPARE_MODE`
 `devvars.py mode copy` + restart on the server, `systemctl disable --now hoh-app-copy-bot`. The data written on the
 server in between stays only on the server (the latest backup has it).
 
+## Logins of the broadcast console
+
+`/broadcast` opens with the e-mail and password of the hockey Break Screen (`hoh-pauza`, branch `nhl` of GotBall-Break-Screen):
+`cloudflare-worker/src/broadcast-accounts.js` asks it about every login and session, nothing is stored here. People are added,
+switched off and given a new password there, by its admins (`/account`); taken access closes the console within a minute.
+While the Break Screen is down, people already signed in stay in for 12 hours, and the shared `BROADCAST_OPERATOR_KEY`
+(«Войти по ключу») opens the console. `OPERATOR_ACCOUNTS_URL` points to another Break Screen (a local trial).
+
 ## VK broadcasts
 
 The sync (cron `*/2`) needs `VK_REFRESH_TOKEN` and `VK_DEVICE_ID`. The server has its own VK login since 2026-12-18, not

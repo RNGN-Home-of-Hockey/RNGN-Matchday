@@ -4,6 +4,7 @@ import { BROADCAST_CARD_CSS } from "./broadcast-card-theme.js";
 import { applyTeamGrammar, applyDisplayTeamGrammar } from "./team-russian-grammar.js";
 import { broadcastMarketText } from "./broadcast-market-text.js";
 import { isServiceAuthorized, serviceKeyConfigured } from "./service-auth.js";
+import { asOperator, handleOperatorAccountRequest, operatorAccount } from "./broadcast-accounts.js";
 
 const NHL_BASE = "https://api-web.nhle.com/v1";
 const ALLOWED_STATUSES = new Set(["draft","preview","shown","hidden"]);
@@ -54,8 +55,16 @@ export async function handleBroadcastOperatorRequest(request, env, path) {
       operator_key_required:true
     });
   }
+  const account=await handleOperatorAccountRequest(request,env,path);
+  if (account) return account;
   if (!env.DB) return json({ok:false,error:"missing_d1_binding"},503);
-  if (!(await isServiceAuthorized(request,env,{operator:true}))) return json({ok:false,error:"unauthorized"},401);
+  // a personal login of the Break Screen (broadcast-accounts.js) or the shared key
+  if (!(await isServiceAuthorized(request,env,{operator:true}))) {
+    const who=await operatorAccount(request,env);
+    if (!who) return json({ok:false,error:"unauthorized"},401);
+    request=await asOperator(request,who);
+    if (!request) return json({ok:false,error:"json_only"},415);
+  }
 
   if (path === "/api/broadcast/operator/actions") {
     if (request.method !== "GET") return json({ok:false,error:"method_not_allowed"},405);

@@ -3,6 +3,7 @@
 // MANAGEMENT_API_SECRET  full service key: service GETs below, the operator console and the
 //                        POST maintenance routes. Not handed to operators.
 // BROADCAST_OPERATOR_KEY key for broadcast operators: opens /api/broadcast/operator/* only.
+//                        Since 2026-12-19 people sign in with personal accounts (broadcast-accounts.js); this is the spare.
 
 // GET endpoints that expose internal state or call external services on demand.
 // Routes polled by deploy/audit workflows (vk/status, vk/discovery, winline/live/status,
