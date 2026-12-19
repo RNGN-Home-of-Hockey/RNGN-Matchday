@@ -33,7 +33,7 @@ function makeDb() {
     first: async () => { const x = raw.prepare(sql).get(...args.map(norm)); return x ? { ...x } : null; },
     run: async () => { const r = raw.prepare(sql).run(...args.map(norm)); return { meta: { changes: Number(r.changes) } }; },
   });
-  return { raw, prepare: (sql) => stmt(sql) };
+  return { raw, prepare: (sql) => stmt(sql), batch: async (list) => { raw.exec("BEGIN"); try { const out = []; for (const s of list) out.push(await s.run()); raw.exec("COMMIT"); return out; } catch (e) { raw.exec("ROLLBACK"); throw e; } } };
 }
 
 const realFetch = globalThis.fetch;
@@ -49,6 +49,11 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.origin === "https://id.vk.com") {
     const body = new URLSearchParams(String(init.body || ""));
     vk.refreshes.push(body.get("refresh_token"));
+    if (vk.once) { // as the real VK ID: a refresh key works once, a second use closes the whole login
+      await new Promise((r) => setTimeout(r, 20));
+      if (vk.once.closed || body.get("refresh_token") !== vk.once.key) { vk.once.closed = true; vk.good.clear(); return new Response(JSON.stringify({ error: "invalid_grant", error_description: "refresh_token is missing or invalid" }), { status: 400 }); }
+      vk.once.key = `R${vk.next + 1}`;
+    }
     vk.devices.push(u.searchParams.get("device_id"));
     if (vk.idDown) return new Response(JSON.stringify({ error: "invalid_grant", error_description: "test" }), { status: 400 });
     const n = vk.next++;
@@ -224,6 +229,63 @@ const linkOf = (db, pk) => db.raw.prepare("SELECT source_key FROM game_vk_broadc
   assert.ok(page.includes("fetch('/vk-oauth/store'"), "the login page hands the keys to the Worker when it has a code");
   assert.ok(page.includes("if(setupCode) return saveOnServer(data, device);"), "and does not show them");
   new Function(page.split("<script>")[1].split("</script>")[0]);
+}
+
+// ---- 5) 19 Dec 2026: the app hung, then many runs renewed the one-time key together and VK closed the login ------------------------------
+{
+  const db = makeDb();
+  seed(db);
+  vk.page = [live(456251706, T("Юта Мэммот", "Торонто Мэйпл Лифс"))];
+  const env = { DB: db, VK_REFRESH_TOKEN: "R1", VK_DEVICE_ID: "dev" };
+  const lock = () => db.raw.prepare("SELECT meta_value FROM data_core_meta WHERE meta_key='hoh_vk_oauth_lock_v1'").get()?.meta_value ?? null;
+  vk.once = { key: "R1", closed: false };
+  let before = vk.refreshes.length;
+  const first = await Promise.all(Array.from({ length: 12 }, () => resolveVkAccessToken(env)));
+  assert.equal(vk.refreshes.length, before + 1, "twelve runs together: one renewal");
+  assert.equal(new Set(first).size, 1, "and one key for all");
+  assert.equal(lock(), null, "the lock is released");
+
+  // VK refuses the key in the base for all of them at once
+  vk.good.clear();
+  before = vk.refreshes.length;
+  const runs = await Promise.all(Array.from({ length: 8 }, () => runVkBroadcastMaintenance(env)));
+  assert.ok(runs.every((r) => r.ok), JSON.stringify(runs.find((r) => !r.ok)));
+  assert.equal(vk.refreshes.length, before + 1, "a refused key is renewed once, the others take the new one");
+  assert.equal(vk.once.closed, false, "the login is alive");
+  const stale = await resolveVkAccessToken(env, { force: true, rejected: first[0] });
+  assert.equal(vk.refreshes.length, before + 1, "a late run with the old key does not renew again");
+  assert.notEqual(stale, first[0]);
+
+  // a run that died with the lock does not stop the renewals for ever
+  const hold = (until) => db.raw.prepare("INSERT INTO data_core_meta(meta_key,meta_value) VALUES('hoh_vk_oauth_lock_v1',?)").run(`${new Date(until).toISOString()}|dead`);
+  hold(now - 1000);
+  now += 61 * 60 * 1000;
+  await resolveVkAccessToken(env);
+  assert.equal(lock(), null);
+
+  // the base fails once while the new key is saved: it is tried again, the key is not lost
+  now += 61 * 60 * 1000;
+  const batch = db.batch; let fails = 1;
+  db.batch = async (list) => { if (fails-- > 0) throw new Error("database is locked"); return batch(list); };
+  const kept = await resolveVkAccessToken(env);
+  assert.equal(await resolveVkAccessToken(env), kept);
+  db.batch = batch;
+  vk.once = null;
+}
+
+// ---- 6) the login page on the spare hands the keys to the main side, which takes them from that page only ---------------------------------
+{
+  const LOGIN = "https://hoh-nhl-daily-results.rngn.workers.dev";
+  const spare = await handleVkOauthHelper(new Request(LOGIN + "/vk-oauth?code=abc"), "/vk-oauth", { SPARE_MODE: "1" }).text();
+  assert.ok(spare.includes("fetch('https://hoh.winpro.media/vk-oauth/store'"));
+  assert.ok(spare.includes(`"${LOGIN}/vk-oauth/callback"`));
+  new Function(spare.split("<script>")[1].split("</script>")[0]);
+  const ask = (origin, method) => handleVkOauthStore(new Request("https://hoh.winpro.media/vk-oauth/store", { method, headers: { origin, "Content-Type": "application/json" }, ...(method === "POST" ? { body: "{}" } : {}) }), {}, "/vk-oauth/store");
+  const pre = await ask(LOGIN, "OPTIONS");
+  assert.deepEqual([pre.status, pre.headers.get("access-control-allow-origin"), pre.headers.get("access-control-allow-headers")], [204, LOGIN, "Content-Type"]);
+  assert.equal((await ask(LOGIN, "POST")).headers.get("access-control-allow-origin"), LOGIN);
+  const other = await ask("https://evil.test", "OPTIONS");
+  assert.deepEqual([other.status, other.headers.get("access-control-allow-origin")], [405, null]);
 }
 
 globalThis.fetch = realFetch;

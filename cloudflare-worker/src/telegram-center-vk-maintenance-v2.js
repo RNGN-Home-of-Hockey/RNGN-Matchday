@@ -11,7 +11,7 @@ export async function runVkBroadcastMaintenance(env,options={}){
   let result=await runLegacyVkBroadcastMaintenance({DB:env.DB,VK_ACCESS_TOKEN:token},options);
   if(!result?.ok&&/VK video\.get 5:|authorization failed/i.test(String(result?.error||""))){
     try{
-      token=await resolveVkAccessToken(env,{force:true});
+      token=await resolveVkAccessToken(env,{force:true,rejected:token});
       result=await runLegacyVkBroadcastMaintenance({DB:env.DB,VK_ACCESS_TOKEN:token},options);
     }catch(error){
       return loginFailed(env,error,"vk_refresh_failed");

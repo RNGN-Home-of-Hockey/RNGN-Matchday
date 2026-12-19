@@ -7,37 +7,89 @@ const DEVICE_KEY="hoh_vk_oauth_device_v1";
 const SETUP_KEY="hoh_vk_oauth_setup_code_v1";
 const HOH_OWNER_ID=-227682170;
 
-export async function resolveVkAccessToken(env,{force=false}={}){
+const LOCK_KEY="hoh_vk_oauth_lock_v1";
+const LOCK_MS=120000;       // longer than the request to VK ID may take
+const LOCK_TRIES=60,LOCK_STEP_MS=500;
+
+// A refresh key works once: VK takes it and gives the next one. Two runs that renew at the same moment spend the same key, and
+// VK then closes the whole login. It happened on 19 Dec 2026, 05:59 MSK: the server's app hung for 20 minutes, the waiting runs
+// of the schedule all started together, and the sync had no VK until a new login. So only one run renews at a time (a lock in
+// the base: the runs do not share memory), and whoever waited takes the key the first one got.
+// rejected: the access key VK has just refused; when the base already holds another one, that one is the answer.
+export async function resolveVkAccessToken(env,{force=false,rejected=""}={}){
   const access=String(env?.VK_ACCESS_TOKEN||"").trim();
   const bootstrapRefresh=String(env?.VK_REFRESH_TOKEN||"").trim();
+  const db=env?.DB;
+  const cached=bootstrapRefresh&&db?await readCachedAccess(db,bootstrapRefresh).catch(()=>null):null;
+  const refused=rejected||cached;
+  if(cached&&(!force||cached!==refused))return cached;
   // a new login through /vk-oauth brings its own device; the refresh key only works together with it
-  const storedDevice=bootstrapRefresh&&env?.DB?await readStoredDevice(env.DB,bootstrapRefresh).catch(()=>null):null;
-  const deviceId=storedDevice||String(env?.VK_DEVICE_ID||"").trim();
-  if(!force&&bootstrapRefresh&&env?.DB){
-    const cached=await readCachedAccess(env.DB,bootstrapRefresh).catch(()=>null);
-    if(cached)return cached;
-  }
+  const deviceOf=async()=>(bootstrapRefresh&&db?await readStoredDevice(db,bootstrapRefresh).catch(()=>null):null)||String(env?.VK_DEVICE_ID||"").trim();
+  const ready=Boolean(bootstrapRefresh&&await deviceOf());
   // A VK ID key lives one hour. With the refresh credentials the key is renewed here as soon as the cached one runs out; the fixed
   // VK_ACCESS_TOKEN is only the fallback (before, it was returned first, so the key was renewed only by the deploy's discovery call
   // and the sync of the channel stopped an hour after the last deploy).
-  if(!force&&access&&!(bootstrapRefresh&&deviceId))return access;
-  if(!bootstrapRefresh||!deviceId)throw new Error("missing_vk_refresh_credentials");
-  const currentRefresh=env?.DB?await readCurrentRefresh(env.DB,bootstrapRefresh).catch(()=>bootstrapRefresh):bootstrapRefresh;
-  let next;
+  if(!force&&access&&!ready)return access;
+  if(!ready)throw new Error("missing_vk_refresh_credentials");
   try{
-    next=await refreshToken(currentRefresh,deviceId);
-    if(!next?.access_token)throw new Error("vk_refresh_missing_access_token");
+    if(!db)return await renewed(await refreshToken(bootstrapRefresh,await deviceOf()));
+    return await withRenewalLock(db,async()=>{
+      // everything is read again: another run may have renewed the key, or the owner logged in, while this one waited
+      const now=await readCachedAccess(db,bootstrapRefresh).catch(()=>null);
+      if(now&&(!force||now!==refused))return now;
+      const currentRefresh=await readCurrentRefresh(db,bootstrapRefresh).catch(()=>bootstrapRefresh);
+      const next=await refreshToken(currentRefresh,await deviceOf());
+      const token=renewed(next);
+      await saveKeys(db,bootstrapRefresh,{access:token,refresh:String(next.refresh_token||currentRefresh),expiresIn:Math.max(60,Number(next.expires_in||3600))});
+      return token;
+    });
   }catch(error){
     if(!force&&access)return access;
     throw error;
   }
-  if(env?.DB){
-    const exp=new Date(Date.now()+Math.max(60,Number(next.expires_in||3600))*1000).toISOString();
-    await writeMeta(env.DB,ACCESS_KEY,await encrypt(String(next.access_token),bootstrapRefresh));
-    await writeMeta(env.DB,REFRESH_KEY,await encrypt(String(next.refresh_token||currentRefresh),bootstrapRefresh));
-    await writeMeta(env.DB,EXPIRES_KEY,exp);
-  }
+}
+
+function renewed(next){
+  if(!next?.access_token)throw new Error("vk_refresh_missing_access_token");
   return String(next.access_token);
+}
+
+async function withRenewalLock(db,work){
+  const id=crypto.randomUUID();
+  let mine=false;
+  for(let i=0;i<LOCK_TRIES&&!mine;i++){
+    if(i)await new Promise(r=>setTimeout(r,LOCK_STEP_MS));
+    const value=`${new Date(Date.now()+LOCK_MS).toISOString()}|${id}`;
+    // one statement: a free lock or one whose time ran out (its run died) is taken, a held one is left alone
+    await db.prepare(`INSERT INTO data_core_meta(meta_key,meta_value,updated_at) VALUES(?,?,CURRENT_TIMESTAMP)
+      ON CONFLICT(meta_key) DO UPDATE SET meta_value=excluded.meta_value,updated_at=CURRENT_TIMESTAMP WHERE data_core_meta.meta_value<?`)
+      .bind(LOCK_KEY,value,new Date(Date.now()).toISOString()).run();
+    const row=await db.prepare(`SELECT meta_value FROM data_core_meta WHERE meta_key=?`).bind(LOCK_KEY).first();
+    mine=String(row?.meta_value||"").endsWith(`|${id}`);
+  }
+  if(!mine)throw new Error("vk_refresh_busy");
+  try{
+    return await work();
+  }finally{
+    await db.prepare(`DELETE FROM data_core_meta WHERE meta_key=? AND meta_value LIKE ?`).bind(LOCK_KEY,`%|${id}`).run()
+      .catch(error=>console.error("VK key lock was not released",error));
+  }
+}
+
+// All the keys in one transaction, tried three times: the old refresh key is already spent, losing the new one means a new login.
+async function saveKeys(db,secret,{access,refresh,device,expiresIn}){
+  const rows=[[REFRESH_KEY,await encrypt(refresh,secret)],[ACCESS_KEY,await encrypt(access,secret)],
+    [EXPIRES_KEY,new Date(Date.now()+expiresIn*1000).toISOString()]];
+  if(device)rows.push([DEVICE_KEY,await encrypt(device,secret)]);
+  for(let attempt=1;;attempt++){
+    try{
+      await db.batch(rows.map(([key,value])=>metaStatement(db,key,value)));
+      return;
+    }catch(error){
+      if(attempt>=3)throw error;
+      await new Promise(r=>setTimeout(r,200*attempt));
+    }
+  }
 }
 
 async function refreshToken(refreshToken,deviceId){
@@ -48,7 +100,7 @@ async function refreshToken(refreshToken,deviceId){
   u.searchParams.set("client_id",String(APP_ID));
   u.searchParams.set("device_id",deviceId);
   u.searchParams.set("state",state);
-  const r=await fetch(u.toString(),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},body:new URLSearchParams({refresh_token:refreshToken})});
+  const r=await fetch(u.toString(),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},signal:AbortSignal.timeout(45000),body:new URLSearchParams({refresh_token:refreshToken})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||d?.error)throw new Error(`VK ID refresh ${d?.error||r.status}: ${d?.error_description||"unknown"}`);
   if(d?.state&&d.state!==state)throw new Error("vk_refresh_state_mismatch");
@@ -85,11 +137,8 @@ export async function storeVkLogin(env,body){
   }catch(error){
     return {ok:false,status:403,error:"vk_access_denied",detail:String(error?.message||error).slice(0,120)};
   }
-  const exp=new Date(Date.now()+Math.max(60,Math.min(86400,Number(body?.expires_in)||3600))*1000).toISOString();
-  await writeMeta(env.DB,ACCESS_KEY,await encrypt(access,secret));
-  await writeMeta(env.DB,REFRESH_KEY,await encrypt(refresh,secret));
-  await writeMeta(env.DB,DEVICE_KEY,await encrypt(device,secret));
-  await writeMeta(env.DB,EXPIRES_KEY,exp);
+  // under the same lock: a renewal of the old login that is still running must not write over the new one
+  await withRenewalLock(env.DB,()=>saveKeys(env.DB,secret,{access,refresh,device,expiresIn:Math.max(60,Math.min(86400,Number(body?.expires_in)||3600))}));
   await env.DB.prepare(`DELETE FROM data_core_meta WHERE meta_key=?`).bind(SETUP_KEY).run();
   return {ok:true,videos};
 }
@@ -116,7 +165,7 @@ async function countHohVideos(token){
   if(!(n>0))throw new Error("no_hoh_videos");
   return n;
 }
-async function writeMeta(db,key,value){await db.prepare(`INSERT INTO data_core_meta(meta_key,meta_value,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(meta_key) DO UPDATE SET meta_value=excluded.meta_value,updated_at=CURRENT_TIMESTAMP`).bind(key,value).run()}
+function metaStatement(db,key,value){return db.prepare(`INSERT INTO data_core_meta(meta_key,meta_value,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(meta_key) DO UPDATE SET meta_value=excluded.meta_value,updated_at=CURRENT_TIMESTAMP`).bind(key,value)}
 async function aesKey(secret){const raw=new TextEncoder().encode(`HOH-VK|${secret}`);const digest=await crypto.subtle.digest("SHA-256",raw);return crypto.subtle.importKey("raw",digest,{name:"AES-GCM"},false,["encrypt","decrypt"])}
 async function encrypt(value,secret){const iv=crypto.getRandomValues(new Uint8Array(12));const key=await aesKey(secret);const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(value)));return `${enc(iv)}.${enc(ct)}`}
 async function decrypt(value,secret){const [a,b]=String(value).split(".");const key=await aesKey(secret);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:dec(a)},key,dec(b));return new TextDecoder().decode(pt)}
