@@ -27,6 +27,7 @@ import { handleVkOauthHelper } from "./vk-oauth-helper.js";
 import { handleVkOauthStore } from "./vk-oauth-helper.js";
 import { getPostgameIngestionStatus, runPostgameFinalizer } from "./postgame-finalizer.js";
 import { broadcastInsightAnalyticsSummary } from "./broadcast-insight-history.js";
+import { runBracketResults } from "./telegram-center-v44-bracket.js";
 import { runFanPredictionDigest, runFanPredictionSettlement } from "./telegram-center-v29-predictions.js";
 import { isProtectedServicePath, isServiceAuthorized } from "./service-auth.js";
 import { serveIcon, withIcons } from "./site-icons.js";
@@ -208,6 +209,12 @@ const entry = {
           await runFanPredictionSettlement(env);
         } catch (error) {
           console.error("scheduled fan prediction settlement failed", error);
+        }
+        // «Сетка МЧМ»: the results of the finished games (does nothing outside the tournament)
+        try {
+          await runBracketResults(env);
+        } catch (error) {
+          console.error("scheduled tournament results failed", error);
         }
         if (envFlag(env.FAN_PREDICTIONS_DIGEST_ENABLED, false)) {
           try {

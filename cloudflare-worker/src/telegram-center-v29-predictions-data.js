@@ -39,7 +39,9 @@ const DAY_MS = 86400000;
 // «Вопрос недели» (v37): +30 XP for a right answer — it counts for the level of the fan, not for the tables of the picks
 export async function weekXpOf(db, id) {
   const r = await db.prepare(`SELECT COALESCE(SUM(xp),0) xp FROM week_answers WHERE telegram_user_id=?;`).bind(id).first().catch(() => null);
-  return Number(r?.xp) || 0;
+  // «Сетка МЧМ» (v44): the points of the bracket count for the level the same way
+  const b = await db.prepare(`SELECT COALESCE(SUM(score),0) xp FROM tournament_brackets WHERE telegram_user_id=?;`).bind(id).first().catch(() => null);
+  return (Number(r?.xp) || 0) + (Number(b?.xp) || 0);
 }
 
 export function levelOf(value) {
