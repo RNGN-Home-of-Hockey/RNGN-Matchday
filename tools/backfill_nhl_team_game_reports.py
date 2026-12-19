@@ -20,7 +20,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-BASE="https://api.nhle.com/stats/rest/en/team"
+from nhl_stats_rest import fetch_report_rows, report_url
+
 TEAM_LOOKUP="https://api.nhle.com/stats/rest/en/team"
 UA="HOH-NHL-Team-Game-Reports/1.1"
 GAME_SQL=Path("migrations/0017_nhl_two_season_games.sql")
@@ -100,11 +101,7 @@ def load_team_map(timeout,attempts):
     return mapping
 
 def url_for(season,game_type,report):
-    query=urllib.parse.urlencode({
-        "isAggregate":"false","isGame":"true","start":"0","limit":"-1",
-        "cayenneExp":f"seasonId={season} and gameTypeId={game_type}",
-    })
-    return f"{BASE}/{report}?{query}"
+    return report_url("team",report,season,game_type,is_game=True)
 
 def direct_game_pk(row):
     for key in ("gameId","gamePk","gamePK","game_id"):
@@ -153,9 +150,7 @@ def stable_key(row):
 def fetch_report(task,timeout,attempts,fetched_at,schedule_map,team_map):
     season,game_type,report=task
     url=url_for(season,game_type,report)
-    payload=fetch_json(url,timeout,attempts)
-    data=payload.get("data") if isinstance(payload,dict) else None
-    data=data if isinstance(data,list) else []
+    data=fetch_report_rows(lambda u:fetch_json(u,timeout,attempts),"team",report,season,game_type,is_game=True)
     rows=[];unmatched=0
     sample_unmatched=None
     for item in data:
