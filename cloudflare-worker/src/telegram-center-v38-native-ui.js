@@ -57,7 +57,7 @@ export function nativeApp() {
 
   // ---- the "Back" button of Telegram -----------------------------------------------------------------------------------------
   const backButton = tg && tg.BackButton && typeof tg.BackButton.show === "function" ? tg.BackButton : null;
-  const pageBack = () => document.querySelector("#v44Page") ? document.querySelector("#v44Page [data-v44-close]") : document.querySelector("#v15Back") || document.querySelector("#view button#back");
+  const pageBack = () => document.querySelector("#v46Page") ? document.querySelector("#v46Page [data-v46-close]") : document.querySelector("#v44Page") ? document.querySelector("#v44Page [data-v44-close]") : document.querySelector("#v15Back") || document.querySelector("#view button#back");
   let backShown = null;
   const syncBack = () => {
     if (!backButton) return;
@@ -126,6 +126,7 @@ export function nativeApp() {
     if (kind === "team" && /^[A-Za-z]{2,4}$/.test(rest)) return { kind: "team", id: rest.toUpperCase() };
     if (kind === "news" && /^\d{1,12}$/.test(rest)) return { kind: "news", id: Number(rest) };
     if ((kind === "bracket" || kind === "wjc") && !rest) return { kind: "bracket", view: kind === "wjc" ? "m" : "b" };
+    if ((kind === "host" || kind === "hosts") && !rest) return { kind: "host", view: kind === "hosts" ? "all" : "me" };
     if (kind === "predict" || kind === "predictions") return { kind: "tab", id: "broadcasts" };
     if (kind === "tab" && TABS[rest.toLowerCase()]) return { kind: "tab", id: TABS[rest.toLowerCase()] };
     if (!rest && TABS[kind]) return { kind: "tab", id: TABS[kind] };
@@ -147,6 +148,7 @@ export function nativeApp() {
     try {
       if (to.kind === "tab") return clickTab(to.id);
       if (to.kind === "bracket") return Boolean(window.HOHV44 && window.HOHV44.open(to.view));
+      if (to.kind === "host") return Boolean(window.HOHV46 && window.HOHV46.open(to.view));
       const ctx = { returnTab: "games" };
       if (to.kind === "match") {
         const open = H.openGameV26 || H.openGameV19 || H.openGame;
@@ -176,14 +178,14 @@ export function nativeApp() {
   if (link) {
     const started = Date.now();
     // an inner page shows its loader first and its back button once it is drawn
-    const landed = () => (link.kind === "bracket" ? Boolean(document.querySelector("#v44Page")) : link.kind === "tab"
+    const landed = () => (link.kind === "bracket" ? Boolean(document.querySelector("#v44Page")) : link.kind === "host" ? Boolean(document.querySelector("#v46Page")) : link.kind === "tab"
       ? Boolean(H.currentTab && H.currentTab() === link.id)
       : Boolean(pageBack() || document.querySelector("#view .v15Loading")));
     let tries = 0, steady = 0;
     const watch = () => {
       // a late redraw of the first screen can replace the opened page: open it again, until the viewer taps something
       if (touched || tries >= 3 || Date.now() - started > 15000) return;
-      const settled = link.kind === "tab" || link.kind === "bracket" ? landed() : Boolean(pageBack());
+      const settled = ["tab", "bracket", "host"].includes(link.kind) ? landed() : Boolean(pageBack());
       steady = settled ? steady + 1 : 0;
       if (steady >= 4) return;
       if (!landed()) { tries += 1; S.open(link); }

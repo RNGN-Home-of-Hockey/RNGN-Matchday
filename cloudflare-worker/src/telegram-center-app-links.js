@@ -1,6 +1,7 @@
 // Links from the bot's messages into the app (stage 1 of the 2026-12-10 interface review).
 // A button of the bot opens the app with "?go=<link>" in the address; the v38 layer of the app reads it and opens the screen.
-// The formats are the ones v38 understands: match_<id> · goals_<id> · player_<id> · team_<TRI> · news_<id> · predict · me · tab_<name>.
+// The formats are the ones v38 understands: match_<id> · goals_<id> · player_<id> · team_<TRI> · news_<id> · predict · me · tab_<name> ·
+// host (the form of a commentator) · hosts (the summary for the admins).
 const DEFAULT_APP_URL = "https://hoh.winpro.media/app"; // the owner's own name for the Moscow server, as every app button of the bot
 const TABS = new Set(["home", "games", "matches", "broadcasts", "teams", "players", "me", "follows"]);
 
@@ -15,7 +16,7 @@ export function appLink(raw) {
   if (kind === "team" && /^[A-Za-z]{2,4}$/.test(rest)) return `team_${rest.toUpperCase()}`;
   if (kind === "news" && /^\d{1,12}$/.test(rest)) return `news_${rest}`;
   if ((kind === "predict" || kind === "predictions") && !rest) return "predict";
-  if ((kind === "bracket" || kind === "wjc") && !rest) return kind;
+  if ((kind === "bracket" || kind === "wjc" || kind === "host" || kind === "hosts") && !rest) return kind;
   if (kind === "tab" && TABS.has(rest.toLowerCase())) return `tab_${rest.toLowerCase()}`;
   if (!rest && TABS.has(kind)) return kind;
   return "";
@@ -42,6 +43,11 @@ export function startLink(text) {
 
 export function appUrl(env) {
   return String(env?.TELEGRAM_MINI_APP_URL || "").trim() || DEFAULT_APP_URL;
+}
+
+// What the bot says to "/start <link>": the form of a commentator has its own words, everything else the usual ones (null).
+export function startMessage(link) {
+  return link === "host" ? { text: "🎙 Анкета комментатора Home of Hockey\n\nИмя, фото и пара слов о себе. Это займёт минуту.", button: "🎙 Заполнить анкету" } : null;
 }
 
 // One row with one button that opens the app on a screen (web_app buttons work in private chats only — that is where the bot writes).

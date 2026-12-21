@@ -11,6 +11,7 @@
 // The bot (admins only): /host_add @ник Имя Фамилия · /hosts · /host_remove @ник · /questions · /q_pick N · /q_done N · /q_hide N · /ama текст
 import { hostsApp } from "./telegram-center-v35-hosts-ui.js";
 import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predictions.js";
+import { appKeyboard } from "./telegram-center-app-links.js";
 import { levelOf, nhlDateOf, seasonOf, periodRange, weekXpOf } from "./telegram-center-v29-predictions-data.js";
 
 export const SCRIPT_PATH = "/telegram-app/v35-hosts.js";
@@ -58,6 +59,10 @@ async function hosts(request, env, now) {
   const list = (await db.prepare(`SELECT telegram_user_id id,display_name name FROM app_hosts WHERE active=1 ORDER BY created_at,telegram_user_id;`).all()).results || [];
   const ids = list.map((h) => Number(h.id));
   const stats = await statsOf(db, ids, season);
+  const forms = new Map(((await db.prepare(`
+    SELECT p.telegram_user_id id,p.about,f.city,CASE WHEN COALESCE(f.avatar_base64,'')<>'' THEN 1 ELSE 0 END has_avatar
+    FROM host_profiles p LEFT JOIN app_user_profiles f ON f.telegram_user_id=p.telegram_user_id WHERE p.status='approved';
+  `).all().catch(() => null))?.results || []).map((f) => [Number(f.id), f]));
   let open = [];
   if (ids.length) {
     const q = ids.map(() => "?").join(",");
@@ -78,9 +83,9 @@ async function hosts(request, env, now) {
     // the whole chat of the commentators is in app_hosts: the list shows those who made picks, the most accurate first
     hosts: list.map((h) => {
       const s = stats.get(Number(h.id)) || { settled: 0, correct: 0, xp: 0 };
-      const lv = levelOf(s.xp);
+      const lv = levelOf(s.xp), f = forms.get(Number(h.id));
       return {
-        id: Number(h.id), name: h.name, settled: s.settled, correct: s.correct, accuracy: pct(s.correct, s.settled), xp: s.xp, level: lv.n, level_note: lv.note,
+        id: Number(h.id), name: h.name, about: f?.about || null, city: f?.city || null, avatar_url: Number(f?.has_avatar) ? `/api/telegram-center-v22/avatars/${Number(h.id)}` : null, settled: s.settled, correct: s.correct, accuracy: pct(s.correct, s.settled), xp: s.xp, level: lv.n, level_note: lv.note,
         picks: open.filter((x) => Number(x.id) === Number(h.id)).slice(0, 4).map((x) => ({ tri: x.pick_tri, game: `${x.away_tri} — ${x.home_tri}`, start: x.start })),
       };
     }).filter((h) => h.settled > 0 || h.picks.length > 0).sort((a, b) => (b.settled > 0) - (a.settled > 0) || (b.accuracy ?? -1) - (a.accuracy ?? -1) || b.settled - a.settled),
@@ -143,7 +148,7 @@ async function questionsPost(request, env) {
 // ---- the bot (admins only) ----------------------------------------------------------------------------------------------------
 export const HOST_COMMANDS = ["host_add", "hosts", "host_remove", "questions", "q_pick", "q_done", "q_hide", "ama"];
 export const HOST_HELP = [
-  "/host_add @ник Имя Фамилия — сделать комментатором HOH (его прогнозы и ответы видны всем со значком 🎙); /hosts — список; /host_remove @ник — убрать",
+  "/host_add @ник Имя Фамилия — сделать комментатором HOH (его прогнозы и ответы видны всем со значком 🎙); /hosts — список и сводка: кто заходит, у кого есть анкета; /host_remove @ник — убрать",
   "/questions — вопросы болельщиков (сначала от высоких уровней); /q_pick N — выбран для эфира; /q_done N — отвечен; /q_hide N — скрыть",
   "/ama текст — когда ответы в эфире (например: /ama 20 октября, 19:00); /ama - — убрать",
 ].join("\n");
@@ -163,7 +168,7 @@ export async function handleHostCommand(env, cmd, adminId, reply) {
   }
   if (cmd.name === "hosts") {
     const rows = (await db.prepare(`SELECT h.display_name,u.username,h.active FROM app_hosts h LEFT JOIN telegram_users u ON u.telegram_user_id=h.telegram_user_id ORDER BY h.created_at;`).all()).results || [];
-    await reply(rows.length ? `Комментаторы HOH:\n${rows.map((r) => `• ${r.display_name}${r.username ? ` (@${r.username})` : ""}${Number(r.active) ? "" : " — скрыт"}`).join("\n")}` : "Комментаторов пока нет. /host_add @ник Имя Фамилия");
+    await reply(rows.length ? `Комментаторы HOH:\n${rows.map((r) => `• ${r.display_name}${r.username ? ` (@${r.username})` : ""}${Number(r.active) ? "" : " — скрыт"}`).join("\n")}` : "Комментаторов пока нет. /host_add @ник Имя Фамилия", { reply_markup: appKeyboard(env, "📊 Сводка и анкеты", "hosts") });
     return true;
   }
   if (cmd.name === "host_remove") {

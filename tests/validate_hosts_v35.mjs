@@ -160,7 +160,7 @@ const script = await (await handleTelegramCenterV35(new Request(`https://x.test$
   assert.match(script, /^\(function\(\)\{const __name=/);
   assert.equal(await handleTelegramCenterV35(new Request("https://x.test/api/other"), env, "/api/other"), null);
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v35-hosts.js?build=35.1"));
+  assert.ok(shell.includes("/telegram-app/v35-hosts.js?build=35.2"));
   assert.ok(shell.indexOf("/telegram-app/v35-hosts.js") > shell.indexOf("/telegram-app/v34-recap.js"));
   assert.equal((await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), env, SCRIPT_PATH)).status, 200);
 }
