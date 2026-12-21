@@ -7,6 +7,7 @@
 // A correction is kept in player_name_overrides and wins over Sports.ru everywhere in the app (see telegram-center-player-names.js).
 import { sportsRuName, transliterateName } from "./telegram-center-player-names.js";
 import { HOST_COMMANDS, HOST_HELP, handleHostCommand } from "./telegram-center-v35-hosts.js";
+import { BRACKET_COMMANDS, BRACKET_HELP, handleBracketCommand } from "./telegram-center-v44-bracket.js";
 import { WEEK_COMMANDS, WEEK_HELP, handleWeekCommand } from "./telegram-center-v37-week.js";
 
 const NAME_RE = /^[А-ЯЁа-яё][А-ЯЁа-яё'’ .\-]{0,58}[А-ЯЁа-яё.]$/;
@@ -142,6 +143,8 @@ const HELP = [
   HOST_HELP,
   "",
   WEEK_HELP,
+  "",
+  BRACKET_HELP,
 ].join("\n");
 
 // Returns { handled } — false for everyone who is not an admin and for messages that are not admin commands.
@@ -152,7 +155,7 @@ export async function handleAdminMessage(env, message, send) {
   if (!db || !chatId || message?.chat?.type !== "private") return { handled: false };
   const text = String(message?.text || "").trim();
   const cmd = command(text);
-  const adminCommands = ["name", "имя", "names", "admins", "admin_add", "cancel", "admin", ...HOST_COMMANDS, ...WEEK_COMMANDS];
+  const adminCommands = ["name", "имя", "names", "admins", "admin_add", "cancel", "admin", ...HOST_COMMANDS, ...WEEK_COMMANDS, ...BRACKET_COMMANDS];
   const state = cmd ? null : await getState(db, userId);
   if (!(cmd && adminCommands.includes(cmd.name)) && !(state && state.action === "rename")) return { handled: false };
   if (!(await isAdmin(db, userId)) && !(await claimAdminInvite(db, message?.from))) return { handled: false };
@@ -192,6 +195,11 @@ export async function handleAdminMessage(env, message, send) {
     const auto = (rows.results || []).filter((r) => !sportsRuName(r.player_id)).slice(0, MAX_RESULTS);
     if (!auto.length) { await reply("У всех игроков текущих составов имя со Sports.ru или исправлено админом ✅"); return { handled: true }; }
     await reply(`Имя переведено автоматически (нет на Sports.ru):\n\n${auto.map(playerLine).join("\n")}`, { reply_markup: { inline_keyboard: playerButtons(auto) } });
+    return { handled: true };
+  }
+  // «Сетка МЧМ» (v44)
+  if (BRACKET_COMMANDS.includes(cmd.name)) {
+    await handleBracketCommand(env, cmd, userId, reply);
     return { handled: true };
   }
   // «Вопрос недели» (v37)

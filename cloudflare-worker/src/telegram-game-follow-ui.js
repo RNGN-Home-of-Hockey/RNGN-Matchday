@@ -1,7 +1,8 @@
 export function handleTelegramGameFollowUi(request, path) {
   if (path !== "/telegram-app/game-follow.js") return null;
   if (request.method !== "GET") return json({ok:false,error:"method_not_allowed"},405);
-  return js(`(${gameFollowEnhancer.toString()})();`);
+  // wrapped in a function: the bundler adds a __name helper that must not collide with other layers
+  return js(`(function(){const __name=(target,value)=>target;(${gameFollowEnhancer.toString()})();})();`);
 }
 
 function gameFollowEnhancer(){

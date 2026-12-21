@@ -1,0 +1,112 @@
+{
+ "SWE": {
+  "name_ru": "Швеция",
+  "group_code": "A",
+  "checked_on": "2026-12-21",
+  "roster_status": "final",
+  "announced_on": "2026-12-04",
+  "source_name": "swehockey.se",
+  "source_url": "https://swehockey.se/toppnyheter/haer-aer-juniorkronornas-trupp-till-jvm-2027/",
+  "head_coach": "Магнус Хевелид",
+  "roster_note_ru": null
+ },
+ "FIN": {
+  "name_ru": "Финляндия",
+  "group_code": "A",
+  "checked_on": "2026-12-21",
+  "roster_status": "preliminary",
+  "announced_on": null,
+  "source_name": "leijonat.fi (по ссылке Википедии)",
+  "source_url": "https://www.leijonat.fi/maajoukkueet/u20/2026-27/mm2027/u20-nuoret-leijonat-talla-joukkueella-mm-leirille",
+  "head_coach": "Вилле Мянтюмаа",
+  "roster_note_ru": "Список игроков на сбор перед турниром"
+ },
+ "USA": {
+  "name_ru": "США",
+  "group_code": "A",
+  "checked_on": "2026-12-21",
+  "roster_status": "preliminary",
+  "announced_on": "2026-11-30",
+  "source_name": "USA Hockey",
+  "source_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "head_coach": "Адам Найтингейл",
+  "roster_note_ru": "Окончательный состав обещан к 24 декабря"
+ },
+ "SVK": {
+  "name_ru": "Словакия",
+  "group_code": "A",
+  "checked_on": "2026-12-21",
+  "roster_status": "preliminary",
+  "announced_on": "2026-11-26",
+  "source_name": "TASR / Sportnet",
+  "source_url": "https://sportnet.sme.sk/spravy/hokej-slovensko-do-20-rokov-nominacia-priprava-ms-do-20-rokov-2026-2027/",
+  "head_coach": "Петер Фрюхауф",
+  "roster_note_ru": "Состав ещё сократят"
+ },
+ "GER": {
+  "name_ru": "Германия",
+  "group_code": "A",
+  "checked_on": "2026-12-21",
+  "roster_status": "preliminary",
+  "announced_on": "2026-12-11",
+  "source_name": "DEB (по ссылке Википедии)",
+  "source_url": "https://www.deb-online.de/2026/12/11/u20-mnner-nationalmannschaft-zweite-wm-vorbereitungsphase-in-cold-lake-beginnt/",
+  "head_coach": "Тобиас Абштрайтер",
+  "roster_note_ru": "Состав сократят до 25 перед турниром"
+ },
+ "CZE": {
+  "name_ru": "Чехия",
+  "group_code": "B",
+  "checked_on": "2026-12-21",
+  "roster_status": "preliminary",
+  "announced_on": "2026-12-02",
+  "source_name": "Český hokej",
+  "source_url": "https://www.czehockey.cz/novinky/10078-trener-jan-tomajko-zverejnil-nominaci-na-mistrovstvi-sveta-junioru-2027",
+  "head_coach": "Ян Томайко",
+  "roster_note_ru": "Номинация на подготовку к турниру"
+ },
+ "CAN": {
+  "name_ru": "Канада",
+  "group_code": "B",
+  "checked_on": "2026-12-21",
+  "roster_status": "preliminary",
+  "announced_on": "2026-12-07",
+  "source_name": "NHL.com",
+  "source_url": "https://www.nhl.com/news/canada-2027-world-junior-championship-roster",
+  "head_coach": "Миша Донсков",
+  "roster_note_ru": "Названы 22 игрока, ещё до трёх могут добавить"
+ },
+ "SUI": {
+  "name_ru": "Швейцария",
+  "group_code": "B",
+  "checked_on": "2026-12-21",
+  "roster_status": "preliminary",
+  "announced_on": "2026-12-01",
+  "source_name": "SIHF",
+  "source_url": "https://www.sihf.ch/de/news/u20/20262027/schweizer-u20-nati-startet-mit-29-spielern-in-die-wm-vorbereitung-2026/",
+  "head_coach": "Лука Череда",
+  "roster_note_ru": "Окончательный состав обещан 23 декабря"
+ },
+ "LAT": {
+  "name_ru": "Латвия",
+  "group_code": "B",
+  "checked_on": "2026-12-21",
+  "roster_status": "preliminary",
+  "announced_on": "2026-12-16",
+  "source_name": "LHF",
+  "source_url": "https://www.lhf.lv/lv/jaunumi/juniori-dosies-uz-kanadu-zinami-ari-ziemelamerikas-kandidati",
+  "head_coach": "Артис Аболс",
+  "roster_note_ru": "Окончательный состав назовут 25 декабря"
+ },
+ "NOR": {
+  "name_ru": "Норвегия",
+  "group_code": "B",
+  "checked_on": "2026-12-21",
+  "roster_status": "final",
+  "announced_on": null,
+  "source_name": "hockey.no",
+  "source_url": "https://www.hockey.no/landslag/u20-landslaget-menn/2026-2027/aktivitet/vm-2027/",
+  "head_coach": "Уле-Кристиан Толлефсен",
+  "roster_note_ru": null
+ }
+}

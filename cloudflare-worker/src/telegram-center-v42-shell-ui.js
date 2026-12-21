@@ -24,7 +24,7 @@ export function shellApp() {
     me: '<circle cx="12" cy="8.2" r="3.9"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/>',
   };
   const TABS = [
-    { id: "home", old: "games", label: "Главное", title: "Сегодня в НХЛ" },
+    { id: "home", old: "games", label: "Главное", title: "НХЛ сегодня" },
     { id: "matches", old: "broadcasts", label: "Матчи", title: "Матчи" },
     { id: "game", old: "follows", label: "Трибуна", title: "Трибуна" },
     { id: "table", old: "teams", label: "Таблица", title: "Таблица" },
@@ -94,6 +94,11 @@ html.v42Going #v42Top::after{content:"";position:absolute;left:0;bottom:-7px;hei
 html.v42:not(.v42Root) #v42Top{display:none}
 .v42Head small{display:block;margin-bottom:2px;font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;color:var(--v42-accent)}
 .v42Head b{display:block;font-size:26px;font-weight:900;line-height:1.05;letter-spacing:-.4px;color:var(--v42-ink)}
+.v42Logo{display:none}
+html.v42[data-v42-tab="home"] .v42Logo{display:block;width:min(230px,64vw);aspect-ratio:10/1;background:url(/telegram-app/hoh-logo-white.png) left center/contain no-repeat}
+html.v42.v15Light[data-v42-tab="home"] .v42Logo{background-image:url(/telegram-app/hoh-logo.png)}
+html.v42[data-v42-tab="home"] .v42Head{order:1}html.v42[data-v42-tab="home"] #v42Bar{order:2}
+html.v42[data-v42-tab="home"] .v42Head small{display:none}html.v42[data-v42-tab="home"] .v42Head b{font-size:21px;margin-top:4px}
 #v42Bar:empty{display:none}
 #v42Bar{display:grid;gap:10px;min-width:0}
 
@@ -329,7 +334,8 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
     if (view && !document.getElementById("v42Top")) {
       const top = document.createElement("header");
       top.id = "v42Top";
-      top.innerHTML = '<div class="v42Head"><small>Home of Hockey</small><b id="v42Title"></b></div><div id="v42Bar"></div>';
+      // «Главное» starts with our logo (the owner, 2026-12-21); the card of the tournament (v44) stands between it and the title
+      top.innerHTML = '<span class="v42Logo" role="img" aria-label="Home of Hockey"></span><div class="v42Head"><small>Home of Hockey</small><b id="v42Title"></b></div><div id="v42Bar"></div>';
       view.before(top);
       top.addEventListener("click", onBar);
     }

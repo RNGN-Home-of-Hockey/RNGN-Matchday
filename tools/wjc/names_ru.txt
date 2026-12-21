@@ -1,0 +1,263 @@
+# Имена игроков МЧМ-2027 по-русски. Строка: СБОРНАЯ|имя латиницей как в составе|имя по-русски
+# Практическая передача по языку игрока (фин., швед., норв., чеш., словац., латыш., нем., фр., англ.); имена из ru_full_names.json (Sports.ru) сильнее.
+# Сверено с официальными гидами по произношению: драфт НХЛ-2026, College Hockey Inc. 2026-27 (state/wjc2027/pronunciation.json).
+FIN|Patrik Kerkola|Патрик Керкола
+FIN|Lasse Boelius|Лассе Боэлиус
+FIN|Lenni Kokkonen|Ленни Кокконен
+FIN|Jesper Kotäjarvi|Йеспер Котяярви
+FIN|Max Laatikainen|Макс Лаатикайнен
+FIN|Juho Piiparinen|Юхо Пийпаринен
+FIN|Veeti Ruotsalainen|Веэти Руотсалайнен
+FIN|Paavo Fugleberg|Пааво Фуглеберг
+FIN|Oscar Hemming|Оскар Хемминг
+FIN|Atte Joki|Атте Йоки
+FIN|Aapo Katavisto|Аапо Катависто
+FIN|Rasmus Kämäräinen|Расмус Кямяряйнен
+FIN|Eetu Orpana|Ээту Орпана
+FIN|Jesse Pärssinen|Йессе Пярссинен
+FIN|Julius Saari|Юлиус Саари
+FIN|Vertti Svensk|Вертти Свенск
+FIN|Luca Santala|Лука Сантала
+FIN|Jere Somervuori|Йере Сомервуори
+FIN|Oliver Suvanto|Оливер Суванто
+FIN|Anttoni Uronen|Анттони Уронен
+FIN|Matias Vanhanen|Матиас Ванханен
+FIN|Jeremi Virtanen|Йереми Виртанен
+FIN|Max Westergård|Макс Вестергорд
+FIN|Jester Rossi|Йестер Росси
+FIN|Jooa Sammalniemi|Йооа Саммалниеми
+GER|Max Bleicher|Макс Блайхер
+GER|Niclas Hempel|Никлас Хемпель
+GER|Carlos Händel|Карлос Хендель
+GER|Luis Becker|Луис Беккер
+GER|Fabio Kose|Фабио Козе
+GER|Felix Krüger|Феликс Крюгер
+GER|Max Calce|Макс Кальче
+GER|Max Bolle|Макс Болле
+GER|Gordejs Radionovs|Гордейс Радионовс
+GER|Rihards Griva|Рихардс Грива
+GER|Gustavs Griva|Густавс Грива
+GER|Nikita Knaus|Никита Кнаус
+GER|Kimi Saffran|Кими Зафран
+GER|Timo Kose|Тимо Козе
+GER|Tobias Krestan|Тобиас Крестан
+GER|Pepino Langmeier|Пепино Лангмайер
+GER|David Lewandowski|Давид Левандовски
+GER|Maxim Schäfer|Максим Шефер
+GER|Elias Schneider|Элиас Шнайдер
+GER|Jonas Schwarz|Йонас Шварц
+GER|Lukas Stuhrmann|Лукас Штурман
+GER|Gregor Stocker|Грегор Штоккер
+GER|Mateu Späth Mariscal|Матеу Шпет Марискаль
+GER|Lukas Steinhauser|Лукас Штайнхаузер
+GER|Mortiz Warnecke|Мориц Варнекке
+GER|Dustin Willhöft|Дастин Вильхёфт
+SVK|Luka Radivojevič|Лука Радивоевич
+SVK|Adam Goljer|Адам Гольер
+SVK|Filip Kovalčík|Филип Ковальчик
+SVK|Tomáš Chrenko|Томаш Хренко
+SVK|Michal Čapoš|Михал Чапош
+SVK|Adam Kalman|Адам Калман
+SVK|Adam Nemec|Адам Немец
+SVK|Michal Prádel|Михал Прадел
+SVK|Matúš Lisý|Матуш Лисы
+SVK|Ján Chovan|Ян Хован
+SVK|Michal Svrček|Михал Сврчек
+SVK|Lucian Bernát|Луциан Бернат
+SVK|Samuel Hrenák|Самуэль Гренак
+SVK|Timothy Kazda|Тимоти Казда
+SVK|Samuel Murín|Самуэль Мурин
+SVK|Andreas Straka|Андреас Страка
+SVK|Tobias Tomík|Тобиас Томик
+SVK|Ivan Matta|Иван Матта
+SVK|Jakub Dubravík|Якуб Дубравик
+SVK|Lukáš Tomka|Лукаш Томка
+SVK|Patrik Brezáni|Патрик Брезани
+SVK|Patrik Rusznyák|Патрик Русняк
+SVK|Ivan Bercik|Иван Берчик
+SVK|Jakub Floris|Якуб Флориш
+SVK|Samuel Hybský|Самуэль Гибский
+SVK|Patryk Zubek|Патрик Зубек
+SVK|Samuel Karsay|Самуэль Каршай
+SVK|Maxim Simko|Максим Шимко
+SWE|Isak Sörqvist|Исак Сёрквист
+SWE|Axel Elofsson|Аксель Элофссон
+SWE|Oliwer Sjöström|Оливер Шёстрём
+SWE|Malte Gustafsson|Мальте Густафссон
+SWE|Sascha Boumedienne|Саша Бумедьен
+SWE|Karl Annborn|Карл Аннборн
+SWE|Rocky Langvardt|Рокки Лангвардт
+SWE|Viktor Klingsell|Виктор Клингселль
+SWE|Milton Gästrin|Мильтон Гестрин
+SWE|Milan Sundström|Милан Сундстрём
+SWE|David Lövgren|Давид Лёвгрен
+SWE|Alexander Command|Александер Комманд
+SWE|Morgan Anderberg|Морган Андерберг
+SWE|Theo Stockselius|Тео Стокселиус
+SWE|William Håkansson|Вильям Хоканссон
+SWE|Liam Pettersson|Лиам Петтерссон
+SWE|Loke Krantz|Локе Кранц
+SWE|Bosse Meijer|Боссе Мейер
+SWE|Leo Sundqvist|Лео Сундквист
+SWE|Eddie Genborg|Эдди Генборг
+SWE|Eric Nilson|Эрик Нильсон
+SWE|Gustav Hillström|Густав Хилльстрём
+SWE|Casper Juustovaara Karlsson|Каспер Юустоваара Карлссон
+SWE|Love Härenstam|Лове Херенстам
+SWE|Måns Goos|Монс Гос
+USA|Carter Amico|Картер Амико
+USA|Asher Barnett|Ашер Барнетт
+USA|Sean Barnhill|Шон Барнхилл
+USA|Mikey Berchild|Майки Берчайлд
+USA|Tommy Bleyl|Томми Блайл
+USA|Henry Brzustewicz|Генри Бжустевич
+USA|Wyatt Cullen|Уайатт Каллен
+USA|Ryder Fetterolf|Райдер Феттерольф
+USA|Blake Fiddler|Блейк Фиддлер
+USA|Jack Hextall|Джек Хекстолл
+USA|JP Hurlbert|Джей Пи Хёрлберт
+USA|Brady Knowling|Брэди Ноулинг
+USA|Jacob Kvasnicka|Джейкоб Квасника
+USA|Cole McKinney|Коул Маккинни
+USA|LJ Mooney|Эл Джей Муни
+USA|Teddy Mutryn|Тедди Мутрин
+USA|Sammy Nelson|Сэмми Нельсон
+USA|Victor Plante|Виктор Плант
+USA|Cullen Potter|Каллен Поттер
+USA|Patrick Quinlan|Патрик Куинлан
+USA|Chase Reid|Чейз Рид
+USA|Brooks Rogowski|Брукс Роговски
+USA|Jacob Rombach|Джейкоб Ромбак
+USA|Carter Sanderson|Картер Сандерсон
+USA|Drew Schock|Дрю Шок
+USA|Mason West|Мэйсон Уэст
+USA|Ethan Wyttenbach|Итан Уиттенбах
+CAN|Jack Ivankovic|Джек Иванкович
+CAN|Ryan Lin|Райан Лин
+CAN|Carson Carels|Карсон Карлс
+CAN|Daxon Rudolph|Дэксон Рудольф
+CAN|Jack Nesbitt|Джек Несбитт
+CAN|Braeden Cootes|Брейден Кутс
+CAN|Landon DuPont|Лэндон Дюпонт
+CAN|Cameron Reid|Кэмерон Рид
+CAN|Tynan Lawrence|Тайнан Лоуренс
+CAN|Beckett Hamilton|Беккет Хэмилтон
+CAN|Mathis Preston|Мэтис Престон
+CAN|Tommy Lafrenière|Томми Лафреньер
+CAN|Cole Reschny|Коул Решни
+CAN|Caleb Desnoyers|Калеб Денуайе
+CAN|Maddox Schultz|Мэддокс Шульц
+CAN|Keaton Verhoeff|Китон Верхофф
+CAN|Dima Zhilkin|Дима Жилкин
+CAN|Brek Liske|Брек Лиске
+CAN|Maddox Dagenais|Мэддокс Дажене
+CAN|Caleb Malhotra|Калеб Малхотра
+CAN|Brady Martin|Брэди Мартин
+CAN|William Lacelle|Уильям Ласель
+CZE|Tobiáš Tvrzník|Тобиаш Тврзник
+CZE|Jiri Kamas|Иржи Камас
+CZE|Lukáš Kachlíř|Лукаш Кахлирж
+CZE|Matyáš Michálek|Матяш Михалек
+CZE|Vít Záhejský|Вит Загейский
+CZE|Adam Benák|Адам Бенак
+CZE|Radim Mrtka|Радим Мртка
+CZE|Ondřej Ruml|Ондржей Румл
+CZE|Jakub Lev|Якуб Лев
+CZE|Václav Nestrašil|Вацлав Нестрашил
+CZE|Petr Tomek|Петр Томек
+CZE|Vít Macek|Вит Мацек
+CZE|Vojtěch Čihař|Войтех Чихар
+CZE|Jakub Frolo|Якуб Фроло
+CZE|Tomáš Poletín|Томаш Полетин
+CZE|Teodor Vápeník|Теодор Вапеник
+CZE|Viktor Šámal|Виктор Шамал
+CZE|Jakub Vaněček|Якуб Ванечек
+CZE|Vladimír Dravecký|Владимир Дравецкий
+CZE|Dominik Řípa|Доминик Ржипа
+CZE|Jan Matouš Kucharčík|Ян Матоуш Кухарчик
+CZE|Adam Novotný|Адам Новотны
+CZE|Michal Šebesta|Михал Шебеста
+CZE|Ondřej Štěbeták|Ондржей Штебетак
+CZE|Michal Oršulák|Михал Оршулак
+LAT|Krisjanis Sarts|Кришьянис Сартс
+LAT|Rolands Naglis|Роландс Наглис
+LAT|Reinis Auzins|Рейнис Аузиньш
+LAT|Daniels Serkins|Даниэлс Серкинс
+LAT|Oskars Luks|Оскарс Лукс
+LAT|Adrians Klavins|Адрианс Клявиньш
+LAT|Roberts Janis Polis|Робертс Янис Полис
+LAT|Ivans Kufterins|Иванс Куфтеринс
+LAT|Reinholds Circenis|Рейнхолдс Цирценис
+LAT|Karlis Flugins|Карлис Флугинс
+LAT|Roberts Naudins|Робертс Наудиньш
+LAT|Rudolfs Berzkalns|Рудолфс Берзкалнс
+LAT|Patriks Plūmiņš|Патрикс Плуминьш
+LAT|Martins Klaucans|Мартиньш Клауцанс
+LAT|Stefans Rots|Стефанс Ротс
+LAT|Davids Tarvids|Давидс Тарвидс
+LAT|Daniels Reidzans|Даниэлс Рейдзанс
+LAT|Henrijs Girts Upenieks|Хенрийс Гиртс Упениекс
+LAT|Kristers Obuks|Кристерс Обукс
+LAT|Magnuss Avotins|Магнусс Авотиньш
+LAT|Ilja Nikitins|Илья Никитинс
+LAT|Herberts Laugalis|Хербертс Лаугалис
+LAT|Roberts Freidenfelds|Робертс Фрейденфелдс
+LAT|Leonards Aleksandrs Grundmanis|Леонардс Александрс Грундманис
+LAT|Karlis Tamenieks|Карлис Тамениекс
+LAT|Ricards Lisovskis|Ричардс Лисовскис
+LAT|Markuss Saviels|Маркусс Савиелс
+LAT|Andrejs Losans|Андрейс Лосанс
+NOR|Maximilian Vatn Aas|Максимилиан Ватн Ос
+NOR|Sondre Berg|Сондре Берг
+NOR|Axel Eker Christoffersen|Аксель Экер Кристофферсен
+NOR|Noah Sandø Gagnås|Ноа Сандё Гагнос
+NOR|Alexander Moltu Kiønig|Александер Мольту Кьёниг
+NOR|Fredrik Tunge Linde|Фредрик Тунге Лунде
+NOR|Niklas Aaram-Olsen|Никлас Орам-Ольсен
+NOR|Niclas Kylevik Ekeland|Никлас Кюлевик Экеланн
+NOR|Mikkel Eriksen|Миккель Эриксен
+NOR|Jonas Frostestad Gulbrandsen|Йонас Фростестад Гульбрандсен
+NOR|Tor Elis Viking Hansson|Тор Элис Викинг Ханссон
+NOR|Birk Hjelmås|Бирк Йельмос
+NOR|Marius Määttänen|Мариус Мяяттянен
+NOR|Ola Hyldmo|Ула Хюльдму
+NOR|Nils Sunde|Нильс Сунне
+NOR|August Jones-Nilsson|Аугуст Джонс-Нильссон
+NOR|Casper Kjølmoen|Каспер Хьёльмуэн
+NOR|Tinus Luc Koblar|Тинус Коблар
+NOR|Philip Tollefsen|Филип Толлефсен
+NOR|Mathias Wetlesen Lierhagen|Матиас Ветлесен Лиерхаген
+NOR|Tobias Aase Stensland|Тобиас Осе Стенсланн
+NOR|Romeo Edvardsen Sørensen|Ромео Эдвардсен Сёренсен
+NOR|Linus Loob Trygg|Линус Лооб Трюгг
+NOR|Olivers Freimanis|Оливерс Фрейманис
+NOR|Felix Timraz-Wesin|Феликс Тимраз-Весин
+SUI|Lou Bächler|Лу Бехлер
+SUI|Simon Bär|Симон Бер
+SUI|Finn Bichsel|Финн Бихзель
+SUI|Niklas Aebli|Никлас Эбли
+SUI|Laurin Fuhrer|Лаурин Фурер
+SUI|Gaël Haas|Гаэль Хаас
+SUI|Mike Aeschlimann|Майк Эшлиман
+SUI|Mattia Birchler|Маттиа Бирхлер
+SUI|Nik Lehmann|Ник Леман
+SUI|Thierry Andrey|Тьерри Андре
+SUI|Anton Besanidis|Антон Безанидис
+SUI|Marc Bissig|Марк Биссиг
+SUI|Gian-Andri Steinmann|Джан-Андри Штайнман
+SUI|Lionel Dedial|Лионель Дедиаль
+SUI|Flavien Etter|Флавьен Эттер
+SUI|Noah Franzina|Ноа Францина
+SUI|Sol Fueter|Золь Фютер
+SUI|Cyrill Henry|Сирилл Анри
+SUI|Jan Kneubühler|Ян Кнойбюлер
+SUI|Elia Liniger|Элиа Линигер
+SUI|Jovin Trachsel|Йовин Траксель
+SUI|Luca Nappiot|Лука Наппьо
+SUI|Jonah Neuenschwander|Йона Нойеншвандер
+SUI|Elia Pedrotti|Элиа Педротти
+SUI|Maxime Sauthier|Максим Сотье
+SUI|Guus van der Kaaij|Гус ван дер Кай
+SUI|Dennis van Gessel|Деннис ван Гессел
+SUI|Florian Schenk|Флориан Шенк
+SUI|Lars Steiner|Ларс Штайнер
