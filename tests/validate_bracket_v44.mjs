@@ -371,7 +371,7 @@ const OTHER = { ...FULL, c: "CAN" };
   const tap = (s) => { const el = typeof s === "string" ? $(s) : s; assert.ok(el, `no ${s}`); el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); };
   await tick();
   assert.match($("#v44Card").textContent, /Молодёжный чемпионат мира[\s\S]*26 декабря, 21:00/);
-  assert.equal(w.document.querySelectorAll("#v44Card .v44Rw").length, 3, "the nearest three games");
+  assert.equal(w.document.querySelectorAll("#v44Card .v44Rw").length, 0, "no list of the games on «Главное»");
   assert.equal($("#v44Card").nextElementSibling.id, "v42Bar");
   // the tab of its own, the third in the bar
   assert.deepEqual([...$("#v42Nav").children].map((b) => b.id || b.dataset.v42Tab), ["home", "matches", "v44Nav", "tribune", "table", "me"]);

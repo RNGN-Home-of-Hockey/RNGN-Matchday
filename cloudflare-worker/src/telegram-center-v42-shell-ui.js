@@ -24,7 +24,7 @@ export function shellApp() {
     me: '<circle cx="12" cy="8.2" r="3.9"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/>',
   };
   const TABS = [
-    { id: "home", old: "games", label: "Главное", title: "НХЛ сегодня" },
+    { id: "home", old: "games", label: "Главное", title: "Главное" },
     { id: "matches", old: "broadcasts", label: "Матчи", title: "Матчи" },
     { id: "game", old: "follows", label: "Трибуна", title: "Трибуна" },
     { id: "table", old: "teams", label: "Таблица", title: "Таблица" },
@@ -97,8 +97,8 @@ html.v42:not(.v42Root) #v42Top{display:none}
 .v42Logo{display:none}
 html.v42[data-v42-tab="home"] .v42Logo{display:block;width:min(230px,64vw);aspect-ratio:10/1;background:url(/telegram-app/hoh-logo-white.png) left center/contain no-repeat}
 html.v42.v15Light[data-v42-tab="home"] .v42Logo{background-image:url(/telegram-app/hoh-logo.png)}
-html.v42[data-v42-tab="home"] .v42Head{order:1}html.v42[data-v42-tab="home"] #v42Bar{order:2}
-html.v42[data-v42-tab="home"] .v42Head small{display:none}html.v42[data-v42-tab="home"] .v42Head b{font-size:21px;margin-top:4px}
+/* no title on «Главное» (the owner, 2026-12-21: "it only takes room"): the logo, the card of the tournament, then the match of the day */
+html.v42[data-v42-tab="home"] .v42Head{display:none}
 #v42Bar:empty{display:none}
 #v42Bar{display:grid;gap:10px;min-width:0}
 
@@ -334,7 +334,7 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
     if (view && !document.getElementById("v42Top")) {
       const top = document.createElement("header");
       top.id = "v42Top";
-      // «Главное» starts with our logo (the owner, 2026-12-21); the card of the tournament (v44) stands between it and the title
+      // «Главное» starts with our logo (the owner, 2026-12-21); the card of the tournament (v44) stands right under it
       top.innerHTML = '<span class="v42Logo" role="img" aria-label="Home of Hockey"></span><div class="v42Head"><small>Home of Hockey</small><b id="v42Title"></b></div><div id="v42Bar"></div>';
       view.before(top);
       top.addEventListener("click", onBar);

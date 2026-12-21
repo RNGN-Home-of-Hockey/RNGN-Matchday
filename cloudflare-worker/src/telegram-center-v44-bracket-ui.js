@@ -70,11 +70,8 @@ html.v44Open #v42Nav [data-v42-tab].on{color:#8a8fa3}html.v44Open #v42Nav [data-
 #v44Card{padding:14px;border:1px solid color-mix(in srgb,var(--b) 40%,transparent);border-radius:18px;background:var(--fade);color:#fff}
 .v44H{display:flex;gap:12px;align-items:center}.v44H .v44Logo{height:66px;width:auto;flex:none;display:block}
 #v44Card b{display:block;font-size:20px;font-weight:900;line-height:1.15}#v44Card small{display:block;margin-top:3px;font-size:14px!important;font-weight:700;line-height:1.35;color:var(--b)}
-.v44Rw{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:center;min-height:42px;font-size:15px;font-weight:700}.v44Rw+.v44Rw{border-top:1px solid rgba(255,255,255,.22)}
-.v44Rw>span:last-child{display:flex;gap:6px;align-items:center;white-space:nowrap}.v44Rw .v44F{width:26px;height:18px}
 .v44Two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #v44Card button{min-height:48px;padding:0 8px;border:0;border-radius:14px;background:var(--go);color:#fff;font:inherit;font-size:16px;font-weight:900;cursor:pointer}#v44Card button+button{background:rgba(255,255,255,.18)}
-@media (max-width:360px){.v44Rw{grid-template-columns:42px minmax(0,1fr);gap:6px;font-size:13.5px}.v44Rw>span:last-child{gap:4px}.v44Rw .v44F{width:20px;height:14px}}
 #v44Page{position:fixed;inset:0;z-index:55;overflow-y:auto;overscroll-behavior:contain;background:#0b0d14 linear-gradient(170deg,#1d1533 0,#0f0f1a 340px,#0b0d14 700px) no-repeat;color:#f7f7fb;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
 #v44Page *{box-sizing:border-box;min-width:0}
 #v44Page button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -564,10 +561,10 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (st.open) { if (b.getAttribute("aria-current") !== "page") b.setAttribute("aria-current", "page"); } else if (b.hasAttribute("aria-current")) b.removeAttribute("aria-current");
   }
   function cardHtml() {
-    const d = st.d, list = (st.g || T.games.filter((g) => g.home)).filter((g) => g.home && !g.result && Date.parse(g.start) > Date.now() - 3 * 3600000).slice(0, 3);
+    // only the name, the start and the two buttons: the list of the games lives in the tab (the owner, 2026-12-21)
+    const d = st.d;
     const line = d && d.locked ? (d.me ? `${points(d.me.points)} · место ${d.me.rank}` : "Турнир идёт") : `Старт ${T.closes_ru}`;
     return `<div class="v44H">${logoHtml()}<span><b>Молодёжный чемпионат мира</b><small>${esc(line)}</small></span></div>`
-      + (list.length ? `<div style="margin-top:8px">${list.map((g) => `<div class="v44Rw"><span>${msk(g.start).time}</span><span>${flag(g.home)}${esc(nm(g.home))} — ${flag(g.away)}${esc(nm(g.away))}</span></div>`).join("")}</div>` : "")
       + `<div class="v44Two"><button type="button" data-v44-open="b">${d && d.my ? "Моя сетка" : "Сетка"}</button><button type="button" data-v44-open="m">Прогнозы</button></div>`;
   }
   function paintCard() {
@@ -576,7 +573,6 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (!bar || !alive() || tab !== "home") { if (card) card.remove(); return; }
     if (!st.open) {
       if (!st.busy && Date.now() - st.at > FRESH_MS) load();
-      if (!st.gBusy && Date.now() - st.gAt > FRESH_MS) loadGames();
     }
     const html = cardHtml();
     if (!card) {
