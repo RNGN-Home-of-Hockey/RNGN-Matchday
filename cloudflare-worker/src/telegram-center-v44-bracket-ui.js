@@ -121,7 +121,8 @@ html.v44Open #v42Nav [data-v42-tab].on{color:#8a8fa3}html.v44Open #v42Nav [data-
 .v44L mark{background:var(--ice);color:var(--iceInk);border-radius:6px;padding:2px 6px;font-size:12px;font-weight:800}
 .v44S{display:grid;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:12px}
 .v44S div{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:700}.v44S div:first-child{font-size:22px;font-weight:900;margin-bottom:4px}
-.v44S div>span:last-child{text-align:right}
+.v44S div>span:last-child{text-align:right}.v44S div>span:first-child::first-letter{text-transform:uppercase}.v44S div>span{display:block}
+.v44Body>p:not([class]){margin:0 2px 8px}
 .v44K{display:flex;gap:10px;align-items:center;width:100%;min-height:58px;margin-bottom:8px;padding:6px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;font-weight:800!important;font-size:15px!important}
 .v44K>span{flex:1;overflow-wrap:anywhere}.v44K small{display:block;color:var(--mut);font-size:13px;font-weight:700}.v44K>i{font-style:normal;width:34px;text-align:center;font-size:18px;font-weight:900;color:var(--b)}
 .v44T{border:2px dashed #ffd24a;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:14px;font-weight:700}
@@ -369,12 +370,13 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     paint();
   }
   const waitHtml = (d, text) => (!d || d.busy ? '<p class="v44N">Загружаем…</p>' : `<p class="v44N">${text}</p>`);
-  const rosterNote = (t) => [t.status_ru || (t.status === "final" ? "окончательный состав" : t.status === "preliminary" ? "предварительный состав" : ""), date(t.announced_on)].filter(Boolean).join(", ");
+  const statusOf = (t) => t.status_ru || (t.status === "final" ? "окончательный состав" : t.status === "preliminary" ? "предварительный состав" : "");
+  const rosterNote = (t) => [statusOf(t), date(t.announced_on)].filter(Boolean).join(", ");
   function teamsHtml() {
     const d = st.data.teams, known = (d && d.teams) || [];
     return ["A", "B"].map((g) => `<h3>Группа ${g}</h3>${RULES.groupOf(T.teams, g).map((k) => {
       const t = known.find((x) => x.code === k), n = t ? Number(t.players) || 0 : 0;
-      const small = n ? `${n} ${word(n, "игрок", "игрока", "игроков")}${rosterNote(t) ? ` · ${esc(rosterNote(t))}` : ""}` : d && !d.busy ? "состав появится позже" : "";
+      const small = n ? `${n} ${word(n, "игрок", "игрока", "игроков")}${statusOf(t) ? ` · ${esc(statusOf(t))}` : ""}` : d && !d.busy ? "состав появится позже" : "";
       const inner = `${flag(k)}<span>${esc(nm(k))}<small>${small}</small></span>`;
       return n ? `<button type="button" class="v44K" data-v44-team="${k}">${inner}›</button>` : `<div class="v44K">${inner}</div>`;
     }).join("")}`).join("");
@@ -384,7 +386,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (!d || !d.players) return waitHtml(d, "Состав не загрузился. Попробуйте позже.");
     const t = d.team || {}, src = web(t.source_url);
     const row = (p) => `<button type="button" class="v44K" data-v44-player="${esc(p.id)}"><i>${p.number == null ? "" : esc(p.number)}</i><span>${esc(nameOf(p))}<small>${esc([p.club, p.draft && p.draft.team ? `драфт ${p.draft.team}` : ""].filter(Boolean).join(" · "))}</small></span>›</button>`;
-    return `<p class="v44N">${esc([rosterNote(t), t.head_coach ? `тренер ${t.head_coach}` : ""].filter(Boolean).join(" · "))}</p>${["G", "D", "F"].map((pos) => {
+    return `<p class="v44N">${esc([rosterNote(t), t.head_coach ? `тренер ${t.head_coach}` : ""].filter(Boolean).join(" · "))}${t.status_note_ru ? `<br>${esc(t.status_note_ru)}` : ""}</p>${["G", "D", "F"].map((pos) => {
       const list = d.players.filter((p) => p.position === pos);
       return list.length ? `<h3>${POS[pos][0]}</h3>${list.map(row).join("")}` : "";
     }).join("")}${src ? `<p class="v44N">Источник: <a href="${esc(src)}" target="_blank" rel="noopener" style="color:inherit">${esc(t.source_name || "состав сборной")}</a></p>` : ""}`;
@@ -398,8 +400,9 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
       return `<div class="v44S"><div style="font-size:16px"><span>${esc([s.team, s.league].filter(Boolean).join(", "))}</span></div>${line.map(([l, v]) => fact(l, typeof v === "number" ? dec(v) : v)).join("")}</div>`;
     }).join("");
     const draft = dr ? fact(`Драфт НХЛ ${dr.year || ""}`, [dr.round ? `${dr.round}-й раунд` : "", dr.overall ? `№ ${dr.overall}` : "", dr.team].filter(Boolean).join(", ")) : fact("Драфт НХЛ", p.draft_eligible ? `доступен в ${p.draft_eligible}` : null);
-    return `<div class="v44S"><div style="font-size:18px"><span>${esc(p.position_ru || (POS[p.position] || [])[1] || "")}</span><span>${p.number == null ? "" : `№ ${esc(p.number)}`}</span></div>${fact("Латиницей", p.name_ru ? p.name_en : null)}${fact("Клуб", [p.club, p.league].filter(Boolean).join(", "))}${fact("Дата рождения", date(p.birth_date))}${fact("Место рождения", p.birth_city)}${fact("Рост", p.height_cm ? `${p.height_cm} см` : null)}${fact("Вес", p.weight_kg ? `${p.weight_kg} кг` : null)}${fact("Хват", SIDE[p.shoots])}${draft}</div>`
+    return `<div class="v44S"><div style="font-size:18px"><span>${esc(p.position_ru || (POS[p.position] || [])[1] || "")}</span><span>${p.number == null ? "" : `№ ${esc(p.number)}`}</span></div>${fact("Латиницей", p.name_ru ? p.name_en : null)}${fact("Клуб", [p.club, p.league].filter(Boolean).join(", "))}${fact("Дата рождения", date(p.birth_date))}${fact("Место рождения", p.birth_city)}${fact("Рост", p.height_cm ? `${p.height_cm} см` : null)}${fact("Вес", p.weight_kg ? `${p.weight_kg} кг` : null)}${fact("Хват", SIDE[p.shoots])}${draft}${fact("Права в НХЛ", p.nhl_rights && p.nhl_rights !== (dr && dr.team) ? p.nhl_rights : null)}</div>`
       + (audio ? `<h3>Как произносится</h3><audio controls preload="none" src="${esc(audio)}" style="width:100%"></audio>` : "")
+      + (!audio && p.pronunciation && p.pronunciation.text ? `<h3>Как произносится</h3><p>${esc(p.pronunciation.text)}</p><p class="v44N">Запись английскими буквами${p.pronunciation.source_url && web(p.pronunciation.source_url) ? `, <a href="${esc(p.pronunciation.source_url)}" target="_blank" rel="noopener" style="color:inherit">источник</a>` : ""}</p>` : "")
       + (season ? `<h3>Сезон 2026/27</h3>${season}` : "")
       + (p.summary_ru ? `<h3>Об игроке</h3><p>${esc(p.summary_ru)}</p>${p.summary_source_name ? `<p class="v44N">Источник: ${esc(p.summary_source_name)}</p>` : ""}` : "");
   }
