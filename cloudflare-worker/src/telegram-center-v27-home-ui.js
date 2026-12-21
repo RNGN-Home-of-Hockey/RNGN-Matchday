@@ -36,6 +36,7 @@ export function homeScreenApp() {
   const st = (S.state = {
     data: null, news: null, newsAt: 0, media: null, mediaAt: 0, busy: false, fails: 0, timer: null, lastAt: 0,
     revealed: false, sections: {}, queue: [], goalIndex: -1, openNewsId: null, arrowDone: false, dayView: "main", other: null,
+    inline: null, // the clip that plays right in its card of the goals feed: {key, video}
     follows: null, followsAt: 0, playerTeams: new Map(), mineOnly: store.get("hoh-home-mine") === "1", hintHidden: store.get("hoh-home-hint") === "1",
     // what the person switched on in the settings: the home page is the same for everybody until then
     prefs: { russians: store.get("hoh-home-russians") !== "0", mine: store.get("hoh-home-mine-on") === "1", sil: store.get("hoh-bg-sil") !== "0" },
@@ -285,6 +286,34 @@ html.v15Light .v27Wl{border-color:#e4a176;background:#fff7f0}
 .v27Goal .sc{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:0 2px}
 .v27Goal .sc img{width:16px;height:16px;object-fit:contain}
 .v27Goal .tm{font-size:11px;color:var(--c-muted);padding:0 2px}
+.v27Home{--v27-pad:16px} /* the side padding of .app: 16px, 12px up to 390px */
+@media(max-width:390px){.v27Home{--v27-pad:12px}}
+.v27Shelf.v27Reel{gap:0;margin:0 calc(-1*var(--v27-pad));padding:0;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+#view:has(>.v27Home){overflow:visible!important} /* the feed goes to the edges of the screen; .app still cuts what is wider */
+.v27Reel>.v27Slide{flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;gap:10px;cursor:default}
+.v27Stage{position:relative;aspect-ratio:16/9;background:#0c0e14;overflow:hidden}
+.v27Stage .v27Poster{width:100%;height:100%;padding:0;border:0;border-radius:0;aspect-ratio:auto;font:inherit;cursor:pointer}
+.v27Stage .v27Poster .play{width:58px;height:58px;margin:-29px 0 0 -29px;background:rgba(255,90,0,.94)}
+.v27Stage .v27Poster .play svg{width:27px;height:27px;margin-left:3px}
+.v27Stage .v27Poster .at{position:absolute;left:var(--v27-pad);bottom:10px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700}
+.v27Stage video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+.v27Step{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;display:grid;place-items:center;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v27Step.prev{left:4px}
+.v27Step.next{right:4px}
+.v27Step svg{box-sizing:border-box;width:34px;height:34px;padding:8px;border-radius:50%;background:rgba(10,11,16,.62);fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.v27SlideInfo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:0 var(--v27-pad)}
+.v27Slide .v27SlideInfo .nm{padding:0;font-size:18px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v27Slide .v27SlideInfo .sc{grid-row:2;padding:0;font-size:13px;white-space:nowrap}
+.v27Slide .v27SlideInfo .tm{padding:0;font-size:12px;font-weight:600}
+.v27Full{grid-column:2;grid-row:1/3;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 11px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-card);color:var(--c-text);font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.v27Full svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.v27Slide .v27FireSlot{margin:0 var(--v27-pad)}
+.v27FireSlot{display:grid;min-height:50px}
+.v27Reel>.v27GoalAll{gap:0;align-self:stretch;align-content:stretch}
+.v27Reel>.v27GoalAll .v27Stage{width:100%;height:100%;box-sizing:border-box}
+.v27Reel>.v27GoalAll .v27Poster{display:grid;place-content:center}
+.v27Reel>.v27GoalAll .v27Poster b{font-size:44px}
+.v27Reel>.v27GoalAll .v27Poster span{font-size:15px}
 .v27Days{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-card)}
 .v27Days button{display:grid;gap:1px;justify-items:center;padding:7px 6px;border:0;border-radius:10px;background:none;color:var(--c-text);font:inherit;cursor:pointer}
 .v27Days button b{font-size:14px;font-weight:800}
@@ -629,6 +658,63 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     return `<button type="button" class="v27Goal" data-v27-goal="${i}"${t.game_pk && t.event_id ? ` data-v27-key="${esc(t.game_pk)}:${esc(t.event_id)}"` : ""} aria-label="Смотреть гол: ${esc(name)}"><span class="v27Poster">${poster}<span class="play">${PLAY_SVG}</span>${dur ? `<em>${dur}</em>` : ""}</span><span class="nm">${mine ? '<span class="v27Mine">★</span> ' : ""}${esc(surname(name))}${t.season_goal ? ` <span class="v27Cnt">(${t.season_goal}-я)</span>` : ""}</span><span class="sc"><img src="${esc(logo || "")}" alt="">${esc(t.away && t.away.tri)} ${n0(t.away_score)}:${n0(t.home_score)} ${esc(t.home && t.home.tri)}</span><span class="tm">${esc(t.period_short)}${t.time ? ` · ${esc(t.time)}` : ""}</span></button>`;
   }
 
+  // ---- the goals feed of the home page: one goal is as wide as the screen, its clip plays in the card ------------------------
+  const goalKey = (t) => (t.game_pk && t.event_id ? `${t.game_pk}:${t.event_id}` : "");
+  const stepHtml = (dir) => `<button type="button" class="v27Step ${dir}" data-v27-step="${dir}" aria-label="${dir === "next" ? "Следующий гол" : "Предыдущий гол"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir === "next" ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"}"/></svg></button>`;
+  function slideHtml(t, i, total, last, mine) {
+    const name = t.scorer_ru || t.scorer_en || "Гол";
+    const logo = t.team && t.home && t.team === t.home.tri ? t.home.logo : t.away && t.away.logo;
+    const poster = t.poster_url
+      ? `<img class="cover" loading="lazy" decoding="async" src="${esc(t.poster_url)}" alt="">`
+      : `<span class="logos"><img src="${esc(t.away && t.away.logo)}" alt=""><img src="${esc(t.home && t.home.logo)}" alt=""></span>`;
+    const dur = duration(t.duration);
+    const key = goalKey(t);
+    return `<article class="v27Goal v27Slide" data-v27-slide="${i}"${key ? ` data-v27-key="${esc(key)}"` : ""}><div class="v27Stage"><button type="button" class="v27Poster" data-v27-play="${i}" aria-label="Смотреть гол: ${esc(name)}">${poster}<span class="play">${PLAY_SVG}</span><span class="at">${i + 1} из ${total}${dur ? ` · ${dur}` : ""}</span></button>${i > 0 ? stepHtml("prev") : ""}${last ? "" : stepHtml("next")}</div><div class="v27SlideInfo"><span class="nm">${mine ? '<span class="v27Mine">★</span> ' : ""}${esc(surname(name))}${t.season_goal ? ` <span class="v27Cnt">(${t.season_goal}-я)</span>` : ""}</span><span class="sc"><img src="${esc(logo || "")}" alt="">${esc(t.away && t.away.tri)} ${n0(t.away_score)}:${n0(t.home_score)} ${esc(t.home && t.home.tri)}<span class="tm">${esc(t.period_short)}${t.time ? ` · ${esc(t.time)}` : ""}</span></span><button type="button" class="v27Full" data-v27-full="${i}" aria-label="Развернуть на весь экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>На весь экран</button></div>${key ? '<div class="v27FireSlot" data-v43-slot></div>' : ""}</article>`;
+  }
+
+  const reel = () => { const el = home(); return el ? el.querySelector(".v27Reel") : null; };
+  const slideAt = (box) => (box.clientWidth ? Math.round(box.scrollLeft / box.clientWidth) : 0);
+  function goTo(box, i, smooth) {
+    const left = i * box.clientWidth;
+    if (typeof box.scrollTo === "function") box.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
+    else box.scrollLeft = left;
+  }
+  // only one clip lives on the page: it is made by a tap and taken away with its file when the fan leaves the card
+  function stopInline() {
+    const cur = st.inline;
+    st.inline = null;
+    if (!cur) return;
+    try { cur.video.pause(); cur.video.removeAttribute("src"); cur.video.load(); } catch (e) { /* ignore */ }
+    cur.video.remove();
+  }
+  function playInline(i) {
+    const t = st.data && st.data.goals && st.data.goals.items && st.data.goals.items[i];
+    const box = reel();
+    const stage = box && box.querySelector(`[data-v27-slide="${i}"] .v27Stage`);
+    if (!t || !stage) return;
+    stopInline();
+    const video = document.createElement("video");
+    for (const a of ["controls", "playsinline", "webkit-playsinline"]) video.setAttribute(a, "");
+    video.setAttribute("preload", "metadata");
+    if (t.poster_url) video.setAttribute("poster", t.poster_url);
+    video.setAttribute("src", t.clip_url);
+    video.addEventListener("error", () => {
+      if (!st.inline || st.inline.video !== video) return;
+      stopInline();
+      const at = stage.querySelector(".at");
+      if (at) at.textContent = "Видео не загрузилось. Нажмите ещё раз";
+    });
+    stage.querySelector(".v27Poster").after(video); // under the arrows
+    st.inline = { key: goalKey(t), index: i, video };
+    const p = video.play();
+    if (p && typeof p.catch === "function") p.catch(() => { /* the viewer can press play */ });
+  }
+  // the other card is on the screen: the clip of the one before stops
+  function onReelScroll(e) {
+    const box = e.target;
+    if (st.inline && box && box.classList && box.classList.contains("v27Reel") && slideAt(box) !== st.inline.index) stopInline();
+  }
+
   function goalsHtml(d) {
     const gl = d.goals;
     if (!gl || !gl.ok || !gl.items || !gl.items.length) return "";
@@ -641,8 +727,9 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     const players = myPlayers();
     const mineTile = (t) => teams.has(String(t.team || "").toUpperCase()) || players.has(t.scorer_id);
     // the shelf shows the first SHELF_TILES goals; the last tile opens the page with all the clips of the day
-    const more = gl.items.length > SHELF_TILES ? `<button type="button" class="v27Goal v27GoalAll" data-v27-goals-all="1"><span class="v27Poster"><b>${esc(gl.items.length)}</b><span>все голы</span></span></button>` : "";
-    return `<div class="v27Head"><b>${esc(title)}</b>${gl.items.length > SHELF_TILES ? `<button type="button" data-v27-goals-all="1">${esc(count)} ›</button>` : `<small>${esc(count)}</small>`}</div><div class="v27Shelf">${gl.items.slice(0, SHELF_TILES).map((t, i) => tileHtml(t, i, mineTile(t))).join("")}${more}</div>`;
+    const more = gl.items.length > SHELF_TILES ? `<article class="v27Goal v27Slide v27GoalAll"><div class="v27Stage"><button type="button" class="v27Poster" data-v27-goals-all="1"><b>${esc(gl.items.length)}</b><span>все голы</span></button>${stepHtml("prev")}</div></article>` : "";
+    const shown = gl.items.slice(0, SHELF_TILES);
+    return `<div class="v27Head"><b>${esc(title)}</b>${gl.items.length > SHELF_TILES ? `<button type="button" data-v27-goals-all="1">${esc(count)} ›</button>` : `<small>${esc(count)}</small>`}</div><div class="v27Shelf v27Reel" role="group" aria-label="${esc(title)}">${shown.map((t, i) => slideHtml(t, i, gl.items.length, !more && i === shown.length - 1, mineTile(t))).join("")}${more}</div>`;
   }
 
   function newsMetaHtml(x, mine) {
@@ -692,6 +779,7 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     el.className = "v27Home";
     el.innerHTML = SECTIONS.map((s, i) => `<div class="v27Sec" data-sec="${s}" style="order:${i + 1}" hidden></div>`).join("");
     el.addEventListener("click", onHomeClick);
+    el.addEventListener("scroll", onReelScroll, { capture: true, passive: true }); // the scroll of the feed does not bubble
     return el;
   }
 
@@ -703,12 +791,23 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     if (st.sections[name] === html) return;
     const scroller = box.querySelector(".v27Strip,.v27Shelf");
     const left = scroller ? scroller.scrollLeft : 0;
+    let slideKey = "";
+    if (name === "goals") {
+      // a clip that plays is not cut by a new goal of the evening: the feed is drawn again by a later refresh
+      if (html && st.inline && st.inline.video.isConnected && !st.inline.video.paused && !st.inline.video.ended) return;
+      stopInline();
+      const slide = scroller && scroller.children[slideAt(scroller)];
+      slideKey = (slide && left && slide.dataset.v27Key) || "";
+    }
     box.innerHTML = html;
     box.hidden = !html;
     st.sections[name] = html;
     if (left) {
       const again = box.querySelector(".v27Strip,.v27Shelf");
       if (again) again.scrollLeft = left;
+      // new goals move the others along: the fan stays at the goal that was on the screen
+      const same = again && slideKey ? again.querySelector(`[data-v27-key="${slideKey}"]`) : null;
+      if (same) goTo(again, Number(same.dataset.v27Slide), false);
     }
   }
 
@@ -953,18 +1052,23 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
       ov.remove();
     }
     document.documentElement.classList.remove("v27OvOpen");
+    const box = st.goalIndex >= 0 && st.fromReel ? reel() : null; // back in the feed at the goal the fan stopped at
+    if (box) goTo(box, Math.min(st.goalIndex, SHELF_TILES - 1), false);
     st.goalIndex = -1;
+    st.fromReel = false;
   }
 
   function overlayHtml(t, i, total) {
     const name = t.scorer_ru || t.scorer_en || "Гол";
     const score = `${t.away && t.away.tri} ${n0(t.away_score)}:${n0(t.home_score)} ${t.home && t.home.tri}`;
-    return `<div class="v27OvBox"><div class="v27OvTop"><span>Гол ${i + 1} из ${total}</span><button type="button" data-v27-ov="close" aria-label="Закрыть">✕</button></div><video controls playsinline webkit-playsinline preload="metadata"${t.poster_url ? ` poster="${esc(t.poster_url)}"` : ""} src="${esc(t.clip_url)}"></video><div class="v27OvErr" hidden></div><div class="v27OvInfo"><b>${esc(name)}</b><span>${esc(score)} · ${esc(t.period_short)}${t.time ? ` ${esc(t.time)}` : ""}${t.season_goal ? ` · ${t.season_goal}-я шайба в сезоне` : ""}</span></div><div class="v27OvBtns"><button type="button" data-v27-ov="prev"${i <= 0 ? " disabled" : ""}>‹ Назад</button><button type="button" class="main" data-v27-ov="match">К матчу</button><button type="button" data-v27-ov="next"${i >= total - 1 ? " disabled" : ""}>Дальше ›</button></div></div>`;
+    const key = goalKey(t);
+    return `<div class="v27OvBox"${key ? ` data-v27-key="${esc(key)}"` : ""}><div class="v27OvTop"><span>Гол ${i + 1} из ${total}</span><button type="button" data-v27-ov="close" aria-label="Закрыть">✕</button></div><video controls playsinline webkit-playsinline preload="metadata"${t.poster_url ? ` poster="${esc(t.poster_url)}"` : ""} src="${esc(t.clip_url)}"></video><div class="v27OvErr" hidden></div><div class="v27OvInfo"><b>${esc(name)}</b><span>${esc(score)} · ${esc(t.period_short)}${t.time ? ` ${esc(t.time)}` : ""}${t.season_goal ? ` · ${t.season_goal}-я шайба в сезоне` : ""}</span></div>${key ? '<div class="v27FireSlot" data-v43-slot></div>' : ""}<div class="v27OvBtns"><button type="button" data-v27-ov="prev"${i <= 0 ? " disabled" : ""}>‹ Назад</button><button type="button" class="main" data-v27-ov="match">К матчу</button><button type="button" data-v27-ov="next"${i >= total - 1 ? " disabled" : ""}>Дальше ›</button></div></div>`;
   }
 
-  function showGoal(i) {
+  function showGoal(i, from) {
     const t = st.queue[i];
     if (!t) return;
+    stopInline();
     st.goalIndex = i;
     let ov = document.getElementById("v27Ov");
     if (!ov) {
@@ -984,6 +1088,7 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
       const err = ov.querySelector(".v27OvErr");
       if (err) { err.hidden = false; err.textContent = "Не удалось загрузить видео. Проверьте соединение."; }
     });
+    if (from > 0) video.addEventListener("loadedmetadata", () => { video.currentTime = from; }, { once: true }); // goes on from the card
     const p = video.play();
     if (p && typeof p.catch === "function") p.catch(() => { /* the viewer can press play */ });
   }
@@ -1015,10 +1120,21 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     if (!t || !t.closest) return;
     const chip = t.closest("[data-v27-game]");
     if (chip) return openGame(chip.dataset.v27Game);
-    const goal = t.closest("[data-v27-goal]");
-    if (goal) {
+    const step = t.closest("[data-v27-step]");
+    if (step) {
+      const box = step.closest(".v27Reel");
+      return goTo(box, slideAt(box) + (step.dataset.v27Step === "next" ? 1 : -1), true);
+    }
+    const play = t.closest("[data-v27-play]");
+    if (play) return playInline(Number(play.dataset.v27Play));
+    const wide = t.closest("[data-v27-full]");
+    if (wide) {
+      const i = Number(wide.dataset.v27Full);
+      const from = st.inline && st.inline.index === i ? st.inline.video.currentTime : 0;
       st.queue = ((st.data && st.data.goals && st.data.goals.items) || []).slice();
-      return showGoal(Number(goal.dataset.v27Goal));
+      showGoal(i, from);
+      st.fromReel = true;
+      return;
     }
     if (t.closest("[data-v27-goals-all]")) return openGoalsPage();
     const dayBtn = t.closest("[data-v27-day]");
@@ -1207,6 +1323,7 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
 
   window.addEventListener("hoh-spoilers-change", () => {
     st.revealed = false;
+    stopInline();
     if (home()) paintHome();
   });
 

@@ -570,6 +570,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   assert.equal(text(sc.querySelector(".v29Ok i")), "✓");
   assert.equal(text(sc.querySelector(".v29ScQ")), "Угадаете точный счёт? +25 XP");
   assert.deepEqual([...sc.querySelectorAll(".v29Step b")].map(text), ["3", "2"], "TBL 3 : 2 NYR — in favour of the pick");
+  assert.deepEqual([...sc.querySelectorAll(".v29Step")].map((x) => x.classList.contains("mine")), [true, false], "my team is marked");
   assert.deepEqual([...sc.querySelectorAll(".v29ScAct button")].map(text), ["← Назад", "Сохранить"]);
   assert.ok(hero.querySelector(".v29Vote").classList.contains("v29In"), "the step comes in with a short slide");
   // «← Назад»: the teams again, the pick still marked, the split of the fans under the names
@@ -600,6 +601,9 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   await tick(10);
   assert.equal(text(hero.querySelector(".v29Line")), "Выберите команду", "«Изменить»: the teams again");
   assert.equal(heroClicks, 0, "none of the steps opens the match");
+  // the game is on: my pick with my score
+  const g = ctx.window.HOHV29.state.games.get(9002);
+  assert.match(ctx.window.HOHV29.voteHtml({ ...g, open: false, my: { pick: "away", score: { away: 3, home: 2 } } }, "full"), /Матч идёт · ваш выбор TBL, счёт 3:2/);
   ctx.window.close();
 }
 

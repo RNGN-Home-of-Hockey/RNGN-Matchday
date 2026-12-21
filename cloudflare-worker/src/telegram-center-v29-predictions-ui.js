@@ -85,6 +85,7 @@ html.hohSil:not(.v15Light) .v29Me{--v29-card:rgba(16,18,26,.5)}
 .v29Btn[disabled]{cursor:default}
 .v29Btn.busy{opacity:.6}
 .v29Line{font-size:12px;font-weight:600;color:var(--v29-muted)}
+.v29Nb{white-space:nowrap}
 .v29Line.ok{color:var(--v29-win)}
 .v29Score{display:grid;gap:9px;padding:10px 12px;border:1px solid var(--v29-line);border-radius:14px;background:var(--v29-btn)}
 .v29Ok{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--v29-win)}
@@ -216,7 +217,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     if (g.settled && g.settled.winner === "void") return { text: "Матч не состоялся — прогнозы без очков" };
     if (g.settled && my && my.result) return my.result === "win" ? { text: `✓ Угадали${my.exact ? " · 🎯 точный счёт" : ""} · +${my.xp} XP`, ok: true, fact: factOf(g) } : { text: `Не угадали · +${my.xp} XP` };
     if (g.settled) return { text: g.votes && g.votes.total >= MIN_SPLIT_VOTES ? `Как голосовали болельщики · ${g.votes.total}` : g.votes && g.votes.total ? `Проголосовали: ${g.votes.total}` : "Матч завершён" };
-    return { text: my ? `Матч идёт · ваш выбор ${tri}` : "Прогнозы закрыты — матч начался" };
+    return { text: my ? `Матч идёт · ваш выбор ${tri}${my.score ? `, счёт ${my.score.away}:${my.score.home}` : ""}` : "Прогнозы закрыты — матч начался" };
   }
 
   // the personal fact of a right pick (the owner: «ты один из 14% пользователей, которые верили…»), the stars of a streak
@@ -300,9 +301,9 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const sc = g.my.score ? ` · <b>${esc(g.my.score.away)}:${esc(g.my.score.home)}</b>` : "";
     const total = g.votes ? Number(g.votes.total) || 0 : 0;
     const share = (k) => Math.round((100 * (Number(g.votes[k]) || 0)) / total);
-    const split = g.votes && g.votes.home != null && total >= MIN_SPLIT_VOTES ? `Болельщики: ${esc(g.away.tri)} ${share("away")}% — ${share("home")}% ${esc(g.home.tri)}${startText(g.start) ? " · " : ""}` : "";
+    const split = g.votes && g.votes.home != null && total >= MIN_SPLIT_VOTES ? `Болельщики: <span class="v29Nb">${esc(g.away.tri)} ${share("away")}% — ${share("home")}% ${esc(g.home.tri)}</span>${startText(g.start) ? " · " : ""}` : "";
     const invite = g.my.score ? "" : `<button type="button" class="v29ScOpen" data-v29-sc-open="${esc(g.game_pk)}">🎯 Угадать точный счёт · +${EXACT_XP} XP</button>`;
-    return `<div class="v29Done"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div>${split || startText(g.start) ? `<div class="v29Line">${split}${esc(startText(g.start))}</div>` : ""}${invite}`;
+    return `<div class="v29Done"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div>${split || startText(g.start) ? `<div class="v29Line">${split}<span class="v29Nb">${esc(startText(g.start))}</span></div>` : ""}${invite}`;
   }
 
   // the commentators of HOH on this game (2026-10-19): before one's own pick only how many; then who is for whom, 🎙 marked
@@ -355,7 +356,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const fits = scoreFits(g.my.pick, d);
     const busy = st.scoreBusy.has(pk);
     const t = g[g.my.pick] || {};
-    const step = (side) => `<span class="v29Step"><button type="button" data-v29-sc="${esc(pk)}:${side}:-1" aria-label="Меньше">−</button><b>${d[side]}</b><button type="button" data-v29-sc="${esc(pk)}:${side}:1" aria-label="Больше">+</button></span>`;
+    const step = (side) => `<span class="v29Step${side === g.my.pick ? " mine" : ""}"><button type="button" data-v29-sc="${esc(pk)}:${side}:-1" aria-label="Меньше">−</button><b>${d[side]}</b><button type="button" data-v29-sc="${esc(pk)}:${side}:1" aria-label="Больше">+</button></span>`;
     return `<div class="v29Score"><div class="v29Ok"><img src="${esc(t.logo)}" alt=""><span>Голос за <b>${esc(t.tri)}</b> принят</span><i aria-hidden="true">✓</i></div><span class="v29ScQ">Угадаете точный счёт? <em>+${EXACT_XP} XP</em></span><span class="v29ScRow"><span class="v29ScTri">${esc(g.away.tri)}</span>${step("away")}<span class="v29ScColon">:</span>${step("home")}<span class="v29ScTri">${esc(g.home.tri)}</span></span>${fits ? "" : `<span class="v29ScBad">Счёт должен быть в пользу ${esc(t.tri)}</span>`}<div class="v29ScAct"><button type="button" class="v29Back" data-v29-back="${esc(pk)}">← Назад</button><button type="button" class="v29ScSave" data-v29-sc-save="${esc(pk)}"${fits && !busy ? "" : " disabled"}>${busy ? "Сохраняем…" : "Сохранить"}</button></div><button type="button" class="v29Skip" data-v29-skip="${esc(pk)}">Без счёта</button></div>`;
   }
   function stepScore(code) {
