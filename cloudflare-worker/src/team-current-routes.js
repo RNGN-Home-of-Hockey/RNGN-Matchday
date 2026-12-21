@@ -71,6 +71,7 @@ import { handleTelegramCenterV40 } from "./telegram-center-v40-guest.js";
 import { handleTelegramCenterV41 } from "./telegram-center-v41-first.js";
 import { handleTelegramCenterV42, APP_PATH, CLASSIC_PATH, PREVIEW_PATH as NEXT_LOOK_PATH, BUILD as V42_BUILD } from "./telegram-center-v42-shell.js";
 import { handleTelegramCenterV43 } from "./telegram-center-v43-votes.js";
+import { handleTelegramCenterV45 } from "./telegram-center-v45-players.js";
 import { handleWebLogin } from "./telegram-center-web-login.js";
 
 export async function handleTeamCurrentRequest(request, env, path) {
@@ -110,6 +111,8 @@ export async function handleTeamCurrentRequest(request, env, path) {
   if (centerV42Response) return centerV42Response;
   const centerV43Response = await handleTelegramCenterV43(request, env, path);
   if (centerV43Response) return centerV43Response;
+  const centerV45Response = await handleTelegramCenterV45(request, env, path);
+  if (centerV45Response) return centerV45Response;
 
   // the Home of Hockey logo by the month of the calendar (the owner's prepared file, 2026-10-19)
   if ((path === "/telegram-app/goalie-bg.webp" || path === "/telegram-app/hoh-logo.png") && request.method === "GET" && env.ASSETS?.fetch) {

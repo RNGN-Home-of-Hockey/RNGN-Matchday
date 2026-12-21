@@ -1,0 +1,2367 @@
+{
+ "read_at": "2026-12-21T07:03:20Z",
+ "source": "https://en.wikipedia.org/wiki/2027_World_Junior_Ice_Hockey_Championships_rosters",
+ "revision": 1392287690,
+ "teams": {
+  "FIN": [
+   {
+    "name": "Patrik Kerkola",
+    "pos": "G",
+    "no": 1,
+    "club": "KalPa",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Lasse Boelius",
+    "pos": "D",
+    "no": 2,
+    "club": "Ässät Pori",
+    "league": "Liiga",
+    "rights": "Anaheim Ducks",
+    "eligible": null
+   },
+   {
+    "name": "Lenni Kokkonen",
+    "pos": "D",
+    "no": 3,
+    "club": "Kärpät Oulu",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Jesper Kotäjarvi",
+    "pos": "D",
+    "no": 4,
+    "club": "KalPa",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Max Laatikainen",
+    "pos": "D",
+    "no": 5,
+    "club": "Vaasan Sport",
+    "league": "Liiga",
+    "rights": "Philadelphia Flyers",
+    "eligible": null
+   },
+   {
+    "name": "Juho Piiparinen",
+    "pos": "D",
+    "no": 6,
+    "club": "London Knights",
+    "league": "OHL",
+    "rights": "Vegas Golden Knights",
+    "eligible": null
+   },
+   {
+    "name": "Veeti Ruotsalainen",
+    "pos": "D",
+    "no": 8,
+    "club": "Kärpät Oulu",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Paavo Fugleberg",
+    "pos": "F",
+    "no": 11,
+    "club": "TPS Turku",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Oscar Hemming",
+    "pos": "F",
+    "no": 12,
+    "club": "Boston College",
+    "league": "Hockey East",
+    "rights": "Columbus Blue Jackets",
+    "eligible": null
+   },
+   {
+    "name": "Atte Joki",
+    "pos": "F",
+    "no": 14,
+    "club": "HIFK",
+    "league": "Liiga",
+    "rights": "Dallas Stars",
+    "eligible": null
+   },
+   {
+    "name": "Aapo Katavisto",
+    "pos": "F",
+    "no": 15,
+    "club": "Northern Michigan University",
+    "league": "CCHA",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Rasmus Kämäräinen",
+    "pos": "F",
+    "no": 16,
+    "club": "Moose Jaw Warriors",
+    "league": "WHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Eetu Orpana",
+    "pos": "F",
+    "no": 17,
+    "club": "University of Wisconsin",
+    "league": "Big Ten",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Jesse Pärssinen",
+    "pos": "F",
+    "no": 18,
+    "club": "TPS Turku",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Julius Saari",
+    "pos": "D",
+    "no": 19,
+    "club": "Erie Otters",
+    "league": "OHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Vertti Svensk",
+    "pos": "D",
+    "no": 20,
+    "club": "SaiPa",
+    "league": "Liiga",
+    "rights": "Los Angeles Kings",
+    "eligible": null
+   },
+   {
+    "name": "Luca Santala",
+    "pos": "F",
+    "no": 22,
+    "club": "Kitchener Rangers",
+    "league": "OHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Jere Somervuori",
+    "pos": "F",
+    "no": 23,
+    "club": "HIFK",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Oliver Suvanto",
+    "pos": "F",
+    "no": 24,
+    "club": "Tappara",
+    "league": "Liiga",
+    "rights": "Washington Capitals",
+    "eligible": null
+   },
+   {
+    "name": "Anttoni Uronen",
+    "pos": "F",
+    "no": 25,
+    "club": "HIFK",
+    "league": "Liiga",
+    "rights": "Columbus Blue Jackets",
+    "eligible": null
+   },
+   {
+    "name": "Matias Vanhanen",
+    "pos": "F",
+    "no": 26,
+    "club": "Boston College",
+    "league": "Hockey East",
+    "rights": "New Jersey Devils",
+    "eligible": null
+   },
+   {
+    "name": "Jeremi Virtanen",
+    "pos": "F",
+    "no": 28,
+    "club": "TPS Turku",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Max Westergård",
+    "pos": "F",
+    "no": 29,
+    "club": "Frölunda HC",
+    "league": "SHL",
+    "rights": "Philadelphia Flyers",
+    "eligible": null
+   },
+   {
+    "name": "Jester Rossi",
+    "pos": "G",
+    "no": 30,
+    "club": "Kiekko-Pojat",
+    "league": "Mestis",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Jooa Sammalniemi",
+    "pos": "G",
+    "no": 35,
+    "club": "Lukko",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": null
+   }
+  ],
+  "GER": [
+   {
+    "name": "Max Bleicher",
+    "pos": "D",
+    "no": null,
+    "club": "Straubing Tigers",
+    "league": "DEL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Niclas Hempel",
+    "pos": "D",
+    "no": null,
+    "club": "Schwenninger Wild Wings",
+    "league": "DEL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Carlos Händel",
+    "pos": "D",
+    "no": null,
+    "club": "Kölner Haie",
+    "league": "DEL",
+    "rights": "Montreal Canadiens",
+    "eligible": null
+   },
+   {
+    "name": "Luis Becker",
+    "pos": "F",
+    "no": null,
+    "club": "EHC Red Bull München",
+    "league": "DEL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Fabio Kose",
+    "pos": "D",
+    "no": null,
+    "club": "Löwen Frankfurt",
+    "league": "DEL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Felix Krüger",
+    "pos": "D",
+    "no": null,
+    "club": "Dresdner Eislöwen",
+    "league": "DEL2",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Max Calce",
+    "pos": "F",
+    "no": null,
+    "club": "Brantford Bulldogs",
+    "league": "OHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Max Bolle",
+    "pos": "G",
+    "no": null,
+    "club": "EHC Red Bull München",
+    "league": "DEL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Gordejs Radionovs",
+    "pos": "D",
+    "no": null,
+    "club": "Iserlohn Roosters",
+    "league": "DEL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Rihards Griva",
+    "pos": "F",
+    "no": null,
+    "club": "Eisbären Berlin",
+    "league": "DEL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Gustavs Griva",
+    "pos": "F",
+    "no": null,
+    "club": "Madison Capitols",
+    "league": "USHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Nikita Knaus",
+    "pos": "F",
+    "no": null,
+    "club": "Lausitzer Füchse",
+    "league": "DEL2",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Kimi Saffran",
+    "pos": "G",
+    "no": null,
+    "club": "Des Moines Buccaneers",
+    "league": "USHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Timo Kose",
+    "pos": "F",
+    "no": null,
+    "club": "Löwen Frankfurt",
+    "league": "DEL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Tobias Krestan",
+    "pos": "F",
+    "no": null,
+    "club": "Eisbären Berlin",
+    "league": "DEL",
+    "rights": "Los Angeles Kings",
+    "eligible": null
+   },
+   {
+    "name": "Pepino Langmeier",
+    "pos": "F",
+    "no": null,
+    "club": "Eisbären Regensburg",
+    "league": "DEL2",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "David Lewandowski",
+    "pos": "F",
+    "no": null,
+    "club": "Saskatoon Blades",
+    "league": "WHL",
+    "rights": "Edmonton Oilers",
+    "eligible": null
+   },
+   {
+    "name": "Maxim Schäfer",
+    "pos": "F",
+    "no": null,
+    "club": "Cape Breton Eagles",
+    "league": "QMJHL",
+    "rights": "Washington Capitals",
+    "eligible": null
+   },
+   {
+    "name": "Elias Schneider",
+    "pos": "F",
+    "no": null,
+    "club": "Cape Breton Eagles",
+    "league": "QMJHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Jonas Schwarz",
+    "pos": "F",
+    "no": null,
+    "club": "Adler Mannheim",
+    "league": "DEL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Lukas Stuhrmann",
+    "pos": "G",
+    "no": null,
+    "club": "Lincoln Stars",
+    "league": "USHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Gregor Stocker",
+    "pos": "D",
+    "no": null,
+    "club": "Lausitzer Füchse",
+    "league": "DEL2",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Mateu Späth Mariscal",
+    "pos": "F",
+    "no": null,
+    "club": "Düsseldorfer EG",
+    "league": "DEL2",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Lukas Steinhauser",
+    "pos": "F",
+    "no": null,
+    "club": "EHC Freiburg",
+    "league": "DEL2",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Mortiz Warnecke",
+    "pos": "D",
+    "no": null,
+    "club": "EHC Red Bull München",
+    "league": "DEL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Dustin Willhöft",
+    "pos": "F",
+    "no": null,
+    "club": "Grizzlys Wolfsburg",
+    "league": "DEL",
+    "rights": null,
+    "eligible": null
+   }
+  ],
+  "SVK": [
+   {
+    "name": "Luka Radivojevič",
+    "pos": "D",
+    "no": null,
+    "club": "Boston College",
+    "league": "Hockey East",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Adam Goljer",
+    "pos": "D",
+    "no": null,
+    "club": "Kingston Frontenacs",
+    "league": "OHL",
+    "rights": "Los Angeles Kings",
+    "eligible": null
+   },
+   {
+    "name": "Filip Kovalčík",
+    "pos": "D",
+    "no": null,
+    "club": "Drummondville Voltigeurs",
+    "league": "QMJHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Tomáš Chrenko",
+    "pos": "F",
+    "no": null,
+    "club": "HK Nitra",
+    "league": "Extraliga",
+    "rights": "New York Rangers",
+    "eligible": null
+   },
+   {
+    "name": "Michal Čapoš",
+    "pos": "D",
+    "no": null,
+    "club": "Wenatchee Wild",
+    "league": "WHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Adam Kalman",
+    "pos": "D",
+    "no": null,
+    "club": "HK Nitra",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Adam Nemec",
+    "pos": "F",
+    "no": null,
+    "club": "Sudbury Wolves",
+    "league": "OHL",
+    "rights": "Ottawa Senators",
+    "eligible": null
+   },
+   {
+    "name": "Michal Prádel",
+    "pos": "G",
+    "no": null,
+    "club": "Colorado College",
+    "league": "NCHC",
+    "rights": "Detroit Red Wings",
+    "eligible": null
+   },
+   {
+    "name": "Matúš Lisý",
+    "pos": "D",
+    "no": null,
+    "club": "Red Deer Rebels",
+    "league": "WHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Ján Chovan",
+    "pos": "F",
+    "no": null,
+    "club": "Sudbury Wolves",
+    "league": "OHL",
+    "rights": "Los Angeles Kings",
+    "eligible": null
+   },
+   {
+    "name": "Michal Svrček",
+    "pos": "F",
+    "no": null,
+    "club": "Windsor Spitfires",
+    "league": "OHL",
+    "rights": "Detroit Red Wings",
+    "eligible": null
+   },
+   {
+    "name": "Lucian Bernát",
+    "pos": "F",
+    "no": null,
+    "club": "Owen Sound Attack",
+    "league": "OHL",
+    "rights": "Vancouver Canucks",
+    "eligible": null
+   },
+   {
+    "name": "Samuel Hrenák",
+    "pos": "G",
+    "no": null,
+    "club": "Fargo Force",
+    "league": "USHL",
+    "rights": "Winnipeg Jets",
+    "eligible": null
+   },
+   {
+    "name": "Timothy Kazda",
+    "pos": "F",
+    "no": null,
+    "club": "Guelph Storm",
+    "league": "OHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Samuel Murín",
+    "pos": "F",
+    "no": null,
+    "club": "Lincoln Stars",
+    "league": "USHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Andreas Straka",
+    "pos": "F",
+    "no": null,
+    "club": "Rouyn-Noranda Huskies",
+    "league": "QMJHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Tobias Tomík",
+    "pos": "F",
+    "no": null,
+    "club": "Vancouver Giants",
+    "league": "WHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Ivan Matta",
+    "pos": "F",
+    "no": null,
+    "club": "HK Dukla Michalovce",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Jakub Dubravík",
+    "pos": "F",
+    "no": null,
+    "club": "Des Moines Buccaneers",
+    "league": "USHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Lukáš Tomka",
+    "pos": "F",
+    "no": null,
+    "club": "HC MONACObet Banská Bystrica",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Patrik Brezáni",
+    "pos": "G",
+    "no": null,
+    "club": "HKM Zvolen",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Patrik Rusznyák",
+    "pos": "D",
+    "no": null,
+    "club": "Tri-City Americans",
+    "league": "WHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Ivan Bercik",
+    "pos": "F",
+    "no": null,
+    "club": "HK Nitra",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Jakub Floris",
+    "pos": "D",
+    "no": null,
+    "club": "Lukko",
+    "league": "Liiga",
+    "rights": "Nashville Predators",
+    "eligible": null
+   },
+   {
+    "name": "Samuel Hybský",
+    "pos": "F",
+    "no": null,
+    "club": "Lincoln Stars",
+    "league": "USHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Patryk Zubek",
+    "pos": "D",
+    "no": null,
+    "club": "HC Sparta Praha",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Samuel Karsay",
+    "pos": "F",
+    "no": null,
+    "club": "Regina Pats",
+    "league": "WHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Maxim Simko",
+    "pos": "F",
+    "no": null,
+    "club": "Muskegon Lumberjacks",
+    "league": "USHL",
+    "rights": null,
+    "eligible": null
+   }
+  ],
+  "SWE": [
+   {
+    "name": "Isak Sörqvist",
+    "pos": "G",
+    "no": 1,
+    "club": "Vimmerby HC",
+    "league": "HockeyAllsvenskan",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Axel Elofsson",
+    "pos": "D",
+    "no": 2,
+    "club": "Örebro HK",
+    "league": "SHL",
+    "rights": "Colorado Avalanche",
+    "eligible": null
+   },
+   {
+    "name": "Oliwer Sjöström",
+    "pos": "D",
+    "no": 3,
+    "club": "Luleå HF",
+    "league": "SHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Malte Gustafsson",
+    "pos": "D",
+    "no": 4,
+    "club": "HV71",
+    "league": "SHL",
+    "rights": "New York Islanders",
+    "eligible": null
+   },
+   {
+    "name": "Sascha Boumedienne",
+    "pos": "D",
+    "no": 5,
+    "club": "Ohio State",
+    "league": "Big Ten",
+    "rights": "Winnipeg Jets",
+    "eligible": null
+   },
+   {
+    "name": "Karl Annborn",
+    "pos": "D",
+    "no": 6,
+    "club": "HV71",
+    "league": "SHL",
+    "rights": "Seattle Kraken",
+    "eligible": null
+   },
+   {
+    "name": "Rocky Langvardt",
+    "pos": "D",
+    "no": 8,
+    "club": "Leksands IF",
+    "league": "HockeyAllsvenskan",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Viktor Klingsell",
+    "pos": "F",
+    "no": 11,
+    "club": "Kalmar HC",
+    "league": "HockeyAllsvenskan",
+    "rights": "Winnipeg Jets",
+    "eligible": null
+   },
+   {
+    "name": "Milton Gästrin",
+    "pos": "F",
+    "no": 12,
+    "club": "Brynäs IF",
+    "league": "SHL",
+    "rights": "St. Louis Blues",
+    "eligible": null
+   },
+   {
+    "name": "Milan Sundström",
+    "pos": "F",
+    "no": 14,
+    "club": "Modo Hockey",
+    "league": "HockeyAllsvenskan",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "David Lövgren",
+    "pos": "F",
+    "no": 15,
+    "club": "Luleå HF",
+    "league": "SHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Alexander Command",
+    "pos": "F",
+    "no": 16,
+    "club": "Örebro HK",
+    "league": "SHL",
+    "rights": "Winnipeg Jets",
+    "eligible": null
+   },
+   {
+    "name": "Morgan Anderberg",
+    "pos": "F",
+    "no": 17,
+    "club": "Växjö Lakers",
+    "league": "SHL",
+    "rights": "Tampa Bay Lightning",
+    "eligible": null
+   },
+   {
+    "name": "Theo Stockselius",
+    "pos": "F",
+    "no": 18,
+    "club": "Djurgårdens IF",
+    "league": "SHL",
+    "rights": "Calgary Flames",
+    "eligible": null
+   },
+   {
+    "name": "William Håkansson",
+    "pos": "D",
+    "no": 19,
+    "club": "Luleå HF",
+    "league": "SHL",
+    "rights": "Carolina Hurricanes",
+    "eligible": null
+   },
+   {
+    "name": "Liam Pettersson",
+    "pos": "D",
+    "no": 20,
+    "club": "Djurgårdens IF",
+    "league": "SHL",
+    "rights": "Boston Bruins",
+    "eligible": null
+   },
+   {
+    "name": "Loke Krantz",
+    "pos": "F",
+    "no": 22,
+    "club": "Linköping HC",
+    "league": "SHL",
+    "rights": "Seattle Kraken",
+    "eligible": null
+   },
+   {
+    "name": "Bosse Meijer",
+    "pos": "F",
+    "no": 23,
+    "club": "Frölunda HC",
+    "league": "SHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Leo Sundqvist",
+    "pos": "F",
+    "no": 24,
+    "club": "Almtuna IS",
+    "league": "HockeyAllsvenskan",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Eddie Genborg",
+    "pos": "F",
+    "no": 25,
+    "club": "Timrå IK",
+    "league": "SHL",
+    "rights": "Detroit Red Wings",
+    "eligible": null
+   },
+   {
+    "name": "Eric Nilson",
+    "pos": "F",
+    "no": 26,
+    "club": "Michigan State University",
+    "league": "Big Ten",
+    "rights": "Anaheim Ducks",
+    "eligible": null
+   },
+   {
+    "name": "Gustav Hillström",
+    "pos": "F",
+    "no": 28,
+    "club": "Brynäs IF",
+    "league": "SHL",
+    "rights": "New Jersey Devils",
+    "eligible": null
+   },
+   {
+    "name": "Casper Juustovaara Karlsson",
+    "pos": "F",
+    "no": 29,
+    "club": "Luleå HF",
+    "league": "SHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Love Härenstam",
+    "pos": "G",
+    "no": 30,
+    "club": "Södertälje SK",
+    "league": "HockeyAllsvenskan",
+    "rights": "St. Louis Blues",
+    "eligible": null
+   },
+   {
+    "name": "Måns Goos",
+    "pos": "G",
+    "no": 35,
+    "club": "BIK Karlskoga",
+    "league": "HockeyAllsvenskan",
+    "rights": "Dallas Stars",
+    "eligible": null
+   }
+  ],
+  "USA": [
+   {
+    "name": "Carter Amico",
+    "pos": "D",
+    "no": null,
+    "club": "Boston University",
+    "league": "Hockey East",
+    "rights": "Philadelphia Flyers",
+    "eligible": null
+   },
+   {
+    "name": "Asher Barnett",
+    "pos": "D",
+    "no": null,
+    "club": "University of Michigan",
+    "league": "Big Ten",
+    "rights": "Edmonton Oilers",
+    "eligible": null
+   },
+   {
+    "name": "Sean Barnhill",
+    "pos": "D",
+    "no": null,
+    "club": "Michigan State University",
+    "league": "Big Ten",
+    "rights": "New York Rangers",
+    "eligible": null
+   },
+   {
+    "name": "Mikey Berchild",
+    "pos": "F",
+    "no": null,
+    "club": "University of Denver",
+    "league": "NCHC",
+    "rights": "Carolina Hurricanes",
+    "eligible": null
+   },
+   {
+    "name": "Tommy Bleyl",
+    "pos": "D",
+    "no": null,
+    "club": "Michigan State University",
+    "league": "Big Ten",
+    "rights": "Nashville Predators",
+    "eligible": null
+   },
+   {
+    "name": "Henry Brzustewicz",
+    "pos": "D",
+    "no": null,
+    "club": "Ontario Reign",
+    "league": "AHL",
+    "rights": "Los Angeles Kings",
+    "eligible": null
+   },
+   {
+    "name": "Wyatt Cullen",
+    "pos": "F",
+    "no": null,
+    "club": "University of Minnesota",
+    "league": "Big Ten",
+    "rights": "Nashville Predators",
+    "eligible": null
+   },
+   {
+    "name": "Ryder Fetterolf",
+    "pos": "G",
+    "no": null,
+    "club": "Penn State",
+    "league": "Big Ten",
+    "rights": "Carolina Hurricanes",
+    "eligible": null
+   },
+   {
+    "name": "Blake Fiddler",
+    "pos": "D",
+    "no": null,
+    "club": "University of Denver",
+    "league": "NCHC",
+    "rights": "Seattle Kraken",
+    "eligible": null
+   },
+   {
+    "name": "Jack Hextall",
+    "pos": "F",
+    "no": null,
+    "club": "Michigan State University",
+    "league": "Big Ten",
+    "rights": "Calgary Flames",
+    "eligible": null
+   },
+   {
+    "name": "JP Hurlbert",
+    "pos": "F",
+    "no": null,
+    "club": "University of Michigan",
+    "league": "Big Ten",
+    "rights": "Detroit Red Wings",
+    "eligible": null
+   },
+   {
+    "name": "Brady Knowling",
+    "pos": "G",
+    "no": null,
+    "club": "Saginaw Spirit",
+    "league": "OHL",
+    "rights": "San Jose Sharks",
+    "eligible": null
+   },
+   {
+    "name": "Jacob Kvasnicka",
+    "pos": "F",
+    "no": null,
+    "club": "University of Minnesota",
+    "league": "Big Ten",
+    "rights": "New York Islanders",
+    "eligible": null
+   },
+   {
+    "name": "Cole McKinney",
+    "pos": "F",
+    "no": null,
+    "club": "University of Michigan",
+    "league": "Big Ten",
+    "rights": "San Jose Sharks",
+    "eligible": null
+   },
+   {
+    "name": "LJ Mooney",
+    "pos": "F",
+    "no": null,
+    "club": "University of Minnesota",
+    "league": "Big Ten",
+    "rights": "Montreal Canadiens",
+    "eligible": null
+   },
+   {
+    "name": "Teddy Mutryn",
+    "pos": "F",
+    "no": null,
+    "club": "Boston College",
+    "league": "Hockey East",
+    "rights": "San Jose Sharks",
+    "eligible": null
+   },
+   {
+    "name": "Sammy Nelson",
+    "pos": "F",
+    "no": null,
+    "club": "Notre Dame",
+    "league": "Big Ten",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Victor Plante",
+    "pos": "F",
+    "no": null,
+    "club": "University of Minnesota-Duluth",
+    "league": "NCHC",
+    "rights": "Detroit Red Wings",
+    "eligible": null
+   },
+   {
+    "name": "Cullen Potter",
+    "pos": "F",
+    "no": null,
+    "club": "Michigan State University",
+    "league": "Big Ten",
+    "rights": "Calgary Flames",
+    "eligible": null
+   },
+   {
+    "name": "Patrick Quinlan",
+    "pos": "G",
+    "no": null,
+    "club": "Notre Dame",
+    "league": "Big Ten",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Chase Reid",
+    "pos": "D",
+    "no": null,
+    "club": "Michigan State University",
+    "league": "Big Ten",
+    "rights": "Seattle Kraken",
+    "eligible": null
+   },
+   {
+    "name": "Brooks Rogowski",
+    "pos": "F",
+    "no": null,
+    "club": "Oshawa Generals",
+    "league": "OHL",
+    "rights": "Vancouver Canucks",
+    "eligible": null
+   },
+   {
+    "name": "Jacob Rombach",
+    "pos": "D",
+    "no": null,
+    "club": "University of Minnesota",
+    "league": "Big Ten",
+    "rights": "Nashville Predators",
+    "eligible": null
+   },
+   {
+    "name": "Carter Sanderson",
+    "pos": "F",
+    "no": null,
+    "club": "Calgary Hitmen",
+    "league": "WHL",
+    "rights": "Pittsburgh Penguins",
+    "eligible": null
+   },
+   {
+    "name": "Drew Schock",
+    "pos": "D",
+    "no": null,
+    "club": "University of Michigan",
+    "league": "Big Ten",
+    "rights": "Anaheim Ducks",
+    "eligible": null
+   },
+   {
+    "name": "Mason West",
+    "pos": "F",
+    "no": null,
+    "club": "Michigan State University",
+    "league": "Big Ten",
+    "rights": "Chicago Blackhawks",
+    "eligible": null
+   },
+   {
+    "name": "Ethan Wyttenbach",
+    "pos": "F",
+    "no": null,
+    "club": "Quinnipiac University",
+    "league": "ECAC",
+    "rights": "Calgary Flames",
+    "eligible": null
+   }
+  ],
+  "CAN": [
+   {
+    "name": "Jack Ivankovic",
+    "pos": "G",
+    "no": 1,
+    "club": "University of Michigan",
+    "league": "Big Ten",
+    "rights": "Nashville Predators",
+    "eligible": null
+   },
+   {
+    "name": "Ryan Lin",
+    "pos": "D",
+    "no": 4,
+    "club": "University of Denver",
+    "league": "NCHC",
+    "rights": "San Jose Sharks",
+    "eligible": null
+   },
+   {
+    "name": "Carson Carels",
+    "pos": "D",
+    "no": 5,
+    "club": "University of North Dakota",
+    "league": "NCHC",
+    "rights": "Calgary Flames",
+    "eligible": null
+   },
+   {
+    "name": "Daxon Rudolph",
+    "pos": "D",
+    "no": 6,
+    "club": "University of Denver",
+    "league": "NCHC",
+    "rights": "Buffalo Sabres",
+    "eligible": null
+   },
+   {
+    "name": "Jack Nesbitt",
+    "pos": "F",
+    "no": 7,
+    "club": "University of Michigan",
+    "league": "Big Ten",
+    "rights": "Philadelphia Flyers",
+    "eligible": null
+   },
+   {
+    "name": "Braeden Cootes",
+    "pos": "F",
+    "no": 8,
+    "club": "Abbotsford Canucks",
+    "league": "AHL",
+    "rights": "Vancouver Canucks",
+    "eligible": null
+   },
+   {
+    "name": "Landon DuPont",
+    "pos": "D",
+    "no": 9,
+    "club": "University of Michigan",
+    "league": "Big Ten",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Cameron Reid",
+    "pos": "D",
+    "no": 10,
+    "club": "University of Michigan",
+    "league": "Big Ten",
+    "rights": "Nashville Predators",
+    "eligible": null
+   },
+   {
+    "name": "Tynan Lawrence",
+    "pos": "F",
+    "no": 11,
+    "club": "Boston University",
+    "league": "Hockey East",
+    "rights": "St. Louis Blues",
+    "eligible": null
+   },
+   {
+    "name": "Beckett Hamilton",
+    "pos": "F",
+    "no": 12,
+    "club": "Red Deer Rebels",
+    "league": "WHL",
+    "rights": "Colorado Avalanche",
+    "eligible": null
+   },
+   {
+    "name": "Mathis Preston",
+    "pos": "F",
+    "no": 14,
+    "club": "Vancouver Giants",
+    "league": "WHL",
+    "rights": "Anaheim Ducks",
+    "eligible": null
+   },
+   {
+    "name": "Tommy Lafrenière",
+    "pos": "F",
+    "no": 16,
+    "club": "Western Michigan University",
+    "league": "NCHC",
+    "rights": "Edmonton Oilers",
+    "eligible": null
+   },
+   {
+    "name": "Cole Reschny",
+    "pos": "F",
+    "no": 17,
+    "club": "University of North Dakota",
+    "league": "NCHC",
+    "rights": "Calgary Flames",
+    "eligible": null
+   },
+   {
+    "name": "Caleb Desnoyers",
+    "pos": "F",
+    "no": 18,
+    "club": "Tucson Roadrunners",
+    "league": "AHL",
+    "rights": "Utah Mammoth",
+    "eligible": null
+   },
+   {
+    "name": "Maddox Schultz",
+    "pos": "F",
+    "no": 19,
+    "club": "Regina Pats",
+    "league": "WHL",
+    "rights": null,
+    "eligible": 2028
+   },
+   {
+    "name": "Keaton Verhoeff",
+    "pos": "D",
+    "no": 20,
+    "club": "University of North Dakota",
+    "league": "NCHC",
+    "rights": "San Jose Sharks",
+    "eligible": null
+   },
+   {
+    "name": "Dima Zhilkin",
+    "pos": "F",
+    "no": 21,
+    "club": "Saginaw Spirit",
+    "league": "OHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Brek Liske",
+    "pos": "D",
+    "no": 24,
+    "club": "Kamloops Blazers",
+    "league": "WHL",
+    "rights": "Philadelphia Flyers",
+    "eligible": null
+   },
+   {
+    "name": "Maddox Dagenais",
+    "pos": "F",
+    "no": 26,
+    "club": "Quebec Remparts",
+    "league": "QMJHL",
+    "rights": "St. Louis Blues",
+    "eligible": null
+   },
+   {
+    "name": "Caleb Malhotra",
+    "pos": "F",
+    "no": 27,
+    "club": "Boston University",
+    "league": "Hockey East",
+    "rights": "Vancouver Canucks",
+    "eligible": null
+   },
+   {
+    "name": "Brady Martin",
+    "pos": "F",
+    "no": 28,
+    "club": "Milwaukee Admirals",
+    "league": "AHL",
+    "rights": "Nashville Predators",
+    "eligible": null
+   },
+   {
+    "name": "William Lacelle",
+    "pos": "G",
+    "no": 31,
+    "club": "University of Nebraska-Omaha",
+    "league": "NCHC",
+    "rights": null,
+    "eligible": 2027
+   }
+  ],
+  "CZE": [
+   {
+    "name": "Tobiáš Tvrzník",
+    "pos": "G",
+    "no": 1,
+    "club": "Wenatchee Wild",
+    "league": "WHL",
+    "rights": "Colorado Avalanche",
+    "eligible": null
+   },
+   {
+    "name": "Jiri Kamas",
+    "pos": "D",
+    "no": 4,
+    "club": "Red Deer Rebels",
+    "league": "WHL",
+    "rights": "San Jose Sharks",
+    "eligible": null
+   },
+   {
+    "name": "Lukáš Kachlíř",
+    "pos": "D",
+    "no": 5,
+    "club": "HC Bílí Tygři Liberec",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Matyáš Michálek",
+    "pos": "D",
+    "no": 6,
+    "club": "HC Sparta Praha",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": 2028
+   },
+   {
+    "name": "Vít Záhejský",
+    "pos": "F",
+    "no": 7,
+    "club": "Kamloops Blazers",
+    "league": "WHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Adam Benák",
+    "pos": "F",
+    "no": 8,
+    "club": "Western Michigan University",
+    "league": "NCHC",
+    "rights": "Minnesota Wild",
+    "eligible": null
+   },
+   {
+    "name": "Radim Mrtka",
+    "pos": "D",
+    "no": 9,
+    "club": "Rochester Americans",
+    "league": "AHL",
+    "rights": "Buffalo Sabres",
+    "eligible": null
+   },
+   {
+    "name": "Ondřej Ruml",
+    "pos": "D",
+    "no": 10,
+    "club": "Ottawa 67's",
+    "league": "OHL",
+    "rights": "Colorado Avalanche",
+    "eligible": null
+   },
+   {
+    "name": "Jakub Lev",
+    "pos": "F",
+    "no": 11,
+    "club": "Ceske Budejovice",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Václav Nestrašil",
+    "pos": "F",
+    "no": 12,
+    "club": "University of Massachusetts",
+    "league": "Hockey East",
+    "rights": "Chicago Blackhawks",
+    "eligible": null
+   },
+   {
+    "name": "Petr Tomek",
+    "pos": "F",
+    "no": 14,
+    "club": "HC Energie Karlovy Vary",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Vít Macek",
+    "pos": "F",
+    "no": 16,
+    "club": "HC Dynamo Pardubice",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Vojtěch Čihař",
+    "pos": "F",
+    "no": 17,
+    "club": "Kelowna Rockets",
+    "league": "WHL",
+    "rights": "Los Angeles Kings",
+    "eligible": null
+   },
+   {
+    "name": "Jakub Frolo",
+    "pos": "F",
+    "no": 18,
+    "club": "Kelowna Rockets",
+    "league": "WHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Tomáš Poletín",
+    "pos": "F",
+    "no": 19,
+    "club": "Kelowna Rockets",
+    "league": "WHL",
+    "rights": "New York Islanders",
+    "eligible": null
+   },
+   {
+    "name": "Teodor Vápeník",
+    "pos": "D",
+    "no": 20,
+    "club": "HC Dynamo Pardubice",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Viktor Šámal",
+    "pos": "F",
+    "no": 21,
+    "club": "HC Litvínov",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Jakub Vaněček",
+    "pos": "D",
+    "no": 24,
+    "club": "Tri-City Americans",
+    "league": "WHL",
+    "rights": "Dallas Stars",
+    "eligible": null
+   },
+   {
+    "name": "Vladimír Dravecký",
+    "pos": "D",
+    "no": 25,
+    "club": "Guelph Storm",
+    "league": "OHL",
+    "rights": "New York Islanders",
+    "eligible": null
+   },
+   {
+    "name": "Dominik Řípa",
+    "pos": "F",
+    "no": 26,
+    "club": "Seattle Thunderbirds",
+    "league": "WHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Jan Matouš Kucharčík",
+    "pos": "F",
+    "no": 27,
+    "club": "Miami University",
+    "league": "NCHC",
+    "rights": "Buffalo Sabres",
+    "eligible": null
+   },
+   {
+    "name": "Adam Novotný",
+    "pos": "F",
+    "no": 28,
+    "club": "Peterborough Petes",
+    "league": "OHL",
+    "rights": "Vancouver Canucks",
+    "eligible": null
+   },
+   {
+    "name": "Michal Šebesta",
+    "pos": "F",
+    "no": 29,
+    "club": "HC Vítkovice Ridera",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Ondřej Štěbeták",
+    "pos": "G",
+    "no": 30,
+    "club": "Portland Winterhawks",
+    "league": "WHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Michal Oršulák",
+    "pos": "G",
+    "no": 31,
+    "club": "Prince Albert Raiders",
+    "league": "WHL",
+    "rights": "Detroit Red Wings",
+    "eligible": null
+   }
+  ],
+  "LAT": [
+   {
+    "name": "Krisjanis Sarts",
+    "pos": "D",
+    "no": null,
+    "club": "Blackfalds Bulldogs",
+    "league": "BCHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Rolands Naglis",
+    "pos": "D",
+    "no": null,
+    "club": "SC Bern",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Reinis Auzins",
+    "pos": "D",
+    "no": null,
+    "club": "IF Björklöven",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Daniels Serkins",
+    "pos": "F",
+    "no": null,
+    "club": "EHC Basel",
+    "league": "Swiss League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Oskars Luks",
+    "pos": "D",
+    "no": null,
+    "club": "Prince Albert Raiders",
+    "league": "WHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Adrians Klavins",
+    "pos": "D",
+    "no": null,
+    "club": "HK Zemgale/LBTU",
+    "league": "Latvian Higher League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Roberts Janis Polis",
+    "pos": "F",
+    "no": null,
+    "club": "Trail Smoke Eaters",
+    "league": "BCHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Ivans Kufterins",
+    "pos": "G",
+    "no": null,
+    "club": "Muskegon Lumberjacks",
+    "league": "USHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Reinholds Circenis",
+    "pos": "D",
+    "no": null,
+    "club": "HC RT Torax Poruba",
+    "league": "1. Liga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Karlis Flugins",
+    "pos": "F",
+    "no": null,
+    "club": "Vaasan Sport",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Roberts Naudins",
+    "pos": "F",
+    "no": null,
+    "club": "Penticton Vees",
+    "league": "WHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Rudolfs Berzkalns",
+    "pos": "F",
+    "no": null,
+    "club": "Muskegon Lumberjacks",
+    "league": "USHL",
+    "rights": "Edmonton Oilers",
+    "eligible": null
+   },
+   {
+    "name": "Patriks Plūmiņš",
+    "pos": "G",
+    "no": null,
+    "club": "Chicoutimi Saguenéens",
+    "league": "QMJHL",
+    "rights": "Toronto Maple Leafs",
+    "eligible": null
+   },
+   {
+    "name": "Martins Klaucans",
+    "pos": "F",
+    "no": null,
+    "club": "Flint Firebirds",
+    "league": "OHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Stefans Rots",
+    "pos": "F",
+    "no": null,
+    "club": "Watertown Shamrocks",
+    "league": "NAHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Davids Tarvids",
+    "pos": "F",
+    "no": null,
+    "club": "HC Škoda Plzeň",
+    "league": "Extraliga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Daniels Reidzans",
+    "pos": "F",
+    "no": null,
+    "club": "EHC Basel",
+    "league": "Swiss League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Henrijs Girts Upenieks",
+    "pos": "F",
+    "no": null,
+    "club": "HK Zemgale/LBTU",
+    "league": "Latvian Higher League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Kristers Obuks",
+    "pos": "F",
+    "no": null,
+    "club": "Blackfalds Bulldogs",
+    "league": "BCHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Magnuss Avotins",
+    "pos": "F",
+    "no": null,
+    "club": "Aberdeen Wings",
+    "league": "NAHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Ilja Nikitins",
+    "pos": "G",
+    "no": null,
+    "club": "Sioux Falls Stampede",
+    "league": "USHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Herberts Laugalis",
+    "pos": "D",
+    "no": null,
+    "club": "Springfield Jr. Blues",
+    "league": "NAHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Roberts Freidenfelds",
+    "pos": "F",
+    "no": null,
+    "club": "HK Liepāja",
+    "league": "Latvian Higher League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Leonards Aleksandrs Grundmanis",
+    "pos": "D",
+    "no": null,
+    "club": "Charlottetown Islanders",
+    "league": "QMJHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Karlis Tamenieks",
+    "pos": "F",
+    "no": null,
+    "club": "HK Liepāja",
+    "league": "Latvian Higher League",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Ricards Lisovskis",
+    "pos": "D",
+    "no": null,
+    "club": "Lukko",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": 2028
+   },
+   {
+    "name": "Markuss Saviels",
+    "pos": "D",
+    "no": null,
+    "club": "Shreveport Mudbugs",
+    "league": "NAHL",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Andrejs Losans",
+    "pos": "F",
+    "no": null,
+    "club": "HC Fribourg-Gottéron",
+    "league": "National League",
+    "rights": null,
+    "eligible": 2027
+   }
+  ],
+  "NOR": [
+   {
+    "name": "Maximilian Vatn Aas",
+    "pos": "G",
+    "no": 1,
+    "club": "Färjestad BK",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Sondre Berg",
+    "pos": "D",
+    "no": 4,
+    "club": "Storhamar Hockey",
+    "league": "EliteHockey Ligaen",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Axel Eker Christoffersen",
+    "pos": "D",
+    "no": 5,
+    "club": "Leksands IF",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Noah Sandø Gagnås",
+    "pos": "D",
+    "no": 6,
+    "club": "Nidaros Hockey",
+    "league": "EliteHockey Ligaen",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Alexander Moltu Kiønig",
+    "pos": "D",
+    "no": 7,
+    "club": "Des Moines Buccaneers",
+    "league": "USHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Fredrik Tunge Linde",
+    "pos": "D",
+    "no": 8,
+    "club": "Fargo Force",
+    "league": "USHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Niklas Aaram-Olsen",
+    "pos": "F",
+    "no": 9,
+    "club": "Boston University",
+    "league": "Hockey East",
+    "rights": "Vancouver Canucks",
+    "eligible": null
+   },
+   {
+    "name": "Niclas Kylevik Ekeland",
+    "pos": "F",
+    "no": 10,
+    "club": "Stavanger Oilers",
+    "league": "EliteHockey Ligaen",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Mikkel Eriksen",
+    "pos": "F",
+    "no": 11,
+    "club": "Färjestad BK",
+    "league": "SHL",
+    "rights": "New York Rangers",
+    "eligible": null
+   },
+   {
+    "name": "Jonas Frostestad Gulbrandsen",
+    "pos": "F",
+    "no": 12,
+    "club": "Sarnia Sting",
+    "league": "OHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Tor Elis Viking Hansson",
+    "pos": "F",
+    "no": 14,
+    "club": "Skellefteå AIK",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Birk Hjelmås",
+    "pos": "F",
+    "no": 15,
+    "club": "Stavanger Oilers",
+    "league": "EliteHockey Ligaen",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Marius Määttänen",
+    "pos": "D",
+    "no": 16,
+    "club": "Vålerenga Ishockey",
+    "league": "EliteHockey Ligaen",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Ola Hyldmo",
+    "pos": "F",
+    "no": 17,
+    "club": "Modo Hockey",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Nils Sunde",
+    "pos": "D",
+    "no": 18,
+    "club": "Frisk Asker",
+    "league": "EliteHockey Ligaen",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "August Jones-Nilsson",
+    "pos": "F",
+    "no": 19,
+    "club": "Linköping HC",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Casper Kjølmoen",
+    "pos": "F",
+    "no": 21,
+    "club": "Luleå HF",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Tinus Luc Koblar",
+    "pos": "F",
+    "no": 22,
+    "club": "Rögle BK",
+    "league": "SHL",
+    "rights": "Toronto Maple Leafs",
+    "eligible": null
+   },
+   {
+    "name": "Philip Tollefsen",
+    "pos": "D",
+    "no": 23,
+    "club": "Färjestad BK",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": 2028
+   },
+   {
+    "name": "Mathias Wetlesen Lierhagen",
+    "pos": "F",
+    "no": 24,
+    "club": "Timrå IK",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Tobias Aase Stensland",
+    "pos": "F",
+    "no": 25,
+    "club": "Mora IK",
+    "league": "HockeyAllsvenskan",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Romeo Edvardsen Sørensen",
+    "pos": "F",
+    "no": 27,
+    "club": "Färjestad BK",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Linus Loob Trygg",
+    "pos": "F",
+    "no": 28,
+    "club": "Färjestad BK",
+    "league": "SHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Olivers Freimanis",
+    "pos": "G",
+    "no": 29,
+    "club": "Stavanger Oilers",
+    "league": "EliteHockey Ligaen",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Felix Timraz-Wesin",
+    "pos": "G",
+    "no": 30,
+    "club": "Växjö Lakers",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   }
+  ],
+  "SUI": [
+   {
+    "name": "Lou Bächler",
+    "pos": "D",
+    "no": null,
+    "club": "HC Davos",
+    "league": "National League",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Simon Bär",
+    "pos": "D",
+    "no": null,
+    "club": "SCL Tigers",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Finn Bichsel",
+    "pos": "D",
+    "no": null,
+    "club": "EHC Biel-Bienne",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Niklas Aebli",
+    "pos": "F",
+    "no": null,
+    "club": "HC Davos",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Laurin Fuhrer",
+    "pos": "D",
+    "no": null,
+    "club": "SC Rapperswil-Jona Lakers",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Gaël Haas",
+    "pos": "D",
+    "no": null,
+    "club": "Lausanne HC",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Mike Aeschlimann",
+    "pos": "F",
+    "no": null,
+    "club": "SCL Tigers",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Mattia Birchler",
+    "pos": "G",
+    "no": null,
+    "club": "EV Zug",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Nik Lehmann",
+    "pos": "D",
+    "no": null,
+    "club": "SCL Tigers",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Thierry Andrey",
+    "pos": "F",
+    "no": null,
+    "club": "Vaasan Sport",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Anton Besanidis",
+    "pos": "F",
+    "no": null,
+    "club": "HC Lugano",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Marc Bissig",
+    "pos": "F",
+    "no": null,
+    "club": "KooKoo",
+    "league": "Liiga",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Gian-Andri Steinmann",
+    "pos": "G",
+    "no": null,
+    "club": "IF Björklöven",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Lionel Dedial",
+    "pos": "F",
+    "no": null,
+    "club": "ZSC Lions",
+    "league": "National League",
+    "rights": null,
+    "eligible": 2028
+   },
+   {
+    "name": "Flavien Etter",
+    "pos": "F",
+    "no": null,
+    "club": "HC Fribourg-Gottéron",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Noah Franzina",
+    "pos": "F",
+    "no": null,
+    "club": "Prince George Spruce Kings",
+    "league": "BCHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Sol Fueter",
+    "pos": "F",
+    "no": null,
+    "club": "EV Zug",
+    "league": "National League",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Cyrill Henry",
+    "pos": "F",
+    "no": null,
+    "club": "HC Lugano",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Jan Kneubühler",
+    "pos": "F",
+    "no": null,
+    "club": "Leksands IF",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Elia Liniger",
+    "pos": "F",
+    "no": null,
+    "club": "EHC Kloten",
+    "league": "National League",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Jovin Trachsel",
+    "pos": "G",
+    "no": null,
+    "club": "SCL Tigers",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Luca Nappiot",
+    "pos": "D",
+    "no": null,
+    "club": "Rimouski Océanic",
+    "league": "QMJHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Jonah Neuenschwander",
+    "pos": "F",
+    "no": null,
+    "club": "EHC Biel-Bienne",
+    "league": "National League",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Elia Pedrotti",
+    "pos": "D",
+    "no": null,
+    "club": "Malmö Redhawks",
+    "league": "J20 Nationell",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Maxime Sauthier",
+    "pos": "F",
+    "no": null,
+    "club": "Val-d'Or Foreurs",
+    "league": "QMJHL",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Guus van der Kaaij",
+    "pos": "D",
+    "no": null,
+    "club": "HC Davos",
+    "league": "National League",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Dennis van Gessel",
+    "pos": "D",
+    "no": null,
+    "club": "EV Zug",
+    "league": "National League",
+    "rights": null,
+    "eligible": 2027
+   },
+   {
+    "name": "Florian Schenk",
+    "pos": "F",
+    "no": null,
+    "club": "Mora IK",
+    "league": "HockeyAllsvenskan",
+    "rights": null,
+    "eligible": null
+   },
+   {
+    "name": "Lars Steiner",
+    "pos": "F",
+    "no": null,
+    "club": "HC Davos",
+    "league": "National League",
+    "rights": "St. Louis Blues",
+    "eligible": null
+   }
+  ]
+ }
+}

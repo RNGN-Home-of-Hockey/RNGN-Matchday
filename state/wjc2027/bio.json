@@ -1,0 +1,2847 @@
+{
+ "CAN|Dima Zhilkin": {
+  "read_on": "2026-12-21",
+  "birth_date": "2008-10-21",
+  "birth_city": "Moscow",
+  "birth_country": "RUS",
+  "height_cm": 180,
+  "weight_kg": 89,
+  "shoots": "R",
+  "bio_url": "https://en.wikipedia.org/wiki/Dima_Zhilkin"
+ },
+ "CAN|Landon DuPont": {
+  "height_cm": 183,
+  "weight_kg": 86,
+  "bio_url": "https://en.wikipedia.org/wiki/Landon_DuPont",
+  "season": [
+   {
+    "league": "NCAA Big Ten",
+    "team": "Michigan",
+    "gp": 16,
+    "g": 2,
+    "a": 17,
+    "p": 19,
+    "pim": 8,
+    "plus_minus": 10
+   }
+  ],
+  "stats_url": "https://www.collegehockeyinc.com/players/career/128409",
+  "read_on": "2026-12-21",
+  "birth_date": "2009-05-28",
+  "birth_city": "Calgary",
+  "birth_country": "CAN",
+  "shoots": "R"
+ },
+ "CAN|Maddox Schultz": {
+  "read_on": "2026-12-21",
+  "birth_date": "2010-03-15",
+  "birth_city": "Medicine Hat",
+  "birth_country": "CAN",
+  "height_cm": 178,
+  "weight_kg": 82,
+  "shoots": "L",
+  "bio_url": "https://en.wikipedia.org/wiki/Maddox_Schultz"
+ },
+ "CAN|William Lacelle": {
+  "height_cm": 185,
+  "weight_kg": 80,
+  "bio_url": "https://www.collegehockeyinc.com/players/career/128420",
+  "season": [
+   {
+    "league": "NCAA NCHC",
+    "team": "Omaha",
+    "gp": 15,
+    "gaa": 2.37,
+    "sv_pct": 0.928
+   }
+  ],
+  "stats_url": "https://www.collegehockeyinc.com/players/career/128420",
+  "read_on": "2026-12-21"
+ },
+ "CZE|Jiri Kamas": {
+  "name_en": "Jiří Kamas"
+ },
+ "CZE|Lukáš Kachlíř": {
+  "height_cm": 173,
+  "weight_kg": 68,
+  "bio_url": "https://www.hcbilitygri.cz/roster/MUZ",
+  "season": [
+   {
+    "league": "Czech Extraliga",
+    "team": "HC Bílí Tygři Liberec",
+    "gp": 24,
+    "g": 4,
+    "a": 3,
+    "p": 7,
+    "pim": 8,
+    "plus_minus": 3
+   }
+  ],
+  "stats_url": "https://www.hcbilitygri.cz/statistics/MUZ?part=1",
+  "read_on": "2026-12-21"
+ },
+ "CZE|Matyáš Michálek": {
+  "bio_url": "https://www.hcsparta.cz/rosters/1",
+  "season": [
+   {
+    "league": "Czech Extraliga",
+    "team": "HC Sparta Praha",
+    "gp": 13,
+    "g": 0,
+    "a": 1,
+    "p": 1,
+    "pim": 6,
+    "plus_minus": -1
+   }
+  ],
+  "stats_url": "https://www.hcsparta.cz/statistics/1",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Aapo Katavisto": {
+  "height_cm": 183,
+  "weight_kg": 83,
+  "bio_url": "https://www.collegehockeyinc.com/players/career/128436",
+  "season": [
+   {
+    "league": "NCAA CCHA",
+    "team": "Northern Michigan",
+    "gp": 18,
+    "g": 2,
+    "a": 4,
+    "p": 6,
+    "pim": 0,
+    "plus_minus": -3
+   }
+  ],
+  "stats_url": "https://www.collegehockeyinc.com/players/career/128436",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Eetu Orpana": {
+  "height_cm": 185,
+  "weight_kg": 89,
+  "bio_url": "https://www.collegehockeyinc.com/players/career/128472",
+  "season": [
+   {
+    "league": "NCAA Big Ten",
+    "team": "Wisconsin",
+    "gp": 16,
+    "g": 1,
+    "a": 1,
+    "p": 2,
+    "pim": 4,
+    "plus_minus": 1
+   }
+  ],
+  "stats_url": "https://www.collegehockeyinc.com/players/career/128472",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Jere Somervuori": {
+  "birth_date": "2007-08-10",
+  "birth_city": "Karlstad",
+  "birth_country": "SWE",
+  "height_cm": 181,
+  "weight_kg": 69,
+  "shoots": "L",
+  "bio_url": "https://liiga.fi/api/v2/players/info/40118855",
+  "season": [
+   {
+    "league": "Liiga",
+    "team": "HIFK",
+    "gp": 23,
+    "g": 1,
+    "a": 5,
+    "p": 6,
+    "pim": 8,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://liiga.fi/api/v2/players/info/40118855",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Jeremi Virtanen": {
+  "birth_date": "2007-09-30",
+  "birth_city": "Espoo",
+  "birth_country": "FIN",
+  "height_cm": 180,
+  "weight_kg": 81,
+  "shoots": "L",
+  "bio_url": "https://liiga.fi/api/v2/players/info/40289276",
+  "season": [
+   {
+    "league": "Liiga",
+    "team": "TPS",
+    "gp": 32,
+    "g": 8,
+    "a": 4,
+    "p": 12,
+    "pim": 4,
+    "plus_minus": 3
+   }
+  ],
+  "stats_url": "https://liiga.fi/api/v2/players/info/40289276",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Jesper Kotäjarvi": {
+  "birth_date": "2007-07-24",
+  "birth_city": "Kokkola",
+  "birth_country": "FIN",
+  "height_cm": 182,
+  "weight_kg": 80,
+  "shoots": "L",
+  "bio_url": "https://liiga.fi/api/v2/players/info/40132448",
+  "season": [
+   {
+    "league": "Liiga",
+    "team": "KalPa",
+    "gp": 2,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 2,
+    "plus_minus": 1
+   },
+   {
+    "league": "Mestis",
+    "team": "IPK",
+    "gp": 19,
+    "g": 0,
+    "a": 2,
+    "p": 2,
+    "pim": 4,
+    "plus_minus": -2
+   }
+  ],
+  "stats_url": "https://liiga.fi/api/v2/players/info/40132448",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Jesse Pärssinen": {
+  "birth_date": "2007-10-15",
+  "birth_city": "Timrå",
+  "birth_country": "SWE",
+  "height_cm": 181,
+  "weight_kg": 86,
+  "shoots": "L",
+  "bio_url": "https://liiga.fi/api/v2/players/info/40185541",
+  "season": [
+   {
+    "league": "Liiga",
+    "team": "TPS",
+    "gp": 3,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": -1
+   }
+  ],
+  "stats_url": "https://liiga.fi/api/v2/players/info/40185541",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Jester Rossi": {
+  "birth_date": "2007-03-28",
+  "birth_city": "Vihti",
+  "birth_country": "FIN",
+  "height_cm": 182,
+  "weight_kg": 78,
+  "shoots": "L",
+  "bio_url": "https://www.mestis.fi/fi/pelaajat/40123142/rossi-jester",
+  "season": [
+   {
+    "league": "Mestis",
+    "team": "JoKP",
+    "gp": 9,
+    "gaa": 2.75,
+    "sv_pct": 0.876
+   }
+  ],
+  "stats_url": "https://www.mestis.fi/fi/pelaajat/40123142/rossi-jester",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Jooa Sammalniemi": {
+  "birth_date": "2007-02-28",
+  "birth_city": "Tampere",
+  "birth_country": "FIN",
+  "height_cm": 185,
+  "weight_kg": 80,
+  "shoots": "L",
+  "bio_url": "https://www.mestis.fi/fi/pelaajat/60321984/sammalniemi-jooa",
+  "season": [
+   {
+    "league": "Mestis",
+    "team": "IPK",
+    "gp": 11,
+    "gaa": 2.16,
+    "sv_pct": 0.909
+   }
+  ],
+  "stats_url": "https://www.mestis.fi/fi/pelaajat/60321984/sammalniemi-jooa",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Lenni Kokkonen": {
+  "birth_date": "2009-03-25",
+  "birth_city": "Oulu",
+  "birth_country": "FIN",
+  "height_cm": 185,
+  "weight_kg": 80,
+  "shoots": "R",
+  "bio_url": "https://liiga.fi/api/v2/players/info/40174123",
+  "season": [
+   {
+    "league": "Liiga",
+    "team": "Kärpät",
+    "gp": 12,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": -3
+   }
+  ],
+  "stats_url": "https://liiga.fi/api/v2/players/info/40174123",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Paavo Fugleberg": {
+  "birth_date": "2009-10-20",
+  "birth_city": "Kaarina",
+  "birth_country": "FIN",
+  "height_cm": 184,
+  "weight_kg": 80,
+  "shoots": "L",
+  "bio_url": "https://liiga.fi/api/v2/players/info/40225344",
+  "season": [
+   {
+    "league": "Liiga",
+    "team": "TPS",
+    "gp": 10,
+    "g": 1,
+    "a": 3,
+    "p": 4,
+    "pim": 0,
+    "plus_minus": -4
+   }
+  ],
+  "stats_url": "https://liiga.fi/api/v2/players/info/40225344",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Patrik Kerkola": {
+  "birth_date": "2007-03-29",
+  "birth_city": "Siilinjärvi",
+  "birth_country": "FIN",
+  "height_cm": 189,
+  "weight_kg": 86,
+  "shoots": "L",
+  "bio_url": "https://liiga.fi/api/v2/players/info/40252781",
+  "season": [
+   {
+    "league": "Mestis",
+    "team": "IPK",
+    "gp": 12,
+    "gaa": 2.41,
+    "sv_pct": 0.915
+   }
+  ],
+  "stats_url": "https://liiga.fi/api/v2/players/info/40252781",
+  "read_on": "2026-12-21"
+ },
+ "FIN|Veeti Ruotsalainen": {
+  "birth_date": "2007-07-28",
+  "birth_city": "Oulunsalo",
+  "birth_country": "FIN",
+  "height_cm": 180,
+  "weight_kg": 75,
+  "shoots": "L",
+  "bio_url": "https://liiga.fi/api/v2/players/info/40391496",
+  "season": [
+   {
+    "league": "Liiga",
+    "team": "Kärpät",
+    "gp": 16,
+    "g": 2,
+    "a": 3,
+    "p": 5,
+    "pim": 6,
+    "plus_minus": 1
+   }
+  ],
+  "stats_url": "https://liiga.fi/api/v2/players/info/40391496",
+  "read_on": "2026-12-21"
+ },
+ "GER|Carlos Händel": {
+  "birth_city": "Erlangen",
+  "height_cm": 185,
+  "weight_kg": 87,
+  "shoots": "R",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/carlos_haendel-4243/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 3,
+    "g": 0,
+    "a": 1,
+    "p": 1,
+    "pim": 0,
+    "plus_minus": -4
+   },
+   {
+    "league": "DEL",
+    "team": "Kölner Haie",
+    "gp": 24,
+    "g": 2,
+    "a": 3,
+    "p": 5,
+    "pim": 4,
+    "plus_minus": -5
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/carlos_haendel-4243/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Dustin Willhöft": {
+  "birth_city": "Kothla-Järven",
+  "height_cm": 170,
+  "weight_kg": 70,
+  "shoots": "L",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/dustin_willhoeft-3476/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 6,
+    "g": 0,
+    "a": 1,
+    "p": 1,
+    "pim": 0,
+    "plus_minus": -5
+   },
+   {
+    "league": "DEL",
+    "team": "Grizzlys Wolfsburg",
+    "gp": 25,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 2,
+    "plus_minus": -3
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/dustin_willhoeft-3476/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Fabio Kose": {
+  "birth_city": "Landshut",
+  "height_cm": 190,
+  "weight_kg": 94,
+  "shoots": "L",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/fabio_kose-3581/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 4,
+    "g": 2,
+    "a": 1,
+    "p": 3,
+    "pim": 4,
+    "plus_minus": -1
+   },
+   {
+    "league": "DEL",
+    "team": "Löwen Frankfurt",
+    "gp": 21,
+    "g": 1,
+    "a": 3,
+    "p": 4,
+    "pim": 12,
+    "plus_minus": -6
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/fabio_kose-3581/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Felix Krüger": {
+  "birth_date": "2007-08-21",
+  "birth_city": "Dresden",
+  "height_cm": 179,
+  "weight_kg": 80,
+  "shoots": "L",
+  "bio_url": "https://www.del-2.org/spieler/felix-krueger_7055",
+  "season": [
+   {
+    "league": "DEL2",
+    "team": "Dresdner Eislöwen",
+    "gp": 23,
+    "g": 1,
+    "a": 2,
+    "p": 3,
+    "pim": 6,
+    "plus_minus": 3
+   }
+  ],
+  "stats_url": "https://www.del-2.org/spieler/felix-krueger_7055",
+  "read_on": "2026-12-21"
+ },
+ "GER|Gordejs Radionovs": {
+  "birth_city": "Riga",
+  "height_cm": 181,
+  "weight_kg": 83,
+  "shoots": "L",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/gordejs_radionovs-3851/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 5,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": -3
+   },
+   {
+    "league": "Oberliga",
+    "team": "Füchse Duisburg",
+    "gp": 20,
+    "g": 3,
+    "a": 3,
+    "p": 6,
+    "pim": 6,
+    "plus_minus": 0
+   },
+   {
+    "league": "DEL",
+    "team": "Iserlohn Roosters",
+    "gp": 2,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/gordejs_radionovs-3851/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Gregor Stocker": {
+  "birth_date": "2007-05-31",
+  "birth_city": "München",
+  "height_cm": 185,
+  "weight_kg": 75,
+  "shoots": "R",
+  "bio_url": "https://www.del-2.org/spieler/gregor-stocker_7301",
+  "season": [
+   {
+    "league": "DEL2",
+    "team": "Lausitzer Füchse",
+    "gp": 6,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 2,
+    "plus_minus": -2
+   }
+  ],
+  "stats_url": "https://www.del-2.org/spieler/gregor-stocker_7301",
+  "read_on": "2026-12-21"
+ },
+ "GER|Gustavs Griva": {
+  "birth_date": "2007-06-08",
+  "height_cm": 178,
+  "weight_kg": 79,
+  "shoots": "L",
+  "bio_url": "https://ushl.com/ht/#/player/10922/91/gustavs-griva",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "USHL",
+    "team": "Madison Capitols",
+    "gp": 21,
+    "g": 3,
+    "a": 14,
+    "p": 17,
+    "pim": 2,
+    "plus_minus": 6
+   }
+  ],
+  "stats_url": "https://ushl.com/ht/#/player/10922/91/gustavs-griva"
+ },
+ "GER|Jonas Schwarz": {
+  "birth_city": "Landshut",
+  "height_cm": 184,
+  "weight_kg": 74,
+  "shoots": "L",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/jonas_schwarz-4916/details",
+  "season": [
+   {
+    "league": "U20 SM-sarja",
+    "team": "Lukko U20",
+    "gp": 22,
+    "g": 1,
+    "a": 12,
+    "p": 13,
+    "pim": 0,
+    "plus_minus": 0
+   },
+   {
+    "league": "U18 SM-sarja",
+    "team": "Lukko U18",
+    "gp": 2,
+    "g": 3,
+    "a": 5,
+    "p": 8,
+    "pim": 0
+   },
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 4,
+    "g": 0,
+    "a": 1,
+    "p": 1,
+    "pim": 2,
+    "plus_minus": -5
+   },
+   {
+    "league": "International juniors",
+    "team": "Germany U18 (all)",
+    "gp": 5,
+    "g": 2,
+    "a": 2,
+    "p": 4,
+    "pim": 0
+   },
+   {
+    "league": "Hlinka Gretzky Cup",
+    "team": "Germany U18",
+    "gp": 4,
+    "g": 2,
+    "a": 0,
+    "p": 2,
+    "pim": 0
+   },
+   {
+    "league": "DEL",
+    "team": "Adler Mannheim",
+    "gp": 1,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 2,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/jonas_schwarz-4916/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Kimi Saffran": {
+  "birth_date": "2007-07-16",
+  "height_cm": 188,
+  "weight_kg": 87,
+  "shoots": "L",
+  "bio_url": "https://ushl.com/ht/#/player/11266/91/kimi-saffran",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "USHL",
+    "team": "Des Moines Buccaneers",
+    "gp": 11,
+    "gaa": 3.09,
+    "sv_pct": 0.885
+   }
+  ],
+  "stats_url": "https://ushl.com/ht/#/player/11266/91/kimi-saffran"
+ },
+ "GER|Luis Becker": {
+  "birth_city": "Landshut",
+  "height_cm": 182,
+  "weight_kg": 78,
+  "shoots": "L",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/luis_becker-4325/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 3,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": -5
+   },
+   {
+    "league": "Oberliga",
+    "team": "SC Riessersee",
+    "gp": 13,
+    "g": 3,
+    "a": 9,
+    "p": 12,
+    "pim": 11,
+    "plus_minus": -5
+   },
+   {
+    "league": "DEL",
+    "team": "EHC Red Bull München",
+    "gp": 11,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 4,
+    "plus_minus": -1
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/luis_becker-4325/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Lukas Steinhauser": {
+  "birth_date": "2008-04-19",
+  "birth_city": "Ingolstadt",
+  "height_cm": 175,
+  "weight_kg": 74,
+  "shoots": "L",
+  "bio_url": "https://www.del-2.org/spieler/lukas-steinhauser_7358",
+  "season": [
+   {
+    "league": "DEL2",
+    "team": "EHC Freiburg",
+    "gp": 23,
+    "g": 0,
+    "a": 1,
+    "p": 1,
+    "pim": 2,
+    "plus_minus": -2
+   }
+  ],
+  "stats_url": "https://www.del-2.org/spieler/lukas-steinhauser_7358",
+  "read_on": "2026-12-21"
+ },
+ "GER|Lukas Stuhrmann": {
+  "birth_date": "2007-04-04",
+  "height_cm": 182,
+  "weight_kg": 83,
+  "shoots": "L",
+  "bio_url": "https://ushl.com/ht/#/player/11476/91/lukas-stuhrmann",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "USHL",
+    "team": "Lincoln Stars",
+    "gp": 11,
+    "gaa": 3.23,
+    "sv_pct": 0.896
+   }
+  ],
+  "stats_url": "https://ushl.com/ht/#/player/11476/91/lukas-stuhrmann"
+ },
+ "GER|Mateu Späth Mariscal": {
+  "birth_date": "2007-02-20",
+  "birth_city": "Ostfildern",
+  "height_cm": 178,
+  "weight_kg": 81,
+  "shoots": "L",
+  "bio_url": "https://www.del-2.org/spieler/mateu-spath_6990",
+  "season": [
+   {
+    "league": "DEL2",
+    "team": "Düsseldorfer EG",
+    "gp": 12,
+    "g": 0,
+    "a": 2,
+    "p": 2,
+    "pim": 2,
+    "plus_minus": 1
+   }
+  ],
+  "stats_url": "https://www.del-2.org/spieler/mateu-spath_6990",
+  "read_on": "2026-12-21"
+ },
+ "GER|Max Bleicher": {
+  "birth_city": "Füssen",
+  "height_cm": 181,
+  "weight_kg": 86,
+  "shoots": "L",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/max_bleicher-4314/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 5,
+    "g": 0,
+    "a": 1,
+    "p": 1,
+    "pim": 2,
+    "plus_minus": -2
+   },
+   {
+    "league": "DEL2",
+    "team": "Eisbären Regensburg",
+    "gp": 1,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 2,
+    "plus_minus": -1
+   },
+   {
+    "league": "DEL",
+    "team": "Straubing Tigers",
+    "gp": 23,
+    "g": 2,
+    "a": 1,
+    "p": 3,
+    "pim": 8,
+    "plus_minus": -1
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/max_bleicher-4314/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Max Bolle": {
+  "birth_city": "Düsseldorf",
+  "height_cm": 184,
+  "weight_kg": 82,
+  "shoots": "L",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/max_bolle-4326/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 4,
+    "gaa": 4.08,
+    "sv_pct": 0.861
+   },
+   {
+    "league": "Oberliga",
+    "team": "SC Riessersee",
+    "gp": 16,
+    "gaa": 3.68,
+    "sv_pct": 0.894
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/max_bolle-4326/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Mortiz Warnecke": {
+  "name_en": "Moritz Warnecke",
+  "birth_city": "Karlsruhe",
+  "height_cm": 186,
+  "weight_kg": 84,
+  "shoots": "L",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/moritz_warnecke-3309/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 5,
+    "g": 1,
+    "a": 0,
+    "p": 1,
+    "pim": 2,
+    "plus_minus": -3
+   },
+   {
+    "league": "DEL",
+    "team": "EHC Red Bull München",
+    "gp": 22,
+    "g": 2,
+    "a": 1,
+    "p": 3,
+    "pim": 2,
+    "plus_minus": -1
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/moritz_warnecke-3309/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Niclas Hempel": {
+  "birth_city": "Freiburg",
+  "height_cm": 182,
+  "weight_kg": 85,
+  "shoots": "L",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/niclas_hempel-3559/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 5,
+    "g": 0,
+    "a": 2,
+    "p": 2,
+    "pim": 0,
+    "plus_minus": -2
+   },
+   {
+    "league": "DEL2",
+    "team": "Ravensburg Towerstars",
+    "gp": 19,
+    "g": 0,
+    "a": 2,
+    "p": 2,
+    "pim": 7,
+    "plus_minus": -6
+   },
+   {
+    "league": "DEL",
+    "team": "Schwenninger Wild Wings",
+    "gp": 6,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": -2
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/niclas_hempel-3559/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Nikita Knaus": {
+  "birth_date": "2007-09-17",
+  "birth_city": "Wolfsburg",
+  "height_cm": 177,
+  "weight_kg": 74,
+  "shoots": "L",
+  "bio_url": "https://www.del-2.org/spieler/nikita-knaus_7302",
+  "season": [
+   {
+    "league": "DEL2",
+    "team": "Lausitzer Füchse",
+    "gp": 15,
+    "g": 0,
+    "a": 2,
+    "p": 2,
+    "pim": 8,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://www.del-2.org/spieler/nikita-knaus_7302",
+  "read_on": "2026-12-21"
+ },
+ "GER|Pepino Langmeier": {
+  "birth_date": "2007-12-02",
+  "birth_city": "Karlovy Vary",
+  "height_cm": 192,
+  "weight_kg": 88,
+  "shoots": "L",
+  "bio_url": "https://www.del-2.org/spieler/pepino-langmeier_7427",
+  "season": [
+   {
+    "league": "DEL2",
+    "team": "Eisbären Regensburg",
+    "gp": 23,
+    "g": 2,
+    "a": 5,
+    "p": 7,
+    "pim": 7,
+    "plus_minus": 2
+   }
+  ],
+  "stats_url": "https://www.del-2.org/spieler/pepino-langmeier_7427",
+  "read_on": "2026-12-21"
+ },
+ "GER|Rihards Griva": {
+  "birth_city": "Riga",
+  "height_cm": 182,
+  "weight_kg": 79,
+  "shoots": "R",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/rihards_griva-4310/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 5,
+    "g": 2,
+    "a": 3,
+    "p": 5,
+    "pim": 2,
+    "plus_minus": 4
+   },
+   {
+    "league": "DEL2",
+    "team": "Lausitzer Füchse",
+    "gp": 6,
+    "g": 1,
+    "a": 0,
+    "p": 1,
+    "pim": 0,
+    "plus_minus": -1
+   },
+   {
+    "league": "DEL",
+    "team": "Eisbären Berlin",
+    "gp": 15,
+    "g": 0,
+    "a": 1,
+    "p": 1,
+    "pim": 2,
+    "plus_minus": 1
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/rihards_griva-4310/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Timo Kose": {
+  "birth_city": "Landshut",
+  "height_cm": 190,
+  "weight_kg": 91,
+  "shoots": "L",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/timo_kose-3580/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 5,
+    "g": 3,
+    "a": 1,
+    "p": 4,
+    "pim": 2,
+    "plus_minus": 1
+   },
+   {
+    "league": "DEL",
+    "team": "Löwen Frankfurt",
+    "gp": 23,
+    "g": 6,
+    "a": 2,
+    "p": 8,
+    "pim": 8,
+    "plus_minus": 1
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/timo_kose-3580/details",
+  "read_on": "2026-12-21"
+ },
+ "GER|Tobias Krestan": {
+  "birth_city": "Hanau",
+  "height_cm": 188,
+  "weight_kg": 88,
+  "shoots": "R",
+  "bio_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/tobias_krestan-4311/details",
+  "season": [
+   {
+    "league": "International juniors",
+    "team": "Germany U20 (all)",
+    "gp": 5,
+    "g": 2,
+    "a": 4,
+    "p": 6,
+    "pim": 6,
+    "plus_minus": 2
+   },
+   {
+    "league": "DEL",
+    "team": "Eisbären Berlin",
+    "gp": 23,
+    "g": 3,
+    "a": 3,
+    "p": 6,
+    "pim": 2,
+    "plus_minus": 7
+   }
+  ],
+  "stats_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/tobias_krestan-4311/details",
+  "read_on": "2026-12-21"
+ },
+ "LAT|Adrians Klavins": {
+  "name_en": "Adrians Kļaviņš",
+  "birth_date": "2008-06-03",
+  "height_cm": 189,
+  "weight_kg": 86,
+  "shoots": "L",
+  "bio_url": "https://www.lhf.lv/lv/speletajs/adrians-klavins",
+  "season": [
+   {
+    "league": "Latvian Higher League",
+    "team": "HK Zemgale/LBTU",
+    "gp": 15,
+    "g": 0,
+    "a": 3,
+    "p": 3,
+    "pim": 6,
+    "plus_minus": -6
+   }
+  ],
+  "stats_url": "https://www.lhf.lv/lv/turniri/optibet-hokeja-liga/2026-2027/1245/individuala-statistika",
+  "read_on": "2026-12-21"
+ },
+ "LAT|Andrejs Losans": {
+  "name_en": "Andrejs Losāns"
+ },
+ "LAT|Daniels Reidzans": {
+  "name_en": "Daniels Reidzāns"
+ },
+ "LAT|Daniels Serkins": {
+  "birth_date": "2007-07-24",
+  "birth_country": "LVA",
+  "height_cm": 176,
+  "weight_kg": 78,
+  "bio_url": "https://ehcbasel.ch/spieler/daniels-serkins/",
+  "season": [
+   {
+    "league": "National League",
+    "team": "SC Bern",
+    "gp": 3,
+    "g": 1,
+    "a": 0,
+    "p": 1,
+    "pim": 2,
+    "plus_minus": 1
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/337130",
+  "read_on": "2026-12-21"
+ },
+ "LAT|Davids Tarvids": {
+  "birth_date": "2008-10-22",
+  "height_cm": 188,
+  "weight_kg": 93,
+  "shoots": "L",
+  "bio_url": "https://www.lhf.lv/lv/speletajs/davids-tarvids"
+ },
+ "LAT|Henrijs Girts Upenieks": {
+  "name_en": "Henrijs Ģirts Upenieks",
+  "birth_date": "2008-03-28",
+  "height_cm": 191,
+  "weight_kg": 92,
+  "shoots": "L",
+  "bio_url": "https://www.lhf.lv/lv/speletajs/henrijs-girts-upenieks",
+  "season": [
+   {
+    "league": "Latvian Higher League",
+    "team": "HK Zemgale/LBTU",
+    "gp": 8,
+    "g": 2,
+    "a": 2,
+    "p": 4,
+    "pim": 2,
+    "plus_minus": 2
+   }
+  ],
+  "stats_url": "https://www.lhf.lv/lv/turniri/optibet-hokeja-liga/2026-2027/1245/individuala-statistika",
+  "read_on": "2026-12-21"
+ },
+ "LAT|Herberts Laugalis": {
+  "birth_date": "2008-02-05",
+  "height_cm": 178,
+  "weight_kg": 75,
+  "shoots": "L",
+  "bio_url": "https://nahl.com/player-profile/?league_id=4&player_id=9275263",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "NAHL",
+    "team": "Springfield Jr. Blues",
+    "gp": 4,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://nahl.com/player-profile/?league_id=4&player_id=9275263"
+ },
+ "LAT|Ilja Nikitins": {
+  "name_en": "Iļja Ņikitins",
+  "birth_date": "2008-12-21",
+  "height_cm": 188,
+  "weight_kg": 81,
+  "shoots": "L",
+  "bio_url": "https://ushl.com/ht/#/player/11149/91/ilya-nikitins",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "USHL",
+    "team": "Sioux Falls Stampede",
+    "gp": 12,
+    "gaa": 3.06,
+    "sv_pct": 0.894
+   }
+  ],
+  "stats_url": "https://ushl.com/ht/#/player/11149/91/ilya-nikitins"
+ },
+ "LAT|Karlis Flugins": {
+  "name_en": "Kārlis Flugins",
+  "birth_date": "2007-11-11",
+  "height_cm": 166,
+  "weight_kg": 55,
+  "shoots": "L",
+  "bio_url": "https://www.lhf.lv/lv/speletajs/karlis-flugins"
+ },
+ "LAT|Karlis Tamenieks": {
+  "name_en": "Kārlis Tamenieks",
+  "birth_date": "2009-06-05",
+  "height_cm": 186,
+  "weight_kg": 80,
+  "shoots": "L",
+  "bio_url": "https://www.lhf.lv/lv/speletajs/karlis-tamenieks",
+  "season": [
+   {
+    "league": "Latvian Higher League",
+    "team": "Liepājas hokeja komanda",
+    "gp": 20,
+    "g": 3,
+    "a": 2,
+    "p": 5,
+    "pim": 16,
+    "plus_minus": 3
+   },
+   {
+    "league": "Latvian 1st League",
+    "team": "Liepāja",
+    "gp": 5,
+    "g": 1,
+    "a": 3,
+    "p": 4,
+    "pim": 0
+   }
+  ],
+  "stats_url": "https://www.lhf.lv/lv/turniri/optibet-hokeja-liga/2026-2027/1245/individuala-statistika",
+  "read_on": "2026-12-21"
+ },
+ "LAT|Krisjanis Sarts": {
+  "name_en": "Krišjānis Sārts",
+  "birth_date": "2007-01-18",
+  "height_cm": 185,
+  "weight_kg": 81,
+  "shoots": "L",
+  "bio_url": "https://bchl.ca/stats/player/9468/72/krisjanis-sarts",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "BCHL",
+    "team": "Blackfalds Bulldogs",
+    "gp": 24,
+    "g": 4,
+    "a": 4,
+    "p": 8,
+    "pim": 27,
+    "plus_minus": null
+   }
+  ],
+  "stats_url": "https://bchl.ca/stats/player/9468/72/krisjanis-sarts"
+ },
+ "LAT|Kristers Obuks": {
+  "birth_date": "2008-08-26",
+  "height_cm": 183,
+  "weight_kg": 82,
+  "shoots": "L",
+  "bio_url": "https://bchl.ca/stats/player/10200/72/kristers-obuks",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "BCHL",
+    "team": "Chilliwack Chiefs",
+    "gp": 19,
+    "g": 2,
+    "a": 7,
+    "p": 9,
+    "pim": 10,
+    "plus_minus": null
+   },
+   {
+    "league": "BCHL",
+    "team": "Blackfalds Bulldogs",
+    "gp": 6,
+    "g": 1,
+    "a": 0,
+    "p": 1,
+    "pim": 0,
+    "plus_minus": null
+   }
+  ],
+  "stats_url": "https://bchl.ca/stats/player/10200/72/kristers-obuks"
+ },
+ "LAT|Magnuss Avotins": {
+  "name_en": "Magnuss Avotiņš",
+  "birth_date": "2008-02-12",
+  "height_cm": 188,
+  "weight_kg": 86,
+  "shoots": "L",
+  "bio_url": "https://nahl.com/player-profile/?league_id=4&player_id=9093538",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "NAHL",
+    "team": "Aberdeen Wings",
+    "gp": 10,
+    "g": 0,
+    "a": 1,
+    "p": 1,
+    "pim": 4,
+    "plus_minus": 1
+   }
+  ],
+  "stats_url": "https://nahl.com/player-profile/?league_id=4&player_id=9093538"
+ },
+ "LAT|Markuss Saviels": {
+  "birth_date": "2009-02-18",
+  "height_cm": 183,
+  "weight_kg": 77,
+  "shoots": "L",
+  "bio_url": "https://nahl.com/player-profile/?league_id=4&player_id=8266697",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "NAHL",
+    "team": "Shreveport Mudbugs",
+    "gp": 15,
+    "g": 2,
+    "a": 4,
+    "p": 6,
+    "pim": 8,
+    "plus_minus": 3
+   }
+  ],
+  "stats_url": "https://nahl.com/player-profile/?league_id=4&player_id=8266697"
+ },
+ "LAT|Martins Klaucans": {
+  "name_en": "Martins Klaucāns"
+ },
+ "LAT|Oskars Luks": {
+  "name_en": "Oskars Lūks"
+ },
+ "LAT|Reinholds Circenis": {
+  "birth_date": "2008-05-28",
+  "height_cm": 188,
+  "weight_kg": 80,
+  "shoots": "R",
+  "bio_url": "https://www.lhf.lv/lv/speletajs/reinholds-circenis"
+ },
+ "LAT|Reinis Auzins": {
+  "name_en": "Reinis Auziņš",
+  "birth_date": "2007-08-15",
+  "height_cm": 186,
+  "weight_kg": 80,
+  "shoots": "L",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20963",
+  "season": [
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "IF Björklöven",
+    "gp": 25,
+    "g": 6,
+    "a": 8,
+    "p": 14,
+    "pim": 35,
+    "plus_minus": -7
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20963",
+  "read_on": "2026-12-21"
+ },
+ "LAT|Ricards Lisovskis": {
+  "name_en": "Ričards Lisovskis",
+  "birth_date": "2009-09-20",
+  "height_cm": 197,
+  "weight_kg": 87,
+  "shoots": "L",
+  "bio_url": "https://www.lhf.lv/lv/speletajs/ricards-lisovskis"
+ },
+ "LAT|Roberts Freidenfelds": {
+  "birth_date": "2008-01-08",
+  "height_cm": 182,
+  "weight_kg": 87,
+  "shoots": "L",
+  "bio_url": "https://www.lhf.lv/lv/speletajs/roberts-freidenfelds",
+  "season": [
+   {
+    "league": "Latvian Higher League",
+    "team": "Liepājas hokeja komanda",
+    "gp": 19,
+    "g": 1,
+    "a": 2,
+    "p": 3,
+    "pim": 24,
+    "plus_minus": 1
+   },
+   {
+    "league": "Latvian 1st League",
+    "team": "Liepāja",
+    "gp": 4,
+    "g": 1,
+    "a": 0,
+    "p": 1,
+    "pim": 6
+   }
+  ],
+  "stats_url": "https://www.lhf.lv/lv/turniri/optibet-hokeja-liga/2026-2027/1245/individuala-statistika",
+  "read_on": "2026-12-21"
+ },
+ "LAT|Roberts Janis Polis": {
+  "name_en": "Roberts Jānis Polis",
+  "birth_date": "2007-10-25",
+  "height_cm": 178,
+  "weight_kg": 73,
+  "shoots": "L",
+  "bio_url": "https://bchl.ca/stats/player/10530/72/roberts-polis",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "BCHL",
+    "team": "Trail Smoke Eaters",
+    "gp": 28,
+    "g": 8,
+    "a": 16,
+    "p": 24,
+    "pim": 8,
+    "plus_minus": null
+   }
+  ],
+  "stats_url": "https://bchl.ca/stats/player/10530/72/roberts-polis"
+ },
+ "LAT|Roberts Naudins": {
+  "name_en": "Roberts Naudiņš"
+ },
+ "LAT|Rolands Naglis": {
+  "birth_date": "2007-02-10",
+  "bio_url": "https://www.nationalleague.ch/api/player/337837"
+ },
+ "LAT|Rudolfs Berzkalns": {
+  "name_en": "Rūdolfs Bērzkalns"
+ },
+ "LAT|Stefans Rots": {
+  "birth_date": "2008-08-25",
+  "height_cm": 188,
+  "weight_kg": 77,
+  "shoots": "R",
+  "bio_url": "https://nahl.com/player-profile/?league_id=4&player_id=8530591",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "NAHL",
+    "team": "Watertown Shamrocks",
+    "gp": 22,
+    "g": 2,
+    "a": 8,
+    "p": 10,
+    "pim": 14,
+    "plus_minus": 2
+   }
+  ],
+  "stats_url": "https://nahl.com/player-profile/?league_id=4&player_id=8530591"
+ },
+ "NOR|Alexander Moltu Kiønig": {
+  "birth_date": "2007-08-25",
+  "height_cm": 183,
+  "weight_kg": 89,
+  "shoots": "R",
+  "bio_url": "https://ushl.com/ht/#/player/11258/91/alexander-moltu-kionig",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "USHL",
+    "team": "Des Moines Buccaneers",
+    "gp": 26,
+    "g": 0,
+    "a": 2,
+    "p": 2,
+    "pim": 18,
+    "plus_minus": -1
+   }
+  ],
+  "stats_url": "https://ushl.com/ht/#/player/11258/91/alexander-moltu-kionig"
+ },
+ "NOR|August Jones-Nilsson": {
+  "birth_date": "2008-02-19",
+  "height_cm": 179,
+  "weight_kg": 82,
+  "shoots": "L",
+  "pos": "L",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20964",
+  "season": [
+   {
+    "league": "J20 Nationell (Södra)",
+    "team": "Linköping HC",
+    "gp": 26,
+    "g": 6,
+    "a": 8,
+    "p": 14,
+    "pim": 2,
+    "plus_minus": 4
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20964",
+  "read_on": "2026-12-21"
+ },
+ "NOR|Axel Eker Christoffersen": {
+  "birth_date": "2007-11-14",
+  "height_cm": 186,
+  "weight_kg": 82,
+  "shoots": "L",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20963",
+  "season": [
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "Leksands IF",
+    "gp": 26,
+    "g": 1,
+    "a": 6,
+    "p": 7,
+    "pim": 0,
+    "plus_minus": 1
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20963",
+  "read_on": "2026-12-21"
+ },
+ "NOR|Casper Kjølmoen": {
+  "birth_date": "2008-01-19",
+  "height_cm": 184,
+  "weight_kg": 74,
+  "shoots": "L",
+  "pos": "L",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20961",
+  "season": [
+   {
+    "league": "SHL",
+    "team": "Luleå HF",
+    "gp": 1,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": 0
+   },
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "Luleå HF",
+    "gp": 25,
+    "g": 11,
+    "a": 12,
+    "p": 23,
+    "pim": 18,
+    "plus_minus": 5
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20961",
+  "read_on": "2026-12-21"
+ },
+ "NOR|Felix Timraz-Wesin": {
+  "birth_date": "2008-11-13",
+  "height_cm": 195,
+  "weight_kg": 87,
+  "shoots": "L",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20964",
+  "season": [
+   {
+    "league": "J20 Nationell (Södra)",
+    "team": "Växjö Lakers HC",
+    "gp": 13,
+    "gaa": 2.67,
+    "sv_pct": 0.904
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20964",
+  "read_on": "2026-12-21"
+ },
+ "NOR|Fredrik Tunge Linde": {
+  "name_en": "Fredrik Tunge Lunde",
+  "birth_date": "2007-09-14",
+  "height_cm": 185,
+  "weight_kg": 88,
+  "shoots": "R",
+  "bio_url": "https://ushl.com/ht/#/player/11527/91/fredrik-tunge-lunde",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "USHL",
+    "team": "Fargo Force",
+    "gp": 18,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 17,
+    "plus_minus": -2
+   }
+  ],
+  "stats_url": "https://ushl.com/ht/#/player/11527/91/fredrik-tunge-lunde"
+ },
+ "NOR|Linus Loob Trygg": {
+  "birth_date": "2007-10-12",
+  "height_cm": 185,
+  "weight_kg": 81,
+  "shoots": "L",
+  "pos": "C",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20961",
+  "season": [
+   {
+    "league": "SHL",
+    "team": "Färjestad BK",
+    "gp": 11,
+    "g": 1,
+    "a": 0,
+    "p": 1,
+    "pim": 2,
+    "plus_minus": 1
+   },
+   {
+    "league": "J20 Nationell (Södra)",
+    "team": "Färjestad BK",
+    "gp": 23,
+    "g": 6,
+    "a": 25,
+    "p": 31,
+    "pim": 30,
+    "plus_minus": 8
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20961",
+  "read_on": "2026-12-21"
+ },
+ "NOR|Mathias Wetlesen Lierhagen": {
+  "birth_date": "2007-07-17",
+  "height_cm": 178,
+  "weight_kg": 81,
+  "shoots": "R",
+  "pos": "C",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20963",
+  "season": [
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "Timrå IK",
+    "gp": 23,
+    "g": 2,
+    "a": 2,
+    "p": 4,
+    "pim": 4,
+    "plus_minus": -2
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20963",
+  "read_on": "2026-12-21"
+ },
+ "NOR|Maximilian Vatn Aas": {
+  "birth_date": "2009-05-29",
+  "height_cm": 189,
+  "weight_kg": 76,
+  "shoots": "L",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20964",
+  "season": [
+   {
+    "league": "J20 Nationell (Södra)",
+    "team": "Färjestad BK",
+    "gp": 12,
+    "gaa": 2.66,
+    "sv_pct": 0.912
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20964",
+  "read_on": "2026-12-21"
+ },
+ "NOR|Ola Hyldmo": {
+  "birth_date": "2007-07-24",
+  "height_cm": 182,
+  "weight_kg": 81,
+  "shoots": "L",
+  "pos": "C",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20963",
+  "season": [
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "MoDo Hockey",
+    "gp": 26,
+    "g": 3,
+    "a": 5,
+    "p": 8,
+    "pim": 2,
+    "plus_minus": -3
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20963",
+  "read_on": "2026-12-21"
+ },
+ "NOR|Romeo Edvardsen Sørensen": {
+  "birth_date": "2007-09-11",
+  "height_cm": 185,
+  "weight_kg": 85,
+  "shoots": "L",
+  "pos": "R",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20964",
+  "season": [
+   {
+    "league": "J20 Nationell (Södra)",
+    "team": "Färjestad BK",
+    "gp": 20,
+    "g": 12,
+    "a": 4,
+    "p": 16,
+    "pim": 14,
+    "plus_minus": 5
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20964",
+  "read_on": "2026-12-21"
+ },
+ "NOR|Tobias Aase Stensland": {
+  "birth_date": "2008-07-11",
+  "height_cm": 183,
+  "weight_kg": 85,
+  "shoots": "R",
+  "pos": "L",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20962",
+  "season": [
+   {
+    "league": "HockeyAllsvenskan",
+    "team": "Mora IK",
+    "gp": 19,
+    "g": 3,
+    "a": 0,
+    "p": 3,
+    "pim": 9,
+    "plus_minus": 3
+   },
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "Mora IK",
+    "gp": 14,
+    "g": 6,
+    "a": 3,
+    "p": 9,
+    "pim": 10,
+    "plus_minus": -2
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20962",
+  "read_on": "2026-12-21"
+ },
+ "SUI|Anton Besanidis": {
+  "birth_date": "2007-12-14",
+  "height_cm": 181,
+  "weight_kg": 81,
+  "shoots": "R",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 12,
+  "season": [
+   {
+    "league": "National League",
+    "team": "HC Lugano",
+    "gp": 10,
+    "g": 2,
+    "a": 1,
+    "p": 3,
+    "pim": 4,
+    "plus_minus": -1
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/320972"
+ },
+ "SUI|Cyrill Henry": {
+  "birth_date": "2007-04-26",
+  "height_cm": 184,
+  "weight_kg": 82,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 27,
+  "season": [
+   {
+    "league": "National League",
+    "team": "HC Lugano",
+    "gp": 20,
+    "g": 1,
+    "a": 0,
+    "p": 1,
+    "pim": 4,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/316541"
+ },
+ "SUI|Dennis van Gessel": {
+  "birth_date": "2008-09-05",
+  "height_cm": 180,
+  "weight_kg": 80,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 4,
+  "season": [
+   {
+    "league": "National League",
+    "team": "EV Zug",
+    "gp": 1,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/325890"
+ },
+ "SUI|Elia Liniger": {
+  "birth_date": "2008-08-28",
+  "height_cm": 171,
+  "weight_kg": 86,
+  "shoots": "R",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 22,
+  "season": [
+   {
+    "league": "National League",
+    "team": "EHC Kloten",
+    "gp": 28,
+    "g": 1,
+    "a": 3,
+    "p": 4,
+    "pim": 4,
+    "plus_minus": -9
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/322061"
+ },
+ "SUI|Elia Pedrotti": {
+  "birth_date": "2007-10-08",
+  "height_cm": 176,
+  "weight_kg": 80,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 5,
+  "season": [
+   {
+    "league": "J20 Nationell (Södra)",
+    "team": "IF Malmö Redhawks",
+    "gp": 17,
+    "g": 6,
+    "a": 16,
+    "p": 22,
+    "pim": 12,
+    "plus_minus": 2
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20961"
+ },
+ "SUI|Finn Bichsel": {
+  "birth_date": "2007-05-05",
+  "height_cm": 188,
+  "weight_kg": 94,
+  "shoots": "R",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 14,
+  "season": [
+   {
+    "league": "National League",
+    "team": "EHC Biel-Bienne",
+    "gp": 3,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": -1
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/320208"
+ },
+ "SUI|Flavien Etter": {
+  "birth_date": "2007-05-06",
+  "height_cm": 177,
+  "weight_kg": 74,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 3,
+  "season": [
+   {
+    "league": "National League",
+    "team": "Fribourg-Gottéron",
+    "gp": 17,
+    "g": 1,
+    "a": 0,
+    "p": 1,
+    "pim": 0,
+    "plus_minus": -1
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/324234"
+ },
+ "SUI|Florian Schenk": {
+  "birth_date": "2007-04-25",
+  "height_cm": 193,
+  "weight_kg": 99,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 10,
+  "pos": "L",
+  "season": [
+   {
+    "league": "HockeyAllsvenskan",
+    "team": "Mora IK",
+    "gp": 2,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": -1
+   },
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "Mora IK",
+    "gp": 24,
+    "g": 16,
+    "a": 24,
+    "p": 40,
+    "pim": 18,
+    "plus_minus": 17
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20962"
+ },
+ "SUI|Gaël Haas": {
+  "birth_date": "2007-03-26",
+  "height_cm": 191,
+  "weight_kg": 89,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 28,
+  "season": [
+   {
+    "league": "National League",
+    "team": "Lausanne HC",
+    "gp": 7,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 2,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/323719"
+ },
+ "SUI|Gian-Andri Steinmann": {
+  "birth_date": "2007-10-28",
+  "height_cm": 192,
+  "weight_kg": 74,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 29,
+  "season": [
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "IF Björklöven",
+    "gp": 9,
+    "gaa": 3.17,
+    "sv_pct": 0.904
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20963"
+ },
+ "SUI|Guus van der Kaaij": {
+  "birth_date": "2007-04-18",
+  "height_cm": 185,
+  "weight_kg": 87,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 16,
+  "season": [
+   {
+    "league": "National League",
+    "team": "HC Davos",
+    "gp": 23,
+    "g": 0,
+    "a": 2,
+    "p": 2,
+    "pim": 2,
+    "plus_minus": -2
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/322240"
+ },
+ "SUI|Jan Kneubühler": {
+  "birth_date": "2007-06-19",
+  "height_cm": 180,
+  "weight_kg": 84,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 8,
+  "pos": "C",
+  "season": [
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "Leksands IF",
+    "gp": 23,
+    "g": 9,
+    "a": 10,
+    "p": 19,
+    "pim": 14,
+    "plus_minus": 2
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20963"
+ },
+ "SUI|Jonah Neuenschwander": {
+  "birth_date": "2009-03-10",
+  "height_cm": 192,
+  "weight_kg": 87,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 19,
+  "season": [
+   {
+    "league": "National League",
+    "team": "EHC Biel-Bienne",
+    "gp": 25,
+    "g": 5,
+    "a": 6,
+    "p": 11,
+    "pim": 16,
+    "plus_minus": -5
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/322419"
+ },
+ "SUI|Jovin Trachsel": {
+  "birth_date": "2007-10-08",
+  "height_cm": 187,
+  "weight_kg": 87,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 1
+ },
+ "SUI|Lars Steiner": {
+  "birth_date": "2007-11-12",
+  "height_cm": 177,
+  "weight_kg": 82,
+  "shoots": "R",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 15
+ },
+ "SUI|Laurin Fuhrer": {
+  "birth_date": "2008-01-12",
+  "height_cm": 178,
+  "weight_kg": 79,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 21,
+  "season": [
+   {
+    "league": "National League",
+    "team": "SC Rapperswil-Jona Lakers",
+    "gp": 1,
+    "g": 1,
+    "a": 0,
+    "p": 1,
+    "pim": 0,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/321856"
+ },
+ "SUI|Lionel Dedial": {
+  "birth_date": "2010-11-27",
+  "height_cm": 186,
+  "weight_kg": 87,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 20,
+  "season": [
+   {
+    "league": "National League",
+    "team": "ZSC Lions",
+    "gp": 2,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/325277"
+ },
+ "SUI|Lou Bächler": {
+  "birth_date": "2008-09-17",
+  "height_cm": 195,
+  "weight_kg": 93,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 18,
+  "season": [
+   {
+    "league": "National League",
+    "team": "HC Davos",
+    "gp": 4,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/324632"
+ },
+ "SUI|Luca Nappiot": {
+  "birth_date": "2007-01-16",
+  "height_cm": 176,
+  "weight_kg": 73,
+  "shoots": "R",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 24
+ },
+ "SUI|Marc Bissig": {
+  "birth_date": "2007-11-14",
+  "height_cm": 182,
+  "weight_kg": 73,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 13
+ },
+ "SUI|Mattia Birchler": {
+  "birth_date": "2007-01-15",
+  "height_cm": 196,
+  "weight_kg": 87,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 30
+ },
+ "SUI|Maxime Sauthier": {
+  "birth_date": "2008-04-26",
+  "height_cm": 188,
+  "weight_kg": 80,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 7
+ },
+ "SUI|Mike Aeschlimann": {
+  "birth_date": "2007-08-17",
+  "height_cm": 186,
+  "weight_kg": 88,
+  "shoots": "R",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 11,
+  "season": [
+   {
+    "league": "National League",
+    "team": "SCL Tigers",
+    "gp": 6,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/324668"
+ },
+ "SUI|Nik Lehmann": {
+  "birth_date": "2007-10-15",
+  "height_cm": 181,
+  "weight_kg": 84,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 6,
+  "season": [
+   {
+    "league": "National League",
+    "team": "SCL Tigers",
+    "gp": 27,
+    "g": 1,
+    "a": 3,
+    "p": 4,
+    "pim": 6,
+    "plus_minus": 2
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/323466"
+ },
+ "SUI|Niklas Aebli": {
+  "birth_date": "2007-10-11",
+  "height_cm": 182,
+  "weight_kg": 85,
+  "shoots": "R",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 9,
+  "season": [
+   {
+    "league": "National League",
+    "team": "HC Davos",
+    "gp": 18,
+    "g": 1,
+    "a": 4,
+    "p": 5,
+    "pim": 2,
+    "plus_minus": 2
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/322485"
+ },
+ "SUI|Noah Franzina": {
+  "birth_date": "2007-12-23",
+  "height_cm": 185,
+  "weight_kg": 85,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 23,
+  "pos": "L",
+  "season": [
+   {
+    "league": "BCHL",
+    "team": "Prince George Spruce Kings",
+    "gp": 29,
+    "g": 2,
+    "a": 6,
+    "p": 8,
+    "pim": 18,
+    "plus_minus": null
+   }
+  ],
+  "stats_url": "https://bchl.ca/stats/player/10303/72/noah-franzina"
+ },
+ "SUI|Simon Bär": {
+  "birth_date": "2007-09-05",
+  "height_cm": 185,
+  "weight_kg": 86,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 2
+ },
+ "SUI|Sol Fueter": {
+  "birth_date": "2008-09-22",
+  "height_cm": 172,
+  "weight_kg": 70,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 26,
+  "season": [
+   {
+    "league": "National League",
+    "team": "EV Zug",
+    "gp": 1,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://www.nationalleague.ch/api/player/327707"
+ },
+ "SUI|Thierry Andrey": {
+  "birth_date": "2007-08-24",
+  "height_cm": 176,
+  "weight_kg": 80,
+  "shoots": "L",
+  "bio_url": "https://www.sihf.ch/media/nninp1o5/u20-roster-wm-vorbereitung-2027.pdf",
+  "read_on": "2026-12-21",
+  "number": 17,
+  "birth_city": "Bern",
+  "birth_country": "CHE",
+  "season": [
+   {
+    "league": "Liiga",
+    "team": "Sport",
+    "gp": 2,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://liiga.fi/api/v2/players/info/60955694"
+ },
+ "SVK|Ivan Bercik": {
+  "name_en": "Ivan Berčík"
+ },
+ "SVK|Jakub Dubravík": {
+  "birth_date": "2007-07-28",
+  "height_cm": 177,
+  "weight_kg": 91,
+  "shoots": "L",
+  "bio_url": "https://ushl.com/ht/#/player/11142/91/jakub-dubravik",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "USHL",
+    "team": "Des Moines Buccaneers",
+    "gp": 28,
+    "g": 8,
+    "a": 8,
+    "p": 16,
+    "pim": 56,
+    "plus_minus": 2
+   }
+  ],
+  "stats_url": "https://ushl.com/ht/#/player/11142/91/jakub-dubravik"
+ },
+ "SVK|Jakub Floris": {
+  "name_en": "Jakub Floriš"
+ },
+ "SVK|Luka Radivojevič": {
+  "height_cm": 178,
+  "weight_kg": 83,
+  "bio_url": "https://www.collegehockeyinc.com/players/career/61527",
+  "season": [
+   {
+    "league": "NCAA Hockey East",
+    "team": "Boston College",
+    "gp": 17,
+    "g": 0,
+    "a": 17,
+    "p": 17,
+    "pim": 6,
+    "plus_minus": 7
+   }
+  ],
+  "stats_url": "https://www.collegehockeyinc.com/players/career/61527",
+  "read_on": "2026-12-21"
+ },
+ "SVK|Maxim Simko": {
+  "name_en": "Maxim Šimko",
+  "birth_date": "2008-11-07",
+  "height_cm": 180,
+  "weight_kg": 77,
+  "shoots": "L",
+  "bio_url": "https://ushl.com/ht/#/player/11337/91/maxim-simko",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "USHL",
+    "team": "Muskegon Lumberjacks",
+    "gp": 25,
+    "g": 9,
+    "a": 10,
+    "p": 19,
+    "pim": 4,
+    "plus_minus": 10
+   }
+  ],
+  "stats_url": "https://ushl.com/ht/#/player/11337/91/maxim-simko"
+ },
+ "SVK|Samuel Hybský": {
+  "birth_date": "2008-04-04",
+  "height_cm": 188,
+  "weight_kg": 85,
+  "shoots": "L",
+  "bio_url": "https://ushl.com/ht/#/player/11103/91/samuel-hybsky",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "USHL",
+    "team": "Lincoln Stars",
+    "gp": 20,
+    "g": 3,
+    "a": 0,
+    "p": 3,
+    "pim": 51,
+    "plus_minus": -6
+   }
+  ],
+  "stats_url": "https://ushl.com/ht/#/player/11103/91/samuel-hybsky"
+ },
+ "SVK|Samuel Karsay": {
+  "name_en": "Samuel Karšay"
+ },
+ "SVK|Samuel Murín": {
+  "birth_date": "2007-04-21",
+  "height_cm": 185,
+  "weight_kg": 88,
+  "shoots": "L",
+  "bio_url": "https://ushl.com/ht/#/player/10899/91/samuel-murin",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "USHL",
+    "team": "Lincoln Stars",
+    "gp": 24,
+    "g": 1,
+    "a": 9,
+    "p": 10,
+    "pim": 8,
+    "plus_minus": -7
+   }
+  ],
+  "stats_url": "https://ushl.com/ht/#/player/10899/91/samuel-murin"
+ },
+ "SVK|Timothy Kazda": {
+  "read_on": "2026-12-21",
+  "birth_date": "2008-10-04",
+  "birth_city": "Ilava",
+  "birth_country": "SVK",
+  "height_cm": 185,
+  "weight_kg": 88,
+  "shoots": "R",
+  "bio_url": "https://en.wikipedia.org/wiki/Timothy_Kazda"
+ },
+ "SWE|Bosse Meijer": {
+  "birth_date": "2008-12-17",
+  "height_cm": 179,
+  "weight_kg": 76,
+  "shoots": "L",
+  "pos": "C",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20961",
+  "season": [
+   {
+    "league": "SHL",
+    "team": "Frölunda HC",
+    "gp": 23,
+    "g": 5,
+    "a": 5,
+    "p": 10,
+    "pim": 7,
+    "plus_minus": 4
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20961",
+  "read_on": "2026-12-21"
+ },
+ "SWE|Casper Juustovaara Karlsson": {
+  "birth_date": "2007-10-25",
+  "height_cm": 171,
+  "weight_kg": 74,
+  "shoots": "L",
+  "pos": "C",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20961",
+  "season": [
+   {
+    "league": "SHL",
+    "team": "Luleå HF",
+    "gp": 20,
+    "g": 2,
+    "a": 0,
+    "p": 2,
+    "pim": 33,
+    "plus_minus": 2
+   },
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "Luleå HF",
+    "gp": 1,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": 0
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20961",
+  "read_on": "2026-12-21"
+ },
+ "SWE|David Lövgren": {
+  "birth_date": "2007-04-02",
+  "height_cm": 172,
+  "weight_kg": 67,
+  "shoots": "L",
+  "pos": "C",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20961",
+  "season": [
+   {
+    "league": "SHL",
+    "team": "Luleå HF",
+    "gp": 13,
+    "g": 0,
+    "a": 1,
+    "p": 1,
+    "pim": 2,
+    "plus_minus": -2
+   },
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "Luleå HF",
+    "gp": 9,
+    "g": 3,
+    "a": 9,
+    "p": 12,
+    "pim": 4,
+    "plus_minus": 3
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20961",
+  "read_on": "2026-12-21"
+ },
+ "SWE|Isak Sörqvist": {
+  "birth_date": "2007-04-04",
+  "height_cm": 184,
+  "weight_kg": 81,
+  "shoots": "L",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20962",
+  "season": [
+   {
+    "league": "HockeyAllsvenskan",
+    "team": "Vimmerby HC",
+    "gp": 18,
+    "gaa": 3.1,
+    "sv_pct": 0.895
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20962",
+  "read_on": "2026-12-21"
+ },
+ "SWE|Leo Sundqvist": {
+  "birth_date": "2007-06-12",
+  "height_cm": 175,
+  "weight_kg": 77,
+  "shoots": "R",
+  "pos": "R",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20961",
+  "season": [
+   {
+    "league": "SHL",
+    "team": "Brynäs IF",
+    "gp": 3,
+    "g": 0,
+    "a": 0,
+    "p": 0,
+    "pim": 0,
+    "plus_minus": 0
+   },
+   {
+    "league": "HockeyAllsvenskan",
+    "team": "Almtuna IS",
+    "gp": 29,
+    "g": 7,
+    "a": 6,
+    "p": 13,
+    "pim": 8,
+    "plus_minus": -2
+   },
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "Brynäs IF",
+    "gp": 2,
+    "g": 2,
+    "a": 1,
+    "p": 3,
+    "pim": 0,
+    "plus_minus": -2
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20961",
+  "read_on": "2026-12-21"
+ },
+ "SWE|Milan Sundström": {
+  "birth_date": "2009-05-06",
+  "height_cm": 190,
+  "weight_kg": 93,
+  "shoots": "L",
+  "pos": "C",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20962",
+  "season": [
+   {
+    "league": "HockeyAllsvenskan",
+    "team": "MoDo Hockey",
+    "gp": 24,
+    "g": 4,
+    "a": 17,
+    "p": 21,
+    "pim": 10,
+    "plus_minus": 2
+   },
+   {
+    "league": "J20 Nationell (Norra)",
+    "team": "MoDo Hockey",
+    "gp": 5,
+    "g": 4,
+    "a": 5,
+    "p": 9,
+    "pim": 6,
+    "plus_minus": 1
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20962",
+  "read_on": "2026-12-21"
+ },
+ "SWE|Oliwer Sjöström": {
+  "birth_date": "2007-04-08",
+  "height_cm": 177,
+  "weight_kg": 80,
+  "shoots": "L",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20961",
+  "season": [
+   {
+    "league": "SHL",
+    "team": "Luleå HF",
+    "gp": 22,
+    "g": 2,
+    "a": 5,
+    "p": 7,
+    "pim": 0,
+    "plus_minus": -9
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20961",
+  "read_on": "2026-12-21"
+ },
+ "SWE|Rocky Langvardt": {
+  "birth_date": "2007-06-10",
+  "height_cm": 178,
+  "weight_kg": 85,
+  "shoots": "L",
+  "bio_url": "https://stats.swehockey.se/Teams/Info/TeamRoster/20962",
+  "season": [
+   {
+    "league": "HockeyAllsvenskan",
+    "team": "Leksands IF",
+    "gp": 26,
+    "g": 1,
+    "a": 10,
+    "p": 11,
+    "pim": 16,
+    "plus_minus": 10
+   }
+  ],
+  "stats_url": "https://stats.swehockey.se/Teams/Info/PlayersByTeam/20962",
+  "read_on": "2026-12-21"
+ },
+ "USA|Asher Barnett": {
+  "birth_date": "2007-05-16",
+  "height_cm": 185,
+  "weight_kg": 89,
+  "shoots": "L",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Blake Fiddler": {
+  "birth_date": "2007-07-09",
+  "height_cm": 196,
+  "weight_kg": 95,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Brady Knowling": {
+  "birth_date": "2008-03-09",
+  "height_cm": 196,
+  "weight_kg": 92,
+  "shoots": "L",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Brooks Rogowski": {
+  "birth_date": "2008-06-24",
+  "height_cm": 201,
+  "weight_kg": 107,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Carter Amico": {
+  "birth_date": "2007-03-15",
+  "height_cm": 196,
+  "weight_kg": 102,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Carter Sanderson": {
+  "birth_date": "2007-09-12",
+  "height_cm": 188,
+  "weight_kg": 89,
+  "shoots": "L",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Chase Reid": {
+  "birth_date": "2007-12-30",
+  "height_cm": 188,
+  "weight_kg": 85,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Cole McKinney": {
+  "birth_date": "2007-03-16",
+  "height_cm": 185,
+  "weight_kg": 90,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Cullen Potter": {
+  "birth_date": "2007-01-10",
+  "height_cm": 178,
+  "weight_kg": 81,
+  "shoots": "L",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Drew Schock": {
+  "birth_date": "2007-02-07",
+  "height_cm": 183,
+  "weight_kg": 81,
+  "shoots": "L",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Ethan Wyttenbach": {
+  "birth_date": "2007-02-10",
+  "height_cm": 180,
+  "weight_kg": 84,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Henry Brzustewicz": {
+  "birth_date": "2007-02-09",
+  "height_cm": 188,
+  "weight_kg": 92,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|JP Hurlbert": {
+  "birth_date": "2008-04-11",
+  "height_cm": 183,
+  "weight_kg": 87,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Jack Hextall": {
+  "birth_date": "2008-03-23",
+  "height_cm": 185,
+  "weight_kg": 88,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Jacob Kvasnicka": {
+  "birth_date": "2007-08-10",
+  "height_cm": 180,
+  "weight_kg": 77,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Jacob Rombach": {
+  "birth_date": "2007-04-01",
+  "height_cm": 198,
+  "weight_kg": 98,
+  "shoots": "L",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|LJ Mooney": {
+  "birth_date": "2007-03-08",
+  "height_cm": 173,
+  "weight_kg": 79,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Mason West": {
+  "birth_date": "2007-08-03",
+  "height_cm": 198,
+  "weight_kg": 99,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Mikey Berchild": {
+  "birth_date": "2008-02-16",
+  "height_cm": 178,
+  "weight_kg": 82,
+  "shoots": "L",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Patrick Quinlan": {
+  "birth_date": "2007-04-19",
+  "height_cm": 185,
+  "weight_kg": 91,
+  "shoots": "L",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "NCAA Big Ten",
+    "team": "Notre Dame",
+    "gp": 11,
+    "gaa": 4.13,
+    "sv_pct": 0.881
+   }
+  ],
+  "stats_url": "https://www.collegehockeyinc.com/conferences/national/natgoalie27.php"
+ },
+ "USA|Ryder Fetterolf": {
+  "birth_date": "2008-01-05",
+  "height_cm": 183,
+  "weight_kg": 84,
+  "shoots": "L",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Sammy Nelson": {
+  "birth_date": "2008-09-19",
+  "height_cm": 191,
+  "weight_kg": 87,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21",
+  "season": [
+   {
+    "league": "NCAA Big Ten",
+    "team": "Notre Dame",
+    "gp": 18,
+    "g": 5,
+    "a": 4,
+    "p": 9,
+    "pim": 18,
+    "plus_minus": 2
+   }
+  ],
+  "stats_url": "https://www.collegehockeyinc.com/conferences/national/natplayer27.php"
+ },
+ "USA|Sean Barnhill": {
+  "birth_date": "2007-01-08",
+  "height_cm": 198,
+  "weight_kg": 98,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Teddy Mutryn": {
+  "birth_date": "2007-02-16",
+  "height_cm": 185,
+  "weight_kg": 95,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Tommy Bleyl": {
+  "birth_date": "2007-12-01",
+  "height_cm": 183,
+  "weight_kg": 73,
+  "shoots": "R",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Victor Plante": {
+  "birth_date": "2008-03-10",
+  "height_cm": 178,
+  "weight_kg": 75,
+  "shoots": "L",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ },
+ "USA|Wyatt Cullen": {
+  "birth_date": "2008-09-08",
+  "height_cm": 185,
+  "weight_kg": 78,
+  "shoots": "L",
+  "bio_url": "https://teamusa.usahockey.com/worldjuniors2027-roster",
+  "read_on": "2026-12-21"
+ }
+}
