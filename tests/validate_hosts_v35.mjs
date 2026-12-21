@@ -39,6 +39,7 @@ raw.exec(migration("0050_fan_prediction_scores.sql"));
 raw.exec(migration("0052_fan_streaks_privacy.sql"));
 raw.exec(migration("0049_player_names_admin.sql"));
 raw.exec(migration("0055_hosts_questions.sql"));
+raw.exec(migration("0065_host_profiles.sql"));
 const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
   all: async () => ({ results: raw.prepare(sql).all(...args).map((x) => ({ ...x })) }),
@@ -109,6 +110,14 @@ const ADMIN = 9500;
   assert.deepEqual(h.body.contest, { fans: { accuracy: 63, players: 2 }, hosts: { accuracy: 75, players: 1 }, leader: "hosts" });
   assert.deepEqual(h.body.week, { from: "2026-10-12", to: "2026-10-18" });
 
+  // a commentator with the form is seen before the first pick; a request that waits is not
+  raw.exec("CREATE TABLE app_user_profiles (telegram_user_id INTEGER PRIMARY KEY, city TEXT, avatar_base64 TEXT);");
+  raw.exec("INSERT INTO telegram_users(telegram_user_id,first_name) VALUES(9601,'А'),(9603,'Ч');");
+  raw.exec("INSERT INTO app_hosts(telegram_user_id,display_name) VALUES(9601,'Анна Новая'),(9602,'Без Анкеты');");
+  raw.exec("INSERT INTO host_profiles(telegram_user_id,full_name,status,consent_at) VALUES(9601,'Анна Новая','approved','2026-10-15'),(9603,'Чужой Человек','pending','2026-10-15');");
+  assert.deepEqual((await call("/api/telegram-center-v35/hosts")).body.hosts.map((x) => [x.name, x.verified]), [["Иван Ведущий", false], ["Анна Новая", true]]);
+  raw.exec("DELETE FROM app_hosts WHERE telegram_user_id IN (9601,9602); DELETE FROM host_profiles; DELETE FROM telegram_users WHERE telegram_user_id IN (9601,9603);");
+
   // «Сравнить со мной»
   assert.equal((await call("/api/telegram-center-v35/hosts/9001/compare")).status, 401);
   assert.equal((await call("/api/telegram-center-v35/hosts/9002/compare", { user: FAN })).status, 404, "a hidden host cannot be compared");
@@ -160,7 +169,7 @@ const script = await (await handleTelegramCenterV35(new Request(`https://x.test$
   assert.match(script, /^\(function\(\)\{const __name=/);
   assert.equal(await handleTelegramCenterV35(new Request("https://x.test/api/other"), env, "/api/other"), null);
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v35-hosts.js?build=35.2"));
+  assert.ok(shell.includes("/telegram-app/v35-hosts.js?build=35.3"));
   assert.ok(shell.indexOf("/telegram-app/v35-hosts.js") > shell.indexOf("/telegram-app/v34-recap.js"));
   assert.equal((await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), env, SCRIPT_PATH)).status, 200);
 }
@@ -186,6 +195,20 @@ function makeApp({ hosts = HOSTS, signedIn = true } = {}) {
   };
   window.eval(script);
   return { window, document: window.document, calls };
+}
+{
+  // the check mark only by the ones with the form; a long list opens after a tap
+  const many = Array.from({ length: 9 }, (_, i) => ({ ...HOSTS.hosts[0], id: 9200 + i, name: `Имя Фамилия${i}`, verified: i === 0, avatar_url: i === 0 ? "/api/telegram-center-v22/avatars/9200" : null }));
+  const { window, document } = makeApp({ hosts: { ...HOSTS, hosts: many } });
+  window.HOHCHECK = '<svg class="hohCheck"></svg>';
+  await tick(250);
+  assert.equal(document.querySelectorAll(".v35Host").length, 6);
+  assert.deepEqual([...document.querySelectorAll(".v35Host")].map((x) => Boolean(x.querySelector(".hohCheck"))), [true, false, false, false, false, false]);
+  assert.equal(document.querySelector(".v35Av img").getAttribute("src"), "/api/telegram-center-v22/avatars/9200", "a picture: the background of the circle belongs to the shell");
+  document.querySelector("[data-v35-all]").click();
+  assert.equal(document.querySelectorAll(".v35Host").length, 9);
+  assert.equal(text(document.querySelector("[data-v35-all]")), "Свернуть");
+  window.close();
 }
 {
   const { window, document, calls } = makeApp();

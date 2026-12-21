@@ -16,7 +16,7 @@ import { TOURNAMENT } from "./telegram-center-v44-bracket-data.js";
 import { appKeyboard } from "./telegram-center-app-links.js";
 
 export const SCRIPT_PATH = "/telegram-app/v46-hosts.js";
-export const BUILD = "46.0";
+export const BUILD = "46.1";
 const API = "/api/telegram-center-v46";
 const PROFILE = "/api/telegram-center-v22/me";
 export const ABOUT_MAX = 200;
@@ -144,7 +144,7 @@ export async function decide(env, id, accept, adminId) {
     const r = await db.prepare("UPDATE host_profiles SET status='declined',decided_by=?,decided_at=CURRENT_TIMESTAMP WHERE telegram_user_id=? AND status='pending';").bind(adminId, id).run();
     done = Number(r?.meta?.changes ?? 0) > 0;
   }
-  if (done && accept) await tell(env, id, "🎙 Готово: вы в списке комментаторов Home of Hockey. Ваши прогнозы видны болельщикам со значком 🎙", appKeyboard(env, "🏒 Заполнить сетку МЧМ", "bracket"));
+  if (done && accept) await tell(env, id, "🎙 Готово: вы в списке комментаторов Home of Hockey. Рядом с вашим именем теперь галочка проверенного комментатора ✅", appKeyboard(env, "🏒 Заполнить сетку МЧМ", "bracket"));
   return { done, name: form.full_name };
 }
 

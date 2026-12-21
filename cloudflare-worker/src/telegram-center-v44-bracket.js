@@ -21,7 +21,7 @@ import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predicti
 import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 
 export const SCRIPT_PATH = "/telegram-app/v44-bracket.js";
-export const BUILD = "44.1";
+export const BUILD = "44.2";
 const API = "/api/telegram-center-v44";
 const ONE = /^\/api\/telegram-center-v44\/brackets\/([a-f0-9]{16})$/;
 export const BOARD_LIMIT = 100;
@@ -154,10 +154,11 @@ async function savePick(request, env, now) {
 }
 
 const NAMES = `(SELECT h.display_name FROM app_hosts h WHERE h.telegram_user_id=b.telegram_user_id AND h.active=1) host,
+  EXISTS(SELECT 1 FROM host_profiles v WHERE v.telegram_user_id=b.telegram_user_id AND v.status='approved') verified,
   (SELECT a.display_username FROM app_user_profiles a WHERE a.telegram_user_id=b.telegram_user_id) nick,
   COALESCE((SELECT f.public_board FROM fan_profiles f WHERE f.telegram_user_id=b.telegram_user_id),1) public_board`;
 // a fan who hid his name in the tables of the app stays hidden here; a commentator is public
-const person = (r) => (r.host ? { name: r.host, host: true } : { name: Number(r.public_board) === 0 ? "Болельщик скрыл имя" : fanLabel(r.telegram_user_id, r.nick), host: false });
+const person = (r) => (r.host ? { name: r.host, host: true, verified: Number(r.verified) === 1 } : { name: Number(r.public_board) === 0 ? "Болельщик скрыл имя" : fanLabel(r.telegram_user_id, r.nick), host: false });
 
 async function board(request, env, now) {
   const db = env.DB;

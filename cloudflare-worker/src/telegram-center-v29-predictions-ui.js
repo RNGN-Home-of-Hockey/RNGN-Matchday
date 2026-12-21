@@ -15,6 +15,8 @@ export function predictionsApp() {
   const H = window.HOHV15;
   if (!H || window.HOHV29) return;
   const S = (window.HOHV29 = { version: "29.0" });
+  // the check mark of a real commentator of HOH: in the registry and with the form filled in (the owner, 2026-12-21); the later layers use it too
+  window.HOHCHECK = '<svg class="hohCheck" role="img" aria-label="Проверенный комментатор HOH" viewBox="0 0 24 24" style="display:inline-block;width:1.05em;height:1.05em;margin-left:.28em;vertical-align:-.17em"><circle cx="12" cy="12" r="11" fill="#14998c"/><path d="M7 12.4l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const API = "/api/telegram-center-v29";
   const BOARD_SHORT = 10;
   const REFRESH_MS = 60000;
@@ -311,8 +313,8 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const h = g && g.hosts;
     if (!h || !h.total || noSpoilers() && !g.open) return "";
     if (!h.list) return `<div class="v29Hosts" data-v29-hosts="teaser"><span class="v29Mic" aria-hidden="true">🎙</span>Проголосовали комментаторы HOH: ${esc(h.total)} — их выбор после вашего голоса</div>`;
-    const side = (k) => h.list.filter((x) => x.pick === k).map((x) => surname(x.name));
-    const part = (k) => { const names = side(k); return names.length ? `за ${esc((g[k] || {}).tri || "")}: ${esc(names.slice(0, 3).join(", "))}${names.length > 3 ? ` +${names.length - 3}` : ""}` : ""; };
+    const side = (k) => h.list.filter((x) => x.pick === k).map((x) => esc(surname(x.name)) + (x.verified ? window.HOHCHECK : ""));
+    const part = (k) => { const names = side(k); return names.length ? `за ${esc((g[k] || {}).tri || "")}: ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` +${names.length - 3}` : ""}` : ""; };
     const text = [part("away"), part("home")].filter(Boolean).join(" · ");
     return text ? `<div class="v29Hosts" data-v29-hosts="list"><span class="v29Mic" aria-hidden="true">🎙</span>Комментаторы ${text}</div>` : "";
   }
