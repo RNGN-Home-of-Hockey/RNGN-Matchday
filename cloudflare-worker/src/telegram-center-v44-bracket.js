@@ -21,7 +21,7 @@ import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predicti
 import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 
 export const SCRIPT_PATH = "/telegram-app/v44-bracket.js";
-export const BUILD = "44.0";
+export const BUILD = "44.1";
 const API = "/api/telegram-center-v44";
 const ONE = /^\/api\/telegram-center-v44\/brackets\/([a-f0-9]{16})$/;
 export const BOARD_LIMIT = 100;
