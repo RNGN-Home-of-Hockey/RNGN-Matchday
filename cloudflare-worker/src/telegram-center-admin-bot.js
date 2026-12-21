@@ -7,6 +7,7 @@
 // A correction is kept in player_name_overrides and wins over Sports.ru everywhere in the app (see telegram-center-player-names.js).
 import { sportsRuName, transliterateName } from "./telegram-center-player-names.js";
 import { HOST_COMMANDS, HOST_HELP, handleHostCommand } from "./telegram-center-v35-hosts.js";
+import { handleHostRequestCallback } from "./telegram-center-v46-hosts.js";
 import { BRACKET_COMMANDS, BRACKET_HELP, handleBracketCommand } from "./telegram-center-v44-bracket.js";
 import { WEEK_COMMANDS, WEEK_HELP, handleWeekCommand } from "./telegram-center-v37-week.js";
 
@@ -236,6 +237,8 @@ export async function handleAdminMessage(env, message, send) {
 }
 
 export async function handleAdminCallback(env, callback, send, answer) {
+  const request = await handleHostRequestCallback(env, callback, send, answer, isAdmin);
+  if (request.handled) return request;
   const data = String(callback?.data || "");
   const m = /^(nm|nr):(\d{6,10})$/.exec(data);
   if (!m) return { handled: false };

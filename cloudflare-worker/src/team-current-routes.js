@@ -73,6 +73,7 @@ import { handleTelegramCenterV42, APP_PATH, CLASSIC_PATH, PREVIEW_PATH as NEXT_L
 import { handleTelegramCenterV43 } from "./telegram-center-v43-votes.js";
 import { handleTelegramCenterV44, BUILD as V44_BUILD } from "./telegram-center-v44-bracket.js";
 import { handleTelegramCenterV45 } from "./telegram-center-v45-players.js";
+import { handleTelegramCenterV46, BUILD as V46_BUILD } from "./telegram-center-v46-hosts.js";
 import { handleWebLogin } from "./telegram-center-web-login.js";
 
 export async function handleTeamCurrentRequest(request, env, path) {
@@ -116,6 +117,8 @@ export async function handleTeamCurrentRequest(request, env, path) {
   if (centerV44Response) return centerV44Response;
   const centerV45Response = await handleTelegramCenterV45(request, env, path);
   if (centerV45Response) return centerV45Response;
+  const centerV46Response = await handleTelegramCenterV46(request, env, path);
+  if (centerV46Response) return centerV46Response;
 
   // the Home of Hockey logo by the month of the calendar (the owner's prepared file, 2026-10-19)
   if (["/telegram-app/goalie-bg.webp", "/telegram-app/hoh-logo.png", "/telegram-app/hoh-logo-white.png", "/telegram-app/wjc-2027.png"].includes(path) && request.method === "GET" && env.ASSETS?.fetch) {
@@ -238,9 +241,9 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v30-nav.js?build=30.2",
       "/telegram-app/v31-player.js?build=31.2",
       "/telegram-app/v32-live.js?build=32.0",
-      "/telegram-app/v33-fan.js?build=33.0",
+      "/telegram-app/v33-fan.js?build=33.1",
       "/telegram-app/v34-recap.js?build=34.0",
-      "/telegram-app/v35-hosts.js?build=35.1",
+      "/telegram-app/v35-hosts.js?build=35.2",
       "/telegram-app/v37-week.js?build=37.0",
       "/telegram-app/v38-native.js?build=38.0",
       "/telegram-app/v39-me.js?build=39.0",
@@ -248,6 +251,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v41-first.js?build=41.0",
       "/telegram-app/v43-votes.js?build=43.0",
       `/telegram-app/v44-bracket.js?build=${V44_BUILD}`,
+      `/telegram-app/v46-hosts.js?build=${V46_BUILD}`,
       ...(classicLook ? [] : [`/telegram-app/v42-shell.js?build=${V42_BUILD}`]),
       "/telegram-app/game-follow.js?build=25.0.1",
       "/telegram-app/preferences.js?build=25.0.1"

@@ -80,15 +80,15 @@ html:not(.v15Light) .v33Ach{border-color:#30334a;background:rgba(16,18,26,.8);co
   }
 
   // ---- the counting behind the achievements ----------------------------------------------------------------------------------
-  function track(kind, extra) {
+  function track(kind, extra, done) {
     if (!signedIn()) return;
-    Promise.resolve(H.api(`${API}/activity`, { method: "POST", body: JSON.stringify({ kind, ...(extra || {}) }) })).then(() => { st.meAt = 0; }).catch(() => {});
+    Promise.resolve(H.api(`${API}/activity`, { method: "POST", body: JSON.stringify({ kind, ...(extra || {}) }) })).then(() => { st.meAt = 0; if (done) done(); }).catch(() => {});
   }
   function trackOpen() {
     const day = moscowDay();
     if (store.get(KEY_OPEN) === day) return;
-    store.set(KEY_OPEN, day);
-    track("open");
+    // the day is done only when the server has it: a guest who signs in later the same day, or a lost connection, is counted next time
+    track("open", null, () => store.set(KEY_OPEN, day));
   }
   document.addEventListener("click", (e) => {
     const t = e.target && e.target.closest ? e.target : null;
@@ -225,6 +225,9 @@ html:not(.v15Light) .v33Ach{border-color:#30334a;background:rgba(16,18,26,.8);co
       Promise.resolve(H.api(`${API}/me`, { method: "PUT", body: JSON.stringify({ onboarded: true }) })).catch(() => {});
       return;
     }
+    // a person who came by a link to the bracket or to the form of a commentator came for that: the steps wait for the next visit
+    const link = window.HOHV38 && window.HOHV38.startLink;
+    if ((link && ["bracket", "host"].includes(link.kind)) || document.querySelector("#v44Page,#v46Page")) return;
     openSheet();
   }
   F.maybeOnboard = maybeOnboard;

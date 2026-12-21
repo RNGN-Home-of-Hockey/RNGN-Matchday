@@ -73,7 +73,7 @@ html:not(.v15Light) .v35Host button{color:#c4a6ff;border-color:#8b5cf6}
   function hostRow(h) {
     const acc = h.accuracy == null ? "пока без рассчитанных прогнозов" : `угадано ${h.correct} из ${h.settled} · ${h.accuracy}%`;
     const picks = h.picks && h.picks.length ? `Сейчас за: ${h.picks.map((p) => `${p.tri} (${p.game})`).join(", ")}` : "";
-    return `<div class="v35Host" data-v35-host="${esc(h.id)}"><span class="v35Av">${esc(String(h.name || "?").slice(0, 1).toUpperCase())}</span><span><b>${esc(h.name)}</b> <small>Ур. ${esc(h.level)} · ${esc(acc)}</small>${picks ? ` <small>${esc(picks)}</small>` : ""}</span>${signedIn() ? `<button type="button" data-v35-compare="${esc(h.id)}">${st.compare.has(h.id) ? "Скрыть" : "Сравнить со мной"}</button>` : ""}${compareHtml(h)}</div>`;
+    return `<div class="v35Host" data-v35-host="${esc(h.id)}"><span class="v35Av"${h.avatar_url ? ` style="background:center/cover url('${esc(h.avatar_url)}')">` : `>${esc(String(h.name || "?").slice(0, 1).toUpperCase())}`}</span><span><b>${esc(h.name)}</b>${h.about || h.city ? ` <small>${esc([h.city, h.about].filter(Boolean).join(" · "))}</small>` : ""} <small>Ур. ${esc(h.level)} · ${esc(acc)}</small>${picks ? ` <small>${esc(picks)}</small>` : ""}</span>${signedIn() ? `<button type="button" data-v35-compare="${esc(h.id)}">${st.compare.has(h.id) ? "Скрыть" : "Сравнить со мной"}</button>` : ""}${compareHtml(h)}</div>`;
   }
   function hostsHtml() {
     const d = st.hosts;

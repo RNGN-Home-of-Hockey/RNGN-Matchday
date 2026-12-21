@@ -156,7 +156,7 @@ const script = await (await handleTelegramCenterV33(new Request(`https://x.test$
   assert.equal((await handleTelegramCenterV33(new Request(`https://x.test${SCRIPT_PATH}`, { method: "POST" }), env, SCRIPT_PATH)).status, 405);
   assert.equal(await handleTelegramCenterV33(new Request("https://x.test/api/other"), env, "/api/other"), null);
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v33-fan.js?build=33.0"));
+  assert.ok(shell.includes("/telegram-app/v33-fan.js?build=33.1"));
   assert.ok(shell.indexOf("/telegram-app/v33-fan.js") > shell.indexOf("/telegram-app/v32-live.js"), "after the live layer");
   assert.equal((await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), env, SCRIPT_PATH)).status, 200);
 }
@@ -223,6 +223,28 @@ function makeApp({ tab = "games", me = { ok: true, onboarded: false, follows: 0,
   assert.equal(window.localStorage.getItem("hoh-interests"), '["bets","streams"]');
   assert.equal(text(document.querySelector(".v33Toast")), "Готово! Главная настроена под вас");
   window.close();
+}
+{
+  // a guest does not use up the day: after the sign-in the visit is counted, once
+  const g = makeApp({ signedIn: false });
+  await tick(10);
+  assert.deepEqual([g.calls.filter((c) => c.url.endsWith("/activity")).length, Object.keys(g.window.localStorage).filter((k) => g.window.localStorage.getItem(k) === new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10)).length], [0, 0]);
+  g.window.close();
+  const h = makeApp();
+  await tick(10);
+  assert.equal(h.calls.filter((c) => c.url.endsWith("/activity")).length, 1);
+  assert.ok(Object.values({ ...h.window.localStorage }).includes(new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10)), "the counted day is remembered");
+  h.window.close();
+  // came by a link to the bracket or to the form of a commentator: the steps do not cover it, and nothing is remembered as answered
+  for (const kind of ["bracket", "host", "page"]) {
+    const b = makeApp({ html: kind === "page" ? '<main id="v46Page"></main>' : "" });
+    if (kind !== "page") b.window.HOHV38 = { startLink: { kind } };
+    await b.F.maybeOnboard();
+    await tick(30);
+    assert.equal(b.document.querySelector(".v33Sheet"), null, kind);
+    assert.equal(b.window.localStorage.getItem("hoh-onboard-v1"), null, "asked at the next visit");
+    b.window.close();
+  }
 }
 {
   // skipped: remembered, nothing followed; somebody who already follows: never asked; a guest: never asked
