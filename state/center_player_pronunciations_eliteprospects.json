@@ -1,8 +1,8 @@
 {
   "audio_storage": "/player-audio/<nhl_player_id>.mp3",
-  "eliteprospects_audio_matched": 554,
-  "eliteprospects_profiles_resolved": 772,
-  "matched": 566,
+  "eliteprospects_audio_matched": 555,
+  "eliteprospects_profiles_resolved": 773,
+  "matched": 567,
   "nhl_audio_fallback_matched": 12,
   "players": {
     "8470613": {
@@ -3891,6 +3891,29 @@
       "team_tri": "MIN",
       "upstream_verified": true,
       "weight_kg": 89
+    },
+    "8477465": {
+      "audio_cached": true,
+      "audio_local_path": "/player-audio/8477465.mp3",
+      "birth_country": "CAN",
+      "birth_date": "1995-04-29",
+      "eliteprospects_id": "88602",
+      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Tristan%20Jarry",
+      "eliteprospects_slug": "tristan-jarry",
+      "eliteprospects_url": "https://www.eliteprospects.com/player/88602/tristan-jarry",
+      "first_name": "Tristan",
+      "full_name_en": "Tristan Jarry",
+      "height_cm": 185,
+      "last_name": "Jarry",
+      "player_id": 8477465,
+      "position_code": "G",
+      "pronunciation_source": "eliteprospects_player_audio",
+      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/tristan_jarry.mp3",
+      "shoots_catches": "L",
+      "sweater_number": 35,
+      "team_tri": "EDM",
+      "upstream_verified": true,
+      "weight_kg": 91
     },
     "8477476": {
       "audio_cached": true,
@@ -17184,6 +17207,29 @@
       "sweater_number": 37,
       "team_tri": "DET",
       "weight_kg": 87
+    },
+    "8477465": {
+      "audio_cached": true,
+      "audio_local_path": "/player-audio/8477465.mp3",
+      "birth_country": "CAN",
+      "birth_date": "1995-04-29",
+      "eliteprospects_id": "88602",
+      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Tristan%20Jarry",
+      "eliteprospects_slug": "tristan-jarry",
+      "eliteprospects_url": "https://www.eliteprospects.com/player/88602/tristan-jarry",
+      "first_name": "Tristan",
+      "full_name_en": "Tristan Jarry",
+      "height_cm": 185,
+      "last_name": "Jarry",
+      "player_id": 8477465,
+      "position_code": "G",
+      "pronunciation_source": "eliteprospects_player_audio",
+      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/tristan_jarry.mp3",
+      "shoots_catches": "L",
+      "sweater_number": 35,
+      "team_tri": "EDM",
+      "upstream_verified": true,
+      "weight_kg": 91
     },
     "8477476": {
       "audio_cached": true,
@@ -30937,7 +30983,7 @@
       "weight_kg": 92
     }
   },
-  "roster_players": 799,
+  "roster_players": 800,
   "source": "eliteprospects_player_audio_with_nhl_fallback",
   "source_pattern": "https://files.eliteprospects.com/layout/player_audio/<normalized_player_name>.mp3",
   "unresolved": [
