@@ -2,7 +2,8 @@
 // заполнили сетки… приходите, соревнуйтесь с нами»).
 //   - a fan puts the teams of both groups in order and plays the play-off to the champion: one bracket for the whole tournament. Once
 //     saved it cannot be changed (the owner, 2026-12-21); nobody can save one after the first game started
-//   - the score of every single game is a guess apart from the bracket and may be changed until that game starts
+//   - every single game is a guess apart from the bracket: the winner in one tap, the exact score if one likes (the owner, 2026-12-21).
+//     It may be changed until that game starts
 //   - a commentator (app_hosts) fills his own bracket in the same app, nobody does it for him; it is open to everybody at once.
 //     The brackets of the other fans open with the first game
 //   - the points are counted again from the results every time they change; they count for the level too (weekXpOf)
@@ -10,7 +11,7 @@
 //   GET  /api/telegram-center-v44/bracket              my bracket, the results so far, is it still open
 //   POST /api/telegram-center-v44/bracket              {bracket}
 //   GET  /api/telegram-center-v44/games                the schedule, the results, my scores
-//   POST /api/telegram-center-v44/games                {no, home_score, away_score}
+//   POST /api/telegram-center-v44/games                {no, winner[, home_score, away_score]}: the winner alone is enough
 //   GET  /api/telegram-center-v44/board                the table, the fans against the commentators
 //   GET  /api/telegram-center-v44/brackets/<public id> the bracket of a commentator, or of a fan after the start
 //   POST /api/telegram-center-v44/test                 {action}: only with BRACKET_TEST_MODE=1 (the test copy), 404 otherwise
@@ -21,7 +22,7 @@ import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predicti
 import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 
 export const SCRIPT_PATH = "/telegram-app/v44-bracket.js";
-export const BUILD = "44.2";
+export const BUILD = "44.3";
 const API = "/api/telegram-center-v44";
 const ONE = /^\/api\/telegram-center-v44\/brackets\/([a-f0-9]{16})$/;
 export const BOARD_LIMIT = 100;
@@ -114,6 +115,15 @@ async function gamesNow(db, rows) {
   });
 }
 
+// a guess of the winner alone lies in the same two columns: the loser has −1, a score no game ends with. So the winner is always the
+// bigger number, the scores saved before stay as they are, and scorePick() and RECOUNT_PICKS count both kinds without another column
+const NO_SCORE = -1;
+const winnerOnly = (home) => (home ? [0, NO_SCORE] : [NO_SCORE, 0]);
+function publicPick(p, points) {
+  const h = Number(p.home_score), a = Number(p.away_score), scored = Math.min(h, a) > NO_SCORE;
+  return { winner: h > a ? p.home : p.away, home_score: scored ? h : null, away_score: scored ? a : null, points };
+}
+
 async function games(request, env, now) {
   const db = env.DB;
   const auth = await whoIs(request, env, false);
@@ -126,7 +136,7 @@ async function games(request, env, now) {
       return {
         ...g, open: Boolean(g.home) && !r && now < Date.parse(g.start),
         result: r ? { home_score: r.home_score, away_score: r.away_score, ending: r.ending } : null,
-        my: p ? { home_score: p.home_score, away_score: p.away_score, points: scorePick(p, r, T.pick) } : null,
+        my: p ? publicPick(p, scorePick(p, r, T.pick)) : null,
       };
     }),
   });
@@ -139,18 +149,28 @@ async function savePick(request, env, now) {
   if (raw.length > MAX_BODY) return json({ ok: false, error: "too_big" }, 413);
   let body;
   try { body = JSON.parse(raw); } catch { return json({ ok: false, error: "invalid_json" }, 400); }
-  const { no, home_score: h, away_score: a } = body || {};
+  // the winner alone, or with the score in his favour; a page opened before 44.3 sends the score without the winner.
+  // No score in the body: the one there is stays while the winner is the same; null: it is taken off
+  const { no, winner, home_score: h, away_score: a } = body || {};
   const fine = (n) => Number.isInteger(n) && n >= 0 && n <= T.pick.max;
-  if (!fine(h) || !fine(a) || h === a) return json({ ok: false, error: "invalid_score" }, 400);
+  const scored = (h ?? a ?? null) !== null;
+  if (scored ? !fine(h) || !fine(a) || h === a : winner === undefined) return json({ ok: false, error: "invalid_score" }, 400);
   const db = env.DB;
   const g = (await gamesNow(db, await resultsOf(db))).find((x) => x.no === no);
   if (!g || !g.home) return json({ ok: false, error: "invalid_game" }, 400);
   if (g.result || now >= Date.parse(g.start)) return json({ ok: false, error: "game_started" }, 409);
+  if (winner !== undefined && winner !== g.home && winner !== g.away) return json({ ok: false, error: "invalid_winner" }, 400);
+  if (scored && winner !== undefined && winner !== (h > a ? g.home : g.away)) return json({ ok: false, error: "invalid_score" }, 400);
+  let guess = scored ? [h, a] : winnerOnly(winner === g.home);
+  if (!scored && h === undefined && a === undefined) {
+    const old = await db.prepare("SELECT home,away,home_score,away_score FROM tournament_picks WHERE tournament=? AND telegram_user_id=? AND game_no=?").bind(T.id, auth.user.id, no).first();
+    if (old && old.home === g.home && old.away === g.away && publicPick(old).winner === winner) guess = [Number(old.home_score), Number(old.away_score)];
+  }
   await upsertTelegramUser(db, auth.user);
   await db.prepare(`INSERT INTO tournament_picks(tournament,telegram_user_id,game_no,home,away,home_score,away_score) VALUES(?,?,?,?,?,?,?)
     ON CONFLICT(tournament,telegram_user_id,game_no) DO UPDATE SET home=excluded.home,away=excluded.away,home_score=excluded.home_score,
-      away_score=excluded.away_score,updated_at=CURRENT_TIMESTAMP`).bind(T.id, auth.user.id, no, g.home, g.away, h, a).run();
-  return json({ ok: true, no, my: { home_score: h, away_score: a, points: null } });
+      away_score=excluded.away_score,updated_at=CURRENT_TIMESTAMP`).bind(T.id, auth.user.id, no, g.home, g.away, ...guess).run();
+  return json({ ok: true, no, my: publicPick({ home: g.home, away: g.away, home_score: guess[0], away_score: guess[1] }, null) });
 }
 
 const NAMES = `(SELECT h.display_name FROM app_hosts h WHERE h.telegram_user_id=b.telegram_user_id AND h.active=1) host,

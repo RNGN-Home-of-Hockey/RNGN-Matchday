@@ -210,9 +210,22 @@ const OTHER = { ...FULL, c: "CAN" };
   assert.equal(raw.prepare("SELECT COUNT(*) n FROM tournament_picks").get().n, 1, "a change is not a second guess");
   let list = (await call("/games", { user: FAN })).body.games;
   assert.deepEqual([list.length, list[1].home, list[1].away, list[1].open], [29, "SWE", "FIN", true]);
-  assert.deepEqual(list[1].my, { home_score: 3, away_score: 2, points: null });
+  assert.deepEqual(list[1].my, { winner: "SWE", home_score: 3, away_score: 2, points: null }, "a score saved without a winner: the winner comes from it");
   assert.equal((await call("/games")).body.games[1].my, null, "a guess is seen only by its owner");
   assert.deepEqual([list[28].home, list[28].open], [null, false], "the final has no teams yet");
+
+  // the winner alone is enough; the score may follow, always in his favour
+  const send = async (body, user = FAN) => { const x = await call("/games", { method: "POST", user, body: { no: 2, ...body } }); return x.body.my || x.body.error; };
+  const W = { id: 9107, first_name: "Победитель" };
+  assert.deepEqual(await send({ winner: "FIN" }, W), { winner: "FIN", home_score: null, away_score: null, points: null });
+  assert.deepEqual((await call("/games", { user: W })).body.games[1].my, { winner: "FIN", home_score: null, away_score: null, points: null });
+  for (const [body, error] of [[{}, "invalid_score"], [{ winner: "CAN" }, "invalid_winner"], [{ winner: null }, "invalid_winner"], [{ winner: "FIN", home_score: 3, away_score: 2 }, "invalid_score"], [{ winner: "FIN", home_score: 1 }, "invalid_score"], [{ winner: "FIN", home_score: -1, away_score: 0 }, "invalid_score"]]) assert.equal(await send(body, W), error, JSON.stringify(body));
+  assert.deepEqual(await send({ winner: "FIN", home_score: 2, away_score: 3 }, W), { winner: "FIN", home_score: 2, away_score: 3, points: null });
+  assert.equal((await send({ winner: "FIN" }, W)).away_score, 3, "the same winner once more keeps the score");
+  assert.deepEqual(await send({ winner: "SWE" }, W), { winner: "SWE", home_score: null, away_score: null, points: null }, "another winner: the old score is gone");
+  await send({ winner: "SWE", home_score: 1, away_score: 0 }, W);
+  assert.deepEqual(await send({ winner: "SWE", home_score: null, away_score: null }, W), { winner: "SWE", home_score: null, away_score: null, points: null }, "the score taken off");
+  raw.exec("DELETE FROM tournament_picks WHERE telegram_user_id=9107");
 
   // the first game: closed for everybody, and the brackets open
   clock = Date.parse(lockOf(T)) - 1000;
@@ -268,7 +281,16 @@ const OTHER = { ...FULL, c: "CAN" };
   raw.exec("DELETE FROM tournament_results");
   clock = Date.parse("2026-12-26T19:00:00Z");
   assert.equal((await call("/games", { method: "POST", user: PICKER, body: { no: 2, home_score: 5, away_score: 1 } })).status, 200);
+  // the winner alone: 1 + 10 for the right one, also after overtime, 1 for the wrong one, never the points of an exact score
+  const ONLY = [[{ id: 9108, first_name: "Верно" }, "SWE"], [{ id: 9109, first_name: "Мимо" }, "FIN"]];
+  for (const [user, winner] of ONLY) assert.equal((await call("/games", { method: "POST", user, body: { no: 2, winner } })).status, 200);
   clock = Date.parse("2026-12-27T00:00:00Z");
+  for (const [text, right] of [["Финляндия Швеция 2:3 от", 11], ["Финляндия Швеция 0:1", 11]]) {
+    await bot("wjc", text);
+    assert.deepEqual(ONLY.map(([u]) => raw.prepare("SELECT points p FROM tournament_picks WHERE telegram_user_id=?").get(u.id).p), [right, 1], text);
+    assert.deepEqual((await call("/games", { user: ONLY[0][0] })).body.games[1].my, { winner: "SWE", home_score: null, away_score: null, points: 11 });
+  }
+  raw.exec("DELETE FROM tournament_picks WHERE telegram_user_id IN (9108,9109)");
   await bot("wjc", "Финляндия Швеция 2:3 от");
   const pts = (id) => raw.prepare("SELECT points p FROM tournament_picks WHERE telegram_user_id=? AND game_no=2").get(id).p;
   assert.deepEqual([pts(FAN.id), pts(PICKER.id)], [36, 11]);
@@ -361,8 +383,8 @@ const OTHER = { ...FULL, c: "CAN" };
       const p = { id: "p1", name_ru: "Тест <b>Игрок", name_en: "Test Player", number: null, position: "F", club: null, draft: null };
       return path.includes("/players/") ? { ok: true, player: { ...p, season: [{ league: "SHL", team: "Тест", gp: 5, g: 1, a: null, p: 1 }], birth_date: "2007-02-03" } } : { ok: true, team: { code: "SWE", status: "preliminary", source_url: "javascript:alert(1)" }, players: [p] };
     }
-    if (path.endsWith("/games") && o.method === "POST") { const b = JSON.parse(o.body); scores.push(b); return { ok: true, no: b.no, my: { home_score: b.home_score, away_score: b.away_score, points: null } }; }
-    if (path.endsWith("/games")) return { ok: true, games: plain(games) };
+    if (path.endsWith("/games") && o.method === "POST") { const b = JSON.parse(o.body); scores.push(b); if (w.fail) throw new Error(w.fail); const my = { winner: b.winner, home_score: b.home_score ?? null, away_score: b.away_score ?? null, points: null }; games[b.no - 1].my = my; return { ok: true, no: b.no, my }; }
+    if (path.endsWith("/games")) return { ok: true, now: w.serverNow, games: plain(games) };
     if (path.endsWith("/board")) return { ok: true, started: false, test: false, fans: { players: 3 }, hosts_side: { players: 1 }, hosts: [{ id: "a".repeat(16), name: '<img src=x onerror="1">', host: true, champion: "SWE", score: 0 }], rows: [] };
     if (path.includes("/brackets/")) return { ok: true, name: "Комментатор", host: true, bracket: FULL, score: scoreOf(FULL, truthOf(T, []), T.points), truth: truthOf(T, []) };
     if (o.method === "POST") { posted.push(JSON.parse(o.body).bracket); server = { ...server, signed_in: true, my: { id: "b".repeat(16), bracket: posted.at(-1), score: scoreOf(posted.at(-1), truthOf(T, []), T.points), rank: 1 } }; }
@@ -384,12 +406,83 @@ const OTHER = { ...FULL, c: "CAN" };
   assert.equal($("#v44Nav").getAttribute("aria-current"), "page");
   assert.deepEqual([...w.document.querySelectorAll("[data-v44-view]")].map((b) => b.textContent), ["Матчи", "Сетка", "Таблица", "Сборные"]);
   assert.equal($("[data-v44-close]"), null, "nothing to go back to on the first screen");
-  tap('[data-v44-sc="2,0,-1"]');
-  assert.match($("#v44Page").textContent, /Ничьих не бывает/);
-  tap('[data-v44-sc="2,0,1"]');
-  tap('[data-v44-pickgo="2"]');
+  // the teams are buttons; no counters before the choice
+  assert.equal(w.document.querySelectorAll("[data-v44-win]").length, 40, "two teams in each of the 20 games with a known pair");
+  assert.equal($("[data-v44-sc]"), null);
+  assert.match($("#v44Page").textContent, /победит: \+11 очков\. Точный счёт по желанию, ещё \+25/);
+  const box = (no) => $(`[data-no="${no}"]`), win = (no, k) => tap(`[data-v44-win="${no}"][data-t="${k}"]`);
+  win(2, "SWE");
   assert.equal(scores.length, 0, "a guest signs in first");
-  assert.ok($("#v44Page [data-hoh-login]"));
+  assert.ok(box(2).querySelector("[data-hoh-login]"));
+  assert.equal(box(2).querySelector('[data-t="SWE"]').getAttribute("aria-pressed"), "true", "the choice is kept on the screen meanwhile");
+  w.HOHV44.state.gLogin = null;
+  w.signed = true;
+  // one tap: the winner is saved, the score is asked and may be skipped
+  win(2, "SWE");
+  win(3, "CAN"); // the next game does not wait for the first one
+  await tick();
+  assert.deepEqual(plain(scores), [{ no: 2, winner: "SWE" }, { no: 3, winner: "CAN" }]);
+  assert.match(box(2).textContent, /Угадаете точный счёт\?Ваш выбор принят: Швеция/);
+  tap('[data-v44-noscore="3"]');
+  assert.match(box(3).textContent, /Ваш прогнозКанадаИзменить.*Угадать точный счёт/);
+  assert.equal(scores.length, 2, "nothing to send without a score");
+  // the score must be in favour of the winner
+  const digits = () => [...box(2).querySelectorAll("output")].map((x) => x.textContent).join(":");
+  assert.equal(digits(), "3:2");
+  tap('[data-v44-sc="2,0,-1"]');
+  assert.ok($('[data-v44-pickgo="2"]').disabled, "2:2");
+  tap('[data-v44-sc="2,1,1"]');
+  assert.match(box(2).textContent, /Вы выбрали: Швеция\. Счёт должен быть в пользу этой команды/);
+  assert.ok($('[data-v44-pickgo="2"]').disabled, "2:3 for the other team");
+  for (let i = 0; i < 3; i += 1) tap('[data-v44-sc="2,0,1"]');
+  tap('[data-v44-pickgo="2"]');
+  await tick();
+  assert.deepEqual(plain(scores.at(-1)), { no: 2, winner: "SWE", home_score: 5, away_score: 3 });
+  assert.match(box(2).textContent, /Ваш прогнозШвеция · 5:3Изменить$/);
+  // the same team again: its score stays; another team: a new guess without the old score
+  tap('[data-v44-change="2"]');
+  assert.match(box(2).textContent, /счёт 5:3 сбросится/);
+  win(2, "SWE");
+  assert.equal(digits(), "5:3");
+  assert.equal(scores.length, 3);
+  tap('[data-v44-change="2"]');
+  win(2, "FIN");
+  await tick();
+  assert.deepEqual(plain(scores.at(-1)), { no: 2, winner: "FIN" });
+  assert.equal(digits(), "2:3", "a new score, in favour of the new winner");
+  tap('[data-v44-pickgo="2"]');
+  await tick();
+  tap('[data-v44-addscore="3"]');
+  tap('[data-v44-change="3"]');
+  win(3, "CAN");
+  tap('[data-v44-noscore="3"]');
+  // a saved score may be taken off, the winner stays
+  tap('[data-v44-change="2"]');
+  win(2, "FIN");
+  assert.equal($('[data-v44-noscore="2"]').textContent, "Убрать счёт");
+  tap('[data-v44-noscore="2"]');
+  await tick();
+  assert.deepEqual(plain(scores.at(-1)), { no: 2, winner: "FIN", home_score: null, away_score: null });
+  assert.match(box(2).textContent, /Ваш прогнозФинляндияИзменить/);
+  // a refused guess: the old one stays on the screen, with the reason
+  w.fail = "HTTP 503";
+  tap('[data-v44-change="2"]');
+  win(2, "SWE");
+  await tick();
+  assert.match(box(2).querySelector("[role=alert]").textContent, /Не получилось сохранить/);
+  assert.equal(box(2).querySelector('[data-t="FIN"]').getAttribute("aria-pressed"), "true");
+  w.fail = null;
+  // the game starts while the page is open: the clock of the server closes its card
+  w.HOHV44.state.gSkew = Date.parse(T.games[0].start) - Date.now() + 1000;
+  await tick(1700);
+  assert.equal($('[data-v44-win="1"]'), null);
+  assert.match($("#v44Page").textContent, /Матч начался, прогнозы закрыты/);
+  assert.ok($('[data-v44-win="2"]'), "the next one is still open");
+  w.HOHV44.state.gSkew = null;
+  w.signed = false;
+  scores.length = 0;
+  win(4, "USA"); // waits for the sign-in below
+  assert.equal(scores.length, 0);
   tap('#v42Nav [data-v42-tab="table"]');
   assert.equal($("#v44Page"), null, "another tab closes the page");
   tap('#v44Card [data-v44-open="b"]');
@@ -426,7 +519,7 @@ const OTHER = { ...FULL, c: "CAN" };
   assert.deepEqual(posted, [FULL], "after the sign-in the bracket is saved by itself, once");
   assert.ok($("#v44Pic"), "and the picture is shown");
   assert.equal(w.localStorage.getItem("hoh-wjc2027-draft"), null);
-  assert.deepEqual(scores, [{ no: 2, home_score: 1, away_score: 0 }], "the score waited for the sign-in too");
+  assert.deepEqual(plain(scores), [{ no: 4, winner: "USA" }], "the guess waited for the sign-in too");
   tap('.v44Tabs [data-v44-step="po"]');
   assert.equal($("[data-v44-pick],[data-v44-ask]"), null, "a saved bracket cannot be changed, even before the start");
   assert.match($("#v44Page").textContent, /изменить её уже нельзя/);

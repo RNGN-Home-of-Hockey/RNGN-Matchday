@@ -184,7 +184,7 @@ export function scoreOf(b, truth, points) {
   return { total: parts.reduce((s, p) => s + p.points, 0), parts };
 }
 
-// the points of a guess of one game; null = not played yet
+// the points of a guess of one game; null = not played yet. The winner is who won in the end, overtime and shootout included
 export function scorePick(p, r, rules) {
   if (!r) return null;
   if (p.home !== r.home || p.away !== r.away) return 0;

@@ -1,5 +1,6 @@
 // Live Center v44 on the screen: the tab «МЧМ» of its own in the bar below (the owner, 2026-12-21) and a card on «Главное».
-//   Матчи    the score of every game, may be changed until the game starts
+//   Матчи    who wins: one tap on a team saves it, the exact score is asked after it and may be skipped, as on the match of the day
+//            (the owner, 2026-12-21). May be changed until the game starts
 //   Сетка    one bracket for the whole tournament, final once saved; the picture for a story
 //   Таблица  the fans against the commentators · Сборные  the rosters and the players (data: telegram-center-v45)
 // The page lies over the app and under the bar, so the older layers know nothing about it.
@@ -16,8 +17,10 @@ export function bracketApp(RULES, T) {
   const SHOW_UNTIL = Date.UTC(2027, 0, 12); // the card leaves the app a week after the final
   const FRESH_MS = 60000;
   // view: m | b | t | s · step of the bracket: grp | po | pic · b: the bracket on the screen · d: the answer of the server
-  // g: the games · sc: the scores typed but not saved · other: the bracket of another person · data: the answers of v45
-  const st = { open: false, view: "m", step: "grp", b: null, d: null, at: 0, busy: false, g: null, gAt: 0, gBusy: false, sc: {}, gLogin: null, gNote: null, gSaving: 0,
+  // g: the games · gSkew: the clock of the server minus the one of the phone · gStep: the open step of a game, no → pick | score
+  // sc: the scores typed but not saved · gSaving: the guesses on their way, gRev grows with each · gLogin: the guess that waits for the sign-in
+  //  other: the bracket of another person · data: the answers of v45
+  const st = { open: false, view: "m", step: "grp", b: null, d: null, at: 0, busy: false, g: null, gAt: 0, gBusy: false, gSkew: null, gRev: 0, gStep: {}, sc: {}, gLogin: null, gNote: {}, gSaving: {},
     board: null, boardAt: 0, boardBusy: false, other: null, team: null, player: null, data: {}, note: "", login: false, ask: false };
   S.state = st;
   const tg = () => (window.Telegram && window.Telegram.WebApp) || null;
@@ -96,9 +99,20 @@ html.v44Open #v42Nav [data-v42-tab].on{color:#8a8fa3}html.v44Open #v42Nav [data-
 .v44R small{color:var(--mut);font-size:13px;font-weight:700}
 .v44F{width:34px;height:23px;border-radius:4px;display:block;flex:none}
 .v44M{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:4px}
-.v44Sc{display:grid;grid-template-columns:34px minmax(0,1fr) 44px 34px 44px;gap:8px;align-items:center;min-height:50px;font-weight:800}
-.v44Sc.fin{grid-template-columns:34px minmax(0,1fr) auto;min-height:36px}.v44Sc b{font-size:22px;font-weight:900}
-.v44Sc button{height:44px;padding:0;border:0;border-radius:12px;background:#262b3a;font-size:22px!important;font-weight:900!important}.v44Sc output{text-align:center;font-size:24px;font-weight:900}
+.v44Sc{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:36px;font-weight:800}.v44Sc b{font-size:22px;font-weight:900}
+.v44W{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}.v44W>span{font-size:13px;font-weight:800;line-height:1.15;text-align:center}
+.v44W button{display:grid;justify-items:center;align-content:center;gap:6px;min-height:72px;padding:8px 4px;border:1px solid rgba(255,255,255,.24);border-radius:14px;background:rgba(255,255,255,.09);font-size:15px!important;font-weight:800!important;line-height:1.15}
+.v44W button:active{transform:scale(.97)}.v44W button[aria-pressed="true"]{border-color:var(--go);background:var(--go);color:#fff!important}.v44W button[disabled]{cursor:default}
+.v44X{display:grid;gap:10px;margin-top:8px;text-align:center}.v44X>b{font-size:16px;font-weight:900}.v44X p{margin:0;font-size:14px;font-weight:700;color:var(--mut)}.v44X p i{font-style:normal;color:#6fe3a1}.v44X p.bad{color:#ff9a57}
+.v44XR{display:grid;grid-template:"h . a" auto "x c y" auto/minmax(0,1fr) auto minmax(0,1fr);gap:5px 10px;align-items:center;font-size:14px;font-weight:800}.v44XR>i{grid-area:c;font-style:normal;font-size:24px;font-weight:900}
+.v44XS{display:grid;grid-template-columns:minmax(44px,1fr) auto minmax(44px,1fr);align-items:center;border:1px solid rgba(255,255,255,.24);border-radius:14px;background:rgba(255,255,255,.09);overflow:hidden}.v44XS.mine{border-color:var(--go);background:var(--go)}
+.v44XS button{height:48px;padding:0;border:0;background:none;font-size:22px!important;font-weight:900!important}.v44XS output{min-width:28px;font-size:24px;font-weight:900}
+.v44XA{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px}.v44XA .v44Go{margin:0;min-height:48px;padding:0 6px}
+.v44Lnk{justify-self:center;min-height:44px;margin:-8px 0;padding:0 14px;border:0;background:none;color:var(--mut)!important;font-size:14px!important;font-weight:700!important;text-decoration:underline}
+.v44D{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:8px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--go) 75%,#fff 10%);border-radius:14px;background:rgba(255,90,0,.13);font-size:15px;font-weight:700}
+.v44D small{display:block;font-size:13px;font-weight:700;color:var(--mut)}.v44D b{font-weight:900}.v44Nb{white-space:nowrap}
+.v44D button,.v44Add{min-height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.24);border-radius:12px;background:rgba(255,255,255,.09);color:#ff9a57!important;font-size:14px!important;font-weight:800!important}
+.v44Add{display:block;width:100%;margin-top:8px;border-style:dashed;border-color:color-mix(in srgb,#ff9a57 70%,transparent);background:none}
 .v44Ok{margin:6px 0 0;font-size:14px;font-weight:800;color:#6fe3a1}
 .v44P{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
 .v44P>*{display:flex;align-items:center;gap:8px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 10px;font-weight:800!important;font-size:15px!important;text-align:left;color:#f7f7fb}
@@ -166,11 +180,14 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   async function loadGames() {
     if (st.gBusy) return;
     st.gBusy = true;
-    try { st.g = (await api("/games")).games; } catch {} finally { st.gAt = Date.now(); st.gBusy = false; paint(); }
+    const rev = st.gRev;
+    // a list asked before a guess was saved does not know it: the list on the screen is newer then
+    try { const d = await api("/games"); if (rev === st.gRev) st.g = d.games; if (d.now) st.gSkew = Date.parse(d.now) - Date.now(); } catch {} finally { st.gAt = Date.now(); st.gBusy = false; paint(); }
   }
   const ERRORS = {
     bracket_closed: "Турнир уже начался, сетки закрыты.", invalid_bracket: "Сетка заполнена не до конца. Проверьте группы и плей-офф.",
     bracket_saved: "У вас уже есть сохранённая сетка, изменить её нельзя.", game_started: "Матч уже начался, прогноз не принят.",
+    invalid_winner: "Пара этого матча изменилась. Выберите команду ещё раз.",
   };
   const LOST = "Не получилось сохранить. Проверьте связь и попробуйте ещё раз.", OLD_LOGIN = "Вход устарел. Закройте приложение и откройте его снова.";
   // a sign-in the server does not accept any more must not start the saving again and again
@@ -194,24 +211,63 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
       if (code === "bracket_closed" || code === "bracket_saved") load();
     } finally { st.saving = false; paint(); }
   }
-  async function savePick(no) {
-    const s = st.sc[no];
-    if (st.gSaving || !s) return;
-    st.gNote = null;
-    if (!signedIn()) { st.gLogin = no; paint(); return; }
-    st.gSaving = no;
+  // what goes to the server: { winner } or { winner, home_score, away_score }; the scores are null to take the saved score off
+  async function savePick(no, guess) {
+    if (st.gSaving[no]) return;
+    delete st.gNote[no];
+    if (!signedIn()) { st.gLogin = { no, guess }; paint(); return; }
+    st.gLogin = null;
+    st.gSaving[no] = guess;
+    st.gRev += 1;
     paint();
     try {
-      const d = await api("/games", { method: "POST", body: JSON.stringify({ no, home_score: s[0], away_score: s[1] }) });
-      const g = st.g.find((x) => x.no === no);
+      const d = await api("/games", { method: "POST", body: JSON.stringify({ no, ...guess }) });
+      const g = gameOf(no);
       if (g) g.my = d.my;
-      if (st.sc[no] === s) delete st.sc[no]; // the score may have been changed again while it was on the way
+      delete st.sc[no];
+      // a new winner: the exact score is asked in the place of the teams; with the score the guess is complete
+      if ("home_score" in guess) delete st.gStep[no]; else st.gStep[no] = "score";
       st.boardAt = 0;
     } catch (error) {
       const code = String((error && error.message) || "");
-      st.gNote = { no, text: errorText(code) };
-      if (code === "game_started") { delete st.sc[no]; loadGames(); }
-    } finally { st.gSaving = 0; paint(); }
+      st.gNote[no] = errorText(code);
+      if (code === "game_started" || code === "invalid_winner") { delete st.sc[no]; delete st.gStep[no]; st.gAt = 0; }
+    } finally { delete st.gSaving[no]; st.gRev += 1; if (!st.gAt) loadGames(); paint(); }
+  }
+  const gameOf = (no) => (st.g || []).find((x) => x.no === no);
+  const hasScore = (my) => Boolean(my) && my.home_score != null;
+  const scoreOf = (g) => st.sc[g.no] || (hasScore(g.my) ? [g.my.home_score, g.my.away_score] : g.my.winner === g.home ? [3, 2] : [2, 3]);
+  const fits = (g, s) => s[0] !== s[1] && (s[0] > s[1] ? g.home : g.away) === g.my.winner;
+  // a tap on a team: another one is saved at once, the same one goes on to the score
+  function pickTeam(no, team) {
+    const g = gameOf(no);
+    if (!g || !g.open || st.gSaving[no]) return;
+    delete st.sc[no];
+    if (g.my && g.my.winner === team) { st.gStep[no] = "score"; paint(); } else savePick(no, { winner: team });
+  }
+  function saveScore(no) {
+    const g = gameOf(no);
+    if (!g || !g.open || !g.my) return;
+    const s = scoreOf(g);
+    if (!fits(g, s)) return;
+    if (hasScore(g.my) && g.my.home_score === s[0] && g.my.away_score === s[1]) { delete st.sc[no]; delete st.gStep[no]; paint(); } // nothing new to send
+    else savePick(no, { winner: g.my.winner, home_score: s[0], away_score: s[1] });
+  }
+  function noScore(no) {
+    const g = gameOf(no);
+    if (!g || !g.my) return;
+    if (hasScore(g.my)) { savePick(no, { winner: g.my.winner, home_score: null, away_score: null }); return; }
+    delete st.sc[no];
+    delete st.gStep[no];
+    paint();
+  }
+  // the game starts while the page is open: its card closes by the clock of the server
+  function closeStarted() {
+    if (st.gSkew === null) return;
+    const begun = (st.g || []).filter((g) => g.open && Date.now() + st.gSkew >= Date.parse(g.start));
+    if (!begun.length) return;
+    for (const g of begun) { g.open = false; delete st.sc[g.no]; delete st.gStep[g.no]; if (st.gLogin && st.gLogin.no === g.no) st.gLogin = null; }
+    paint();
   }
 
   // ---- the time of a game, in Moscow ---------------------------------------------------------------------------------------------
@@ -225,35 +281,51 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   const ENDING = { REG: "", OT: " (ОТ)", SO: " (буллиты)" };
   const loginHtml = (text) => `<div class="v44Msg">${window.HOHAuth ? window.HOHAuth.needLogin(text) : "Откройте приложение в Telegram, чтобы сохранить прогноз."}</div>`;
 
-  // ---- the scores of single games ------------------------------------------------------------------------------------------------
+  // ---- the guesses of single games -----------------------------------------------------------------------------------------------
+  // the steps of the match of the day: the teams → «принято», the exact score in their place → the guess with «Изменить»
+  const guessText = (my) => `<b>${esc(nm(my.winner))}</b>${hasScore(my) ? ` · <b class="v44Nb">${my.home_score}:${my.away_score}</b>` : ""}`;
+  function teamsRow(g, picked, line) {
+    const busy = st.gSaving[g.no] ? " disabled" : "";
+    const side = (k) => `<button type="button" data-v44-win="${g.no}" data-t="${k}" aria-pressed="${picked === k}" aria-label="${esc(`Победит ${nm(k)}`)}"${busy}>${flag(k)}<span>${esc(nm(k))}${picked === k ? " ✓" : ""}</span></button>`;
+    return `<div class="v44W">${side(g.home)}<span>Кто<br>победит?</span>${side(g.away)}</div>${line ? `<p class="v44N" style="margin:8px 0 0;text-align:center">${line}</p>` : ""}`;
+  }
+  function exactHtml(g) {
+    const s = scoreOf(g), ok = fits(g, s), busy = st.gSaving[g.no], team = esc(nm(g.my.winner)), kept = hasScore(g.my);
+    const step = (k, i, area) => `<div class="v44XS${g.my.winner === k ? " mine" : ""}" style="grid-area:${area}"><button type="button" data-v44-sc="${g.no},${i},-1" aria-label="${esc(nm(k))}: меньше">−</button><output>${s[i]}</output><button type="button" data-v44-sc="${g.no},${i},1" aria-label="${esc(nm(k))}: больше">+</button></div>`;
+    return `<div class="v44X"><b>Угадаете точный счёт?</b><p>Ваш выбор принят: ${team} <i aria-hidden="true">✓</i></p>`
+      + `<div class="v44XR"><span style="grid-area:h">${esc(nm(g.home))}</span><span style="grid-area:a">${esc(nm(g.away))}</span>${step(g.home, 0, "x")}<i>:</i>${step(g.away, 1, "y")}</div>`
+      + `${ok ? "" : `<p class="bad">Вы выбрали: ${team}. Счёт должен быть в пользу этой команды</p>`}`
+      + `<div class="v44XA"><button type="button" class="v44Go alt" data-v44-change="${g.no}">← Назад</button><button type="button" class="v44Go" data-v44-pickgo="${g.no}"${ok && !busy ? "" : " disabled"}>${busy ? "Сохраняем…" : "Сохранить счёт"}</button></div>`
+      + `<button type="button" class="v44Lnk" data-v44-noscore="${g.no}"${busy ? " disabled" : ""}>${kept ? "Убрать счёт" : "Без счёта"}</button></div>`;
+  }
+  const doneHtml = (g) => `<div class="v44D">${flag(g.my.winner)}<span><small>Ваш прогноз</small>${guessText(g.my)}</span><button type="button" data-v44-change="${g.no}">Изменить</button></div>`
+    + `${hasScore(g.my) ? "" : `<button type="button" class="v44Add" data-v44-addscore="${g.no}">🎯 Угадать точный счёт</button>`}`;
   function gameHtml(g) {
-    const w = msk(g.start), my = g.my, draft = st.sc[g.no], s = draft || (my ? [my.home_score, my.away_score] : null);
+    const w = msk(g.start), my = g.my;
     const head = `<div class="v44M"><span>${w.time} МСК</span><span>${stageOf(g)}</span></div>`;
-    const guess = my ? `${my.home_score}:${my.away_score}` : "";
+    const note = st.gNote[g.no] ? `<div class="v44Msg" role="alert">${esc(st.gNote[g.no])}</div>` : "";
     if (!g.open) {
       const r = g.result;
-      const row = (k, n) => `<div class="v44Sc fin">${flag(k)}<span>${esc(nm(k))}</span><b>${r ? n : ""}</b></div>`;
+      const row = (k, n) => `<div class="v44Sc">${flag(k)}<span>${esc(nm(k))}</span><b>${r ? n : ""}</b></div>`;
       const text = r
-        ? `<p class="${my && my.points > T.pick.vote ? "v44Ok" : "v44N"}" style="margin:6px 0 0">Итог ${r.home_score}:${r.away_score}${ENDING[r.ending]}${my ? ` · ваш прогноз ${guess} · +${my.points}` : " · прогноза не было"}</p>`
-        : `<p class="v44N" style="margin:6px 0 0">Матч начался, прогнозы закрыты${my ? `. Ваш: ${guess}` : ""}</p>`;
-      return `<div class="v44G">${head}${row(g.home, r && r.home_score)}${row(g.away, r && r.away_score)}${text}</div>`;
+        ? `<p class="${my && my.points > T.pick.vote ? "v44Ok" : "v44N"}" style="margin:6px 0 0">Итог ${r.home_score}:${r.away_score}${ENDING[r.ending]}${my ? ` · ваш прогноз: ${guessText(my)} · +${my.points}` : " · прогноза не было"}</p>`
+        : `<p class="v44N" style="margin:6px 0 0">Матч начался, прогнозы закрыты${my ? `. Ваш прогноз: ${guessText(my)}` : ""}</p>`;
+      return `<div class="v44G">${head}${row(g.home, r && r.home_score)}${row(g.away, r && r.away_score)}${text}${r ? "" : note}</div>`;
     }
-    const row = (k, i) => `<div class="v44Sc">${flag(k)}<span>${esc(nm(k))}</span><button type="button" data-v44-sc="${g.no},${i},-1" aria-label="${esc(nm(k))}: меньше">−</button><output>${s ? s[i] : "–"}</output><button type="button" data-v44-sc="${g.no},${i},1" aria-label="${esc(nm(k))}: больше">+</button></div>`;
-    const kept = my && (!draft || (draft[0] === my.home_score && draft[1] === my.away_score));
-    let foot = "";
-    if (kept) foot = '<p class="v44Ok">✓ Прогноз принят, менять можно до начала матча</p>';
-    else if (s && s[0] === s[1]) foot = '<p class="v44N" style="margin:6px 0 0">Ничьих не бывает: выберите победителя</p>';
-    else if (s) foot = `<button type="button" class="v44Go" data-v44-pickgo="${g.no}"${st.gSaving ? " disabled" : ""}>${st.gSaving === g.no ? "Сохраняем…" : "Сохранить прогноз"}</button>`;
-    if (st.gLogin === g.no) foot += loginHtml("Войдите через Telegram, чтобы сохранить прогноз.");
-    if (st.gNote && st.gNote.no === g.no) foot += `<div class="v44Msg" role="alert">${esc(st.gNote.text)}</div>`;
-    return `<div class="v44G">${head}${row(g.home, 0)}${row(g.away, 1)}${foot}</div>`;
+    const going = st.gSaving[g.no], waits = st.gLogin && st.gLogin.no === g.no ? st.gLogin.guess : null, step = st.gStep[g.no];
+    let body;
+    if (going && !("home_score" in going)) body = teamsRow(g, going.winner, "Сохраняем…");
+    else if (!my) body = teamsRow(g, waits && waits.winner, "");
+    else if (step === "pick") body = teamsRow(g, my.winner, hasScore(my) ? `Выберете другую команду — счёт ${my.home_score}:${my.away_score} сбросится` : "Выберите команду");
+    else body = step === "score" ? exactHtml(g) : doneHtml(g);
+    return `<div class="v44G" data-no="${g.no}">${head}${body}${waits ? loginHtml("Войдите через Telegram, чтобы сохранить прогноз.") : ""}${note}</div>`;
   }
   function matchesHtml() {
     if (!st.g) return `<p class="v44N">${st.gAt ? "Матчи не загрузились. Проверьте связь." : "Загружаем матчи…"}</p>${st.gAt ? '<button type="button" class="v44Go" data-v44-retry>Повторить</button>' : ""}`;
     const unknown = (g) => `<div class="v44G"><div class="v44M" style="margin:0"><span>${msk(g.start).time} МСК</span><span>${STAGE[g.stage]}</span></div><p class="v44N" style="margin:4px 0 0">Прогноз откроется, когда станет известна пара</p></div>`;
     const byDay = (list) => { let day = ""; return list.map((g) => { const w = msk(g.start), h = w.day !== day ? `<h3>${w.day}</h3>` : ""; day = w.day; return h + (g.home ? gameHtml(g) : unknown(g)); }).join(""); };
     const done = st.g.filter((g) => g.result), next = st.g.filter((g) => !g.result), P = T.pick;
-    return `<p class="v44N">Угадайте счёт: победитель +${P.vote + P.winner}, точный счёт ещё +${P.exact}. Овертайм и буллиты входят в счёт.</p>${byDay(next)}${done.length ? `<h3>Сыгранные матчи</h3>${byDay([...done].reverse())}` : ""}`;
+    return `<p class="v44N">Нажмите на команду, которая победит: +${points(P.vote + P.winner)}. Точный счёт по желанию, ещё +${P.exact}. Овертайм и буллиты считаются.</p>${byDay(next)}${done.length ? `<h3>Сыгранные матчи</h3>${byDay([...done].reverse())}` : ""}`;
   }
 
   // ---- the bracket on the screen ------------------------------------------------------------------------------------------------
@@ -632,12 +704,22 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     else if (d.v44Team) { st.team = d.v44Team; loadData(d.v44Team, `/teams/${d.v44Team}`); toTop(); paint(); }
     else if (d.v44Player) { st.player = d.v44Player; loadData(d.v44Player, `/players/${encodeURIComponent(d.v44Player)}`); toTop(); paint(); }
     else if (d.v44Sc) {
-      const [no, i, step] = d.v44Sc.split(",").map(Number), g = st.g.find((x) => x.no === no);
-      const s = st.sc[no] || (g.my ? [g.my.home_score, g.my.away_score] : [0, 0]);
-      st.sc[no] = s.map((n, k) => (k === i ? Math.max(0, Math.min(T.pick.max, n + step)) : n));
-      st.gNote = null;
+      const [no, i, step] = d.v44Sc.split(",").map(Number), g = gameOf(no);
+      if (!g || !g.open || !g.my || st.gSaving[no]) return;
+      st.sc[no] = scoreOf(g).map((n, k) => (k === i ? Math.max(0, Math.min(T.pick.max, n + step)) : n));
+      delete st.gNote[no];
       paint();
-    } else if (d.v44Pickgo) savePick(Number(d.v44Pickgo));
+    } else if (d.v44Win) pickTeam(Number(d.v44Win), d.t);
+    else if (d.v44Pickgo) saveScore(Number(d.v44Pickgo));
+    else if (d.v44Noscore) noScore(Number(d.v44Noscore));
+    else if (d.v44Change || d.v44Addscore) {
+      const no = Number(d.v44Change || d.v44Addscore);
+      if (st.gSaving[no]) return;
+      delete st.sc[no];
+      delete st.gNote[no];
+      st.gStep[no] = d.v44Change ? "pick" : "score";
+      paint();
+    }
     else if (d.v44One) {
       api(`/brackets/${encodeURIComponent(d.v44One)}`).then((r) => { st.other = r; st.step = "po"; toTop(); paint(); }).catch(() => { st.boardAt = 0; loadBoard(); });
     } else if (d.v44Test) {
@@ -668,9 +750,10 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   }
   // signed in while the page waits for it: what the person has already confirmed is saved by itself
   setInterval(() => {
+    closeStarted();
     if (!st.open || !signedIn()) return;
     if (st.login) { st.login = false; save(); }
-    if (st.gLogin) { const no = st.gLogin; st.gLogin = null; savePick(no); }
+    if (st.gLogin) savePick(st.gLogin.no, st.gLogin.guess);
   }, 1500);
   paint();
 }
