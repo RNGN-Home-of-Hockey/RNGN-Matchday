@@ -89,7 +89,8 @@ async function upload(request, env) {
   const auth = await telegramAuth(request, env, true);
   if (!auth.ok) return json({ ok: false, error: auth.error }, 401);
   const period = String(new URL(request.url).searchParams.get("period") || "month");
-  if (!["month", "season"].includes(period)) return json({ ok: false, error: "invalid_period" }, 400);
+  if (!["month", "season", "bracket"].includes(period)) // bracket: the picture of «Сетка МЧМ» (v44)
+    return json({ ok: false, error: "invalid_period" }, 400);
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (!bytes.length || bytes.length > MAX_CARD_BYTES) return json({ ok: false, error: "invalid_size" }, 413);
   const png = isPng(bytes);

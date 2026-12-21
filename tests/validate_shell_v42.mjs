@@ -101,7 +101,7 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   assert.equal(nav("matches").getAttribute("aria-current"), null);
   assert.equal(shown(document.querySelector(".v22NavRow")), false, "the old row with the tabs, the eye and the gear is hidden");
   assert.equal(document.querySelectorAll("#tabs .tab").length, 5, "the old tabs stay in the page");
-  assert.equal(document.getElementById("v42Title").textContent, "Сегодня в НХЛ");
+  assert.equal(document.getElementById("v42Title").textContent, "НХЛ сегодня");
 
   nav("matches").click();
   assert.deepEqual(pressed, ["broadcasts"], "the new tab presses the old one");
