@@ -169,10 +169,8 @@ html:not(.v15Light) .v29ScBad{color:#ff9a5c}
 .v29Offer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo main odds" "win win win";gap:6px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,90,0,.08);border:1px solid rgba(255,90,0,.32);color:var(--v29-text);text-decoration:none}
 html:not(.v15Light) .v29Offer{background:rgba(255,90,0,.12);border-color:rgba(255,120,40,.38)}
 .v29OfLogo{grid-area:logo;display:block;height:18px;width:auto}
-.v29Offer.fit{grid-template-areas:"for for for" "logo main odds" "win win win"}
 .v29Hosts{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:12px;background:rgba(255,90,0,.08);font-size:12.5px;font-weight:700;line-height:1.3}
 .v29Mic{display:inline-grid;place-items:center;flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#ff5a00;color:#fff;font-size:11px}
-.v29OfFor{grid-area:for;font-size:11px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;color:var(--v29-odd)}
 .v29OfMain{grid-area:main;display:grid;min-width:0;line-height:1.15}
 .v29OfMain b{font-size:15px;font-weight:900}
 .v29OfMain span{font-size:12px;font-weight:700;color:var(--v29-muted)}
@@ -288,11 +286,12 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const bet = list[(Number(g.game_pk) + sc.home * 7 + sc.away * 3) % list.length];
     return { ...bet, score: `${sc.away}:${sc.home}` };
   }
+  // only the bet itself, no line above it (the owner, 2026-12-21: «достаточно, что плашечка появляется»)
   function offerHtml(g, card) {
     const bet = betFor(g); // voteHtml asks for it on the «done» step only
     if (!bet) return "";
     const odds = bet.odds;
-    return `<a class="v29Offer${card ? " compact" : ""} fit" data-v29-bet="${esc(bet.key)}" href="/go/winline?game_pk=${encodeURIComponent(g.game_pk)}" target="_blank" rel="noopener"><span class="v29OfFor">Ваш прогноз ${esc(bet.score || (g[g.my.pick] || {}).tri || "")} — можно поставить</span><img class="v29OfLogo" src="/broadcast/winline-logo.png?asset=canonical-3" alt="WINLINE"><span class="v29OfMain"><b>${esc(bet.title)}</b> <span>${esc(bet.sub)}</span></span><span class="v29OfOdds">${odds.toFixed(2)}</span><span class="v29OfWin">+${fmtRub((odds - 1) * 1000)} ₽ на счёт при ставке 1000 ₽</span></a>`;
+    return `<a class="v29Offer${card ? " compact" : ""}" data-v29-bet="${esc(bet.key)}" href="/go/winline?game_pk=${encodeURIComponent(g.game_pk)}" target="_blank" rel="noopener"><img class="v29OfLogo" src="/broadcast/winline-logo.png?asset=canonical-3" alt="WINLINE"><span class="v29OfMain"><b>${esc(bet.title)}</b> <span>${esc(bet.sub)}</span></span><span class="v29OfOdds">${odds.toFixed(2)}</span><span class="v29OfWin">+${fmtRub((odds - 1) * 1000)} ₽ на счёт при ставке 1000 ₽</span></a>`;
   }
 
   // the pick made: who, the score if set, «Изменить»; the fans' split; an invitation to the score if there is none

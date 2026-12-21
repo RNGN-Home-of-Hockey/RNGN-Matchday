@@ -1250,9 +1250,9 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
     const ctx = makeApp({ games: [g({ home: 2, away: 1 }, { game_pk: 9002 })] });
     await tick(250);
     const o = ctx.document.querySelector(".v27Hero .v29Offer");
-    assert.ok(o && o.classList.contains("fit"), "the bet under the score");
+    assert.ok(o, "the bet under the score");
     const b = JSON.parse(JSON.stringify(ctx.S.betFor(ctx.S.state.games.get(9002))));
-    assert.equal(text(o.querySelector(".v29OfFor")), "Ваш прогноз 1:2 — можно поставить");
+    assert.ok(!/можно поставить|Ваш прогноз/.test(text(o)), "only the bet, no line above it (the owner, 2026-12-21)");
     assert.equal(o.dataset.v29Bet, b.key);
     assert.equal(text(o.querySelector(".v29OfMain")), `${b.title} ${b.sub}`);
     assert.equal(text(o.querySelector(".v29OfOdds")), b.odds.toFixed(2));
@@ -1261,11 +1261,11 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
     ctx.window.close();
   }
   {
-    // no score: «Ваш прогноз NYR — можно поставить»
+    // no score: the win in regulation time
     const ctx = makeApp({ games: [g(null, { game_pk: 9002 })] });
     await tick(250);
     const o = ctx.document.querySelector(".v27Hero .v29Offer");
-    assert.equal(text(o.querySelector(".v29OfFor")), "Ваш прогноз NYR — можно поставить");
+    assert.ok(!/можно поставить/.test(text(o)));
     assert.equal(text(o.querySelector(".v29OfMain")), "Победа NYR в основное время");
     ctx.window.close();
   }

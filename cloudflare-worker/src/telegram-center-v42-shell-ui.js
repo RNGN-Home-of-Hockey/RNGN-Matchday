@@ -190,7 +190,7 @@ html.v42 .v29Vote{--v29-pick:var(--v42-accent);--v29-odd:var(--v42-accent);--v29
 html.v42 .v29ScSave{background:#ff5a00!important;color:#fff!important}
 html.v42 .v27Hero{--c-card:rgba(255,255,255,.06);--c-line:rgba(255,255,255,.2);--c-text:#fff;--c-muted:#c3c6d4}
 html.v42 .v27Hero .v27Wl{border-color:rgba(255,138,61,.38);background:rgba(255,90,0,.1)}
-html.v42 :is(.v27Hero,#v42Deck) .v29Vote{--v29-line:rgba(255,255,255,.2);--v29-btn:rgba(255,255,255,.08);--v29-text:#fff;--v29-muted:#c3c6d4;--v29-win:#62e6ae;--v29-pick:#ff9a57;--v29-odd:#ff9a57;--v29-bar:rgba(255,120,40,.26)}
+html.v42 :is(.v27Hero,#v42Deck) .v29Vote{--v29-line:rgba(255,255,255,.2);--v29-btn:rgba(255,255,255,.08);--v29-text:#fff;--v29-muted:#c3c6d4;--v29-win:#ff9a57;--v29-pick:#ff9a57;--v29-odd:#ff9a57;--v29-bar:rgba(255,120,40,.26)}
 html.v42 .v27Hero .v29Offer{background:rgba(255,90,0,.12);border-color:rgba(255,120,40,.38)}
 html.v42 .v27Hero .v29OfWin{color:#ff9a57}
 html.v42 .v27Hero :is(.v29Line,.v29Fact){text-align:center;text-wrap:balance}
