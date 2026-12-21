@@ -1,7 +1,8 @@
 export function handleTelegramNotificationPreferencesUi(request, path) {
   if (path !== "/telegram-app/preferences.js") return null;
   if (request.method !== "GET") return json({ok:false,error:"method_not_allowed"},405);
-  return js(`(${notificationPreferencesEnhancer.toString()})();`);
+  // wrapped in a function: the bundler adds a __name helper that must not collide with other layers
+  return js(`(function(){const __name=(target,value)=>target;(${notificationPreferencesEnhancer.toString()})();})();`);
 }
 
 function notificationPreferencesEnhancer(){
@@ -19,10 +20,8 @@ function notificationPreferencesEnhancer(){
     const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
     if(!timezone)return;
     try{
-      await api('/api/telegram-center-notifications-v2/me',{
-        method:'POST',
-        body:JSON.stringify({timezone_name:timezone,daily_player_digest:true,daily_digest_hour:20,player_postgame_reports:true})
-      });
+      // only the time zone: the server keeps the digest and the reports the way the person has set them
+      await api('/api/telegram-center-notifications-v2/me',{method:'POST',body:JSON.stringify({timezone_name:timezone})});
     }catch{}
   }
 
