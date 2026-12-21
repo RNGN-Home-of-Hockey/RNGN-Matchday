@@ -184,16 +184,38 @@ html.v42 .v27Hero .v29Btn[aria-pressed="true"]{border-color:#ff5a00!important;ba
 html.v42 .v27Hero .v29Btn b{color:#fff!important}
 html.v42 .v27Hero .v27Cta{border:1px solid rgba(255,255,255,.16)!important;border-radius:12px;background:rgba(255,255,255,.05)!important;color:#e7e8ee!important}
 html.v42 .v27Hero .v27Cta span{color:#e7e8ee!important}
+/* the exact score goes on with the same card (the owner, 2026-12-21: «инородная вставка»): the counters stand where the buttons of the
+   teams were, in the same shape, my team orange; no frame, no lilac; the poster is dark in both themes, so are the colours on it */
+html.v42 .v29Vote{--v29-pick:var(--v42-accent);--v29-odd:var(--v42-accent);--v29-odd-bg:rgba(255,90,0,.12);--v29-bar:rgba(255,90,0,.14)}
+html.v42 .v29ScSave{background:#ff5a00!important;color:#fff!important}
+html.v42 .v27Hero{--c-card:rgba(255,255,255,.06);--c-line:rgba(255,255,255,.2);--c-text:#fff;--c-muted:#c3c6d4}
+html.v42 .v27Hero .v27Wl{border-color:rgba(255,138,61,.38);background:rgba(255,90,0,.1)}
+html.v42 :is(.v27Hero,#v42Deck) .v29Vote{--v29-line:rgba(255,255,255,.2);--v29-btn:rgba(255,255,255,.08);--v29-text:#fff;--v29-muted:#c3c6d4;--v29-win:#ff9a57;--v29-pick:#ff9a57;--v29-odd:#ff9a57;--v29-bar:rgba(255,120,40,.26)}
+html.v42 .v27Hero .v29Offer{background:rgba(255,90,0,.12);border-color:rgba(255,120,40,.38)}
+html.v42 .v27Hero .v29OfWin{color:#ff9a57}
+html.v42 .v27Hero :is(.v29Line,.v29Fact){text-align:center;text-wrap:balance}
+html.v42 .v27Hero .v29Fact{font-weight:700}
+html.v42 :is(.v27Hero,#v42Deck) .v29Btn[aria-pressed="true"] :is(.v29Tick,.v29Pc){color:#fff!important}
+html.v42 :is(.v27Hero,#v42Deck) .v29Score{gap:12px;padding:0;border:0;border-radius:0;background:none;text-align:center}
+html.v42 :is(.v27Hero,#v42Deck) .v29Ok{justify-content:center;font-size:12px;font-weight:600;color:#c3c6d4}
+html.v42 :is(.v27Hero,#v42Deck) .v29Ok img{display:none}
+html.v42 :is(.v27Hero,#v42Deck) .v29Ok i{margin:0 0 0 -3px;font-size:13px;color:#ff9a57}
+html.v42 :is(.v27Hero,#v42Deck) .v29ScQ{order:-1;font-size:15px}
+html.v42 :is(.v27Hero,#v42Deck) .v29ScRow{display:grid;grid-template:"at . ht" auto "as c hs" auto/minmax(0,1fr) auto minmax(0,1fr);gap:5px 10px}
+html.v42 :is(.v27Hero,#v42Deck) .v29ScTri{grid-area:at;color:#fff}
+html.v42 :is(.v27Hero,#v42Deck) .v29ScTri:last-child{grid-area:ht}
+html.v42 :is(.v27Hero,#v42Deck) .v29ScColon{grid-area:c;font-size:24px}
+html.v42 :is(.v27Hero,#v42Deck) .v29Step{grid-area:as;display:grid;grid-template-columns:minmax(40px,1fr) auto minmax(40px,1fr);border-radius:14px}
+html.v42 :is(.v27Hero,#v42Deck) .v29ScColon~.v29Step{grid-area:hs}
+html.v42 :is(.v27Hero,#v42Deck) .v29Step.mine{border-color:#ff5a00;background:#ff5a00}
+html.v42 :is(.v27Hero,#v42Deck) .v29Step button{width:auto;height:46px;color:#fff}
+html.v42 :is(.v27Hero,#v42Deck) .v29Step b{min-width:28px;font-size:24px}
+html.v42 :is(.v27Hero,#v42Deck) .v29ScAct{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+html.v42 :is(.v27Hero,#v42Deck) .v29ScAct button{min-height:46px;border-radius:14px;font-size:14px;font-weight:800}
+html.v42 :is(.v27Hero,#v42Deck) .v29Back{background:rgba(255,255,255,.08)}
+html.v42 :is(.v27Hero,#v42Deck) .v29ScBad{color:#ff9a57}
+html.v42 :is(.v27Hero,#v42Deck) .v29Skip{min-height:32px;margin:-6px 0;padding:0 14px;font-size:12.5px}
 
-html.v42 .v27Home [data-sec="goals"] .v27Shelf{gap:10px}
-html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll){position:relative;flex:0 0 76%;max-width:320px;display:block;border-radius:18px;overflow:hidden;background:#0c0e14;color:#fff}
-html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .v27Poster{aspect-ratio:16/10;border-radius:0}
-html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.86));pointer-events:none}
-html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .nm{position:absolute;left:12px;right:12px;bottom:31px;z-index:1;padding:0;font-size:17px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .sc{position:absolute;left:12px;bottom:10px;z-index:1;padding:0;font-size:12.5px;color:#fff}
-html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .tm{position:absolute;right:12px;bottom:11px;z-index:1;padding:0;color:#d3d6e0}
-html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .v27Poster em{top:8px;bottom:auto;right:8px}
-html.v42 .v27Home [data-sec="goals"] .v27Shelf .v27Goal:not(.v27GoalAll) .v27Poster .play{width:44px;height:44px;margin:-30px 0 0 -22px;background:rgba(255,90,0,.92)}
 html.v42 .v27GoalAll .v27Poster{background:linear-gradient(150deg,#ff5a00,#7a2600)!important}
 html.v42 .v39Bar{background:rgba(255,90,0,.18)}
 html.v42 .v39Bar span{background:linear-gradient(90deg,#ff8a3d,#ff5a00)}

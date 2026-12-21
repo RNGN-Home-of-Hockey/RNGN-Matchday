@@ -85,6 +85,7 @@ html.hohSil:not(.v15Light) .v29Me{--v29-card:rgba(16,18,26,.5)}
 .v29Btn[disabled]{cursor:default}
 .v29Btn.busy{opacity:.6}
 .v29Line{font-size:12px;font-weight:600;color:var(--v29-muted)}
+.v29Nb{white-space:nowrap}
 .v29Line.ok{color:var(--v29-win)}
 .v29Score{display:grid;gap:9px;padding:10px 12px;border:1px solid var(--v29-line);border-radius:14px;background:var(--v29-btn)}
 .v29Ok{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--v29-win)}
@@ -168,10 +169,8 @@ html:not(.v15Light) .v29ScBad{color:#ff9a5c}
 .v29Offer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo main odds" "win win win";gap:6px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,90,0,.08);border:1px solid rgba(255,90,0,.32);color:var(--v29-text);text-decoration:none}
 html:not(.v15Light) .v29Offer{background:rgba(255,90,0,.12);border-color:rgba(255,120,40,.38)}
 .v29OfLogo{grid-area:logo;display:block;height:18px;width:auto}
-.v29Offer.fit{grid-template-areas:"for for for" "logo main odds" "win win win"}
 .v29Hosts{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:12px;background:rgba(255,90,0,.08);font-size:12.5px;font-weight:700;line-height:1.3}
 .v29Mic{display:inline-grid;place-items:center;flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#ff5a00;color:#fff;font-size:11px}
-.v29OfFor{grid-area:for;font-size:11px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;color:var(--v29-odd)}
 .v29OfMain{grid-area:main;display:grid;min-width:0;line-height:1.15}
 .v29OfMain b{font-size:15px;font-weight:900}
 .v29OfMain span{font-size:12px;font-weight:700;color:var(--v29-muted)}
@@ -216,7 +215,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     if (g.settled && g.settled.winner === "void") return { text: "Матч не состоялся — прогнозы без очков" };
     if (g.settled && my && my.result) return my.result === "win" ? { text: `✓ Угадали${my.exact ? " · 🎯 точный счёт" : ""} · +${my.xp} XP`, ok: true, fact: factOf(g) } : { text: `Не угадали · +${my.xp} XP` };
     if (g.settled) return { text: g.votes && g.votes.total >= MIN_SPLIT_VOTES ? `Как голосовали болельщики · ${g.votes.total}` : g.votes && g.votes.total ? `Проголосовали: ${g.votes.total}` : "Матч завершён" };
-    return { text: my ? `Матч идёт · ваш выбор ${tri}` : "Прогнозы закрыты — матч начался" };
+    return { text: my ? `Матч идёт · ваш выбор ${tri}${my.score ? `, счёт ${my.score.away}:${my.score.home}` : ""}` : "Прогнозы закрыты — матч начался" };
   }
 
   // the personal fact of a right pick (the owner: «ты один из 14% пользователей, которые верили…»), the stars of a streak
@@ -287,11 +286,12 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const bet = list[(Number(g.game_pk) + sc.home * 7 + sc.away * 3) % list.length];
     return { ...bet, score: `${sc.away}:${sc.home}` };
   }
+  // only the bet itself, no line above it (the owner, 2026-12-21: «достаточно, что плашечка появляется»)
   function offerHtml(g, card) {
     const bet = betFor(g); // voteHtml asks for it on the «done» step only
     if (!bet) return "";
     const odds = bet.odds;
-    return `<a class="v29Offer${card ? " compact" : ""} fit" data-v29-bet="${esc(bet.key)}" href="/go/winline?game_pk=${encodeURIComponent(g.game_pk)}" target="_blank" rel="noopener"><span class="v29OfFor">Ваш прогноз ${esc(bet.score || (g[g.my.pick] || {}).tri || "")} — можно поставить</span><img class="v29OfLogo" src="/broadcast/winline-logo.png?asset=canonical-3" alt="WINLINE"><span class="v29OfMain"><b>${esc(bet.title)}</b> <span>${esc(bet.sub)}</span></span><span class="v29OfOdds">${odds.toFixed(2)}</span><span class="v29OfWin">+${fmtRub((odds - 1) * 1000)} ₽ на счёт при ставке 1000 ₽</span></a>`;
+    return `<a class="v29Offer${card ? " compact" : ""}" data-v29-bet="${esc(bet.key)}" href="/go/winline?game_pk=${encodeURIComponent(g.game_pk)}" target="_blank" rel="noopener"><img class="v29OfLogo" src="/broadcast/winline-logo.png?asset=canonical-3" alt="WINLINE"><span class="v29OfMain"><b>${esc(bet.title)}</b> <span>${esc(bet.sub)}</span></span><span class="v29OfOdds">${odds.toFixed(2)}</span><span class="v29OfWin">+${fmtRub((odds - 1) * 1000)} ₽ на счёт при ставке 1000 ₽</span></a>`;
   }
 
   // the pick made: who, the score if set, «Изменить»; the fans' split; an invitation to the score if there is none
@@ -300,9 +300,9 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const sc = g.my.score ? ` · <b>${esc(g.my.score.away)}:${esc(g.my.score.home)}</b>` : "";
     const total = g.votes ? Number(g.votes.total) || 0 : 0;
     const share = (k) => Math.round((100 * (Number(g.votes[k]) || 0)) / total);
-    const split = g.votes && g.votes.home != null && total >= MIN_SPLIT_VOTES ? `Болельщики: ${esc(g.away.tri)} ${share("away")}% — ${share("home")}% ${esc(g.home.tri)}${startText(g.start) ? " · " : ""}` : "";
+    const split = g.votes && g.votes.home != null && total >= MIN_SPLIT_VOTES ? `Болельщики: <span class="v29Nb">${esc(g.away.tri)} ${share("away")}% — ${share("home")}% ${esc(g.home.tri)}</span>${startText(g.start) ? " · " : ""}` : "";
     const invite = g.my.score ? "" : `<button type="button" class="v29ScOpen" data-v29-sc-open="${esc(g.game_pk)}">🎯 Угадать точный счёт · +${EXACT_XP} XP</button>`;
-    return `<div class="v29Done"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div>${split || startText(g.start) ? `<div class="v29Line">${split}${esc(startText(g.start))}</div>` : ""}${invite}`;
+    return `<div class="v29Done"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div>${split || startText(g.start) ? `<div class="v29Line">${split}<span class="v29Nb">${esc(startText(g.start))}</span></div>` : ""}${invite}`;
   }
 
   // the commentators of HOH on this game (2026-10-19): before one's own pick only how many; then who is for whom, 🎙 marked
@@ -355,7 +355,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const fits = scoreFits(g.my.pick, d);
     const busy = st.scoreBusy.has(pk);
     const t = g[g.my.pick] || {};
-    const step = (side) => `<span class="v29Step"><button type="button" data-v29-sc="${esc(pk)}:${side}:-1" aria-label="Меньше">−</button><b>${d[side]}</b><button type="button" data-v29-sc="${esc(pk)}:${side}:1" aria-label="Больше">+</button></span>`;
+    const step = (side) => `<span class="v29Step${side === g.my.pick ? " mine" : ""}"><button type="button" data-v29-sc="${esc(pk)}:${side}:-1" aria-label="Меньше">−</button><b>${d[side]}</b><button type="button" data-v29-sc="${esc(pk)}:${side}:1" aria-label="Больше">+</button></span>`;
     return `<div class="v29Score"><div class="v29Ok"><img src="${esc(t.logo)}" alt=""><span>Голос за <b>${esc(t.tri)}</b> принят</span><i aria-hidden="true">✓</i></div><span class="v29ScQ">Угадаете точный счёт? <em>+${EXACT_XP} XP</em></span><span class="v29ScRow"><span class="v29ScTri">${esc(g.away.tri)}</span>${step("away")}<span class="v29ScColon">:</span>${step("home")}<span class="v29ScTri">${esc(g.home.tri)}</span></span>${fits ? "" : `<span class="v29ScBad">Счёт должен быть в пользу ${esc(t.tri)}</span>`}<div class="v29ScAct"><button type="button" class="v29Back" data-v29-back="${esc(pk)}">← Назад</button><button type="button" class="v29ScSave" data-v29-sc-save="${esc(pk)}"${fits && !busy ? "" : " disabled"}>${busy ? "Сохраняем…" : "Сохранить"}</button></div><button type="button" class="v29Skip" data-v29-skip="${esc(pk)}">Без счёта</button></div>`;
   }
   function stepScore(code) {

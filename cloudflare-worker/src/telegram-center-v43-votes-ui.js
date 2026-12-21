@@ -2,6 +2,8 @@
 //  - a 🔥 with the number of fans who gave it, on every goal the older layers draw: the tiles of the goals feed (.v27Goal with
 //    data-v27-key), the goals of a match (.v26List[data-v26-game] .v26Goal[data-goal]) and of a player (.v26Goal[data-pg-goal]);
 //  - a tap puts my 🔥 (a stick hits a puck, the flame flares up), a second tap takes it back; a guest is asked to sign in;
+//  - the goals feed of the home screen and the windows with one goal give a place for a big «Топовый гол» button ([data-v43-slot]):
+//    the same vote, the same number everywhere;
 //  - «Лучшие голы недели» on the home screen, right under the goals feed: the most 🔥 of this week (of the last one on a quiet Monday).
 // The function is served as text (fn.toString()), so it must not use anything from outside itself.
 export function votesApp() {
@@ -37,9 +39,17 @@ html.v15Light .v43Fire:not(.on){background:#fff3ea;color:#d94a00;border-color:#f
 .v43Fire.busy{opacity:.75}
 /* on a tile of the feed: a pill on the picture, top left */
 .v27Goal{position:relative}
-.v27Goal .v43Fire{position:absolute;left:8px;top:8px;z-index:2;height:28px;min-width:42px;padding:0 9px;border-color:rgba(255,255,255,.28);background:rgba(10,11,16,.62);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-html.v15Light .v27Goal .v43Fire:not(.on){background:rgba(10,11,16,.62);color:#fff;border-color:rgba(255,255,255,.28)}
-.v27Goal .v43Fire.on{background:linear-gradient(135deg,#ff8a3d,#ff4d00)}
+.v27Goal>.v43Fire{position:absolute;left:8px;top:8px;z-index:2;height:28px;min-width:42px;padding:0 9px;border-color:rgba(255,255,255,.28);background:rgba(10,11,16,.62);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html.v15Light .v27Goal>.v43Fire:not(.on){background:rgba(10,11,16,.62);color:#fff;border-color:rgba(255,255,255,.28)}
+.v27Goal>.v43Fire.on{background:linear-gradient(135deg,#ff8a3d,#ff4d00)}
+/* the big one: a goal feed card, the window of a goal */
+.v43Fire.big{width:100%;height:50px;gap:8px;border-radius:14px;font-size:16px}
+.v43Fire.big i{font-size:22px}
+.v43Fire.big b{font-weight:900}
+.v43Fire.big span{min-width:20px;padding:4px 8px;border-radius:99px;background:rgba(255,122,51,.18);font-size:14px;text-align:center}
+.v43Fire.big.on span{background:rgba(255,255,255,.24)}
+.v43Fire.big:active{transform:scale(.97)}
+html.v15Light :is(.v27Ov,.v43Player) .v43Fire.big:not(.on){background:rgba(255,90,0,.12);color:#ff8a4d;border-color:rgba(255,138,61,.45)}
 .v26Right{display:flex;flex-direction:column;align-items:flex-end}
 .v26Right .v43Fire{margin-top:6px}
 /* the tap: the stick hits the puck, the flame flares up */
@@ -52,7 +62,8 @@ html.v15Light .v27Goal .v43Fire:not(.on){background:rgba(10,11,16,.62);color:#ff
 @keyframes v43Pop{0%{transform:scale(.2);opacity:0}35%{transform:scale(1.6) translateY(-8px);opacity:1}100%{transform:scale(1) translateY(-26px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.v43Burst{display:none}}
 /* a guest: one line and the button to sign in */
-.v43Sheet{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:80;display:grid;gap:10px;padding:14px;border:1px solid rgba(255,138,61,.35);border-radius:18px;background:rgba(16,17,24,.96);color:#f4f5f9;box-shadow:0 18px 40px rgba(0,0,0,.45);animation:v43Up .18s ease-out}
+.v43Sheet{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:10000;display:grid;gap:10px;padding:14px;border:1px solid rgba(255,138,61,.35);border-radius:18px;background:rgba(16,17,24,.96);color:#f4f5f9;box-shadow:0 18px 40px rgba(0,0,0,.45);animation:v43Up .18s ease-out}
+/* over the window of a goal (.v27Ov is 9999) */
 html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-shadow:0 18px 40px rgba(20,24,40,.18)}
 .v43Sheet p{margin:0;font-size:14px;font-weight:700;line-height:1.35}
 .v43Sheet .hohNeedLogin{margin:0;padding:0;border:0;background:none}
@@ -76,17 +87,20 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
 .v43Who b{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v43Who small{font-size:12px;font-weight:700;color:var(--v42-muted,#9094a8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v43Empty{margin:0;padding:12px 14px;border:1px dashed rgba(255,138,61,.45);border-radius:16px;font-size:13px;font-weight:700;line-height:1.4;color:var(--v42-muted,#9094a8)}
-.v43Player{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.86)}
+.v43Player{position:fixed;inset:0;z-index:90;display:grid;place-content:center;grid-template-columns:minmax(0,520px);gap:12px;padding:16px;background:rgba(0,0,0,.97)}
 .v43Player video{width:100%;max-width:720px;max-height:80vh;border-radius:14px;background:#000}
-.v43Player button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px;cursor:pointer}
+.v43Player [data-v43-close]{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px;cursor:pointer}
 `;
     document.head.appendChild(style);
   }
 
   // ---- the goals on the screen -------------------------------------------------------------------------------------------------------
+  // a layer that gives [data-v43-slot] gets the big button there
+  const withSlot = (el, key) => { const slot = el.querySelector("[data-v43-slot]"); return { key, host: el, slot: slot || el, big: Boolean(slot) }; };
   function spots() {
     const out = [];
-    document.querySelectorAll(".v27Goal[data-v27-key]").forEach((el) => out.push({ key: el.dataset.v27Key, host: el, slot: el }));
+    document.querySelectorAll(".v27Goal[data-v27-key]").forEach((el) => out.push(withSlot(el, el.dataset.v27Key)));
+    document.querySelectorAll(".v27OvBox[data-v27-key],.v43Player[data-v27-key]").forEach((el) => out.push(withSlot(el, el.dataset.v27Key)));
     document.querySelectorAll(".v26List[data-v26-game] .v26Goal[data-goal]").forEach((el) => {
       const list = el.closest(".v26List");
       out.push({ key: `${list.dataset.v26Game}:${el.dataset.goal}`, host: el, slot: el.querySelector(".v26Right") || el });
@@ -99,7 +113,7 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
     const v = votes.get(key);
     const n = v ? v.n : 0, mine = Boolean(v && v.mine);
     const label = mine ? `Ваш огонёк. Всего огоньков: ${n}. Нажмите, чтобы снять` : `Поставить огонёк голу. Сейчас огоньков: ${n}`;
-    const cls = `v43Fire${mine ? " on" : ""}${n ? "" : " zero"}${v && v.busy ? " busy" : ""}`;
+    const cls = `v43Fire${b.dataset.v43Big ? " big" : ""}${mine ? " on" : ""}${n ? "" : " zero"}${v && v.busy ? " busy" : ""}`;
     if (b.className !== cls) b.className = cls;
     if (b.getAttribute("aria-pressed") !== String(mine)) b.setAttribute("aria-pressed", String(mine));
     if (b.getAttribute("aria-label") !== label) b.setAttribute("aria-label", label);
@@ -118,7 +132,8 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
         b = document.createElement(s.host.tagName === "BUTTON" ? "span" : "button");
         if (b.tagName === "BUTTON") b.type = "button"; else { b.setAttribute("role", "button"); b.tabIndex = 0; }
         b.dataset.v43Key = s.key;
-        b.innerHTML = '<i aria-hidden="true">🔥</i><span>0</span>';
+        if (s.big) b.dataset.v43Big = "1";
+        b.innerHTML = `<i aria-hidden="true">🔥</i>${s.big ? "<b>Топовый гол</b>" : ""}<span>0</span>`;
         s.slot.appendChild(b);
       }
       paintButton(b, s.key);
@@ -215,10 +230,11 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
   async function loadWeek() {
     if (st.weekBusy || typeof H.api !== "function") return;
     st.weekBusy = true;
+    const asked = Date.now();
     try {
       await null;
       const d = await H.api(`${API}/week`);
-      if (d && d.week) st.week = d;
+      if (d && d.week) { st.week = d; st.weekAsked = asked; }
     } catch {} finally {
       st.weekAt = Date.now();
       st.weekBusy = false;
@@ -260,18 +276,20 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
       box.innerHTML = html;
       box.dataset.v43Html = html;
       // the week list knows the numbers: they go to the same memory as the buttons of the feed
-      for (const w of [st.week.week, st.week.previous]) for (const g of (w && w.goals) || []) { const v = votes.get(g.key); if (!v || !v.busy) votes.set(g.key, { n: Number(g.votes) || 0, mine: Boolean(g.mine), at: Date.now() }); }
+      for (const w of [st.week.week, st.week.previous]) for (const g of (w && w.goals) || []) { const v = votes.get(g.key); if (!v || (!v.busy && v.at <= st.weekAsked)) votes.set(g.key, { n: Number(g.votes) || 0, mine: Boolean(g.mine), at: Date.now() }); }
     }
-    box.querySelectorAll(".v43Fire[data-v43-key]").forEach((b) => paintButton(b, b.dataset.v43Key));
+    paintAll(); // the same goal may be in the feed and in the window: one number everywhere
   }
 
   function play(key) {
     const all = st.week ? [...((st.week.week && st.week.week.goals) || []), ...((st.week.previous && st.week.previous.goals) || [])] : [];
     const g = all.find((x) => x.key === key);
     if (!g || !g.clip_url) return;
+    document.querySelectorAll("video").forEach((v) => v.pause()); // a clip of the feed does not play under this one
     const box = document.createElement("div");
     box.className = "v43Player";
-    box.innerHTML = `<video src="${esc(g.clip_url)}"${g.poster_url ? ` poster="${esc(g.poster_url)}"` : ""} controls autoplay playsinline></video><button type="button" aria-label="Закрыть" data-v43-close>×</button>`;
+    box.dataset.v27Key = g.key;
+    box.innerHTML = `<video src="${esc(g.clip_url)}"${g.poster_url ? ` poster="${esc(g.poster_url)}"` : ""} controls autoplay playsinline></video><div class="v27FireSlot" data-v43-slot></div><button type="button" aria-label="Закрыть" data-v43-close>×</button>`;
     document.body.appendChild(box);
   }
 

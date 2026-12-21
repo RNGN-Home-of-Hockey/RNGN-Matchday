@@ -611,7 +611,7 @@ const sec = (ctx, name) => ctx.document.querySelector(`.v27Home [data-sec="${nam
   assert.match(text(tiles[0]), /Эрикссон Эк/, "the surname in Russian");
   assert.match(text(tiles[0]), /VGK 2:4 MIN/);
   assert.match(text(tiles[0]), /3-й · 18:38/);
-  assert.match(text(tiles[0]), /0:44/);
+  assert.match(text(tiles[0]), /1 из 3 · 0:44/);
   assert.match(text(tiles[1]), /Karlsson/, "no Russian name: the English surname");
   assert.equal(tiles[0].querySelector("img.cover").getAttribute("src"), "https://clips.test/p/11.jpg");
 
@@ -749,7 +749,8 @@ const sec = (ctx, name) => ctx.document.querySelector(`.v27Home [data-sec="${nam
   const ctx = makeHome();
   await tick(420);
   const shelf = () => [...sec(ctx, "goals").querySelectorAll(".v27Goal")];
-  shelf()[1].click();
+  const wide = (i) => shelf()[i].querySelector("[data-v27-full]").click();
+  wide(1);
   const ov = ctx.document.getElementById("v27Ov");
   assert.ok(ov, "the player opens");
   assert.equal(ov.querySelector("video").getAttribute("src"), "https://clips.test/tg/12.mp4");
@@ -775,13 +776,68 @@ const sec = (ctx, name) => ctx.document.querySelector(`.v27Home [data-sec="${nam
   assert.ok(!ctx.document.getElementById("v27Ov"), "'К матчу' closes the player");
   assert.deepEqual(plain(ctx.opened.pop()), { pk: 3, ctx: { returnTab: "games" } });
   assert.ok(!ctx.document.documentElement.classList.contains("v27OvOpen"));
-  shelf()[0].click();
+  wide(0);
   ctx.document.querySelector('#v27Ov [data-v27-ov="close"]').click();
   assert.ok(!ctx.document.getElementById("v27Ov"));
-  shelf()[0].click();
+  wide(0);
   ctx.document.getElementById("v27Ov").click();
   assert.ok(!ctx.document.getElementById("v27Ov"), "a tap on the dark side closes it too");
   ctx.window.close();
+}
+
+{
+  // the goals feed (the owner, 2026-12-21): one card a screen, the clip plays in the card, one clip at a time, nothing loads before a tap
+  const ctx = makeHome();
+  await tick(420);
+  const { document, window } = ctx;
+  const css = document.getElementById("v27css").textContent;
+  assert.match(css, /\.v27Reel>\.v27Slide\{flex:0 0 100%;/, "a card is as wide as the feed");
+  assert.match(css, /scroll-snap-type:x mandatory/);
+  const box = document.querySelector(".v27Reel");
+  const slides = [...box.querySelectorAll(".v27Slide")];
+  assert.equal(box.querySelectorAll("video").length, 0, "no clip before a tap");
+  assert.ok(!slides[0].querySelector(".v27Step.prev") && slides[0].querySelector(".v27Step.next"), "the first card: only forward");
+  assert.ok(slides[1].querySelector(".v27Step.prev") && slides[1].querySelector(".v27Step.next"));
+  assert.ok(slides[2].querySelector(".v27Step.prev") && !slides[2].querySelector(".v27Step.next"), "the last card: only back");
+  assert.match(text(slides[1]), /2 из 3/);
+  assert.ok(slides.every((x) => x.querySelector(".v27FireSlot[data-v43-slot]") && x.querySelector('.v27Full[aria-label="Развернуть на весь экран"]')));
+  // jsdom has no layout: the feed is 400 wide, a scroll moves it at once
+  Object.defineProperty(box, "clientWidth", { value: 400 });
+  box.scrollTo = ({ left }) => { box.scrollLeft = left; box.dispatchEvent(new window.Event("scroll")); };
+  const paused = [];
+  window.HTMLMediaElement.prototype.pause = function pause() { paused.push(this); };
+  slides[0].querySelector("[data-v27-play]").click();
+  const first = slides[0].querySelector("video");
+  assert.equal(first.getAttribute("src"), "https://clips.test/tg/11.mp4");
+  assert.ok(first.hasAttribute("playsinline") && first.hasAttribute("controls"));
+  assert.ok(!document.getElementById("v27Ov"), "in the card, without a window");
+  slides[0].querySelector('[data-v27-step="next"]').click();
+  assert.equal(box.scrollLeft, 400);
+  assert.ok(paused.includes(first) && !first.hasAttribute("src") && !first.isConnected, "the other card: the clip before is stopped and let go");
+  slides[1].querySelector('[data-v27-step="prev"]').click();
+  assert.equal(box.scrollLeft, 0);
+  slides[1].querySelector("[data-v27-play]").click();
+  slides[2].querySelector("[data-v27-play]").click();
+  assert.equal(document.querySelectorAll("video").length, 1, "one clip on the page");
+  // a new goal while a clip plays: the feed waits; after the clip it is drawn again
+  const video = slides[2].querySelector("video");
+  let playing = true;
+  Object.defineProperty(video, "paused", { get: () => !playing });
+  const base = homeData();
+  ctx.box.data = homeData({ goals: { ...base.goals, total: 21, items: [tile(14, 3, "New Guy", "Новый Игрок", "MIN", 3, "19:59", 2, 5), ...base.goals.items] } });
+  await ctx.S.refresh();
+  assert.ok(video.isConnected, "the clip is not cut");
+  playing = false;
+  await ctx.S.refresh();
+  assert.equal(document.querySelectorAll(".v27Reel .v27Slide").length, 4);
+  // the window takes over from the card
+  document.querySelector('[data-v27-play="1"]').click();
+  document.querySelector('[data-v27-full="1"]').click();
+  assert.equal(document.querySelectorAll("video").length, 1, "only the window plays");
+  const win = document.querySelector("#v27Ov .v27OvBox");
+  assert.equal(win.dataset.v27Key, document.querySelector('[data-v27-slide="1"]').dataset.v27Key, "the same goal, so the same 🔥");
+  assert.ok(win.querySelector("[data-v43-slot]"));
+  window.close();
 }
 
 {
@@ -1027,7 +1083,7 @@ const sec = (ctx, name) => ctx.document.querySelector(`.v27Home [data-sec="${nam
   const tiles = [...sec(ctx, "goals").querySelectorAll(".v27Goal")];
   assert.equal(text(tiles[0].querySelector(".nm")), "Капризов (6-я)", "the number of the goal in brackets");
   assert.equal(text(tiles[1].querySelector(".nm")), "Доан", "others have none");
-  tiles[0].click();
+  tiles[0].querySelector("[data-v27-full]").click();
   assert.match(text(ctx.document.getElementById("v27Ov")), /6-я шайба в сезоне/);
   ctx.window.close();
 }

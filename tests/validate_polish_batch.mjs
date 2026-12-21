@@ -127,7 +127,7 @@ const LIST = `<div class="news"><div class="short-news"><b>14 октября </b
   const ui = await textOf(handleTelegramCenterV27(new Request("https://x.test/telegram-app/v27-home.js"), {}, "/telegram-app/v27-home.js"));
   assert.match(ui, /const SHELF_TILES = 16;/);
   assert.match(ui, /gl\.items\.slice\(0, SHELF_TILES\)/, "the shelf shows 16 goals");
-  assert.match(ui, /data-v27-goals-all="1"><span class="v27Poster"><b>\$\{esc\(gl\.items\.length\)\}<\/b><span>все голы<\/span>/, "its last tile counts all of them and opens the page");
+  assert.match(ui, /class="v27Poster" data-v27-goals-all="1"><b>\$\{esc\(gl\.items\.length\)\}<\/b><span>все голы<\/span>/, "its last tile counts all of them and opens the page");
   assert.match(ui, /if \(t\.closest\("\[data-v27-goals-all\]"\)\) return openGoalsPage\(\);/);
   assert.match(ui, /data-v27-gfilter="ru"/, "the page can show the Russians only");
 }

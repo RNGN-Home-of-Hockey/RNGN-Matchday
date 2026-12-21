@@ -162,6 +162,7 @@ assert.equal((await handleTelegramCenterV43(new Request(`https://x.test${SCRIPT_
 const HOME = `<section class="v27Home"><div class="v27Sec" data-sec="goals" style="order:3"><div class="v27Shelf">
 <button type="button" class="v27Goal" data-v27-goal="0" data-v27-key="${GAME}:101"><span class="v27Poster"></span><span class="nm">Капризов</span></button>
 <button type="button" class="v27Goal" data-v27-goal="1" data-v27-key="${GAME}:202"><span class="v27Poster"></span><span class="nm">Макдэвид</span></button>
+<article class="v27Goal v27Slide" data-v27-key="${GAME}:303"><div class="v27FireSlot" data-v43-slot></div></article>
 <button type="button" class="v27Goal v27GoalAll" data-v27-goals-all="1">все голы</button></div></div><div class="v27Sec" data-sec="news" style="order:5"></div></section>
 <div class="v26List" data-v26-game="${GAME}"><div class="v26Goal" data-goal="101"><div class="v26Row"><div class="v26Right"><b class="v26GoalScore">0:1</b></div></div></div></div>`;
 const WEEK = (goals, prev = []) => ({ ok: true, week: { first_day: "2026-12-14", last_day: "2026-12-20", goals }, previous: { first_day: "2026-12-07", last_day: "2026-12-13", goals: prev } });
@@ -235,6 +236,22 @@ function makeApp({ signed = true, week = WEEK([]), fail = false } = {}) {
   tile.querySelector(".nm").click();
   assert.deepEqual(opened, ["0"]);
 
+  // the big «Топовый гол»: in a card of the feed and in the window of the goal, one vote and one number
+  const card = document.querySelector(`article[data-v27-key="${GAME}:303"]`);
+  const big = card.querySelector("[data-v43-slot]>.v43Fire.big");
+  assert.ok(big && big.tagName === "BUTTON");
+  assert.equal(big.querySelector("b").textContent, "Топовый гол");
+  const win = document.createElement("div");
+  win.innerHTML = `<div class="v27OvBox" data-v27-key="${GAME}:303"><div data-v43-slot></div></div>`;
+  document.body.appendChild(win);
+  await tick(200);
+  const inWin = win.querySelector("[data-v43-slot]>.v43Fire.big");
+  inWin.click();
+  await tick(30);
+  assert.ok(big.classList.contains("on") && big.classList.contains("big") && inWin.classList.contains("on"));
+  assert.deepEqual([big, inWin].map((b) => b.querySelector("span").textContent), ["1", "1"]);
+  win.remove();
+
   // «Лучшие голы недели»: under the feed, with an invitation while there is nothing
   const box = document.getElementById("v43Best");
   assert.ok(box, "the block is on the home screen");
@@ -265,6 +282,8 @@ function makeApp({ signed = true, week = WEEK([]), fail = false } = {}) {
   assert.ok(calls.some((c) => c.includes(`"event_id":301,"on":false`)));
   document.querySelector("#v43Best .v43Row [data-v43-play]").click();
   assert.equal(document.querySelector(".v43Player video").getAttribute("src"), `https://clips.test/${GAME}:300.mp4`, "the clip plays");
+  await tick(200);
+  assert.ok(document.querySelector(".v43Player .v43Fire.big"), "with the big 🔥 under it");
   document.querySelector(".v43Player [data-v43-close]").click();
   assert.equal(document.querySelector(".v43Player"), null);
   window.close();
