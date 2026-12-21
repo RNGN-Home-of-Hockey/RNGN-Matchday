@@ -28,20 +28,25 @@ const teamOf = (r) => ({
 
 const shortOf = (r) => ({
   id: r.player_id, team: r.team, name_en: r.name_en, name_ru: r.name_ru, number: r.number, position: r.position, position_ru: POSITION_RU[r.position],
-  birth_date: r.birth_date, club: r.club, league: r.league, nhl_id: r.nhl_id, nhl_rights: r.nhl_rights,
+  birth_date: r.birth_date, height_cm: r.height_cm, weight_kg: r.weight_kg, club: r.club, league: r.league, nhl_id: r.nhl_id, nhl_rights: r.nhl_rights,
   draft: r.draft_year ? { year: r.draft_year, round: r.draft_round, overall: r.draft_overall, team: r.draft_team } : null,
   has_audio: Boolean(r.audio_url), has_summary: Boolean(r.summary_ru),
 });
 
 const fullOf = (r) => ({
   ...shortOf(r),
-  name_ru_source: r.name_ru_source, position_detail: r.position_detail, shoots: r.shoots, height_cm: r.height_cm, weight_kg: r.weight_kg,
+  name_ru_source: r.name_ru_source, position_detail: r.position_detail, shoots: r.shoots,
   birth_city: r.birth_city, birth_country: r.birth_country, draft_eligible: r.draft_eligible,
   season_id: r.season_id, season: list(r.season_json), stats_source_url: r.stats_source_url, stats_as_of: r.stats_as_of,
   pronunciation: r.audio_url || r.pronunciation_text ? { audio_url: r.audio_url, text: r.pronunciation_text, source_url: r.pronunciation_source_url } : null,
   summary_ru: r.summary_ru, summary_source_name: r.summary_source_name, summary_source_url: r.summary_source_url,
   sources: list(r.sources_json), updated_at: r.updated_at,
 });
+
+// goalies, defence, forwards; inside by number, those without a number last by the surname (all after the first name)
+const surname = (r) => r.name_en.split(" ").slice(1).join(" ") || r.name_en;
+const byLine = (a, b) => "GDF".indexOf(a.position) - "GDF".indexOf(b.position) || (a.number ?? 1000) - (b.number ?? 1000)
+  || surname(a).localeCompare(surname(b), "en") || a.player_id.localeCompare(b.player_id);
 
 const TEAMS = `SELECT t.*,(SELECT COUNT(*) FROM tournament_players p WHERE p.tournament=t.tournament AND p.team=t.code) players
   FROM tournament_teams t WHERE t.tournament=?`;
@@ -61,9 +66,8 @@ export async function handleTelegramCenterV45(request, env, path) {
     if (team) {
       const t = await oneTeam(db, team[1]);
       if (!t) return json({ ok: false, error: "not_found" }, 404);
-      const rows = await db.prepare(`SELECT * FROM tournament_players WHERE tournament=? AND team=?
-        ORDER BY CASE position WHEN 'G' THEN 0 WHEN 'D' THEN 1 ELSE 2 END, number IS NULL, number, player_id`).bind(TOURNAMENT_ID, team[1]).all();
-      return json({ ok: true, tournament: TOURNAMENT_ID, team: t, players: (rows.results || []).map(shortOf) });
+      const rows = await db.prepare(`SELECT * FROM tournament_players WHERE tournament=? AND team=?`).bind(TOURNAMENT_ID, team[1]).all();
+      return json({ ok: true, tournament: TOURNAMENT_ID, team: t, players: (rows.results || []).sort(byLine).map(shortOf) });
     }
     if (player) {
       const r = await db.prepare("SELECT * FROM tournament_players WHERE tournament=? AND player_id=?").bind(TOURNAMENT_ID, player[1]).first();

@@ -48,6 +48,13 @@ for (const t of teams.body.teams) {
   const r = await call(`${API}/teams/${t.code}`);
   assert.equal(r.body.players.length, t.players);
   assert.equal(r.body.players[0].position, "G", "the goalies come first");
+  assert.equal(r.body.players.map((p) => p.position).join("").replace(/(.)\1+/g, "$1"), "GDF", `${t.code}: goalies, defence, forwards`);
+  r.body.players.slice(1).forEach((b, i) => {
+    const a = r.body.players[i], last = (p) => p.name_en.split(" ").slice(1).join(" ");
+    if (a.position !== b.position) return;
+    if (b.number !== null) assert.ok(a.number !== null && a.number < b.number, `${b.id}: by number`);
+    else if (a.number === null) assert.ok(last(a).localeCompare(last(b), "en") <= 0, `${b.id}: by surname`);
+  });
   for (const short of r.body.players) {
     assert.ok(!ids.has(short.id)); ids.add(short.id);
     const { status, body } = await call(`${API}/players/${short.id}`);
