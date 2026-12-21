@@ -129,6 +129,7 @@ raw.exec(createOf("0055_hosts_questions.sql", "app_hosts"));
 raw.exec(createOf("0048_fan_predictions.sql", "fan_profiles"));
 raw.exec("ALTER TABLE fan_profiles ADD COLUMN public_board INTEGER NOT NULL DEFAULT 1; CREATE TABLE app_user_profiles (telegram_user_id INTEGER PRIMARY KEY, display_username TEXT); CREATE TABLE week_answers (telegram_user_id INTEGER, xp INTEGER);");
 raw.exec(migration("0062_tournament_brackets.sql"));
+raw.exec(migration("0065_host_profiles.sql"));
 const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
   all: async () => ({ results: raw.prepare(sql).all(...args).map((x) => ({ ...x })) }),
@@ -183,7 +184,9 @@ const OTHER = { ...FULL, c: "CAN" };
   // before the start: the commentators play with open cards, the fans do not
   const b = (await call("/board")).body;
   assert.deepEqual([b.started, b.fans.players, b.hosts_side.players, b.fans.average], [false, 2, 1, null]);
-  assert.deepEqual(b.hosts.map((h) => [h.name, h.champion]), [["Комментатор Тестовый", "SWE"]]);
+  assert.deepEqual(b.hosts.map((h) => [h.name, h.champion, h.verified]), [["Комментатор Тестовый", "SWE", false]], "no form yet: no check mark");
+  raw.prepare("INSERT INTO host_profiles(telegram_user_id,full_name,status,consent_at) VALUES(?,?,?,CURRENT_TIMESTAMP)").run(HOST.id, "Комментатор Тестовый", "approved");
+  assert.equal((await call("/board")).body.hosts[0].verified, true, "the form is filled in: the check mark");
   assert.ok(b.rows.filter((x) => !x.host).every((x) => x.id === null && x.champion === null), "the choice of a fan is not shown before the start");
   assert.ok(!JSON.stringify(b).includes("910"), "no Telegram id in the answer");
   const hostPage = b.hosts[0].id;

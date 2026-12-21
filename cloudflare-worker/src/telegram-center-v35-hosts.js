@@ -80,15 +80,15 @@ async function hosts(request, env, now) {
   `).bind(week.from, week.to).all()).results || [];
   return json({
     ok: true,
-    // the whole chat of the commentators is in app_hosts: the list shows those who made picks, the most accurate first
+    // the whole chat of the commentators is in app_hosts: the list shows those who filled in the form or made picks, the most accurate first
     hosts: list.map((h) => {
       const s = stats.get(Number(h.id)) || { settled: 0, correct: 0, xp: 0 };
       const lv = levelOf(s.xp), f = forms.get(Number(h.id));
       return {
-        id: Number(h.id), name: h.name, about: f?.about || null, city: f?.city || null, avatar_url: Number(f?.has_avatar) ? `/api/telegram-center-v22/avatars/${Number(h.id)}` : null, settled: s.settled, correct: s.correct, accuracy: pct(s.correct, s.settled), xp: s.xp, level: lv.n, level_note: lv.note,
+        id: Number(h.id), name: h.name, verified: Boolean(f), about: f?.about || null, city: f?.city || null, avatar_url: Number(f?.has_avatar) ? `/api/telegram-center-v22/avatars/${Number(h.id)}` : null, settled: s.settled, correct: s.correct, accuracy: pct(s.correct, s.settled), xp: s.xp, level: lv.n, level_note: lv.note,
         picks: open.filter((x) => Number(x.id) === Number(h.id)).slice(0, 4).map((x) => ({ tri: x.pick_tri, game: `${x.away_tri} — ${x.home_tri}`, start: x.start })),
       };
-    }).filter((h) => h.settled > 0 || h.picks.length > 0).sort((a, b) => (b.settled > 0) - (a.settled > 0) || (b.accuracy ?? -1) - (a.accuracy ?? -1) || b.settled - a.settled),
+    }).filter((h) => h.verified || h.settled > 0 || h.picks.length > 0).sort((a, b) => (b.settled > 0) - (a.settled > 0) || (b.accuracy ?? -1) - (a.accuracy ?? -1) || b.settled - a.settled || b.picks.length - a.picks.length || a.name.localeCompare(b.name, "ru")),
     contest: contestOf(weekRows, ids),
     week: { from: week.from, to: week.to },
   }, 200, "public, max-age=60");

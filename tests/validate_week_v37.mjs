@@ -53,7 +53,7 @@ assert.equal(matchAnswer(OQ, "нет"), "o2");
   assert.equal(me.admin, true);
   assert.equal(me.question.right, null, "no right or wrong before the answer is known");
   assert.deepEqual(plain(me.question.results.map((r) => [r.key, r.count, r.pct, r.commentators.map((c) => c.name)])), [["MIN", 3, 75, ["Михаил Камнев"]], ["SJS", 1, 25, ["Андрей Протасов"]]]);
-  assert.deepEqual(plain(me.question.commentators), [{ id: 1, name: "Андрей Протасов", answer: "SJS", label: "Сан-Хосе" }, { id: 2, name: "Михаил Камнев", answer: "MIN", label: "Миннесота" }]);
+  assert.deepEqual(plain(me.question.commentators), [{ id: 1, name: "Андрей Протасов", verified: false, answer: "SJS", label: "Сан-Хосе" }, { id: 2, name: "Михаил Камнев", verified: false, answer: "MIN", label: "Миннесота" }]);
   assert.ok(weekPayload({ ...q, status: "closed" }, counts, people, null, false).question.results, "a closed question shows the split to everybody");
   const settled = weekPayload({ ...q, status: "settled", answer: "MIN" }, counts, people, "MIN", false).question;
   assert.deepEqual([settled.answer, settled.answer_label, settled.right, settled.xp], ["MIN", "Миннесота", true, WEEK_XP]);
@@ -70,7 +70,7 @@ const raw = new DatabaseSync(":memory:");
 for (const t of ["teams", "games", "telegram_users", "winline_events", "winline_markets"]) raw.exec(createOf("0001_hoh_data_core.sql", t));
 raw.exec(createOf("0010_data_core_meta.sql", "data_core_meta"));
 raw.exec(createOf("0018_winline_market_snapshots.sql", "winline_market_snapshots"));
-for (const f of ["0048_fan_predictions.sql", "0050_fan_prediction_scores.sql", "0052_fan_streaks_privacy.sql", "0049_player_names_admin.sql", "0055_hosts_questions.sql", "0059_week_questions.sql"]) raw.exec(migration(f));
+for (const f of ["0048_fan_predictions.sql", "0050_fan_prediction_scores.sql", "0052_fan_streaks_privacy.sql", "0049_player_names_admin.sql", "0055_hosts_questions.sql", "0059_week_questions.sql", "0065_host_profiles.sql"]) raw.exec(migration(f));
 const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
   all: async () => ({ results: raw.prepare(sql).all(...args).map((x) => ({ ...x })) }),
@@ -190,7 +190,7 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
   const v29 = (opt) => call(handleTelegramCenterV29, "/api/telegram-center-v29/games?ids=300", opt);
   assert.deepEqual(plain((await v29()).body.games[0].hosts), { total: 3, list: null }, "before one's own pick: only how many commentators voted");
   pick.run(9101, 300, "home", "EDM", start.slice(0, 10), "20262027");
-  assert.deepEqual(plain((await v29({ user: FAN })).body.games[0].hosts), { total: 3, list: [{ id: 7001, name: "Андрей Протасов", pick: "away" }, { id: 7003, name: "Илья Бобров", pick: "home" }, { id: 7002, name: "Михаил Камнев", pick: "home" }] }, "after it: who is for whom");
+  assert.deepEqual(plain((await v29({ user: FAN })).body.games[0].hosts), { total: 3, list: [{ id: 7001, name: "Андрей Протасов", pick: "away", verified: false }, { id: 7003, name: "Илья Бобров", pick: "home", verified: false }, { id: 7002, name: "Михаил Камнев", pick: "home", verified: false }] }, "after it: who is for whom");
   raw.prepare("UPDATE app_hosts SET active=0 WHERE telegram_user_id=7003").run();
   assert.equal((await v29({ user: FAN })).body.games[0].hosts.total, 2, "a commentator who was removed is not shown");
   raw.prepare("UPDATE app_hosts SET active=1 WHERE telegram_user_id=7003").run();
@@ -202,7 +202,7 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
 // ---- 5) the routes -------------------------------------------------------------------------------------------------------------
 {
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v37-week.js?build=37.0"), "the script is in the app");
+  assert.ok(shell.includes("/telegram-app/v37-week.js?build=37.1"), "the script is in the app");
   assert.ok(shell.indexOf("/telegram-app/v37-week.js") > shell.indexOf("/telegram-app/v35-hosts.js"), "after the commentators");
   const script = await (await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).text();
   assert.match(script, /^\(function\(\)\{const __name=/, "wrapped like the other layers");
@@ -330,8 +330,9 @@ const OPEN = { id: 2, text: "Куда обменяют Ларкина?", kind: "
   const g = (extra) => ({ game_pk: 1, start: new Date(NOW + 3600000).toISOString(), open: true, away: team("UTA"), home: team("EDM"), votes: { total: 3, home: null, away: null }, my: null, settled: null, ...extra });
   const html = (game) => { const d = window.document.createElement("div"); d.innerHTML = S.voteHtml(game, "card"); return d; };
   assert.equal(text(html(g({ hosts: { total: 3, list: null } })).querySelector("[data-v29-hosts]")), "🎙Проголосовали комментаторы HOH: 3 — их выбор после вашего голоса");
-  const list = [{ id: 1, name: "Андрей Протасов", pick: "away" }, { id: 2, name: "Михаил Камнев", pick: "home" }, { id: 3, name: "Илья Бобров", pick: "home" }, { id: 4, name: "А Б", pick: "home" }, { id: 5, name: "В Г", pick: "home" }];
+  const list = [{ id: 1, name: "Андрей Протасов", pick: "away", verified: true }, { id: 2, name: "Михаил Камнев", pick: "home" }, { id: 3, name: "Илья Бобров", pick: "home" }, { id: 4, name: "А Б", pick: "home" }, { id: 5, name: "В Г", pick: "home" }];
   assert.equal(text(html(g({ open: false, my: { pick: "home" }, votes: { total: 3, home: 2, away: 1 }, hosts: { total: 5, list } })).querySelector("[data-v29-hosts]")), "🎙Комментаторы за UTA: Протасов · за EDM: Камнев, Бобров, Б +1", "who is for whom, three names and the rest counted");
+  assert.equal(html(g({ open: false, my: { pick: "home" }, votes: { total: 3, home: 2, away: 1 }, hosts: { total: 5, list } })).querySelectorAll("[data-v29-hosts] .hohCheck").length, 1, "the check mark only by the one with the form");
   assert.equal(html(g({ hosts: { total: 0, list: null } })).querySelector("[data-v29-hosts]"), null, "nobody voted: nothing");
   window.HOHNoSpoilers = () => true;
   assert.equal(html(g({ open: false, hosts: { total: 2, list: list.slice(0, 2) }, settled: { winner: "home" } })).querySelector("[data-v29-hosts]"), null, "the no-spoilers mode hides them after the start");

@@ -8,7 +8,8 @@ export function hostsApp() {
   const V = (window.HOHV35 = {});
   const API = "/api/telegram-center-v35";
   const MAX = 300;
-  const st = { hosts: null, hostsAt: 0, mine: null, mineAt: 0, busy: new Set(), compare: new Map(), draft: "", sending: false, note: "" };
+  const SHORT = 6; // about thirty commentators: the first ones, the rest after a tap
+  const st = { hosts: null, hostsAt: 0, mine: null, mineAt: 0, all: false, busy: new Set(), compare: new Map(), draft: "", sending: false, note: "" };
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const inTelegram = () => Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
   // signed in: inside Telegram, or on the website through «Войти через Telegram» (telegram-center-web-login-ui.js)
@@ -32,11 +33,13 @@ html:not(.v15Light) .v35Card{border-color:#30334a;background:rgba(16,18,26,.8);c
 .v35Vs span{font-size:11.5px;font-weight:700;opacity:.75}
 .v35Vs em{font-style:normal;font-size:12px;font-weight:900;color:#ff5a00}
 .v35Host{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(122,61,240,.12)}
-.v35Av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#7a3df0;color:#fff;font-weight:900}
+.v35Av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#7a3df0;color:#fff;font-weight:900;overflow:hidden}
+.v35Av img{width:40px;height:40px;object-fit:cover}
 .v35Host b{display:block;font-size:14.5px;font-weight:800}
 .v35Host small{display:block;font-size:12px;font-weight:600;opacity:.75}
 .v35Host button{padding:7px 10px;border:1px solid #7a3df0;border-radius:10px;background:none;color:#7a3df0;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 html:not(.v15Light) .v35Host button{color:#c4a6ff;border-color:#8b5cf6}
+.v35More{min-height:44px;border:0;border-radius:12px;background:rgba(122,61,240,.14);color:inherit;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .v35Cmp{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .v35Cmp div{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:rgba(122,61,240,.08)}
 .v35Cmp strong{font-size:17px;font-weight:900}
@@ -73,13 +76,13 @@ html:not(.v15Light) .v35Host button{color:#c4a6ff;border-color:#8b5cf6}
   function hostRow(h) {
     const acc = h.accuracy == null ? "пока без рассчитанных прогнозов" : `угадано ${h.correct} из ${h.settled} · ${h.accuracy}%`;
     const picks = h.picks && h.picks.length ? `Сейчас за: ${h.picks.map((p) => `${p.tri} (${p.game})`).join(", ")}` : "";
-    return `<div class="v35Host" data-v35-host="${esc(h.id)}"><span class="v35Av"${h.avatar_url ? ` style="background:center/cover url('${esc(h.avatar_url)}')">` : `>${esc(String(h.name || "?").slice(0, 1).toUpperCase())}`}</span><span><b>${esc(h.name)}</b>${h.about || h.city ? ` <small>${esc([h.city, h.about].filter(Boolean).join(" · "))}</small>` : ""} <small>Ур. ${esc(h.level)} · ${esc(acc)}</small>${picks ? ` <small>${esc(picks)}</small>` : ""}</span>${signedIn() ? `<button type="button" data-v35-compare="${esc(h.id)}">${st.compare.has(h.id) ? "Скрыть" : "Сравнить со мной"}</button>` : ""}${compareHtml(h)}</div>`;
+    return `<div class="v35Host" data-v35-host="${esc(h.id)}"><span class="v35Av">${h.avatar_url ? `<img src="${esc(h.avatar_url)}" alt="" loading="lazy">` : esc(String(h.name || "?").slice(0, 1).toUpperCase())}</span><span><b>${esc(h.name)}${h.verified ? window.HOHCHECK || "" : ""}</b>${h.about || h.city ? ` <small>${esc([h.city, h.about].filter(Boolean).join(" · "))}</small>` : ""} <small>Ур. ${esc(h.level)} · ${esc(acc)}</small>${picks ? ` <small>${esc(picks)}</small>` : ""}</span>${signedIn() ? `<button type="button" data-v35-compare="${esc(h.id)}">${st.compare.has(h.id) ? "Скрыть" : "Сравнить со мной"}</button>` : ""}${compareHtml(h)}</div>`;
   }
   function hostsHtml() {
     const d = st.hosts;
     if (!d) return "";
     const list = d.hosts || [];
-    const body = list.length ? list.map(hostRow).join("") : '<div class="v35Note">Как только комментаторы HOH сделают прогнозы, здесь можно будет сравнить свои прогнозы с их.</div>';
+    const body = list.length ? (st.all ? list : list.slice(0, SHORT)).map(hostRow).join("") + (list.length > SHORT ? `<button type="button" class="v35More" data-v35-all>${st.all ? "Свернуть" : `Показать всех: ${list.length}`}</button>` : "") : '<div class="v35Note">Как только комментаторы HOH сделают прогнозы, здесь можно будет сравнить свои прогнозы с их.</div>';
     return `<section class="v35Card" id="v35Hosts"><b>🎙 Комментаторы HOH</b>${list.length ? ' <span class="v35Note">Их прогнозы видны всем. Кто угадывает лучше — зрители или комментаторы?</span>' : ""}${contestHtml(d.contest)}${body}</section>`;
   }
 
@@ -194,11 +197,12 @@ html:not(.v15Light) .v35Host button{color:#c4a6ff;border-color:#8b5cf6}
     if (btn) btn.disabled = st.sending || st.draft.trim().length < 5;
   });
   document.addEventListener("click", (e) => {
-    const el = e.target && e.target.closest && e.target.closest("[data-v35-compare],[data-v35-send]");
+    const el = e.target && e.target.closest && e.target.closest("[data-v35-compare],[data-v35-send],[data-v35-all]");
     if (!el) return;
     e.preventDefault();
     e.stopPropagation();
     if (el.dataset.v35Compare) toggleCompare(Number(el.dataset.v35Compare));
+    else if (el.dataset.v35All !== undefined) { st.all = !st.all; paint(true); }
     else send();
   }, true);
 

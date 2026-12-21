@@ -85,11 +85,11 @@ async function loadHostPicks(db, ids) {
   const map = new Map();
   if (!ids.length) return map;
   const q = ids.map(() => "?").join(",");
-  const r = await db.prepare(`SELECT p.game_pk,p.pick,h.telegram_user_id id,h.display_name name FROM fan_predictions p JOIN app_hosts h ON h.telegram_user_id=p.telegram_user_id
+  const r = await db.prepare(`SELECT p.game_pk,p.pick,h.telegram_user_id id,h.display_name name,EXISTS(SELECT 1 FROM host_profiles v WHERE v.telegram_user_id=h.telegram_user_id AND v.status='approved') verified FROM fan_predictions p JOIN app_hosts h ON h.telegram_user_id=p.telegram_user_id
     WHERE h.active=1 AND p.game_pk IN (${q}) ORDER BY h.display_name;`).bind(...ids).all().catch(() => ({ results: [] }));
   for (const x of r.results || []) {
     const list = map.get(Number(x.game_pk)) || [];
-    list.push({ id: Number(x.id), name: x.name, pick: x.pick });
+    list.push({ id: Number(x.id), name: x.name, pick: x.pick, verified: Number(x.verified) === 1 });
     map.set(Number(x.game_pk), list);
   }
   return map;
@@ -181,7 +181,7 @@ function gameBlock(x, mine, now, offer = null, hostPicks = []) {
     // the bet on the chosen side, shown after the pick while the game has not started
     offer: open && mine && offer ? offer[mine.pick] || null : null,
     // the commentators of HOH: how many voted; who and for whom after one's own pick (or once the vote is closed), like the split
-    hosts: { total: hostPicks.length, list: open && !mine ? null : hostPicks.map((h) => ({ id: h.id, name: h.name, pick: h.pick })) },
+    hosts: { total: hostPicks.length, list: open && !mine ? null : hostPicks.map((h) => ({ id: h.id, name: h.name, pick: h.pick, verified: h.verified })) },
     settled: winner ? { winner, home_xp: num(x.home_xp), away_xp: num(x.away_xp), score: winner === "void" ? null : { home: num(x.home_score), away: num(x.away_score), period_type: x.period_type || null } } : null,
   };
 }

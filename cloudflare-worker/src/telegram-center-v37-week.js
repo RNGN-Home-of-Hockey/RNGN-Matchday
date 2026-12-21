@@ -73,7 +73,7 @@ export function weekPayload(q, counts, commentators, my, admin) {
   const total = counts.reduce((s, c) => s + (Number(c.n) || 0), 0);
   const open = q.status === "open";
   const visible = Boolean(my) || !open;
-  const people = commentators.filter((c) => byKey.has(c.answer)).map((c) => ({ id: Number(c.id), name: c.name, answer: c.answer, label: byKey.get(c.answer).label }));
+  const people = commentators.filter((c) => byKey.has(c.answer)).map((c) => ({ id: Number(c.id), name: c.name, verified: Number(c.verified) === 1, answer: c.answer, label: byKey.get(c.answer).label }));
   const results = visible ? counts.filter((c) => byKey.has(c.answer)).map((c) => {
     const o = byKey.get(c.answer);
     return { key: o.key, label: o.label, logo: o.logo || null, count: Number(c.n) || 0, pct: total ? Math.round((100 * (Number(c.n) || 0)) / total) : 0, commentators: people.filter((p) => p.answer === o.key).map((p) => ({ id: p.id, name: p.name })) };
@@ -114,7 +114,7 @@ export async function currentQuestion(db) {
 async function answersOf(db, q) {
   const [counts, people] = await Promise.all([
     db.prepare(`SELECT answer,COUNT(*) n FROM week_answers WHERE question_id=? GROUP BY answer;`).bind(q.question_id).all(),
-    db.prepare(`SELECT a.telegram_user_id id,h.display_name name,a.answer FROM week_answers a JOIN app_hosts h ON h.telegram_user_id=a.telegram_user_id
+    db.prepare(`SELECT a.telegram_user_id id,h.display_name name,a.answer,EXISTS(SELECT 1 FROM host_profiles v WHERE v.telegram_user_id=h.telegram_user_id AND v.status='approved') verified FROM week_answers a JOIN app_hosts h ON h.telegram_user_id=a.telegram_user_id
       WHERE a.question_id=? AND h.active=1 ORDER BY h.display_name;`).bind(q.question_id).all().catch(() => ({ results: [] })),
   ]);
   return { counts: counts.results || [], people: people.results || [] };

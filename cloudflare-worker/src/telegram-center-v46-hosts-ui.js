@@ -140,7 +140,7 @@ html.v46Open,html.v46Open body{overflow:hidden!important}
     const canAsk = Boolean(t && t.initData && typeof t.requestContact === "function" && t.isVersionAtLeast && t.isVersionAtLeast("6.9"));
     return `${d.status === "new" ? '<div class="v46Msg">Вас пока нет в реестре комментаторов. Заполните анкету, заявка придёт продюсеру HOH.</div>' : ""}
 <label class="v46Ph">${face(st.photo || f.avatar_url, f.full_name)}<span><b>${st.photo || f.avatar_url ? "Поменять фото" : "Добавить фото"}</b><small>Лицо крупно</small></span><input type="file" accept="image/*" data-v46-photo></label>
-${field("Имя и фамилия", `<input type="text" data-v46-f="full_name" maxlength="60" autocomplete="name" placeholder="Иван Петров" value="${esc(f.full_name)}">`, "Так вас увидят болельщики")}
+${field("Имя и фамилия", `<input type="text" data-v46-f="full_name" maxlength="60" autocomplete="name" placeholder="Иван Петров" value="${esc(f.full_name)}">`, "Обязательно оба. Так вас увидят болельщики, рядом будет галочка")}
 ${field("Город", `<input type="text" data-v46-f="city" maxlength="60" autocomplete="address-level2" value="${esc(f.city)}">`)}
 ${field("Любимая команда НХЛ", `<select data-v46-f="favorite_team_tri"><option value="">Не выбрана</option>${d.teams.map((x) => `<option value="${esc(x.tri)}"${x.tri === f.favorite_team_tri ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`)}
 ${field("Пара слов о себе", `<textarea data-v46-f="about" maxlength="${ABOUT_MAX}" placeholder="Что комментируете, с какого года">${esc(f.about)}</textarea>`, `До ${ABOUT_MAX} знаков`)}
@@ -154,8 +154,8 @@ ${d.filled ? '<button type="button" class="v46Go alt" data-v46-edit="0">Не м�
   function doneHtml() {
     const f = st.f, d = st.d, team = d.teams.find((x) => x.tri === f.favorite_team_tri), wait = d.status === "pending";
     const wjc = Boolean(window.HOHV44 && document.getElementById("v44Nav"));
-    return `${wait ? '<div class="v46Msg">Заявка отправлена. Когда продюсер её примет, бот пришлёт вам сообщение.</div>' : st.saved ? '<div class="v46Msg">Анкета сохранена ✅ Вы в реестре комментаторов.</div>' : ""}
-<section class="v46C"><div class="v46Me">${face(f.avatar_url, f.full_name)}<span><b>${esc(f.full_name)}</b><small>${esc([f.city, team && team.name].filter(Boolean).join(" · ") || "Комментатор HOH")}</small></span></div>
+    return `${wait ? '<div class="v46Msg">Заявка отправлена. Когда продюсер её примет, бот пришлёт вам сообщение.</div>' : st.saved ? '<div class="v46Msg">Анкета сохранена. Рядом с вашим именем теперь галочка проверенного комментатора HOH.</div>' : ""}
+<section class="v46C"><div class="v46Me">${face(f.avatar_url, f.full_name)}<span><b>${esc(f.full_name)}${wait ? "" : window.HOHCHECK || ""}</b><small>${esc([f.city, team && team.name].filter(Boolean).join(" · ") || "Комментатор HOH")}</small></span></div>
 ${f.about ? `<p style="margin:12px 0 0">${esc(f.about)}</p>` : ""}${f.phone ? `<p class="v46Mut" style="margin:8px 0 0">${esc(f.phone)} · видят только администраторы</p>` : ""}</section>
 ${wjc ? '<button type="button" class="v46Go" data-v46-wjc>Заполнить сетку МЧМ</button>' : ""}
 <button type="button" class="v46Go alt" data-v46-edit="1">Изменить анкету</button>
@@ -187,7 +187,7 @@ ${st.sure === "me" ? '<div class="v46Msg" style="margin:12px 0 0">Удалить
       : st.sure === h.id ? `<div class="v46Two"><button type="button" class="v46Go" data-v46-reg="${h.id},0">Убрать</button><button type="button" class="v46Go alt" data-v46-sure="">Оставить</button></div>`
         : `<button type="button" class="v46Link" data-v46-sure="${h.id}">Убрать из реестра</button>`;
     const more = open ? `<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${h.about ? `<p class="v46Mut" style="margin:0;padding:0 14px 8px">${esc(h.about)}</p>` : ""}<div class="v46Act">${act}</div>` : "";
-    return `<div class="v46R${h.active ? "" : " off"}"><button type="button" data-v46-row="${h.id}" aria-expanded="${open}"><span><b>${esc(h.name)}</b><small>${esc([h.username ? `@${h.username}` : "", !h.active ? "убран из реестра" : h.filled ? "анкета есть" : "анкеты нет"].filter(Boolean).join(" · "))}</small></span><em class="${h.last_day ? "" : "no"}">${seen}</em></button>${more}</div>`;
+    return `<div class="v46R${h.active ? "" : " off"}"><button type="button" data-v46-row="${h.id}" aria-expanded="${open}"><span><b>${esc(h.name)}${h.active && h.filled ? window.HOHCHECK || "" : ""}</b><small>${esc([h.username ? `@${h.username}` : "", !h.active ? "убран из реестра" : h.filled ? "анкета есть" : "анкеты нет"].filter(Boolean).join(" · "))}</small></span><em class="${h.last_day ? "" : "no"}">${seen}</em></button>${more}</div>`;
   }
   function requestHtml(r) {
     const both = r.status === "pending";
@@ -210,7 +210,7 @@ ${no.length ? `<h3 style="margin:18px 2px 8px;font-size:18px;color:#f7f7fb">От
 <p class="v46Mut">Считаются дни, когда человек открывал приложение и был узнан по Telegram: из бота или после входа на сайте.</p>`;
   }
   async function copyInvite() {
-    const text = `Друзья, заполните анкету комментатора Home of Hockey, это займёт минуту:\n${st.all.invite}\n\nНажмите «Запустить» и откройте анкету кнопкой в боте. После неё можно сразу заполнить свою сетку МЧМ.`;
+    const text = `Друзья, заполните анкету комментатора Home of Hockey, это займёт минуту:\n${st.all.invite}\n\nНажмите «Запустить» и откройте анкету кнопкой в боте. Имя и фамилия обязательны, фото по желанию. После этого рядом с вашим именем в приложении появится галочка проверенного комментатора.\n\nПосле анкеты можно сразу заполнить свою сетку МЧМ.`;
     try { await navigator.clipboard.writeText(text); st.copied = true; } catch {
       const t = document.createElement("textarea");
       t.value = text;

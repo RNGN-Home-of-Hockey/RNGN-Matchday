@@ -104,7 +104,7 @@ html:not(.v15Light) .v37Chip{background:rgba(255,255,255,.08)}
   function hostsHtml(q) {
     const list = q.commentators || [];
     if (!list.length) return "";
-    return `<div class="v37Hosts" data-v37-hosts><b>🎙 Комментаторы HOH</b> <div class="v37Chips">${list.map((c) => `<span class="v37Chip" data-v37-host="${esc(c.id)}"><span class="v37Mic" aria-hidden="true">🎙</span>${esc(c.name)} — ${esc(c.label)}</span>`).join("")}</div></div>`;
+    return `<div class="v37Hosts" data-v37-hosts><b>🎙 Комментаторы HOH</b> <div class="v37Chips">${list.map((c) => `<span class="v37Chip" data-v37-host="${esc(c.id)}"><span class="v37Mic" aria-hidden="true">🎙</span>${esc(c.name)}${c.verified ? window.HOHCHECK || "" : ""} — ${esc(c.label)}</span>`).join("")}</div></div>`;
   }
   function cardHtml() {
     const d = st.d;

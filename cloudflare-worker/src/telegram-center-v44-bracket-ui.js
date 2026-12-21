@@ -337,7 +337,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (!b) return `<p class="v44N">${st.boardAt ? "Таблица не загрузилась. Откройте её ещё раз чуть позже." : "Загружаем таблицу…"}</p>`;
     const side = (s, name) => `<div>${name}<b>${b.started ? (s.average == null ? "—" : dec(s.average)) : s.players}</b>${b.started ? "очков в среднем" : word(s.players, "участник", "участника", "участников")}</div>`;
     const line = (r) => {
-      const inner = `${b.started ? `<span>${r.rank || ""}</span>` : ""}<span>${esc(r.name)}${r.me ? " (вы)" : ""}${r.host && b.started ? " <mark>HOH</mark>" : ""}${b.started ? `<small>сетка ${r.bracket} · матчи ${r.picks}</small>` : ""}</span>${r.champion ? flag(r.champion) : "<span></span>"}<b>${b.started ? r.score : r.id ? "›" : ""}</b>`;
+      const inner = `${b.started ? `<span>${r.rank || ""}</span>` : ""}<span>${esc(r.name)}${r.verified ? window.HOHCHECK || "" : ""}${r.me ? " (вы)" : ""}${r.host && b.started ? " <mark>HOH</mark>" : ""}${b.started ? `<small>сетка ${r.bracket} · матчи ${r.picks}</small>` : ""}</span>${r.champion ? flag(r.champion) : "<span></span>"}<b>${b.started ? r.score : r.id ? "›" : ""}</b>`;
       return r.id ? `<button type="button" class="v44L${r.me ? " me" : ""}" data-v44-one="${esc(r.id)}">${inner}</button>` : `<div class="v44L${r.me ? " me" : ""}">${inner}</div>`;
     };
     let html = `${b.test && !(st.d && st.d.test) ? '<div class="v44T">Результаты выдуманные: это проверка подсчёта.</div>' : ""}<div class="v44V">${side(b.fans, "Болельщики")}${side(b.hosts_side, "Комментаторы")}</div>`;
