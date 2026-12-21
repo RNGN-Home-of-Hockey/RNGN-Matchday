@@ -7,14 +7,15 @@ const SYSTEM_ALBUM_IDS=[-1,-2,-3,-4,-5,-6,-7,-8,-9,-10];
 
 export async function getVkArchiveDiscovery(env){
   if(!env?.DB)return {ok:false,error:"missing_d1_binding"};
+  let token="";
   try{
-    const token=await resolveVkAccessToken(env);
+    token=await resolveVkAccessToken(env);
     return await discoverWithToken(token);
   }catch(error){
     const first=String(error?.message||error||"vk_discovery_failed");
     if(/authorization failed|VK .* 5:|access token/i.test(first)){
       try{
-        const token=await resolveVkAccessToken(env,{force:true});
+        token=await resolveVkAccessToken(env,{force:true,rejected:token});
         return await discoverWithToken(token);
       }catch(second){
         return {ok:false,error:String(second?.message||second||"vk_refresh_failed")};

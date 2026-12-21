@@ -794,16 +794,48 @@ const store={get(k){try{return localStorage.getItem(k)||''}catch{return''}},set(
 const operatorId=(()=>{let v=store.get('hohBroadcastOperatorId');if(!v){v='op-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));store.set('hohBroadcastOperatorId',v)}return v})();
 let operatorName=store.get('hohBroadcastOperatorName');
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-// operator key: typed into a small form on the page (no browser dialogs: they throw in in-app browsers)
+// the login: e-mail and password of the Break Screen, or the shared key; a form on the page (no browser dialogs: they throw in in-app browsers)
 let operatorKeyMemory='';
 function operatorKey(){try{return sessionStorage.getItem('hohOperatorToken')||operatorKeyMemory}catch(_){return operatorKeyMemory}}
 function forgetOperatorKey(){operatorKeyMemory='';try{sessionStorage.removeItem('hohOperatorToken')}catch(_){}}
-function showOperatorKeyForm(){if(document.getElementById('opkey'))return;const box=document.createElement('form');box.id='opkey';box.setAttribute('style','position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:#1d1f2b;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.4);font:14px system-ui,sans-serif');box.innerHTML='<label for="opkey-input">Ключ оператора</label><input id="opkey-input" type="password" autocomplete="current-password" style="padding:6px 8px;border-radius:6px;border:1px solid #555;background:#111;color:#fff"><button type="submit" style="padding:6px 12px;border-radius:6px;border:0;background:#8b5cf6;color:#fff;cursor:pointer">Войти</button>';box.onsubmit=e=>{e.preventDefault();const k=String(box.querySelector('input').value||'').trim();if(!k)return;operatorKeyMemory=k;try{sessionStorage.setItem('hohOperatorToken',k)}catch(_){}box.remove()};document.body.appendChild(box);try{box.querySelector('input').focus()}catch(_){}}
-async function operatorApi(url,opts={}){const headers={...(opts.headers||{})};const key=operatorKey();if(key)headers.Authorization='Bearer '+key;if(opts.body&&!headers['Content-Type'])headers['Content-Type']='application/json';const r=await fetch(url,{...opts,headers,cache:'no-store'});const d=await r.json().catch(()=>({}));if(r.status===401){if(key&&operatorKey()===key)forgetOperatorKey();showOperatorKeyForm();throw new Error('Пульт закрыт — введите ключ оператора справа вверху')}if(!r.ok){const e=new Error(d.message||d.error||('HTTP '+r.status));e.code=d.error||'';e.lease=d.lease||null;throw e}return d}
+let operatorUser=null;
+function showLoginForm(byKey=false){
+  const old=document.getElementById('oplogin');if(old){if(old.dataset.mode===(byKey?'key':'account'))return;old.remove()}
+  const box=document.createElement('form');box.id='oplogin';box.className='oplogin';box.dataset.mode=byKey?'key':'account';
+  box.innerHTML=(byKey
+    ?'<b>Вход по ключу</b><input name="key" type="password" autocomplete="off" aria-label="Ключ оператора" placeholder="Ключ оператора">'
+    :'<b>Вход в пульт</b><small>Почта и пароль те же, что в Break Screen</small><input name="email" type="email" autocomplete="username" aria-label="Почта" placeholder="Почта"><input name="password" type="password" autocomplete="current-password" aria-label="Пароль" placeholder="Пароль">')
+    +'<div class="oplogin-error" role="alert" hidden></div><button type="submit">Войти</button><button type="button" class="oplogin-swap">'+(byKey?'Войти по почте':'Войти по ключу')+'</button>';
+  box.querySelector('.oplogin-swap').onclick=()=>{box.remove();showLoginForm(!byKey)};
+  box.onsubmit=async e=>{
+    e.preventDefault();
+    const val=n=>String(box.querySelector('[name='+n+']').value||'');
+    if(byKey){const k=val('key').trim();if(!k)return;operatorKeyMemory=k;try{sessionStorage.setItem('hohOperatorToken',k)}catch(_){}box.remove();return void signedIn()}
+    const email=val('email').trim(),password=val('password');if(!email||!password)return;
+    const btn=box.querySelector('[type=submit]'),err=box.querySelector('.oplogin-error');btn.disabled=true;err.hidden=true;
+    try{
+      const r=await fetch('/api/broadcast/operator/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password}),cache:'no-store'});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok||!d.user)throw new Error(d.message||'Не удалось войти, попробуйте ещё раз');
+      forgetOperatorKey();operatorUser=d.user;box.remove();await signedIn();
+    }catch(x){err.textContent=x.message;err.hidden=false;btn.disabled=false}
+  };
+  document.body.appendChild(box);try{box.querySelector('input').focus()}catch(_){}
+}
+// after a login the open match is taken at once, under the person's own name
+async function signedIn(){renderOperatorName();if(selected){await acquireLease(selected);renderCards(currentCards)}await refreshActions()}
+async function loadOperatorUser(){try{const r=await fetch('/api/broadcast/operator/me',{cache:'no-store'});const d=await r.json();if(r.ok&&d.user){operatorUser=d.user;renderOperatorName();if(selected)void heartbeatLease(selected)}}catch(_){}}
+async function signOut(){if(selected)await releaseLease(selected);try{const r=await fetch('/api/broadcast/operator/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw 0}catch(_){notify('Не удалось выйти, попробуйте ещё раз');return}forgetOperatorKey();operatorUser=null;renderOperatorName();showLoginForm()}
+async function operatorApi(url,opts={}){const headers={...(opts.headers||{})};const key=operatorKey();if(key)headers.Authorization='Bearer '+key;if(opts.body&&!headers['Content-Type'])headers['Content-Type']='application/json';const r=await fetch(url,{...opts,headers,cache:'no-store'});const d=await r.json().catch(()=>({}));if(r.status===401){if(key&&operatorKey()===key)forgetOperatorKey();if(operatorUser){operatorUser=null;renderOperatorName()}if(!document.getElementById('oplogin'))showLoginForm();throw new Error('Пульт закрыт: войдите справа вверху')}if(!r.ok){const e=new Error(d.message||d.error||('HTTP '+r.status));e.code=d.error||'';e.lease=d.lease||null;throw e}return d}
 // no browser dialog for the name: it throws in in-app browsers and took the whole page down («Не удалось загрузить Data Core»)
-function identity(){return{operator_id:operatorId,operator_name:operatorName||'Оператор '+operatorId.slice(-4).toUpperCase()}}
+function identity(){return{operator_id:operatorId,operator_name:operatorUser?.name||operatorName||'Оператор '+operatorId.slice(-4).toUpperCase()}}
 function renderOperatorName(edit=false){
   const el=$('#opname');if(!el)return;
+  if(operatorUser){
+    el.innerHTML=`<span>Вы:</span> <b>${esc(operatorUser.name)}</b> <button id="opname-out" type="button">выйти</button>`;
+    $('#opname-out').onclick=()=>void signOut();
+    return;
+  }
   if(edit){
     el.innerHTML=`<input id="opname-input" maxlength="48" placeholder="Имя для коллег" value="${esc(operatorName)}"><button id="opname-save" type="button">OK</button>`;
     const input=$('#opname-input');input.focus();input.select();
@@ -1366,7 +1398,7 @@ function renderActions(rows){
 function renderPlayers(rows){$('#players').innerHTML=`<div class="prow head"><div>Игрок</div><div class="num">Г</div><div class="num">П</div><div class="num">О</div><div class="num">Бр</div></div>`+(rows.length?rows.slice(0,10).map(p=>`<div class="prow"><div><div class="pname">${esc(p.full_name_ru||p.full_name_en)}</div><div class="pmeta">${esc(p.team_tri)} · ${esc(p.position_code||'—')} · #${esc(p.sweater_number??'—')}</div></div><div class="num">${p.goals??0}</div><div class="num">${p.assists??0}</div><div class="num">${p.points??0}</div><div class="num">${p.shots??'—'}</div></div>`).join(''):'<div class="empty">Нет статистики</div>')}
 function renderEvents(rows){$('#events').innerHTML=rows.length?rows.slice(0,18).map(e=>`<div class="event"><div class="etime">P${esc(e.period_number??'—')} ${esc(e.time_in_period||'')}</div><div><div class="etype">${e.event_type==='goal'||e.event_type==='shootout-goal'?'ГОЛ':e.event_type==='penalty'?'УДАЛЕНИЕ':'КОНЕЦ ПЕРИОДА'}${e.team_tri?' · '+esc(e.team_tri):''}</div><div class="edesc">${esc(e.description||peopleText(e.people)||'')}</div></div><div class="escore">${e.away_score??''}${e.away_score!==null&&e.away_score!==undefined?':':''}${e.home_score??''}</div></div>`).join(''):'<div class="empty">Нет ключевых событий</div>'}
 function peopleText(v){return String(v||'').split(';;').map(x=>x.split('|')[0]).filter(Boolean).join(', ')}
-$('#close').onclick=()=>$('#drawer').classList.remove('open');$('#drawer').onclick=e=>{if(e.target===$('#drawer'))$('#drawer').classList.remove('open')};$('#overlay-off').onclick=hideSelectedMatch;$('#air-off').onclick=async()=>{const b=$('#air-off');if(b){b.disabled=true;b.textContent='УБИРАЮ…'}try{await hideSelectedMatch()}finally{if(b){b.disabled=false;b.textContent='УБРАТЬ С ЭКРАНА'}}};if(!airPoll)airPoll=setInterval(refreshAir,5000);$('#overlay-copy').onclick=async()=>{if(!selected)return;const b=$('#overlay-copy'),old=b.textContent;try{await navigator.clipboard.writeText(absoluteOverlayUrl(selected));b.textContent='URL СКОПИРОВАН';setTimeout(()=>{b.textContent=old},1400)}catch{showOverlayUrl(absoluteOverlayUrl(selected))}};renderOperatorName();window.addEventListener('pagehide',()=>{if(selected)fetch('/api/broadcast/operator/leases/'+selected,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({operator_id:operatorId}),keepalive:true}).catch(()=>{})});load();
+$('#close').onclick=()=>$('#drawer').classList.remove('open');$('#drawer').onclick=e=>{if(e.target===$('#drawer'))$('#drawer').classList.remove('open')};$('#overlay-off').onclick=hideSelectedMatch;$('#air-off').onclick=async()=>{const b=$('#air-off');if(b){b.disabled=true;b.textContent='УБИРАЮ…'}try{await hideSelectedMatch()}finally{if(b){b.disabled=false;b.textContent='УБРАТЬ С ЭКРАНА'}}};if(!airPoll)airPoll=setInterval(refreshAir,5000);$('#overlay-copy').onclick=async()=>{if(!selected)return;const b=$('#overlay-copy'),old=b.textContent;try{await navigator.clipboard.writeText(absoluteOverlayUrl(selected));b.textContent='URL СКОПИРОВАН';setTimeout(()=>{b.textContent=old},1400)}catch{showOverlayUrl(absoluteOverlayUrl(selected))}};renderOperatorName();window.addEventListener('pagehide',()=>{if(selected)fetch('/api/broadcast/operator/leases/'+selected,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({operator_id:operatorId}),keepalive:true}).catch(()=>{})});void loadOperatorUser();load();
 
 }
 
@@ -1417,6 +1449,7 @@ ${BROADCAST_CARD_CSS}
 .signal-price{flex:0 0 auto;min-width:104px;text-align:center;padding:10px 16px;border-radius:10px;background:#1557f5;color:#fff;font-size:28px;font-weight:950;font-style:italic}
 .signal-profit{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 16px 12px;font-size:11px;color:#9b9ba2}.signal-profit b{color:var(--orange);font-size:14px}
 
+.oplogin{position:fixed;top:12px;right:12px;z-index:9999;display:grid;gap:8px;width:min(280px,calc(100vw - 24px));padding:14px;border-radius:12px;background:#1d1f2b;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.5);font:14px system-ui,sans-serif}.oplogin small{color:#a9a9b8;font-size:12px}.oplogin input{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;font-size:16px}.oplogin button{padding:10px;border-radius:8px;border:0;background:#8b5cf6;color:#fff;font-size:14px;cursor:pointer}.oplogin button:disabled{opacity:.6}.oplogin .oplogin-swap{background:none;color:#a9a9b8;padding:2px;font-size:12px;text-decoration:underline}.oplogin-error{color:#ff9b93;font-size:13px}
 .opname{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-14px 6px 0;min-height:24px;font-size:10px;color:#77777f}.opname b{color:#e6e6ea;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.opname button{border:1px solid #303036;background:#141416;color:#a9a9b1;border-radius:7px;padding:4px 7px;font-size:9px;cursor:pointer}.opname button:hover{color:#fff;border-color:#55555e}.opname input{flex:1 1 120px;min-width:0;border:1px solid #44444c;background:#0d0d0f;color:#fff;border-radius:7px;padding:6px 8px;font-size:11px}
 .overlayurl{flex:1 1 280px;min-width:0;border:1px solid #35353b;background:#0d0d0f;color:#dcdce0;border-radius:8px;padding:7px 9px;font-size:10px}
 .loaderr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#c9c9cf}.retry{border:0;border-radius:9px;background:var(--orange);color:#111;font-size:10px;font-weight:950;letter-spacing:.06em;padding:9px 13px;cursor:pointer}

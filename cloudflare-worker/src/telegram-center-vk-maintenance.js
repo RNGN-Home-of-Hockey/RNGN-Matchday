@@ -126,7 +126,7 @@ export async function runVkBroadcastMaintenance(env,{forceBackfill=false}={}) {
     let message=errorText(error);
     if (/VK video\.get 5:|authorization failed|access token/i.test(message)) {
       try {
-        token=await resolveVkAccessToken(env,{force:true});
+        token=await resolveVkAccessToken(env,{force:true,rejected:token});
         const first=await fetchVkPage(token,0);
         const current=await ingestPage(env,first.items||[],{offset:0,mode:"latest"});
         const result={ok:true,owner_id:VK_OWNER_ID,current,backfill:{skipped:true,reason:"token_refreshed_latest_only"},finished_at:new Date().toISOString()};

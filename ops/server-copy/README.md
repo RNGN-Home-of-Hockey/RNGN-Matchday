@@ -64,17 +64,41 @@ Back to Cloudflare: the `.bak` of `app.caddy` back + Caddy restart, `SPARE_MODE`
 `devvars.py mode copy` + restart on the server, `systemctl disable --now hoh-app-copy-bot`. The data written on the
 server in between stays only on the server (the latest backup has it).
 
+## Logins of the broadcast console
+
+`/broadcast` opens with the e-mail and password of the hockey Break Screen (`hoh-pauza`, branch `nhl` of GotBall-Break-Screen):
+`cloudflare-worker/src/broadcast-accounts.js` asks it about every login and session, nothing is stored here. People are added,
+switched off and given a new password there, by its admins (`/account`); taken access closes the console within a minute.
+While the Break Screen is down, people already signed in stay in for 12 hours, and the shared `BROADCAST_OPERATOR_KEY`
+(«Войти по ключу») opens the console. `OPERATOR_ACCOUNTS_URL` points to another Break Screen (a local trial).
+
 ## VK broadcasts
 
 The sync (cron `*/2`) needs `VK_REFRESH_TOKEN` and `VK_DEVICE_ID`. The server has its own VK login since 2026-12-18, not
 the one of Cloudflare: VK gives a new refresh key with every renewal, so two copies must not share one. The renewed keys
 live in the base (`data_core_meta`, `hoh_vk_oauth_*`), encrypted with `VK_REFRESH_TOKEN`: do not change it without a new login.
 
-A new login: open `https://hoh-nhl-daily-results.rngn.workers.dev/vk-oauth` (the callback VK app 54776626 accepts;
-hoh.winpro.media was not listed there on 2026-12-18), log in with an account that sees Home of Hockey, then type both values:
-`ssh -t hoh sudo python3 /opt/hoh-app-copy/ops/server-copy/devvars.py secrets VK_REFRESH_TOKEN VK_DEVICE_ID`,
-`devvars.py mode main`, `systemctl restart hoh-app-copy`.
+A new login: `sudo -u hohapp python3 /opt/hoh-app-copy/ops/server-copy/vk_login_link.py` on the server prints a one-time link.
+Open it and log in with an account that sees Home of Hockey: the page (on the Cloudflare address, the only one VK app 54776626
+accepts) hands the keys straight to hoh.winpro.media. Nothing is copied by hand, no restart. `VK_REFRESH_TOKEN` in `.dev.vars`
+must stay: the keys in the base are encrypted with it.
+A refresh key works once, so only one run renews it at a time (the lock `hoh_vk_oauth_lock_v1`): on 2026-12-19 many runs did it
+together after a hang of the app, and VK closed the login.
 The state of the sync: `last_sync` and `last_error` in `/api/telegram-center-v18/vk/status`.
+
+## Hangs at night (2026-12-16 and 2026-12-19)
+
+The server has one mirrored volume (`md2`: an Intel and a Crucial P2 drive), shared with the match recordings. Under hours of
+recording the Crucial drive falls behind: on 2026-12-19 at 02:22-03:00 UTC it was 90-100% busy with 0.1-1 s per operation, while the
+Intel one did the same writes mostly within 35 ms. The mirror waits for the slower drive, so `md2` took up to 10 s per operation (13 s later that morning), and
+the app went silent for up to 14 minutes. On 14-19 December no request took over 20 s in any ten minutes where `md2`
+answered within 0.1 s.
+
+How to check: `sar -d -p -f /var/log/sysstat/saDD -s 01:00:00 -e 05:00:00 | grep -E 'nvme|md2'` (columns `await`, `%util`).
+
+In this folder: `X_LOCAL_OBSERVABILITY=false` in `hoh-app-copy.service` stops wrangler's trace log, which wrote to the disk on
+every request (`tests/validate_server_trace_log_off.mjs`). The app's own base still lives on the same volume, so this makes
+hangs less likely but does not remove the cause: that is the drive.
 
 ## Known gaps at the switch
 
