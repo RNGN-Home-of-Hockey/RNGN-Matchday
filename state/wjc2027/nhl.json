@@ -1,0 +1,3167 @@
+{
+ "read_at": "2026-12-21T07:03:20Z",
+ "source": "https://api-web.nhle.com/v1/player/<id>/landing",
+ "season": 20262027,
+ "players": {
+  "FIN|Lasse Boelius": {
+   "nhl_id": 8485374,
+   "name": "Lasse Boelius",
+   "position": "D",
+   "birth_date": "2007-03-16",
+   "birth_city": "Lohja",
+   "birth_country": "FIN",
+   "height_cm": 185,
+   "weight_kg": 82,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 60,
+    "team": "ANA"
+   },
+   "season": [
+    {
+     "league": "U20 SM-sarja",
+     "team": "Ässät U20",
+     "gp": 8,
+     "g": 0,
+     "a": 6,
+     "p": 6,
+     "pim": 10,
+     "plus_minus": -4
+    }
+   ]
+  },
+  "FIN|Max Laatikainen": {
+   "nhl_id": 8486339,
+   "name": "Max Laatikainen",
+   "position": "D",
+   "birth_date": "2008-09-14",
+   "birth_city": "Karlstad",
+   "birth_country": "SWE",
+   "height_cm": 183,
+   "weight_kg": 84,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 7,
+    "overall": 213,
+    "team": "PHI"
+   },
+   "season": [
+    {
+     "league": "Liiga",
+     "team": "Sport",
+     "gp": 9,
+     "g": 0,
+     "a": 1,
+     "p": 1,
+     "pim": 0,
+     "plus_minus": -1
+    },
+    {
+     "league": "U20 SM-sarja",
+     "team": "Sport U20",
+     "gp": 7,
+     "g": 2,
+     "a": 3,
+     "p": 5,
+     "pim": 0,
+     "plus_minus": 0
+    }
+   ]
+  },
+  "FIN|Juho Piiparinen": {
+   "nhl_id": 8486083,
+   "name": "Juho Piiparinen",
+   "position": "D",
+   "birth_date": "2008-08-10",
+   "birth_city": "Lahti",
+   "birth_country": "FIN",
+   "height_cm": 188,
+   "weight_kg": 92,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 29,
+    "team": "VGK"
+   },
+   "season": [
+    {
+     "league": "Liiga",
+     "team": "Tappara",
+     "gp": 1,
+     "g": 0,
+     "a": 0,
+     "p": 0,
+     "pim": 2,
+     "plus_minus": -1
+    },
+    {
+     "league": "OHL",
+     "team": "London Knights",
+     "gp": 28,
+     "g": 3,
+     "a": 8,
+     "p": 11,
+     "pim": 15,
+     "plus_minus": -5
+    }
+   ]
+  },
+  "FIN|Oscar Hemming": {
+   "nhl_id": 8486046,
+   "name": "Oscar Hemming",
+   "position": "L",
+   "birth_date": "2008-08-13",
+   "birth_city": "Vaasa",
+   "birth_country": "FIN",
+   "height_cm": 193,
+   "weight_kg": 88,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 14,
+    "team": "CBJ"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Boston College",
+     "gp": 16,
+     "g": 6,
+     "a": 10,
+     "p": 16,
+     "pim": 14,
+     "plus_minus": 7
+    }
+   ]
+  },
+  "FIN|Atte Joki": {
+   "nhl_id": 8485617,
+   "name": "Atte Joki",
+   "position": "C",
+   "birth_date": "2007-07-21",
+   "birth_city": "Nokia",
+   "birth_country": "FIN",
+   "height_cm": 185,
+   "weight_kg": 91,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 5,
+    "overall": 146,
+    "team": "DAL"
+   },
+   "season": [
+    {
+     "league": "Liiga",
+     "team": "HIFK",
+     "gp": 21,
+     "g": 0,
+     "a": 0,
+     "p": 0,
+     "pim": 4,
+     "plus_minus": -3
+    },
+    {
+     "league": "U20 SM-sarja",
+     "team": "HIFK U20",
+     "gp": 5,
+     "g": 0,
+     "a": 1,
+     "p": 1,
+     "pim": 29,
+     "plus_minus": 1
+    }
+   ]
+  },
+  "FIN|Vertti Svensk": {
+   "nhl_id": 8486282,
+   "name": "Vertti Svensk",
+   "position": "D",
+   "birth_date": "2007-11-09",
+   "birth_city": "Joensuu",
+   "birth_country": "FIN",
+   "height_cm": 183,
+   "weight_kg": 77,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 5,
+    "overall": 145,
+    "team": "LAK"
+   },
+   "season": [
+    {
+     "league": "U20 SM-sarja",
+     "team": "SaiPa U20",
+     "gp": 1,
+     "g": 1,
+     "a": 2,
+     "p": 3,
+     "pim": 2,
+     "plus_minus": 1
+    },
+    {
+     "league": "Champions HL",
+     "team": "SaiPa",
+     "gp": 8,
+     "g": 1,
+     "a": 1,
+     "p": 2,
+     "pim": 0,
+     "plus_minus": -2
+    }
+   ]
+  },
+  "FIN|Oliver Suvanto": {
+   "nhl_id": 8486104,
+   "name": "Oliver Suvanto",
+   "position": "C",
+   "birth_date": "2008-09-03",
+   "birth_city": "Turku",
+   "birth_country": "FIN",
+   "height_cm": 191,
+   "weight_kg": 94,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 18,
+    "team": "WSH"
+   },
+   "season": [
+    {
+     "league": "Liiga",
+     "team": "Tappara",
+     "gp": 30,
+     "g": 3,
+     "a": 14,
+     "p": 17,
+     "pim": 12,
+     "plus_minus": 9
+    }
+   ]
+  },
+  "FIN|Anttoni Uronen": {
+   "nhl_id": 8486310,
+   "name": "Anttoni Uronen",
+   "position": "C",
+   "birth_date": "2008-06-24",
+   "birth_city": "Kerava",
+   "birth_country": "FIN",
+   "height_cm": 183,
+   "weight_kg": 91,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 6,
+    "overall": 182,
+    "team": "CBJ"
+   },
+   "season": [
+    {
+     "league": "U20 SM-sarja",
+     "team": "HIFK U20",
+     "gp": 10,
+     "g": 3,
+     "a": 5,
+     "p": 8,
+     "pim": 12,
+     "plus_minus": -3
+    },
+    {
+     "league": "Liiga",
+     "team": "HIFK",
+     "gp": 22,
+     "g": 0,
+     "a": 0,
+     "p": 0,
+     "pim": 0,
+     "plus_minus": -2
+    }
+   ]
+  },
+  "FIN|Matias Vanhanen": {
+   "nhl_id": 8486110,
+   "name": "Matias Vanhanen",
+   "position": "L",
+   "birth_date": "2007-09-11",
+   "birth_city": "Nokia",
+   "birth_country": "FIN",
+   "height_cm": 180,
+   "weight_kg": 80,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 2,
+    "overall": 37,
+    "team": "NJD"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Boston College",
+     "gp": 13,
+     "g": 5,
+     "a": 10,
+     "p": 15,
+     "pim": 6,
+     "plus_minus": 7
+    }
+   ]
+  },
+  "FIN|Max Westergård": {
+   "nhl_id": 8485611,
+   "name": "Max Westergard",
+   "position": "L",
+   "birth_date": "2007-09-03",
+   "birth_city": "Tampere",
+   "birth_country": "FIN",
+   "height_cm": 180,
+   "weight_kg": 73,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 5,
+    "overall": 132,
+    "team": "PHI"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Frölunda HC",
+     "gp": 25,
+     "g": 5,
+     "a": 7,
+     "p": 12,
+     "pim": 14,
+     "plus_minus": 6
+    }
+   ]
+  },
+  "GER|Carlos Händel": {
+   "nhl_id": 8485434,
+   "name": "Carlos Handel",
+   "position": "D",
+   "birth_date": "2007-03-31",
+   "birth_city": "Erlangen",
+   "birth_country": "DEU",
+   "height_cm": 185,
+   "weight_kg": 78,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 6,
+    "overall": 177,
+    "team": "MTL"
+   },
+   "season": []
+  },
+  "GER|Tobias Krestan": {
+   "nhl_id": 8486336,
+   "name": "Tobias Krestan",
+   "position": "R",
+   "birth_date": "2008-01-04",
+   "birth_city": "Hanau",
+   "birth_country": "DEU",
+   "height_cm": 188,
+   "weight_kg": 88,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 7,
+    "overall": 209,
+    "team": "LAK"
+   },
+   "season": []
+  },
+  "GER|David Lewandowski": {
+   "nhl_id": 8485441,
+   "name": "David Lewandowski",
+   "position": "L",
+   "birth_date": "2007-02-20",
+   "birth_city": "Schwetzingen",
+   "birth_country": "DEU",
+   "height_cm": 188,
+   "weight_kg": 86,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 4,
+    "overall": 117,
+    "team": "EDM"
+   },
+   "season": [
+    {
+     "league": "WHL",
+     "team": "Saskatoon Blades",
+     "gp": 28,
+     "g": 11,
+     "a": 31,
+     "p": 42,
+     "pim": 29,
+     "plus_minus": 10
+    }
+   ]
+  },
+  "GER|Maxim Schäfer": {
+   "nhl_id": 8485577,
+   "name": "Maxim Schafer",
+   "position": "L",
+   "birth_date": "2007-05-17",
+   "birth_city": "Nurnberg",
+   "birth_country": "DEU",
+   "height_cm": 191,
+   "weight_kg": 83,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 3,
+    "overall": 96,
+    "team": "WSH"
+   },
+   "season": [
+    {
+     "league": "QMJHL",
+     "team": "Cape Breton Eagles",
+     "gp": 24,
+     "g": 9,
+     "a": 18,
+     "p": 27,
+     "pim": 16,
+     "plus_minus": 13
+    }
+   ]
+  },
+  "GER|Elias Schneider": {
+   "nhl_id": 8486497,
+   "name": "Elias Schneider",
+   "position": "C",
+   "birth_date": "2007-07-08",
+   "birth_city": "ROSENHEIM",
+   "birth_country": "DEU",
+   "height_cm": 183,
+   "weight_kg": 83,
+   "shoots": "L",
+   "draft": null,
+   "season": [
+    {
+     "league": "QMJHL",
+     "team": "Cape Breton Eagles",
+     "gp": 29,
+     "g": 14,
+     "a": 17,
+     "p": 31,
+     "pim": 26,
+     "plus_minus": 11
+    }
+   ]
+  },
+  "SVK|Adam Goljer": {
+   "nhl_id": 8486039,
+   "name": "Adam Goljer",
+   "position": "D",
+   "birth_date": "2008-06-07",
+   "birth_city": "Trencin",
+   "birth_country": "SVK",
+   "height_cm": 191,
+   "weight_kg": 88,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 2,
+    "overall": 49,
+    "team": "LAK"
+   },
+   "season": [
+    {
+     "league": "OHL",
+     "team": "Kingston Frontenacs",
+     "gp": 30,
+     "g": 8,
+     "a": 14,
+     "p": 22,
+     "pim": 16,
+     "plus_minus": -8
+    }
+   ]
+  },
+  "SVK|Tomáš Chrenko": {
+   "nhl_id": 8486232,
+   "name": "Tomas Chrenko",
+   "position": "C",
+   "birth_date": "2007-11-02",
+   "birth_city": "Nitra",
+   "birth_country": "SVK",
+   "height_cm": 180,
+   "weight_kg": 78,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 3,
+    "overall": 81,
+    "team": "NYR"
+   },
+   "season": [
+    {
+     "league": "Champions HL",
+     "team": "HK Nitra",
+     "gp": 4,
+     "g": 1,
+     "a": 2,
+     "p": 3,
+     "pim": 0,
+     "plus_minus": -1
+    }
+   ]
+  },
+  "SVK|Adam Nemec": {
+   "nhl_id": 8486071,
+   "name": "Adam Nemec",
+   "position": "L",
+   "birth_date": "2007-10-18",
+   "birth_city": "Liptovsky Mikulas",
+   "birth_country": "SVK",
+   "height_cm": 183,
+   "weight_kg": 78,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 3,
+    "overall": 72,
+    "team": "OTT"
+   },
+   "season": [
+    {
+     "league": "OHL",
+     "team": "Sudbury Wolves",
+     "gp": 27,
+     "g": 11,
+     "a": 24,
+     "p": 35,
+     "pim": 16,
+     "plus_minus": -7
+    }
+   ]
+  },
+  "SVK|Michal Prádel": {
+   "nhl_id": 8485568,
+   "name": "Michal Pradel",
+   "position": "G",
+   "birth_date": "2007-03-10",
+   "birth_city": "Dolny Kubin",
+   "birth_country": "SVK",
+   "height_cm": 193,
+   "weight_kg": 92,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 3,
+    "overall": 75,
+    "team": "DET"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Colorado College",
+     "gp": 5,
+     "gaa": 2.66,
+     "sv_pct": 0.896
+    }
+   ]
+  },
+  "SVK|Ján Chovan": {
+   "nhl_id": 8485429,
+   "name": "Jan Chovan",
+   "position": "C",
+   "birth_date": "2007-01-09",
+   "birth_city": "Bratislava",
+   "birth_country": "SVK",
+   "height_cm": 188,
+   "weight_kg": 84,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 6,
+    "overall": 184,
+    "team": "LAK"
+   },
+   "season": [
+    {
+     "league": "OHL",
+     "team": "Sudbury Wolves",
+     "gp": 29,
+     "g": 10,
+     "a": 14,
+     "p": 24,
+     "pim": 4,
+     "plus_minus": -3
+    }
+   ]
+  },
+  "SVK|Michal Svrček": {
+   "nhl_id": 8485592,
+   "name": "Michal Svrcek",
+   "position": "L",
+   "birth_date": "2007-01-26",
+   "birth_city": "Zilina",
+   "birth_country": "SVK",
+   "height_cm": 178,
+   "weight_kg": 86,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 4,
+    "overall": 119,
+    "team": "DET"
+   },
+   "season": [
+    {
+     "league": "OHL",
+     "team": "Windsor Spitfires",
+     "gp": 32,
+     "g": 9,
+     "a": 11,
+     "p": 20,
+     "pim": 10,
+     "plus_minus": -2
+    }
+   ]
+  },
+  "SVK|Lucian Bernát": {
+   "nhl_id": 8486307,
+   "name": "Lucian Bernat",
+   "position": "R",
+   "birth_date": "2008-06-08",
+   "birth_city": "Bratislava",
+   "birth_country": "SVK",
+   "height_cm": 193,
+   "weight_kg": 91,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 6,
+    "overall": 176,
+    "team": "VAN"
+   },
+   "season": [
+    {
+     "league": "OHL",
+     "team": "Owen Sound Attack",
+     "gp": 27,
+     "g": 4,
+     "a": 9,
+     "p": 13,
+     "pim": 18,
+     "plus_minus": -13
+    }
+   ]
+  },
+  "SVK|Samuel Hrenák": {
+   "nhl_id": 8486228,
+   "name": "Samuel Hrenak",
+   "position": "G",
+   "birth_date": "2008-03-19",
+   "birth_city": "Povazska Bystrica",
+   "birth_country": "SVK",
+   "height_cm": 191,
+   "weight_kg": 86,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 3,
+    "overall": 71,
+    "team": "WPG"
+   },
+   "season": [
+    {
+     "league": "USHL",
+     "team": "Fargo Force",
+     "gp": 23,
+     "gaa": 2.55,
+     "sv_pct": 0.919
+    }
+   ]
+  },
+  "SVK|Andreas Straka": {
+   "nhl_id": 8485813,
+   "name": "Andreas Straka",
+   "position": "L",
+   "birth_date": "2007-07-04",
+   "birth_city": "Spisska Nova Ves",
+   "birth_country": "SVK",
+   "height_cm": 185,
+   "weight_kg": 87,
+   "shoots": "L",
+   "draft": null,
+   "season": [
+    {
+     "league": "QMJHL",
+     "team": "Rouyn-Noranda Huskies",
+     "gp": 27,
+     "g": 6,
+     "a": 8,
+     "p": 14,
+     "pim": 18,
+     "plus_minus": -2
+    }
+   ]
+  },
+  "SVK|Jakub Floris": {
+   "nhl_id": 8486249,
+   "name": "Jakub Floris",
+   "position": "D",
+   "birth_date": "2008-02-19",
+   "birth_city": "Bratislava",
+   "birth_country": "SVK",
+   "height_cm": 191,
+   "weight_kg": 90,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 4,
+    "overall": 106,
+    "team": "NSH"
+   },
+   "season": [
+    {
+     "league": "Liiga",
+     "team": "Lukko",
+     "gp": 14,
+     "g": 0,
+     "a": 0,
+     "p": 0,
+     "pim": 0,
+     "plus_minus": -3
+    },
+    {
+     "league": "U20 SM-sarja",
+     "team": "Lukko U20",
+     "gp": 13,
+     "g": 3,
+     "a": 4,
+     "p": 7,
+     "pim": 6,
+     "plus_minus": 2
+    }
+   ]
+  },
+  "SWE|Axel Elofsson": {
+   "nhl_id": 8486267,
+   "name": "Axel Elofsson",
+   "position": "D",
+   "birth_date": "2008-06-03",
+   "birth_city": "Ulricehamn",
+   "birth_country": "SWE",
+   "height_cm": 178,
+   "weight_kg": 77,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 4,
+    "overall": 128,
+    "team": "COL"
+   },
+   "season": [
+    {
+     "league": "HockeyAllsvenskan",
+     "team": "IK Oskarshamn",
+     "gp": 26,
+     "g": 0,
+     "a": 22,
+     "p": 22,
+     "pim": 14,
+     "plus_minus": 7
+    },
+    {
+     "league": "SHL",
+     "team": "Örebro HK",
+     "gp": 4,
+     "g": 0,
+     "a": 0,
+     "p": 0,
+     "pim": 0,
+     "plus_minus": 1
+    }
+   ]
+  },
+  "SWE|Malte Gustafsson": {
+   "nhl_id": 8486042,
+   "name": "Malte Gustafsson",
+   "position": "D",
+   "birth_date": "2008-06-11",
+   "birth_city": "Vackelsang",
+   "birth_country": "SWE",
+   "height_cm": 193,
+   "weight_kg": 91,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 13,
+    "team": "NYI"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "HV71",
+     "gp": 19,
+     "g": 0,
+     "a": 4,
+     "p": 4,
+     "pim": 4,
+     "plus_minus": -9
+    }
+   ]
+  },
+  "SWE|Sascha Boumedienne": {
+   "nhl_id": 8485377,
+   "name": "Sascha Boumedienne",
+   "position": "D",
+   "birth_date": "2007-01-17",
+   "birth_city": "Oulu",
+   "birth_country": "FIN",
+   "height_cm": 185,
+   "weight_kg": 79,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 28,
+    "team": "WPG"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Ohio State Univ.",
+     "gp": 14,
+     "g": 4,
+     "a": 9,
+     "p": 13,
+     "pim": 6,
+     "plus_minus": 5
+    }
+   ]
+  },
+  "SWE|Karl Annborn": {
+   "nhl_id": 8485665,
+   "name": "Karl Annborn",
+   "position": "D",
+   "birth_date": "2007-03-06",
+   "birth_city": "Orebro",
+   "birth_country": "SWE",
+   "height_cm": 183,
+   "weight_kg": 85,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 7,
+    "overall": 205,
+    "team": "SEA"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "HV71",
+     "gp": 16,
+     "g": 2,
+     "a": 1,
+     "p": 3,
+     "pim": 2,
+     "plus_minus": 2
+    },
+    {
+     "league": "U20 Nationell",
+     "team": "HV71 U20",
+     "gp": 2,
+     "g": 0,
+     "a": 0,
+     "p": 0,
+     "pim": 0,
+     "plus_minus": 0
+    }
+   ]
+  },
+  "SWE|Viktor Klingsell": {
+   "nhl_id": 8485436,
+   "name": "Viktor Klingsell",
+   "position": "R",
+   "birth_date": "2007-02-10",
+   "birth_city": "Jarfalla",
+   "birth_country": "SWE",
+   "height_cm": 178,
+   "weight_kg": 85,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 5,
+    "overall": 156,
+    "team": "WPG"
+   },
+   "season": [
+    {
+     "league": "HockeyAllsvenskan",
+     "team": "Kalmar HC",
+     "gp": 29,
+     "g": 13,
+     "a": 14,
+     "p": 27,
+     "pim": 2,
+     "plus_minus": 15
+    }
+   ]
+  },
+  "SWE|Milton Gästrin": {
+   "nhl_id": 8485393,
+   "name": "Milton Gastrin",
+   "position": "C",
+   "birth_date": "2007-06-02",
+   "birth_city": "Ornskoldsvik",
+   "birth_country": "SWE",
+   "height_cm": 185,
+   "weight_kg": 84,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 37,
+    "team": "WSH"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Brynäs IF",
+     "gp": 19,
+     "g": 2,
+     "a": 1,
+     "p": 3,
+     "pim": 0,
+     "plus_minus": 0
+    }
+   ]
+  },
+  "SWE|Alexander Command": {
+   "nhl_id": 8486030,
+   "name": "Alexander Command",
+   "position": "C",
+   "birth_date": "2008-06-16",
+   "birth_city": "Stockholm",
+   "birth_country": "SWE",
+   "height_cm": 185,
+   "weight_kg": 83,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 12,
+    "team": "NJD"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Örebro HK",
+     "gp": 7,
+     "g": 0,
+     "a": 0,
+     "p": 0,
+     "pim": 0,
+     "plus_minus": -1
+    },
+    {
+     "league": "U20 Nationell",
+     "team": "Örebro HK U20",
+     "gp": 9,
+     "g": 9,
+     "a": 8,
+     "p": 17,
+     "pim": 14,
+     "plus_minus": 12
+    },
+    {
+     "league": "HockeyAllsvenskan",
+     "team": "BIK Karlskoga",
+     "gp": 9,
+     "g": 4,
+     "a": 3,
+     "p": 7,
+     "pim": 6,
+     "plus_minus": -1
+    }
+   ]
+  },
+  "SWE|Morgan Anderberg": {
+   "nhl_id": 8486272,
+   "name": "Morgan Anderberg",
+   "position": "C",
+   "birth_date": "2007-10-27",
+   "birth_city": "Stockholm",
+   "birth_country": "SWE",
+   "height_cm": 180,
+   "weight_kg": 79,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 5,
+    "overall": 134,
+    "team": "TBL"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Växjö Lakers HC",
+     "gp": 20,
+     "g": 0,
+     "a": 3,
+     "p": 3,
+     "pim": 2,
+     "plus_minus": -4
+    },
+    {
+     "league": "Champions HL",
+     "team": "Växjö Lakers HC",
+     "gp": 8,
+     "g": 0,
+     "a": 1,
+     "p": 1,
+     "pim": 10,
+     "plus_minus": 0
+    }
+   ]
+  },
+  "SWE|Theo Stockselius": {
+   "nhl_id": 8485358,
+   "name": "Theo Stockselius",
+   "position": "C",
+   "birth_date": "2007-07-24",
+   "birth_city": "Norrtalje",
+   "birth_country": "SWE",
+   "height_cm": 188,
+   "weight_kg": 82,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 54,
+    "team": "CGY"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Djurgårdens IF",
+     "gp": 23,
+     "g": 3,
+     "a": 4,
+     "p": 7,
+     "pim": 7,
+     "plus_minus": -1
+    }
+   ]
+  },
+  "SWE|William Håkansson": {
+   "nhl_id": 8486043,
+   "name": "William Hakansson",
+   "position": "D",
+   "birth_date": "2007-10-08",
+   "birth_city": "Stockholm",
+   "birth_country": "SWE",
+   "height_cm": 193,
+   "weight_kg": 94,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 2,
+    "overall": 51,
+    "team": "CAR"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Luleå HF",
+     "gp": 15,
+     "g": 0,
+     "a": 2,
+     "p": 2,
+     "pim": 14,
+     "plus_minus": 1
+    },
+    {
+     "league": "HockeyAllsvenskan",
+     "team": "Södertälje SK",
+     "gp": 8,
+     "g": 0,
+     "a": 4,
+     "p": 4,
+     "pim": 12,
+     "plus_minus": -3
+    }
+   ]
+  },
+  "SWE|Liam Pettersson": {
+   "nhl_id": 8485565,
+   "name": "Liam Pettersson",
+   "position": "D",
+   "birth_date": "2007-01-04",
+   "birth_city": "Gislaved",
+   "birth_country": "SWE",
+   "height_cm": 188,
+   "weight_kg": 77,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 61,
+    "team": "BOS"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Djurgårdens IF",
+     "gp": 20,
+     "g": 1,
+     "a": 1,
+     "p": 2,
+     "pim": 0,
+     "plus_minus": -1
+    },
+    {
+     "league": "U20 Nationell",
+     "team": "Djurgårdens IF U20",
+     "gp": 7,
+     "g": 2,
+     "a": 5,
+     "p": 7,
+     "pim": 8,
+     "plus_minus": 5
+    }
+   ]
+  },
+  "SWE|Loke Krantz": {
+   "nhl_id": 8485682,
+   "name": "Loke Krantz",
+   "position": "R",
+   "birth_date": "2007-05-12",
+   "birth_city": "Enkoping",
+   "birth_country": "SWE",
+   "height_cm": 188,
+   "weight_kg": 87,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 7,
+    "overall": 218,
+    "team": "SEA"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Linköping HC",
+     "gp": 22,
+     "g": 4,
+     "a": 2,
+     "p": 6,
+     "pim": 10,
+     "plus_minus": -9
+    }
+   ]
+  },
+  "SWE|Eddie Genborg": {
+   "nhl_id": 8485394,
+   "name": "Eddie Genborg",
+   "position": "R",
+   "birth_date": "2007-04-20",
+   "birth_city": "Trollhattan",
+   "birth_country": "SWE",
+   "height_cm": 185,
+   "weight_kg": 81,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 44,
+    "team": "DET"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Timrå IK",
+     "gp": 22,
+     "g": 8,
+     "a": 9,
+     "p": 17,
+     "pim": 16,
+     "plus_minus": 2
+    }
+   ]
+  },
+  "SWE|Eric Nilson": {
+   "nhl_id": 8485417,
+   "name": "Eric Nilson",
+   "position": "C",
+   "birth_date": "2007-05-11",
+   "birth_city": "Calgary",
+   "birth_country": "CAN",
+   "height_cm": 183,
+   "weight_kg": 75,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 45,
+    "team": "ANA"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Michigan State Univ.",
+     "gp": 16,
+     "g": 7,
+     "a": 8,
+     "p": 15,
+     "pim": 6,
+     "plus_minus": 11
+    }
+   ]
+  },
+  "SWE|Gustav Hillström": {
+   "nhl_id": 8485600,
+   "name": "Gustav Hillstrom",
+   "position": "C",
+   "birth_date": "2007-01-20",
+   "birth_city": "Gavle",
+   "birth_country": "SWE",
+   "height_cm": 188,
+   "weight_kg": 79,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 4,
+    "overall": 114,
+    "team": "NJD"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Brynäs IF",
+     "gp": 22,
+     "g": 4,
+     "a": 2,
+     "p": 6,
+     "pim": 4,
+     "plus_minus": 0
+    },
+    {
+     "league": "U20 Nationell",
+     "team": "Brynäs IF U20",
+     "gp": 2,
+     "g": 1,
+     "a": 0,
+     "p": 1,
+     "pim": 0,
+     "plus_minus": 0
+    }
+   ]
+  },
+  "SWE|Love Härenstam": {
+   "nhl_id": 8485649,
+   "name": "Love Harenstam",
+   "position": "G",
+   "birth_date": "2007-01-18",
+   "birth_city": "Stockholm",
+   "birth_country": "SWE",
+   "height_cm": 185,
+   "weight_kg": 89,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 6,
+    "overall": 179,
+    "team": "STL"
+   },
+   "season": [
+    {
+     "league": "HockeyAllsvenskan",
+     "team": "Södertälje SK",
+     "gp": 21,
+     "gaa": 2.17,
+     "sv_pct": 0.919
+    }
+   ]
+  },
+  "SWE|Måns Goos": {
+   "nhl_id": 8485433,
+   "name": "Mans Goos",
+   "position": "G",
+   "birth_date": "2007-05-05",
+   "birth_city": "Vasteras",
+   "birth_country": "SWE",
+   "height_cm": 196,
+   "weight_kg": 86,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 5,
+    "overall": 158,
+    "team": "DAL"
+   },
+   "season": [
+    {
+     "league": "HockeyAllsvenskan",
+     "team": "BIK Karlskoga",
+     "gp": 13,
+     "gaa": 3.15,
+     "sv_pct": 0.881
+    }
+   ]
+  },
+  "USA|Carter Amico": {
+   "nhl_id": 8485360,
+   "name": "Carter Amico",
+   "position": "D",
+   "birth_date": "2007-03-15",
+   "birth_city": "Portland",
+   "birth_country": "USA",
+   "height_cm": 196,
+   "weight_kg": 102,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 38,
+    "team": "PHI"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Boston Univ.",
+     "gp": 20,
+     "g": 5,
+     "a": 7,
+     "p": 12,
+     "pim": 8,
+     "plus_minus": 6
+    }
+   ]
+  },
+  "USA|Asher Barnett": {
+   "nhl_id": 8485426,
+   "name": "Asher Barnett",
+   "position": "D",
+   "birth_date": "2007-05-16",
+   "birth_city": "Chicago",
+   "birth_country": "USA",
+   "height_cm": 185,
+   "weight_kg": 90,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 5,
+    "overall": 131,
+    "team": "EDM"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Michigan",
+     "gp": 17,
+     "g": 2,
+     "a": 2,
+     "p": 4,
+     "pim": 12,
+     "plus_minus": 14
+    }
+   ]
+  },
+  "USA|Sean Barnhill": {
+   "nhl_id": 8485427,
+   "name": "Sean Barnhill",
+   "position": "D",
+   "birth_date": "2007-01-08",
+   "birth_city": "Scottsdale",
+   "birth_country": "USA",
+   "height_cm": 198,
+   "weight_kg": 95,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 3,
+    "overall": 70,
+    "team": "NYR"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Michigan State Univ.",
+     "gp": 13,
+     "g": 0,
+     "a": 1,
+     "p": 1,
+     "pim": 35,
+     "plus_minus": -1
+    }
+   ]
+  },
+  "USA|Mikey Berchild": {
+   "nhl_id": 8486250,
+   "name": "Michael Berchild",
+   "position": "L",
+   "birth_date": "2008-02-16",
+   "birth_city": "Excelsior",
+   "birth_country": "USA",
+   "height_cm": 178,
+   "weight_kg": 82,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 4,
+    "overall": 105,
+    "team": "CAR"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Denver",
+     "gp": 19,
+     "g": 5,
+     "a": 2,
+     "p": 7,
+     "pim": 0,
+     "plus_minus": 7
+    }
+   ]
+  },
+  "USA|Tommy Bleyl": {
+   "nhl_id": 8486026,
+   "name": "Tommy Bleyl",
+   "position": "D",
+   "birth_date": "2007-12-01",
+   "birth_city": "Schenectady",
+   "birth_country": "USA",
+   "height_cm": 183,
+   "weight_kg": 79,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 31,
+    "team": "NSH"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Michigan State Univ.",
+     "gp": 16,
+     "g": 0,
+     "a": 11,
+     "p": 11,
+     "pim": 8,
+     "plus_minus": 4
+    }
+   ]
+  },
+  "USA|Henry Brzustewicz": {
+   "nhl_id": 8485381,
+   "name": "Henry Brzustewicz",
+   "position": "D",
+   "birth_date": "2007-02-09",
+   "birth_city": "Washington Township",
+   "birth_country": "USA",
+   "height_cm": 188,
+   "weight_kg": 92,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 31,
+    "team": "LAK"
+   },
+   "season": [
+    {
+     "league": "AHL",
+     "team": "Ontario Reign",
+     "gp": 24,
+     "g": 1,
+     "a": 3,
+     "p": 4,
+     "pim": 33,
+     "plus_minus": -5
+    }
+   ]
+  },
+  "USA|Wyatt Cullen": {
+   "nhl_id": 8486032,
+   "name": "Wyatt Cullen",
+   "position": "L",
+   "birth_date": "2008-09-08",
+   "birth_city": "Moorhead",
+   "birth_country": "USA",
+   "height_cm": 185,
+   "weight_kg": 83,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 10,
+    "team": "NSH"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Minnesota",
+     "gp": 18,
+     "g": 10,
+     "a": 6,
+     "p": 16,
+     "pim": 10,
+     "plus_minus": 2
+    }
+   ]
+  },
+  "USA|Ryder Fetterolf": {
+   "nhl_id": 8486266,
+   "name": "Ryder Fetterolf",
+   "position": "G",
+   "birth_date": "2008-01-05",
+   "birth_city": "Chicago",
+   "birth_country": "USA",
+   "height_cm": 183,
+   "weight_kg": 83,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 4,
+    "overall": 125,
+    "team": "CAR"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Penn State Univ.",
+     "gp": 8,
+     "gaa": 3.38,
+     "sv_pct": 0.909
+    }
+   ]
+  },
+  "USA|Blake Fiddler": {
+   "nhl_id": 8485389,
+   "name": "Blake Fiddler",
+   "position": "D",
+   "birth_date": "2007-07-09",
+   "birth_city": "Nashville",
+   "birth_country": "USA",
+   "height_cm": 193,
+   "weight_kg": 99,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 36,
+    "team": "SEA"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Denver",
+     "gp": 20,
+     "g": 3,
+     "a": 3,
+     "p": 6,
+     "pim": 14,
+     "plus_minus": 8
+    }
+   ]
+  },
+  "USA|Jack Hextall": {
+   "nhl_id": 8486048,
+   "name": "Jack Hextall",
+   "position": "C",
+   "birth_date": "2008-03-23",
+   "birth_city": "Arlington Heights",
+   "birth_country": "USA",
+   "height_cm": 185,
+   "weight_kg": 85,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 30,
+    "team": "CGY"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Michigan State Univ.",
+     "gp": 16,
+     "g": 2,
+     "a": 5,
+     "p": 7,
+     "pim": 6,
+     "plus_minus": 0
+    }
+   ]
+  },
+  "USA|JP Hurlbert": {
+   "nhl_id": 8486049,
+   "name": "JP Hurlbert",
+   "position": "L",
+   "birth_date": "2008-04-11",
+   "birth_city": "Allen",
+   "birth_country": "USA",
+   "height_cm": 183,
+   "weight_kg": 83,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 23,
+    "team": "DET"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Michigan",
+     "gp": 17,
+     "g": 7,
+     "a": 5,
+     "p": 12,
+     "pim": 8,
+     "plus_minus": 6
+    }
+   ]
+  },
+  "USA|Brady Knowling": {
+   "nhl_id": 8486053,
+   "name": "Brady Knowling",
+   "position": "G",
+   "birth_date": "2008-03-09",
+   "birth_city": "Toronto",
+   "birth_country": "CAN",
+   "height_cm": 196,
+   "weight_kg": 92,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 4,
+    "overall": 127,
+    "team": "SJS"
+   },
+   "season": [
+    {
+     "league": "OHL",
+     "team": "Saginaw Spirit",
+     "gp": 21,
+     "gaa": 3.2,
+     "sv_pct": 0.891
+    }
+   ]
+  },
+  "USA|Jacob Kvasnicka": {
+   "nhl_id": 8485669,
+   "name": "Jacob Kvasnicka",
+   "position": "R",
+   "birth_date": "2007-08-10",
+   "birth_city": "Burnsville",
+   "birth_country": "USA",
+   "height_cm": 180,
+   "weight_kg": 77,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 7,
+    "overall": 202,
+    "team": "NYI"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Minnesota",
+     "gp": 18,
+     "g": 6,
+     "a": 6,
+     "p": 12,
+     "pim": 2,
+     "plus_minus": 8
+    }
+   ]
+  },
+  "USA|Cole McKinney": {
+   "nhl_id": 8485407,
+   "name": "Cole McKinney",
+   "position": "C",
+   "birth_date": "2007-03-16",
+   "birth_city": "Lake Forest",
+   "birth_country": "USA",
+   "height_cm": 183,
+   "weight_kg": 91,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 53,
+    "team": "SJS"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Michigan",
+     "gp": 17,
+     "g": 7,
+     "a": 8,
+     "p": 15,
+     "pim": 20,
+     "plus_minus": 8
+    }
+   ]
+  },
+  "USA|LJ Mooney": {
+   "nhl_id": 8485598,
+   "name": "John Mooney",
+   "position": "C",
+   "birth_date": "2007-03-08",
+   "birth_city": "Pittsburgh",
+   "birth_country": "USA",
+   "height_cm": 170,
+   "weight_kg": 73,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 4,
+    "overall": 113,
+    "team": "MTL"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Minnesota",
+     "gp": 16,
+     "g": 3,
+     "a": 4,
+     "p": 7,
+     "pim": 9,
+     "plus_minus": 1
+    }
+   ]
+  },
+  "USA|Teddy Mutryn": {
+   "nhl_id": 8485578,
+   "name": "Teddy Mutryn",
+   "position": "C",
+   "birth_date": "2007-02-16",
+   "birth_city": "Norwell",
+   "birth_country": "USA",
+   "height_cm": 185,
+   "weight_kg": 95,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 3,
+    "overall": 95,
+    "team": "SJS"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Boston College",
+     "gp": 17,
+     "g": 2,
+     "a": 3,
+     "p": 5,
+     "pim": 8,
+     "plus_minus": -3
+    }
+   ]
+  },
+  "USA|Victor Plante": {
+   "nhl_id": 8486084,
+   "name": "Victor Plante",
+   "position": "L",
+   "birth_date": "2008-03-10",
+   "birth_city": "Duluth",
+   "birth_country": "USA",
+   "height_cm": 178,
+   "weight_kg": 74,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 2,
+    "overall": 47,
+    "team": "DET"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Minnesota-Duluth",
+     "gp": 20,
+     "g": 3,
+     "a": 9,
+     "p": 12,
+     "pim": 0,
+     "plus_minus": 5
+    }
+   ]
+  },
+  "USA|Cullen Potter": {
+   "nhl_id": 8485376,
+   "name": "Cullen Potter",
+   "position": "C",
+   "birth_date": "2007-01-10",
+   "birth_city": "Hortonville",
+   "birth_country": "USA",
+   "height_cm": 178,
+   "weight_kg": 78,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 32,
+    "team": "CGY"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Michigan State Univ.",
+     "gp": 16,
+     "g": 3,
+     "a": 4,
+     "p": 7,
+     "pim": 4,
+     "plus_minus": -2
+    }
+   ]
+  },
+  "USA|Chase Reid": {
+   "nhl_id": 8486087,
+   "name": "Chase Reid",
+   "position": "D",
+   "birth_date": "2007-12-30",
+   "birth_city": "Chesterfield",
+   "birth_country": "USA",
+   "height_cm": 191,
+   "weight_kg": 88,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 7,
+    "team": "SEA"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Michigan State Univ.",
+     "gp": 16,
+     "g": 3,
+     "a": 9,
+     "p": 12,
+     "pim": 18,
+     "plus_minus": 3
+    }
+   ]
+  },
+  "USA|Brooks Rogowski": {
+   "nhl_id": 8486088,
+   "name": "Brooks Rogowski",
+   "position": "C",
+   "birth_date": "2008-06-24",
+   "birth_city": "Sacramento",
+   "birth_country": "USA",
+   "height_cm": 201,
+   "weight_kg": 107,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 2,
+    "overall": 33,
+    "team": "VAN"
+   },
+   "season": [
+    {
+     "league": "OHL",
+     "team": "Oshawa Generals",
+     "gp": 29,
+     "g": 8,
+     "a": 20,
+     "p": 28,
+     "pim": 19,
+     "plus_minus": 2
+    }
+   ]
+  },
+  "USA|Jacob Rombach": {
+   "nhl_id": 8485369,
+   "name": "Jacob Rombach",
+   "position": "D",
+   "birth_date": "2007-04-01",
+   "birth_city": "Blaine",
+   "birth_country": "USA",
+   "height_cm": 201,
+   "weight_kg": 95,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 35,
+    "team": "NSH"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Minnesota",
+     "gp": 18,
+     "g": 0,
+     "a": 1,
+     "p": 1,
+     "pim": 2,
+     "plus_minus": 5
+    }
+   ]
+  },
+  "USA|Carter Sanderson": {
+   "nhl_id": 8485642,
+   "name": "Carter Sanderson",
+   "position": "L",
+   "birth_date": "2007-09-12",
+   "birth_city": "Lincoln",
+   "birth_country": "USA",
+   "height_cm": 188,
+   "weight_kg": 98,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 6,
+    "overall": 169,
+    "team": "PIT"
+   },
+   "season": [
+    {
+     "league": "WHL",
+     "team": "Calgary Hitmen",
+     "gp": 29,
+     "g": 24,
+     "a": 16,
+     "p": 40,
+     "pim": 39,
+     "plus_minus": 18
+    }
+   ]
+  },
+  "USA|Drew Schock": {
+   "nhl_id": 8485584,
+   "name": "Drew Schock",
+   "position": "D",
+   "birth_date": "2007-02-07",
+   "birth_city": "Chicago",
+   "birth_country": "USA",
+   "height_cm": 183,
+   "weight_kg": 81,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 4,
+    "overall": 101,
+    "team": "ANA"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Michigan",
+     "gp": 17,
+     "g": 5,
+     "a": 9,
+     "p": 14,
+     "pim": 21,
+     "plus_minus": 17
+    }
+   ]
+  },
+  "USA|Mason West": {
+   "nhl_id": 8485353,
+   "name": "Mason West",
+   "position": "C",
+   "birth_date": "2007-08-03",
+   "birth_city": "Edina",
+   "birth_country": "USA",
+   "height_cm": 198,
+   "weight_kg": 98,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 29,
+    "team": "CHI"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Michigan State Univ.",
+     "gp": 16,
+     "g": 2,
+     "a": 0,
+     "p": 2,
+     "pim": 16,
+     "plus_minus": -1
+    }
+   ]
+  },
+  "USA|Ethan Wyttenbach": {
+   "nhl_id": 8485614,
+   "name": "Ethan Wyttenbach",
+   "position": "L",
+   "birth_date": "2007-02-10",
+   "birth_city": "Roslyn",
+   "birth_country": "USA",
+   "height_cm": 178,
+   "weight_kg": 82,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 5,
+    "overall": 144,
+    "team": "CGY"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Quinnipiac Univ.",
+     "gp": 17,
+     "g": 8,
+     "a": 18,
+     "p": 26,
+     "pim": 6,
+     "plus_minus": 13
+    }
+   ]
+  },
+  "CAN|Jack Ivankovic": {
+   "nhl_id": 8485399,
+   "name": "Jack Ivankovic",
+   "position": "G",
+   "birth_date": "2007-05-22",
+   "birth_city": "Mississauga",
+   "birth_country": "CAN",
+   "height_cm": 180,
+   "weight_kg": 78,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 58,
+    "team": "NSH"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Michigan",
+     "gp": 17,
+     "gaa": 2.42,
+     "sv_pct": 0.918
+    }
+   ]
+  },
+  "CAN|Ryan Lin": {
+   "nhl_id": 8486062,
+   "name": "Ryan Lin",
+   "position": "D",
+   "birth_date": "2008-04-18",
+   "birth_city": "Richmond",
+   "birth_country": "CAN",
+   "height_cm": 180,
+   "weight_kg": 81,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 21,
+    "team": "SJS"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Denver",
+     "gp": 20,
+     "g": 2,
+     "a": 9,
+     "p": 11,
+     "pim": 2,
+     "plus_minus": 1
+    },
+    {
+     "league": "NWAHL 18U",
+     "team": "Sno-King Jr. Thunderbirds 18U AA",
+     "gp": 3,
+     "g": 2,
+     "a": 0,
+     "p": 2,
+     "pim": 0,
+     "plus_minus": null
+    }
+   ]
+  },
+  "CAN|Carson Carels": {
+   "nhl_id": 8486029,
+   "name": "Carson Carels",
+   "position": "D",
+   "birth_date": "2008-06-23",
+   "birth_city": "Brandon",
+   "birth_country": "CAN",
+   "height_cm": 188,
+   "weight_kg": 90,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 6,
+    "team": "CGY"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of North Dakota",
+     "gp": 16,
+     "g": 0,
+     "a": 8,
+     "p": 8,
+     "pim": 12,
+     "plus_minus": 1
+    }
+   ]
+  },
+  "CAN|Daxon Rudolph": {
+   "nhl_id": 8486093,
+   "name": "Daxon Rudolph",
+   "position": "D",
+   "birth_date": "2008-03-06",
+   "birth_city": "Lacombe",
+   "birth_country": "CAN",
+   "height_cm": 191,
+   "weight_kg": 93,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 4,
+    "team": "BUF"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Denver",
+     "gp": 20,
+     "g": 11,
+     "a": 10,
+     "p": 21,
+     "pim": 12,
+     "plus_minus": 5
+    }
+   ]
+  },
+  "CAN|Jack Nesbitt": {
+   "nhl_id": 8485409,
+   "name": "Jack Nesbitt",
+   "position": "C",
+   "birth_date": "2007-01-12",
+   "birth_city": "Sarnia",
+   "birth_country": "CAN",
+   "height_cm": 193,
+   "weight_kg": 84,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 12,
+    "team": "PHI"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Michigan",
+     "gp": 15,
+     "g": 5,
+     "a": 2,
+     "p": 7,
+     "pim": 22,
+     "plus_minus": 3
+    }
+   ]
+  },
+  "CAN|Braeden Cootes": {
+   "nhl_id": 8485385,
+   "name": "Braeden Cootes",
+   "position": "C",
+   "birth_date": "2007-02-09",
+   "birth_city": "Sherwood Park",
+   "birth_country": "CAN",
+   "height_cm": 180,
+   "weight_kg": 83,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 15,
+    "team": "VAN"
+   },
+   "season": [
+    {
+     "league": "NHL",
+     "team": "Vancouver Canucks",
+     "gp": 3,
+     "g": 0,
+     "a": 0,
+     "p": 0,
+     "pim": 0,
+     "plus_minus": -1
+    },
+    {
+     "league": "AHL",
+     "team": "Abbotsford Canucks",
+     "gp": 14,
+     "g": 5,
+     "a": 7,
+     "p": 12,
+     "pim": 0,
+     "plus_minus": -3
+    }
+   ]
+  },
+  "CAN|Cameron Reid": {
+   "nhl_id": 8485372,
+   "name": "Cameron Reid",
+   "position": "D",
+   "birth_date": "2007-04-08",
+   "birth_city": "St. Thomas",
+   "birth_country": "CAN",
+   "height_cm": 183,
+   "weight_kg": 83,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 21,
+    "team": "NSH"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Michigan",
+     "gp": 16,
+     "g": 0,
+     "a": 6,
+     "p": 6,
+     "pim": 4,
+     "plus_minus": 8
+    }
+   ]
+  },
+  "CAN|Tynan Lawrence": {
+   "nhl_id": 8486059,
+   "name": "Tynan Lawrence",
+   "position": "C",
+   "birth_date": "2008-08-03",
+   "birth_city": "Fredericton",
+   "birth_country": "CAN",
+   "height_cm": 185,
+   "weight_kg": 84,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 11,
+    "team": "STL"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Boston Univ.",
+     "gp": 20,
+     "g": 9,
+     "a": 11,
+     "p": 20,
+     "pim": 4,
+     "plus_minus": -2
+    }
+   ]
+  },
+  "CAN|Beckett Hamilton": {
+   "nhl_id": 8486044,
+   "name": "Beckett Hamilton",
+   "position": "C",
+   "birth_date": "2008-03-28",
+   "birth_city": "Huntersville",
+   "birth_country": "USA",
+   "height_cm": 180,
+   "weight_kg": 77,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 3,
+    "overall": 74,
+    "team": "COL"
+   },
+   "season": [
+    {
+     "league": "WHL",
+     "team": "Red Deer Rebels",
+     "gp": 29,
+     "g": 22,
+     "a": 25,
+     "p": 47,
+     "pim": 13,
+     "plus_minus": 7
+    }
+   ]
+  },
+  "CAN|Mathis Preston": {
+   "nhl_id": 8486085,
+   "name": "Mathis Preston",
+   "position": "R",
+   "birth_date": "2008-07-21",
+   "birth_city": "Penticton",
+   "birth_country": "CAN",
+   "height_cm": 180,
+   "weight_kg": 78,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 2,
+    "overall": 50,
+    "team": "ANA"
+   },
+   "season": [
+    {
+     "league": "WHL",
+     "team": "Vancouver Giants",
+     "gp": 28,
+     "g": 25,
+     "a": 18,
+     "p": 43,
+     "pim": 16,
+     "plus_minus": 14
+    }
+   ]
+  },
+  "CAN|Tommy Lafrenière": {
+   "nhl_id": 8485439,
+   "name": "Tommy Lafreniere",
+   "position": "R",
+   "birth_date": "2007-01-16",
+   "birth_city": "Whistler",
+   "birth_country": "CAN",
+   "height_cm": 180,
+   "weight_kg": 78,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 3,
+    "overall": 83,
+    "team": "EDM"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Western Michigan Univ.",
+     "gp": 17,
+     "g": 5,
+     "a": 10,
+     "p": 15,
+     "pim": 4,
+     "plus_minus": 2
+    }
+   ]
+  },
+  "CAN|Cole Reschny": {
+   "nhl_id": 8485371,
+   "name": "Cole Reschny",
+   "position": "C",
+   "birth_date": "2007-04-06",
+   "birth_city": "Macklin",
+   "birth_country": "CAN",
+   "height_cm": 180,
+   "weight_kg": 83,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 18,
+    "team": "CGY"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of North Dakota",
+     "gp": 19,
+     "g": 9,
+     "a": 11,
+     "p": 20,
+     "pim": 6,
+     "plus_minus": -3
+    }
+   ]
+  },
+  "CAN|Caleb Desnoyers": {
+   "nhl_id": 8485387,
+   "name": "Caleb Desnoyers",
+   "position": "C",
+   "birth_date": "2007-04-11",
+   "birth_city": "Saint-Hyacinthe",
+   "birth_country": "CAN",
+   "height_cm": 188,
+   "weight_kg": 81,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 4,
+    "team": "UTA"
+   },
+   "season": [
+    {
+     "league": "AHL",
+     "team": "Tucson Roadrunners",
+     "gp": 26,
+     "g": 3,
+     "a": 12,
+     "p": 15,
+     "pim": 8,
+     "plus_minus": 5
+    }
+   ]
+  },
+  "CAN|Keaton Verhoeff": {
+   "nhl_id": 8486112,
+   "name": "Keaton Verhoeff",
+   "position": "D",
+   "birth_date": "2008-06-19",
+   "birth_city": "Fort Saskatchewan",
+   "birth_country": "CAN",
+   "height_cm": 193,
+   "weight_kg": 94,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 9,
+    "team": "SJS"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of North Dakota",
+     "gp": 19,
+     "g": 2,
+     "a": 8,
+     "p": 10,
+     "pim": 4,
+     "plus_minus": 1
+    }
+   ]
+  },
+  "CAN|Brek Liske": {
+   "nhl_id": 8486063,
+   "name": "Brek Liske",
+   "position": "D",
+   "birth_date": "2008-01-09",
+   "birth_city": "Winnipeg",
+   "birth_country": "CAN",
+   "height_cm": 185,
+   "weight_kg": 86,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 2,
+    "overall": 53,
+    "team": "PHI"
+   },
+   "season": [
+    {
+     "league": "WHL",
+     "team": "Everett Silvertips",
+     "gp": 29,
+     "g": 5,
+     "a": 19,
+     "p": 24,
+     "pim": 6,
+     "plus_minus": -5
+    }
+   ]
+  },
+  "CAN|Maddox Dagenais": {
+   "nhl_id": 8486033,
+   "name": "Maddox Dagenais",
+   "position": "C",
+   "birth_date": "2008-03-27",
+   "birth_city": "Blanville",
+   "birth_country": "CAN",
+   "height_cm": 193,
+   "weight_kg": 88,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 16,
+    "team": "STL"
+   },
+   "season": [
+    {
+     "league": "QMJHL",
+     "team": "Québec Remparts",
+     "gp": 27,
+     "g": 14,
+     "a": 17,
+     "p": 31,
+     "pim": 12,
+     "plus_minus": 7
+    }
+   ]
+  },
+  "CAN|Caleb Malhotra": {
+   "nhl_id": 8486065,
+   "name": "Caleb Malhotra",
+   "position": "C",
+   "birth_date": "2008-06-02",
+   "birth_city": "Victoria",
+   "birth_country": "CAN",
+   "height_cm": 188,
+   "weight_kg": 83,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 3,
+    "team": "VAN"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Boston Univ.",
+     "gp": 20,
+     "g": 7,
+     "a": 11,
+     "p": 18,
+     "pim": 12,
+     "plus_minus": 8
+    }
+   ]
+  },
+  "CAN|Brady Martin": {
+   "nhl_id": 8485405,
+   "name": "Brady Martin",
+   "position": "C",
+   "birth_date": "2007-03-16",
+   "birth_city": "Kitchener",
+   "birth_country": "CAN",
+   "height_cm": 183,
+   "weight_kg": 84,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 5,
+    "team": "NSH"
+   },
+   "season": [
+    {
+     "league": "AHL",
+     "team": "Milwaukee Admirals",
+     "gp": 8,
+     "g": 3,
+     "a": 1,
+     "p": 4,
+     "pim": 4,
+     "plus_minus": 4
+    }
+   ]
+  },
+  "CZE|Tobiáš Tvrzník": {
+   "nhl_id": 8486106,
+   "name": "Tobias Tvrznik",
+   "position": "G",
+   "birth_date": "2007-07-29",
+   "birth_city": "Litomerice",
+   "birth_country": "CZE",
+   "height_cm": 191,
+   "weight_kg": 82,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 4,
+    "overall": 126,
+    "team": "COL"
+   },
+   "season": [
+    {
+     "league": "WHL",
+     "team": "Wenatchee Wild",
+     "gp": 19,
+     "gaa": 3.2,
+     "sv_pct": 0.917
+    }
+   ]
+  },
+  "CZE|Adam Benák": {
+   "nhl_id": 8485367,
+   "name": "Adam Benak",
+   "position": "C",
+   "birth_date": "2007-04-10",
+   "birth_city": "Znojmo",
+   "birth_country": "CZE",
+   "height_cm": 170,
+   "weight_kg": 74,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 4,
+    "overall": 102,
+    "team": "MIN"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Western Michigan Univ.",
+     "gp": 16,
+     "g": 7,
+     "a": 12,
+     "p": 19,
+     "pim": 23,
+     "plus_minus": 4
+    }
+   ]
+  },
+  "CZE|Radim Mrtka": {
+   "nhl_id": 8485404,
+   "name": "Radim Mrtka",
+   "position": "D",
+   "birth_date": "2007-06-09",
+   "birth_city": "Havlickuv Brod",
+   "birth_country": "CZE",
+   "height_cm": 198,
+   "weight_kg": 99,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 9,
+    "team": "BUF"
+   },
+   "season": [
+    {
+     "league": "AHL",
+     "team": "Rochester Americans",
+     "gp": 28,
+     "g": 1,
+     "a": 2,
+     "p": 3,
+     "pim": 12,
+     "plus_minus": 3
+    }
+   ]
+  },
+  "CZE|Ondřej Ruml": {
+   "nhl_id": 8486343,
+   "name": "Ondrej Ruml",
+   "position": "D",
+   "birth_date": "2008-03-25",
+   "birth_city": "Boskovice",
+   "birth_country": "CZE",
+   "height_cm": 183,
+   "weight_kg": 78,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 7,
+    "overall": 214,
+    "team": "COL"
+   },
+   "season": [
+    {
+     "league": "OHL",
+     "team": "Ottawa 67's",
+     "gp": 29,
+     "g": 9,
+     "a": 12,
+     "p": 21,
+     "pim": 2,
+     "plus_minus": -8
+    }
+   ]
+  },
+  "CZE|Václav Nestrašil": {
+   "nhl_id": 8485410,
+   "name": "Vaclav Nestrasil",
+   "position": "R",
+   "birth_date": "2007-04-06",
+   "birth_city": "Prague",
+   "birth_country": "CZE",
+   "height_cm": 196,
+   "weight_kg": 85,
+   "shoots": "R",
+   "draft": {
+    "year": 2025,
+    "round": 1,
+    "overall": 25,
+    "team": "CHI"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Univ. of Massachusetts",
+     "gp": 19,
+     "g": 8,
+     "a": 6,
+     "p": 14,
+     "pim": 2,
+     "plus_minus": -6
+    }
+   ]
+  },
+  "CZE|Vojtěch Čihař": {
+   "nhl_id": 8485384,
+   "name": "Vojtech Cihar",
+   "position": "L",
+   "birth_date": "2007-03-29",
+   "birth_city": "Chomutov",
+   "birth_country": "CZE",
+   "height_cm": 183,
+   "weight_kg": 79,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 59,
+    "team": "LAK"
+   },
+   "season": [
+    {
+     "league": "AHL",
+     "team": "Ontario Reign",
+     "gp": 8,
+     "g": 0,
+     "a": 1,
+     "p": 1,
+     "pim": 4,
+     "plus_minus": 2
+    },
+    {
+     "league": "WHL",
+     "team": "Kelowna Rockets",
+     "gp": 8,
+     "g": 1,
+     "a": 7,
+     "p": 8,
+     "pim": 2,
+     "plus_minus": 7
+    }
+   ]
+  },
+  "CZE|Jakub Frolo": {
+   "nhl_id": 8486498,
+   "name": "Jakub Frolo",
+   "position": "R",
+   "birth_date": "2007-12-05",
+   "birth_city": "CESKE BUDEJOVICE",
+   "birth_country": "CZE",
+   "height_cm": 188,
+   "weight_kg": 90,
+   "shoots": "R",
+   "draft": null,
+   "season": [
+    {
+     "league": "WHL",
+     "team": "Kelowna Rockets",
+     "gp": 26,
+     "g": 8,
+     "a": 17,
+     "p": 25,
+     "pim": 23,
+     "plus_minus": 13
+    }
+   ]
+  },
+  "CZE|Tomáš Poletín": {
+   "nhl_id": 8485378,
+   "name": "Tomas Poletin",
+   "position": "L",
+   "birth_date": "2007-04-30",
+   "birth_city": "Prague",
+   "birth_country": "CZE",
+   "height_cm": 188,
+   "weight_kg": 93,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 4,
+    "overall": 106,
+    "team": "NYI"
+   },
+   "season": [
+    {
+     "league": "WHL",
+     "team": "Kelowna Rockets",
+     "gp": 24,
+     "g": 16,
+     "a": 11,
+     "p": 27,
+     "pim": 42,
+     "plus_minus": 13
+    }
+   ]
+  },
+  "CZE|Jakub Vaněček": {
+   "nhl_id": 8486109,
+   "name": "Jakub Vaněček",
+   "position": "D",
+   "birth_date": "2008-02-25",
+   "birth_city": "Pelhrimov",
+   "birth_country": "CZE",
+   "height_cm": 188,
+   "weight_kg": 88,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 2,
+    "overall": 59,
+    "team": "DAL"
+   },
+   "season": [
+    {
+     "league": "WHL",
+     "team": "Tri-City Americans",
+     "gp": 28,
+     "g": 5,
+     "a": 13,
+     "p": 18,
+     "pim": 16,
+     "plus_minus": -9
+    }
+   ]
+  },
+  "CZE|Vladimír Dravecký": {
+   "nhl_id": 8486035,
+   "name": "Vladimír Dravecký",
+   "position": "D",
+   "birth_date": "2007-12-19",
+   "birth_city": "Manchester",
+   "birth_country": "USA",
+   "height_cm": 180,
+   "weight_kg": 87,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 5,
+    "overall": 141,
+    "team": "NYI"
+   },
+   "season": [
+    {
+     "league": "OHL",
+     "team": "Guelph Storm",
+     "gp": 22,
+     "g": 7,
+     "a": 23,
+     "p": 30,
+     "pim": 6,
+     "plus_minus": 12
+    }
+   ]
+  },
+  "CZE|Jan Matouš Kucharčík": {
+   "nhl_id": 8485438,
+   "name": "Matous Jan Kucharcik",
+   "position": "C",
+   "birth_date": "2007-02-03",
+   "birth_city": "Vipiteno",
+   "birth_country": "ITA",
+   "height_cm": 193,
+   "weight_kg": 82,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 4,
+    "overall": 103,
+    "team": "BUF"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Miami Univ. (Ohio)",
+     "gp": 18,
+     "g": 5,
+     "a": 15,
+     "p": 20,
+     "pim": 33,
+     "plus_minus": 3
+    }
+   ]
+  },
+  "CZE|Adam Novotný": {
+   "nhl_id": 8486074,
+   "name": "Adam Novotny",
+   "position": "L",
+   "birth_date": "2007-11-13",
+   "birth_city": "Hradec Kralove",
+   "birth_country": "CZE",
+   "height_cm": 185,
+   "weight_kg": 93,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 1,
+    "overall": 24,
+    "team": "VAN"
+   },
+   "season": [
+    {
+     "league": "OHL",
+     "team": "Peterborough Petes",
+     "gp": 30,
+     "g": 19,
+     "a": 19,
+     "p": 38,
+     "pim": 18,
+     "plus_minus": 10
+    }
+   ]
+  },
+  "CZE|Michal Oršulák": {
+   "nhl_id": 8486080,
+   "name": "Michal Orsulak",
+   "position": "G",
+   "birth_date": "2007-08-26",
+   "birth_city": "Pilsen",
+   "birth_country": "CZE",
+   "height_cm": 193,
+   "weight_kg": 102,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 3,
+    "overall": 79,
+    "team": "DET"
+   },
+   "season": [
+    {
+     "league": "WHL",
+     "team": "Prince Albert Raiders",
+     "gp": 20,
+     "gaa": 2.72,
+     "sv_pct": 0.906
+    }
+   ]
+  },
+  "LAT|Ivans Kufterins": {
+   "nhl_id": 8485802,
+   "name": "Ivans Kufterins",
+   "position": "G",
+   "birth_date": "2007-01-07",
+   "birth_city": null,
+   "birth_country": "LVA",
+   "height_cm": 185,
+   "weight_kg": 76,
+   "shoots": null,
+   "draft": null,
+   "season": [
+    {
+     "league": "USHL",
+     "team": "Sioux Falls Stampede",
+     "gp": 4,
+     "gaa": 2.9,
+     "sv_pct": 0.889
+    }
+   ]
+  },
+  "LAT|Rudolfs Berzkalns": {
+   "nhl_id": 8486023,
+   "name": "Rudolfs Berzkalns",
+   "position": "C",
+   "birth_date": "2008-03-03",
+   "birth_city": "Valmiera",
+   "birth_country": "LVA",
+   "height_cm": 193,
+   "weight_kg": 96,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 2,
+    "overall": 58,
+    "team": "EDM"
+   },
+   "season": [
+    {
+     "league": "USHL",
+     "team": "Muskegon Lumberjacks",
+     "gp": 24,
+     "g": 11,
+     "a": 11,
+     "p": 22,
+     "pim": 23,
+     "plus_minus": 2
+    }
+   ]
+  },
+  "LAT|Patriks Plūmiņš": {
+   "nhl_id": 8486253,
+   "name": "Patriks Plumins",
+   "position": "G",
+   "birth_date": "2008-01-07",
+   "birth_city": "Talsi",
+   "birth_country": "LVA",
+   "height_cm": 193,
+   "weight_kg": 97,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 4,
+    "overall": 114,
+    "team": "TOR"
+   },
+   "season": [
+    {
+     "league": "QMJHL",
+     "team": "Chicoutimi Saguenéens",
+     "gp": 11,
+     "gaa": 3.75,
+     "sv_pct": 0.864
+    }
+   ]
+  },
+  "NOR|Niklas Aaram-Olsen": {
+   "nhl_id": 8486016,
+   "name": "Niklas Aaram-Olsen",
+   "position": "L",
+   "birth_date": "2008-04-19",
+   "birth_city": "Oslo",
+   "birth_country": "NOR",
+   "height_cm": 185,
+   "weight_kg": 83,
+   "shoots": "L",
+   "draft": {
+    "year": 2026,
+    "round": 2,
+    "overall": 41,
+    "team": "VAN"
+   },
+   "season": [
+    {
+     "league": "NCAA",
+     "team": "Boston Univ.",
+     "gp": 20,
+     "g": 4,
+     "a": 4,
+     "p": 8,
+     "pim": 8,
+     "plus_minus": 4
+    }
+   ]
+  },
+  "NOR|Mikkel Eriksen": {
+   "nhl_id": 8485596,
+   "name": "Mikkel Eriksen",
+   "position": "C",
+   "birth_date": "2007-09-13",
+   "birth_city": "Oslo",
+   "birth_country": "NOR",
+   "height_cm": 180,
+   "weight_kg": 84,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 4,
+    "overall": 111,
+    "team": "NYR"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Färjestad BK",
+     "gp": 15,
+     "g": 3,
+     "a": 2,
+     "p": 5,
+     "pim": 2,
+     "plus_minus": 3
+    },
+    {
+     "league": "U20 Nationell",
+     "team": "Färjestad BK U20",
+     "gp": 6,
+     "g": 3,
+     "a": 5,
+     "p": 8,
+     "pim": 2,
+     "plus_minus": 4
+    },
+    {
+     "league": "HockeyAllsvenskan",
+     "team": "Mora IK",
+     "gp": 5,
+     "g": 0,
+     "a": 0,
+     "p": 0,
+     "pim": 0,
+     "plus_minus": 0
+    }
+   ]
+  },
+  "NOR|Tinus Luc Koblar": {
+   "nhl_id": 8485564,
+   "name": "Tinus Luc Koblar",
+   "position": "C",
+   "birth_date": "2007-07-21",
+   "birth_city": "Kranj",
+   "birth_country": "SVN",
+   "height_cm": 193,
+   "weight_kg": 86,
+   "shoots": "L",
+   "draft": {
+    "year": 2025,
+    "round": 2,
+    "overall": 64,
+    "team": "TOR"
+   },
+   "season": [
+    {
+     "league": "SHL",
+     "team": "Rögle BK",
+     "gp": 18,
+     "g": 2,
+     "a": 3,
+     "p": 5,
+     "pim": 8,
+     "plus_minus": 2
+    }
+   ]
+  },
+  "SUI|Lars Steiner": {
+   "nhl_id": 8486302,
+   "name": "Lars Steiner",
+   "position": "R",
+   "birth_date": "2007-11-12",
+   "birth_city": "Schiers",
+   "birth_country": "CHE",
+   "height_cm": 178,
+   "weight_kg": 79,
+   "shoots": "R",
+   "draft": {
+    "year": 2026,
+    "round": 6,
+    "overall": 171,
+    "team": "STL"
+   },
+   "season": [
+    {
+     "league": "Champions HL",
+     "team": "HC Davos",
+     "gp": 7,
+     "g": 1,
+     "a": 0,
+     "p": 1,
+     "pim": 6,
+     "plus_minus": 0
+    }
+   ]
+  }
+ }
+}
