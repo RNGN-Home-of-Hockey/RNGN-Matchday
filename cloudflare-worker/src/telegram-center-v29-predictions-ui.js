@@ -240,6 +240,9 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     else st.stage.delete(pk);
     st.anim.add(pk);
   }
+  // the match of the day says nothing of the points of the exact score (the owner, 2026-12-21); they are counted as before
+  const isHero = (mode) => mode === "hero" || mode === "cover";
+  const bonusText = (mode, before = "") => (isHero(mode) ? "" : `${before}+${EXACT_XP} XP`);
   const fmtRub = (n) => String(Math.max(0, Math.round(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
   // ONE bet once the pick is made (the owner: «оставим одно… победа в основное время»), and what a 1000 ₽ bet brings on top, as the
@@ -296,15 +299,17 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     return `<a class="v29Offer${card ? " compact" : ""}" data-v29-bet="${esc(bet.key)}" href="/go/winline?game_pk=${encodeURIComponent(g.game_pk)}" target="_blank" rel="noopener"><img class="v29OfLogo" src="/broadcast/winline-logo.png?asset=canonical-3" alt="WINLINE"><span class="v29OfMain"><b>${esc(bet.title)}</b> <span>${esc(bet.sub)}</span></span><span class="v29OfOdds">${odds.toFixed(2)}</span><span class="v29OfWin">+${fmtRub((odds - 1) * 1000)} ₽ на счёт при ставке 1000 ₽</span></a>`;
   }
 
-  // the pick made: who, the score if set, «Изменить»; the fans' split; an invitation to the score if there is none
-  function doneHtml(g) {
+  // the pick made: who, the score if set, «Изменить»; the fans' split; an invitation to the score if there is none.
+  // On the match of the day the time stands above, between the teams: it is not said twice (the owner, 2026-12-21)
+  function doneHtml(g, mode) {
     const t = g[g.my.pick] || {};
     const sc = g.my.score ? ` · <b>${esc(g.my.score.away)}:${esc(g.my.score.home)}</b>` : "";
     const total = g.votes ? Number(g.votes.total) || 0 : 0;
+    const when = mode === "hero" ? "" : startText(g.start);
     const share = (k) => Math.round((100 * (Number(g.votes[k]) || 0)) / total);
-    const split = g.votes && g.votes.home != null && total >= MIN_SPLIT_VOTES ? `Болельщики: <span class="v29Nb">${esc(g.away.tri)} ${share("away")}% — ${share("home")}% ${esc(g.home.tri)}</span>${startText(g.start) ? " · " : ""}` : "";
-    const invite = g.my.score ? "" : `<button type="button" class="v29ScOpen" data-v29-sc-open="${esc(g.game_pk)}">🎯 Угадать точный счёт · +${EXACT_XP} XP</button>`;
-    return `<div class="v29Done"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div>${split || startText(g.start) ? `<div class="v29Line">${split}<span class="v29Nb">${esc(startText(g.start))}</span></div>` : ""}${invite}`;
+    const split = g.votes && g.votes.home != null && total >= MIN_SPLIT_VOTES ? `Болельщики: <span class="v29Nb">${esc(g.away.tri)} ${share("away")}% — ${share("home")}% ${esc(g.home.tri)}</span>${when ? " · " : ""}` : "";
+    const invite = g.my.score ? "" : `<button type="button" class="v29ScOpen" data-v29-sc-open="${esc(g.game_pk)}">🎯 Угадать точный счёт${bonusText(mode, " · ")}</button>`;
+    return `<div class="v29Done"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div>${split || when ? `<div class="v29Line">${split}${when ? `<span class="v29Nb">${esc(when)}</span>` : ""}</div>` : ""}${invite}`;
   }
 
   // the commentators of HOH on this game (2026-10-19): before one's own pick only how many; then who is for whom, 🎙 marked
@@ -319,15 +324,16 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     return text ? `<div class="v29Hosts" data-v29-hosts="list"><span class="v29Mic" aria-hidden="true">🎙</span>Комментаторы ${text}</div>` : "";
   }
 
-  // full: the match of the day and the match screen, the question between the buttons; card: the cards of the "Матчи" tab,
+  // full: the match screen; hero / cover: the match of the day with the time above the vote / with the picture of the broadcast in the
+  // place of the teams and the time. All of them with the question between the buttons; card: the cards of the "Матчи" tab,
   // where a game that is over and had no votes shows nothing
   function voteHtml(g, mode) {
     if (!g) return "";
     const card = mode === "card" || mode === "list";
     const stage = stageOf(g);
     const cls = `v29Vote${card ? " compact" : ""}`;
-    if (stage === "score") return `<div class="${cls}" data-v29-stage="score">${scoreHtml(g)}</div>`;
-    if (stage === "done") return `<div class="${cls}" data-v29-stage="done">${doneHtml(g)}${hostsHtml(g)}${mode === "list" ? "" : offerHtml(g, card)}</div>`;
+    if (stage === "score") return `<div class="${cls}" data-v29-stage="score">${scoreHtml(g, mode)}</div>`;
+    if (stage === "done") return `<div class="${cls}" data-v29-stage="done">${doneHtml(g, mode)}${hostsHtml(g)}${mode === "list" ? "" : offerHtml(g, card)}</div>`;
     const hide = !g.open && noSpoilers();
     const total = g.votes ? Number(g.votes.total) || 0 : 0;
     if (card && !g.open && !g.my && total === 0) return "";
@@ -351,14 +357,14 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
   // ---- the exact score: in the place of the teams right after the pick, +25 XP when it is right ----------------------------------
   const defaultScore = (pick) => (pick === "home" ? { home: 3, away: 2 } : { home: 2, away: 3 });
   const scoreFits = (pick, d) => d.home !== d.away && (pick === "home") === (d.home > d.away);
-  function scoreHtml(g) {
+  function scoreHtml(g, mode) {
     const pk = g.game_pk;
     const d = st.draft.get(pk) || g.my.score || defaultScore(g.my.pick);
     const fits = scoreFits(g.my.pick, d);
     const busy = st.scoreBusy.has(pk);
     const t = g[g.my.pick] || {};
     const step = (side) => `<span class="v29Step${side === g.my.pick ? " mine" : ""}"><button type="button" data-v29-sc="${esc(pk)}:${side}:-1" aria-label="Меньше">−</button><b>${d[side]}</b><button type="button" data-v29-sc="${esc(pk)}:${side}:1" aria-label="Больше">+</button></span>`;
-    return `<div class="v29Score"><div class="v29Ok"><img src="${esc(t.logo)}" alt=""><span>Голос за <b>${esc(t.tri)}</b> принят</span><i aria-hidden="true">✓</i></div><span class="v29ScQ">Угадаете точный счёт? <em>+${EXACT_XP} XP</em></span><span class="v29ScRow"><span class="v29ScTri">${esc(g.away.tri)}</span>${step("away")}<span class="v29ScColon">:</span>${step("home")}<span class="v29ScTri">${esc(g.home.tri)}</span></span>${fits ? "" : `<span class="v29ScBad">Счёт должен быть в пользу ${esc(t.tri)}</span>`}<div class="v29ScAct"><button type="button" class="v29Back" data-v29-back="${esc(pk)}">← Назад</button><button type="button" class="v29ScSave" data-v29-sc-save="${esc(pk)}"${fits && !busy ? "" : " disabled"}>${busy ? "Сохраняем…" : "Сохранить"}</button></div><button type="button" class="v29Skip" data-v29-skip="${esc(pk)}">Без счёта</button></div>`;
+    return `<div class="v29Score"><div class="v29Ok"><img src="${esc(t.logo)}" alt=""><span>Голос за <b>${esc(t.tri)}</b> принят</span><i aria-hidden="true">✓</i></div><span class="v29ScQ">Угадаете точный счёт?${isHero(mode) ? "" : ` <em>${bonusText(mode)}</em>`}</span><span class="v29ScRow"><span class="v29ScTri">${esc(g.away.tri)}</span>${step("away")}<span class="v29ScColon">:</span>${step("home")}<span class="v29ScTri">${esc(g.home.tri)}</span></span>${fits ? "" : `<span class="v29ScBad">Счёт должен быть в пользу ${esc(t.tri)}</span>`}<div class="v29ScAct"><button type="button" class="v29Back" data-v29-back="${esc(pk)}">← Назад</button><button type="button" class="v29ScSave" data-v29-sc-save="${esc(pk)}"${fits && !busy ? "" : " disabled"}>${busy ? "Сохраняем…" : "Сохранить"}</button></div><button type="button" class="v29Skip" data-v29-skip="${esc(pk)}">Без счёта</button></div>`;
   }
   function stepScore(code) {
     const [pkRaw, side, delta] = String(code).split(":");
@@ -399,13 +405,13 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
   }
 
   // the hero of the home page asks for its html while it is drawn, so the vote is there from the first frame
-  S.slotHtml = (pk) => {
+  S.slotHtml = (pk, mode = "hero") => {
     const g = st.games.get(Number(pk));
     if (!g) {
       want(Number(pk));
       return "";
     }
-    return voteHtml(g, "full");
+    return voteHtml(g, mode);
   };
 
   function setGame(g) {
@@ -505,7 +511,8 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
         want(pk);
         return;
       }
-      const html = voteHtml(g, slot.closest(".v19Broadcast") ? "list" : slot.classList.contains("v29CardSlot") ? "card" : "full");
+      const hero = slot.closest(".v27Hero");
+      const html = voteHtml(g, slot.closest(".v19Broadcast") ? "list" : slot.classList.contains("v29CardSlot") ? "card" : !hero ? "full" : hero.querySelector(".v27HeroMid") ? "hero" : "cover");
       slot.hidden = !html;
       const box = slot.closest(".v27Hero,.v19Broadcast,#v26Root");
       if (box) box.classList.toggle("v29Asked", Boolean(html) && g.open && signedIn());

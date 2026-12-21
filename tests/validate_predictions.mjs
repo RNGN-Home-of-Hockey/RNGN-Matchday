@@ -568,7 +568,8 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   assert.ok(!hero.querySelector(".v29Btn"), "the teams give way to it");
   assert.equal(text(sc.querySelector(".v29Ok span")), "Голос за TBL принят");
   assert.equal(text(sc.querySelector(".v29Ok i")), "✓");
-  assert.equal(text(sc.querySelector(".v29ScQ")), "Угадаете точный счёт? +25 XP");
+  assert.equal(text(sc.querySelector(".v29ScQ")), "Угадаете точный счёт?");
+  assert.ok(!/XP/.test(text(hero)), "no points on the match of the day (the owner, 2026-12-21)");
   assert.deepEqual([...sc.querySelectorAll(".v29Step b")].map(text), ["3", "2"], "TBL 3 : 2 NYR — in favour of the pick");
   assert.deepEqual([...sc.querySelectorAll(".v29Step")].map((x) => x.classList.contains("mine")), [true, false], "my team is marked");
   assert.deepEqual([...sc.querySelectorAll(".v29ScAct button")].map(text), ["← Назад", "Сохранить"]);
@@ -590,8 +591,18 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   await tick(10);
   assert.equal(text(hero.querySelector(".v29DoneT")), "Ваш прогноз: TBL");
   assert.match(text(hero.querySelector(".v29Line")), /^Болельщики: TBL 88% — 13% NYR · начало через 2 ч$/, "no «можно поменять до 3:30» (owner 14.12.2026): how soon it starts");
-  assert.equal(text(hero.querySelector("[data-v29-sc-open]")), "🎯 Угадать точный счёт · +25 XP");
+  assert.equal(text(hero.querySelector("[data-v29-sc-open]")), "🎯 Угадать точный счёт");
   assert.equal(ctx.box.calls.filter((c) => c.method === "POST").length, 1, "skipping the score sends nothing");
+  // with the teams and the time above the vote (.v27HeroMid) the time is not said twice; under the picture of a broadcast it stays
+  const { voteHtml, slotHtml, state } = ctx.window.HOHV29;
+  assert.ok(!/начало/.test(slotHtml(9002)) && /Болельщики: /.test(slotHtml(9002)));
+  assert.match(slotHtml(9002, "cover"), /начало через 2 ч/);
+  assert.match(voteHtml(state.games.get(9002), "full"), /начало через 2 ч[\s\S]*\+25 XP/, "the match screen is as before");
+  hero.insertAdjacentHTML("beforebegin", '<div class="v27HeroMid"></div>');
+  hero.querySelector("[data-v29-sc-open]").click();
+  hero.querySelector("[data-v29-skip]").click();
+  await tick(10);
+  assert.equal(text(hero.querySelector(".v29Line")), "Болельщики: TBL 88% — 13% NYR");
   hero.querySelector("[data-v29-sc-open]").click();
   await tick(10);
   assert.ok(hero.querySelector('[data-v29-stage="score"]'), "the invitation opens the score");

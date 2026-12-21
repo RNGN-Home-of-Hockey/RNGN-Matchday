@@ -574,11 +574,11 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     const vkText = live ? "Смотреть матч в VK Видео" : done ? "Смотреть запись в VK Видео" : "Трансляция в VK Видео";
     const vk = esc(g.vk_url || "https://vkvideo.ru/@nhl_home_of_hockey/lives");
     const teamsRow = cover && !live && !done ? "" : `<div class="v27HeroTeams"><div><img src="${esc(away.logo || "")}" alt=""><span class="nm">${esc(awayName)}</span>${showRecords ? recordHtml(g.away_record) : ""}</div>${mid}<div><img src="${esc(homeTeam.logo || "")}" alt=""><span class="nm">${esc(homeName)}</span>${showRecords ? recordHtml(g.home_record) : ""}</div></div>`;
-    return `<article class="v27Hero" data-game="${esc(g.game_pk)}">${cover ? `<div class="v27HeroCover"><img src="${esc(cover)}" alt="${esc(`${awayName} — ${homeName}`)}">${live ? badge : ""}</div>` : ""}<div class="v27HeroBody">${teamsRow}<div class="v29Slot" data-v29-game="${esc(g.game_pk)}">${predictSlot(g.game_pk)}</div>${winlineHtml(g)}<a class="v27Cta" href="${vk}" target="_blank" rel="noopener"><span>${vkText}</span><span>→</span></a></div></article>`;
+    return `<article class="v27Hero" data-game="${esc(g.game_pk)}">${cover ? `<div class="v27HeroCover"><img src="${esc(cover)}" alt="${esc(`${awayName} — ${homeName}`)}">${live ? badge : ""}</div>` : ""}<div class="v27HeroBody">${teamsRow}<div class="v29Slot" data-v29-game="${esc(g.game_pk)}">${predictSlot(g.game_pk, teamsRow ? "hero" : "cover")}</div>${winlineHtml(g)}<a class="v27Cta" href="${vk}" target="_blank" rel="noopener"><span>${vkText}</span><span>→</span></a></div></article>`;
   }
 
   // "Кто победит?" of the game of the fans (v29) inside the match of the day; empty until that layer knows the game
-  const predictSlot = (pk) => (window.HOHV29 && typeof window.HOHV29.slotHtml === "function" ? window.HOHV29.slotHtml(pk) : "");
+  const predictSlot = (pk, mode) => (window.HOHV29 && typeof window.HOHV29.slotHtml === "function" ? window.HOHV29.slotHtml(pk, mode) : "");
 
   const SHELF_TILES = 16;
 
