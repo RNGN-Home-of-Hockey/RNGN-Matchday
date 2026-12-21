@@ -1,18 +1,22 @@
 // Live Center v44: «Сетка МЧМ-2027» (the owner, 2026-12-18: «заполните сетку этого турнира прямо в нашем приложении… наши комментаторы
 // заполнили сетки… приходите, соревнуйтесь с нами»).
-//   - a fan puts the teams of both groups in order and plays the play-off to the champion; the bracket can be changed until the first game
+//   - a fan puts the teams of both groups in order and plays the play-off to the champion: one bracket for the whole tournament. Once
+//     saved it cannot be changed (the owner, 2026-12-21); nobody can save one after the first game started
+//   - the score of every single game is a guess apart from the bracket and may be changed until that game starts
 //   - a commentator (app_hosts) fills his own bracket in the same app, nobody does it for him; it is open to everybody at once.
 //     The brackets of the other fans open with the first game
 //   - the points are counted again from the results every time they change; they count for the level too (weekXpOf)
 //   - the results: Wikipedia by the schedule, or an admin in the bot; what an admin typed is never overwritten
 //   GET  /api/telegram-center-v44/bracket              my bracket, the results so far, is it still open
 //   POST /api/telegram-center-v44/bracket              {bracket}
+//   GET  /api/telegram-center-v44/games                the schedule, the results, my scores
+//   POST /api/telegram-center-v44/games                {no, home_score, away_score}
 //   GET  /api/telegram-center-v44/board                the table, the fans against the commentators
 //   GET  /api/telegram-center-v44/brackets/<public id> the bracket of a commentator, or of a fan after the start
 //   POST /api/telegram-center-v44/test                 {action}: only with BRACKET_TEST_MODE=1 (the test copy), 404 otherwise
-// The bot (admins only): /wjc · /wjc Швеция Финляндия 3:2 от · /wjc чф SWE LAT 6:3 · /wjc_undo 12
+// The bot (admins only): /wjc · /wjc Швеция Финляндия 3:2 от · /wjc чф SWE LAT 6:3 · /wjc_undo 12 · /wjc_pair 22 Швеция Латвия
 import { bracketApp } from "./telegram-center-v44-bracket-ui.js";
-import { TOURNAMENT as T, bracketRules, lockOf, parseWiki, scoreOf, testResults, truthOf } from "./telegram-center-v44-bracket-data.js";
+import { TOURNAMENT as T, bracketRules, lockOf, parseWiki, scoreOf, scorePick, testResults, truthOf } from "./telegram-center-v44-bracket-data.js";
 import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predictions.js";
 import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 
@@ -25,6 +29,13 @@ const MAX_BODY = 4000;
 const WIKI = "https://en.wikipedia.org/w/api.php?action=parse&page=2027_World_Junior_Ice_Hockey_Championships&prop=wikitext&format=json&formatversion=2";
 const FETCH_MS = 15000;
 const RULES = bracketRules();
+// everybody who has a bracket or a guess of a game, with the points of both. Three times the tournament
+const ALL = `WITH p AS (SELECT telegram_user_id id,SUM(points) pts,MIN(updated_at) at FROM tournament_picks WHERE tournament=? GROUP BY 1),
+  u AS (SELECT telegram_user_id id FROM tournament_brackets WHERE tournament=? UNION SELECT id FROM p),
+  b AS (SELECT u.id telegram_user_id,t.public_id,t.champion,COALESCE(t.score,0) bracket,COALESCE(p.pts,0) picks,
+    COALESCE(t.score,0)+COALESCE(p.pts,0) score,COALESCE(t.created_at,p.at) updated_at
+    FROM u LEFT JOIN tournament_brackets t ON t.tournament=? AND t.telegram_user_id=u.id LEFT JOIN p ON p.id=u.id)`;
+const ALL_ARGS = [T.id, T.id, T.id];
 const HOST = "EXISTS(SELECT 1 FROM app_hosts h WHERE h.telegram_user_id=b.telegram_user_id AND h.active=1)";
 const ORDER = "b.score DESC,b.updated_at ASC,b.telegram_user_id ASC";
 
@@ -54,8 +65,8 @@ function publicBracket(row, truth) {
 }
 
 async function rankOf(db, id) {
-  const r = await db.prepare(`SELECT n FROM (SELECT b.telegram_user_id id,ROW_NUMBER() OVER (ORDER BY ${ORDER}) n FROM tournament_brackets b WHERE b.tournament=?) WHERE id=?`).bind(T.id, id).first();
-  return r ? Number(r.n) : null;
+  const r = await db.prepare(`${ALL} SELECT n,score FROM (SELECT b.telegram_user_id id,b.score,ROW_NUMBER() OVER (ORDER BY ${ORDER}) n FROM b) WHERE id=?`).bind(...ALL_ARGS, id).first();
+  return r ? { rank: Number(r.n), points: Number(r.score) } : null;
 }
 
 async function mine(env, auth, now) {
@@ -66,7 +77,8 @@ async function mine(env, auth, now) {
   return {
     ok: true, signed_in: auth.ok, locked: isLocked(rows, now), lock: lockOf(T), truth,
     test: testMode(env) ? { results: rows.some((r) => r.source === "test") } : null,
-    my: row ? { ...publicBracket(row, truth), rank: await rankOf(db, auth.user.id) } : null,
+    my: row ? publicBracket(row, truth) : null,
+    me: auth.ok ? await rankOf(db, auth.user.id) : null,
   };
 }
 
@@ -83,12 +95,62 @@ async function save(request, env, now) {
   if (!bracket) return json({ ok: false, error: "invalid_bracket" }, 400);
   await upsertTelegramUser(db, auth.user);
   const text = JSON.stringify(bracket);
-  // saving the same bracket again does not move its time: the earlier one is higher on equal points
+  // one bracket for the whole tournament: the first saved one stays
   await db.prepare(`INSERT INTO tournament_brackets(tournament,telegram_user_id,public_id,bracket_json,champion) VALUES(?,?,?,?,?)
-    ON CONFLICT(tournament,telegram_user_id) DO UPDATE SET
-      updated_at=CASE WHEN tournament_brackets.bracket_json=excluded.bracket_json THEN tournament_brackets.updated_at ELSE CURRENT_TIMESTAMP END,
-      bracket_json=excluded.bracket_json,champion=excluded.champion`).bind(T.id, auth.user.id, hex(8), text, bracket.c).run();
+    ON CONFLICT(tournament,telegram_user_id) DO NOTHING`).bind(T.id, auth.user.id, hex(8), text, bracket.c).run();
+  const kept = await db.prepare("SELECT bracket_json j FROM tournament_brackets WHERE tournament=? AND telegram_user_id=?").bind(T.id, auth.user.id).first();
+  if (kept?.j !== text) return json({ ok: false, error: "bracket_saved" }, 409);
   return json(await mine(env, auth, now));
+}
+
+// ---- the scores of single games ----------------------------------------------------------------------------------------------------
+// the schedule with the pairs known by now: the result knows best, then the announced pair
+async function gamesNow(db, rows) {
+  const pairs = (await db.prepare("SELECT game_no,home,away,source FROM tournament_pairs WHERE tournament=?").bind(T.id).all()).results || [];
+  return T.games.map((g) => {
+    const result = rows.find((r) => Number(r.game_no) === g.no) || null;
+    const pair = result || (g.home ? g : pairs.find((p) => Number(p.game_no) === g.no)) || null;
+    return { no: g.no, stage: g.stage, start: g.start, home: pair?.home || null, away: pair?.away || null, result };
+  });
+}
+
+async function games(request, env, now) {
+  const db = env.DB;
+  const auth = await whoIs(request, env, false);
+  const list = await gamesNow(db, await resultsOf(db));
+  const my = auth.ok ? (await db.prepare("SELECT game_no,home,away,home_score,away_score FROM tournament_picks WHERE tournament=? AND telegram_user_id=?").bind(T.id, auth.user.id).all()).results || [] : [];
+  return json({
+    ok: true, signed_in: auth.ok, now: new Date(now).toISOString(),
+    games: list.map(({ result: r, ...g }) => {
+      const p = my.find((x) => Number(x.game_no) === g.no && x.home === g.home && x.away === g.away);
+      return {
+        ...g, open: Boolean(g.home) && !r && now < Date.parse(g.start),
+        result: r ? { home_score: r.home_score, away_score: r.away_score, ending: r.ending } : null,
+        my: p ? { home_score: p.home_score, away_score: p.away_score, points: scorePick(p, r, T.pick) } : null,
+      };
+    }),
+  });
+}
+
+async function savePick(request, env, now) {
+  const auth = await whoIs(request, env, true);
+  if (!auth.ok) return json({ ok: false, error: auth.error, need_login: true }, 401);
+  const raw = await request.text();
+  if (raw.length > MAX_BODY) return json({ ok: false, error: "too_big" }, 413);
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({ ok: false, error: "invalid_json" }, 400); }
+  const { no, home_score: h, away_score: a } = body || {};
+  const fine = (n) => Number.isInteger(n) && n >= 0 && n <= T.pick.max;
+  if (!fine(h) || !fine(a) || h === a) return json({ ok: false, error: "invalid_score" }, 400);
+  const db = env.DB;
+  const g = (await gamesNow(db, await resultsOf(db))).find((x) => x.no === no);
+  if (!g || !g.home) return json({ ok: false, error: "invalid_game" }, 400);
+  if (g.result || now >= Date.parse(g.start)) return json({ ok: false, error: "game_started" }, 409);
+  await upsertTelegramUser(db, auth.user);
+  await db.prepare(`INSERT INTO tournament_picks(tournament,telegram_user_id,game_no,home,away,home_score,away_score) VALUES(?,?,?,?,?,?,?)
+    ON CONFLICT(tournament,telegram_user_id,game_no) DO UPDATE SET home=excluded.home,away=excluded.away,home_score=excluded.home_score,
+      away_score=excluded.away_score,updated_at=CURRENT_TIMESTAMP`).bind(T.id, auth.user.id, no, g.home, g.away, h, a).run();
+  return json({ ok: true, no, my: { home_score: h, away_score: a, points: null } });
 }
 
 const NAMES = `(SELECT h.display_name FROM app_hosts h WHERE h.telegram_user_id=b.telegram_user_id AND h.active=1) host,
@@ -104,21 +166,21 @@ async function board(request, env, now) {
   const rows = await resultsOf(db);
   const locked = isLocked(rows, now);
   const [top, hosts, sides] = await Promise.all([
-    db.prepare(`SELECT b.telegram_user_id,b.public_id,b.champion,b.score,${NAMES} FROM tournament_brackets b WHERE b.tournament=? ORDER BY ${ORDER} LIMIT ${BOARD_LIMIT}`).bind(T.id).all(),
-    db.prepare(`SELECT b.telegram_user_id,b.public_id,b.champion,b.score,${NAMES} FROM tournament_brackets b WHERE b.tournament=? AND ${HOST} ORDER BY ${ORDER}`).bind(T.id).all(),
-    db.prepare(`SELECT ${HOST} host,COUNT(*) n,AVG(b.score) score FROM tournament_brackets b WHERE b.tournament=? GROUP BY 1`).bind(T.id).all(),
+    db.prepare(`${ALL} SELECT b.*,${NAMES} FROM b ORDER BY ${ORDER} LIMIT ${BOARD_LIMIT}`).bind(...ALL_ARGS).all(),
+    db.prepare(`${ALL} SELECT b.*,${NAMES} FROM b WHERE b.public_id IS NOT NULL AND ${HOST} ORDER BY ${ORDER}`).bind(...ALL_ARGS).all(),
+    db.prepare(`${ALL} SELECT ${HOST} host,COUNT(*) n,AVG(b.score) score FROM b GROUP BY 1`).bind(...ALL_ARGS).all(),
   ]);
   const side = (host) => { const s = (sides.results || []).find((x) => Number(x.host) === host); return { players: s ? Number(s.n) : 0, average: s && rows.length ? average(s.score) : null }; };
   // before the start the choice of a fan is hidden: only the commentators play with open cards
   const line = (r, i) => {
     const p = person(r), open = p.host || locked || r.telegram_user_id === me;
-    return { rank: i === null ? null : i + 1, ...p, me: Number(r.telegram_user_id) === me, id: open ? r.public_id : null, champion: open ? r.champion : null, score: Number(r.score) || 0 };
+    return { rank: i === null ? null : i + 1, ...p, me: Number(r.telegram_user_id) === me, id: open ? r.public_id : null, champion: open ? r.champion : null, score: Number(r.score) || 0, bracket: Number(r.bracket) || 0, picks: Number(r.picks) || 0 };
   };
   const list = (top.results || []).map(line);
   return json({
     ok: true, locked, started: rows.length > 0, played: rows.length, total: T.games.length,
     fans: side(0), hosts_side: side(1), rows: list, hosts: (hosts.results || []).map((r) => line(r, null)),
-    my_rank: me ? list.find((r) => r.me)?.rank || (await rankOf(db, me)) : null,
+    my_rank: me ? list.find((r) => r.me)?.rank || (await rankOf(db, me))?.rank || null : null,
     test: rows.some((r) => r.source === "test"),
   });
 }
@@ -138,8 +200,14 @@ async function one(request, env, now, id) {
 }
 
 // ---- the results -----------------------------------------------------------------------------------------------------------------
+// the points of the games in one statement: the same rules as scorePick()
+const RECOUNT_PICKS = `UPDATE tournament_picks SET points=COALESCE((SELECT CASE WHEN r.home<>tournament_picks.home OR r.away<>tournament_picks.away THEN 0 ELSE
+  ${T.pick.vote}+CASE WHEN (r.home_score>r.away_score)=(tournament_picks.home_score>tournament_picks.away_score) THEN ${T.pick.winner} ELSE 0 END
+  +CASE WHEN r.home_score=tournament_picks.home_score AND r.away_score=tournament_picks.away_score THEN ${T.pick.exact} ELSE 0 END END
+  FROM tournament_results r WHERE r.tournament=tournament_picks.tournament AND r.game_no=tournament_picks.game_no),0) WHERE tournament=?`;
 // every bracket is counted again; only the changed ones are written
 export async function recount(db) {
+  await db.prepare(RECOUNT_PICKS).bind(T.id).run();
   const truth = truthOf(T, await resultsOf(db));
   const all = (await db.prepare("SELECT telegram_user_id id,bracket_json,score FROM tournament_brackets WHERE tournament=?").bind(T.id).all()).results || [];
   const changed = all.map((r) => ({ id: r.id, was: Number(r.score), now: scoreOf(JSON.parse(r.bracket_json), truth, T.points).total })).filter((r) => r.was !== r.now);
@@ -154,7 +222,14 @@ const put = (db, r, source, adminId = null) => db.prepare(`INSERT INTO tournamen
     ending=excluded.ending,source=excluded.source,entered_by=excluded.entered_by,updated_at=CURRENT_TIMESTAMP`)
   .bind(T.id, r.game_no, r.home, r.away, r.home_score, r.away_score, r.ending, source, adminId);
 
-// every five minutes: asks Wikipedia only while a finished game has no result yet, and once an hour for corrections
+// a result in the order of the announced pair: the guesses are kept in that order
+const inOrder = (r, pairs) => (pairs.some((p) => Number(p.game_no) === r.game_no && p.home === r.away && p.away === r.home)
+  ? { ...r, home: r.away, away: r.home, home_score: r.away_score, away_score: r.home_score } : r);
+const pairsOf = async (db) => (await db.prepare("SELECT game_no,home,away,source FROM tournament_pairs WHERE tournament=?").bind(T.id).all()).results || [];
+const putPair = (db, p, source) => db.prepare(`INSERT INTO tournament_pairs(tournament,game_no,home,away,source) VALUES(?,?,?,?,?)
+  ON CONFLICT(tournament,game_no) DO UPDATE SET home=excluded.home,away=excluded.away,source=excluded.source,updated_at=CURRENT_TIMESTAMP`).bind(T.id, p.game_no, p.home, p.away, source);
+
+// every five minutes: asks Wikipedia only while a finished game has no result yet, and once an hour for corrections and the pairs of the play-off
 export async function runBracketResults(env, { now = Date.now(), load = loadWiki } = {}) {
   if (!env?.DB || testMode(env)) return { skipped: "off" };
   const last = Date.parse(T.games[T.games.length - 1].start);
@@ -163,7 +238,18 @@ export async function runBracketResults(env, { now = Date.now(), load = loadWiki
   const have = new Map((await resultsOf(db)).map((r) => [Number(r.game_no), r]));
   const due = T.games.filter((g) => Date.parse(g.start) + 2 * 3600000 <= now && !have.has(g.no));
   if (!due.length && new Date(now).getUTCMinutes() >= 5) return { skipped: "nothing_due" };
-  const found = parseWiki(await load(), T, now).filter((r) => {
+  const text = await load();
+  let pairs = await pairsOf(db);
+  // a pair of an admin stays, and so does the order of a pair that is known already
+  const fresh = parseWiki(text, T, now, true).filter((p) => {
+    const old = pairs.find((x) => Number(x.game_no) === p.game_no);
+    return !old || (old.source === "wiki" && ![p.home, p.away].every((k) => k === old.home || k === old.away));
+  });
+  if (fresh.length) {
+    await db.batch(fresh.map((p) => putPair(db, p, "wiki")));
+    pairs = await pairsOf(db);
+  }
+  const found = parseWiki(text, T, now).map((r) => inOrder(r, pairs)).filter((r) => {
     const old = have.get(r.game_no);
     if (!old) return true;
     return old.source === "wiki" && ["home", "away", "home_score", "away_score", "ending"].some((k) => old[k] !== r[k]);
@@ -172,7 +258,7 @@ export async function runBracketResults(env, { now = Date.now(), load = loadWiki
     await db.batch(found.map((r) => put(db, r, "wiki")));
     await recount(db);
   }
-  return { found: found.length, due: due.length };
+  return { found: found.length, due: due.length, pairs: fresh.length };
 }
 
 async function loadWiki() {
@@ -184,13 +270,14 @@ async function loadWiki() {
 }
 
 // ---- the bot (admins only) ---------------------------------------------------------------------------------------------------------
-export const BRACKET_COMMANDS = ["wjc", "wjc_undo"];
+export const BRACKET_COMMANDS = ["wjc", "wjc_undo", "wjc_pair"];
 export const BRACKET_HELP = [
   "Сетка МЧМ (результаты приходят сами; если опаздывают, введите счёт):",
   "/wjc — какие результаты есть и каких ждём",
   "/wjc Швеция Финляндия 3:2 — матч группы; в овертайме добавьте «от», по буллитам «бул»",
   "/wjc чф Швеция Латвия 6:3 — плей-офф: чф, пф, 3м (за третье место), финал, стык",
   "/wjc_undo 12 — убрать результат матча № 12",
+  "/wjc_pair 22 Швеция Латвия — кто играет в матче плей-офф № 22 (чтобы открыть прогнозы)",
 ].join("\n");
 const STAGES = { "чф": "QF", "пф": "SF", "3м": "BR", "бронза": "BR", "финал": "FN", "стык": "RG" };
 const STAGE_RU = { GR: "группа", RG: "стык", QF: "четвертьфинал", SF: "полуфинал", BR: "за 3-е место", FN: "финал" };
@@ -239,6 +326,16 @@ export async function handleBracketCommand(env, cmd, adminId, reply, { now = Dat
     await reply(`Убрал: ${say(old)}. Очки пересчитаны.`);
     return true;
   }
+  if (cmd.name === "wjc_pair") {
+    const m = /^[№#]?\s*(\d{1,2})\s+(\S+)\s+(?:[-–—]\s+)?(\S+)$/.exec(String(cmd.arg || "").trim());
+    const g = m && T.games.find((x) => x.no === Number(m[1]) && x.stage !== "GR"), home = m && teamOf(m[2]), away = m && teamOf(m[3]);
+    if (!g || !home || !away || home === away) { await reply("Напишите так: /wjc_pair 22 Швеция Латвия. Номера матчей плей-офф: с 21 по 29."); return true; }
+    // the same pair in another order: the guesses are kept in the known one
+    const old = (await pairsOf(db)).find((x) => Number(x.game_no) === g.no && x.home === away && x.away === home);
+    await putPair(db, old ? { game_no: g.no, home: away, away: home } : { game_no: g.no, home, away }, "admin").run();
+    await reply(`Записал: № ${g.no} ${nm(home)} — ${nm(away)} (${STAGE_RU[g.stage]}). Прогнозы на этот матч открыты до его начала.`);
+    return true;
+  }
   if (cmd.name !== "wjc") return false;
   if (!String(cmd.arg || "").trim()) {
     const due = T.games.filter((g) => Date.parse(g.start) + 2.5 * 3600000 <= now && !rows.some((r) => Number(r.game_no) === g.no));
@@ -256,17 +353,17 @@ export async function handleBracketCommand(env, cmd, adminId, reply, { now = Dat
   const pair = (x) => (x.home === r.home && x.away === r.away) || (x.home === r.away && x.away === r.home);
   const games = T.games.filter((g) => g.stage === r.stage);
   const known = rows.find((x) => games.some((g) => g.no === Number(x.game_no)) && pair(x));
-  const g = r.stage === "GR" ? games.find(pair) : games.find((x) => known && x.no === Number(known.game_no)) || games.find((x) => !rows.some((y) => Number(y.game_no) === x.no));
+  const pairs = await pairsOf(db), told = pairs.find((x) => games.some((y) => y.no === Number(x.game_no)) && pair(x));
+  const g = r.stage === "GR" ? games.find(pair) : (told && games.find((x) => x.no === Number(told.game_no))) || games.find((x) => known && x.no === Number(known.game_no)) || games.find((x) => !rows.some((y) => Number(y.game_no) === x.no));
   if (!g) { await reply(r.stage === "GR" ? "В группах такой пары нет. Если это плей-офф, добавьте стадию: /wjc чф Швеция Латвия 6:3" : "Все матчи этой стадии уже введены. Список: /wjc, убрать: /wjc_undo номер"); return true; }
   if (now < Date.parse(g.start)) { await reply("Этот матч ещё не начался."); return true; }
   // a team plays a stage of the play-off once
   const twice = r.stage !== "GR" && rows.find((x) => Number(x.game_no) !== g.no && games.some((y) => y.no === Number(x.game_no)) && [x.home, x.away].some((k) => k === r.home || k === r.away));
   if (twice) { await reply(`Эта сборная уже есть на этой стадии: ${say(twice)}. Если там ошибка: /wjc_undo ${twice.game_no}`); return true; }
-  const swap = r.stage === "GR" && g.home !== r.home;
-  const row = swap ? { ...r, home: r.away, away: r.home, home_score: r.away_score, away_score: r.home_score } : r;
-  await put(db, { ...row, game_no: g.no }, "admin", adminId).run();
+  const row = inOrder({ ...r, game_no: g.no }, r.stage === "GR" ? [{ game_no: g.no, home: g.home, away: g.away }] : pairs);
+  await put(db, row, "admin", adminId).run();
   const c = await recount(db);
-  await reply(`Записал: ${say({ ...row, game_no: g.no })} (${STAGE_RU[g.stage]}) ✅ Очки пересчитаны, изменилось сеток: ${c.changed}.`);
+  await reply(`Записал: ${say(row)} (${STAGE_RU[g.stage]}) ✅ Очки пересчитаны, изменилось сеток: ${c.changed}.`);
   return true;
 }
 
@@ -280,6 +377,8 @@ async function testAction(request, env, now) {
     await db.prepare("DELETE FROM tournament_results WHERE tournament=?").bind(T.id).run();
     if (body.action !== "clear") await db.batch(testResults(T, (now % 100000) + 1, body.action).map((r) => put(db, r, "test")));
     await recount(db);
+  } else if (body.action === "reset") {
+    await db.prepare("DELETE FROM tournament_brackets WHERE tournament=? AND telegram_user_id=?").bind(T.id, auth.user.id).run();
   } else if (body.action === "host") {
     await upsertTelegramUser(db, auth.user);
     await db.prepare(`INSERT INTO app_hosts(telegram_user_id,display_name,active) VALUES(?,?,1) ON CONFLICT(telegram_user_id) DO UPDATE SET active=1-active`).bind(auth.user.id, "Тестовый комментатор").run();
@@ -290,8 +389,8 @@ async function testAction(request, env, now) {
 export async function handleTelegramCenterV44(request, env, path, { now = () => Date.now() } = {}) {
   if (path === SCRIPT_PATH) {
     if (request.method !== "GET") return new Response("method_not_allowed", { status: 405 });
-    const { id, title, short, closes_ru, final_ru, look, points, teams } = T;
-    const settings = JSON.stringify({ id, title, short, closes_ru, final_ru, look, points, teams }).replace(/</g, "\\u003c");
+    const { id, title, short, closes_ru, final_ru, look, points, pick, teams, games: schedule } = T;
+    const settings = JSON.stringify({ id, title, short, closes_ru, final_ru, look, points, pick, teams, games: schedule }).replace(/</g, "\\u003c");
     const body = `(function(){const __name=(target,value)=>target;(${bracketApp.toString()})((${bracketRules.toString()})(),${settings});})();`;
     return new Response(body, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" } });
   }
@@ -301,6 +400,8 @@ export async function handleTelegramCenterV44(request, env, path, { now = () => 
   try {
     if (path === `${API}/bracket` && method === "GET") return json(await mine(env, await whoIs(request, env, false), at));
     if (path === `${API}/bracket` && method === "POST") return await save(request, env, at);
+    if (path === `${API}/games` && method === "GET") return await games(request, env, at);
+    if (path === `${API}/games` && method === "POST") return await savePick(request, env, at);
     if (path === `${API}/board` && method === "GET") return await board(request, env, at);
     if (person && method === "GET") return await one(request, env, at, person[1]);
     if (path === `${API}/test` && method === "POST" && testMode(env)) return await testAction(request, env, at);
@@ -308,6 +409,6 @@ export async function handleTelegramCenterV44(request, env, path, { now = () => 
     console.error("v44 bracket failed", path, error);
     return json({ ok: false, error: "bracket_failed" }, 503);
   }
-  const known = path === `${API}/bracket` || path === `${API}/board` || Boolean(person);
+  const known = path === `${API}/bracket` || path === `${API}/games` || path === `${API}/board` || Boolean(person);
   return json({ ok: false, error: known ? "method_not_allowed" : "not_found" }, known ? 405 : 404);
 }

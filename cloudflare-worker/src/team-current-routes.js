@@ -115,7 +115,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
   if (centerV44Response) return centerV44Response;
 
   // the Home of Hockey logo by the month of the calendar (the owner's prepared file, 2026-10-19)
-  if ((path === "/telegram-app/goalie-bg.webp" || path === "/telegram-app/hoh-logo.png") && request.method === "GET" && env.ASSETS?.fetch) {
+  if (["/telegram-app/goalie-bg.webp", "/telegram-app/hoh-logo.png", "/telegram-app/hoh-logo-white.png", "/telegram-app/wjc-2027.png"].includes(path) && request.method === "GET" && env.ASSETS?.fetch) {
     return env.ASSETS.fetch(request);
   }
 

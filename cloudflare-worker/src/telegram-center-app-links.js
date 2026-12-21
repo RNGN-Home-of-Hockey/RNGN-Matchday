@@ -15,7 +15,7 @@ export function appLink(raw) {
   if (kind === "team" && /^[A-Za-z]{2,4}$/.test(rest)) return `team_${rest.toUpperCase()}`;
   if (kind === "news" && /^\d{1,12}$/.test(rest)) return `news_${rest}`;
   if ((kind === "predict" || kind === "predictions") && !rest) return "predict";
-  if (kind === "bracket" && !rest) return "bracket";
+  if ((kind === "bracket" || kind === "wjc") && !rest) return kind;
   if (kind === "tab" && TABS.has(rest.toLowerCase())) return `tab_${rest.toLowerCase()}`;
   if (!rest && TABS.has(kind)) return kind;
   return "";

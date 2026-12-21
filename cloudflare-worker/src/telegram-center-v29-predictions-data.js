@@ -41,7 +41,8 @@ export async function weekXpOf(db, id) {
   const r = await db.prepare(`SELECT COALESCE(SUM(xp),0) xp FROM week_answers WHERE telegram_user_id=?;`).bind(id).first().catch(() => null);
   // «Сетка МЧМ» (v44): the points of the bracket count for the level the same way
   const b = await db.prepare(`SELECT COALESCE(SUM(score),0) xp FROM tournament_brackets WHERE telegram_user_id=?;`).bind(id).first().catch(() => null);
-  return (Number(r?.xp) || 0) + (Number(b?.xp) || 0);
+  const p = await db.prepare(`SELECT COALESCE(SUM(points),0) xp FROM tournament_picks WHERE telegram_user_id=?;`).bind(id).first().catch(() => null);
+  return (Number(r?.xp) || 0) + (Number(b?.xp) || 0) + (Number(p?.xp) || 0);
 }
 
 export function levelOf(value) {

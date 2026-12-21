@@ -13,11 +13,15 @@ export const TOURNAMENT = {
   closes_ru: "26 декабря, 21:00 МСК",
   final_ru: "6 января, 04:30 МСК",
   look: {
-    main: "#d94a00", bright: "#ff5a00", soft: "#ff8a3d", picked: "#3a1a08", ice: "#e9f3f8", ice_ink: "#0b1a24",
-    logo: null,    // the path of a picture on our own address; the IIHF logo only with the owner's decision
+    // the owner, 2026-12-21: the colours of our own project, violet and turquoise, no blue; the buttons are our orange
+    main: "#5b21b6", bright: "#4fe3c6", soft: "#4fe3c6", picked: "#241a4d", ice: "#4fe3c6", ice_ink: "#0b1f18", button: "#d94a00",
+    fade: ["#4a22a0", "#2b1d5e", "#0f5a57"],
+    logo: "/telegram-app/wjc-2027.png", // the emblem of the tournament, the owner's decision of 2026-12-21; null = no picture
     sponsor: null, // { label: "…", logo: "/…" | null }; the owner has not chosen one
   },
   points: { place: 3, semi: 6, final: 10, champion: 20, third: 6 }, // 10×3 + 4×6 + 2×10 + 20 + 6 = 100
+  // the score of a single game, the same as for the NHL (XP_RULES of v29): a guess, the right winner, the exact score
+  pick: { vote: 1, winner: 10, exact: 25, max: 15 },
   // seed: the place in the seeding before the tournament, the last step of the ties
   teams: {
     SWE: { name: "Швеция", group: "A", seed: 1 }, FIN: { name: "Финляндия", group: "A", seed: 4 }, USA: { name: "США", group: "A", seed: 5 },
@@ -180,11 +184,21 @@ export function scoreOf(b, truth, points) {
   return { total: parts.reduce((s, p) => s + p.points, 0), parts };
 }
 
+// the points of a guess of one game; null = not played yet
+export function scorePick(p, r, rules) {
+  if (!r) return null;
+  if (p.home !== r.home || p.away !== r.away) return 0;
+  const winner = p.home_score > p.away_score === r.home_score > r.away_score;
+  const exact = p.home_score === r.home_score && p.away_score === r.away_score;
+  return rules.vote + (winner ? rules.winner : 0) + (exact ? rules.exact : 0);
+}
+
 // ---- the results from Wikipedia -----------------------------------------------------------------------------------------------------
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const PLAYED_MS = 2 * 3600000; // a game of three periods lasts longer: a score before that is a game in progress
 // the boxes {{Ice hockey box}} of the top division. A game counts when it started two hours ago, has the scores of three periods and a winner.
-export function parseWiki(text, t, nowMs) {
+// pairs = true: the play-off games that have both teams already, played or not.
+export function parseWiki(text, t, nowMs, pairs = false) {
   const top = String(text || "").split(/\n==\s*Division I\s*==/)[0];
   const out = [];
   for (const chunk of top.split(/\{\{\s*Ice hockey box/i).slice(1)) {
@@ -194,8 +208,9 @@ export function parseWiki(text, t, nowMs) {
     const s = /(\d{1,2})\s*[–—-]\s*(\d{1,2})/.exec(field("score"));
     const d = /([A-Z][a-z]+) (\d{1,2})\D{1,6}(\d{4})/.exec(field("date").replace(/\[\[[^\]|]*\|/g, ""));
     const c = /(\d{1,2}):(\d{2})\s*([ap])m/i.exec(field("time"));
-    if (!home || !away || !s || Number(s[1]) === Number(s[2])) continue;
-    if ((field("periods").match(/\d+\s*[–—-]\s*\d+/g) || []).length < 3) continue;
+    if (!home || !away || home === away) continue;
+    if (!pairs && (!s || Number(s[1]) === Number(s[2]))) continue;
+    if (!pairs && (field("periods").match(/\d+\s*[–—-]\s*\d+/g) || []).length < 3) continue;
     let g = t.games.find((x) => x.stage === "GR" && ((x.home === home && x.away === away) || (x.home === away && x.away === home)));
     // a pair of one group meets again only in the play-off: there the date and the hour tell the game
     if (d && c) {
@@ -204,6 +219,10 @@ export function parseWiki(text, t, nowMs) {
       const exact = t.games.find((x) => Date.parse(x.start) === start);
       if (exact && (exact.stage !== "GR" || exact === g)) g = exact;
       else if (g && Math.abs(Date.parse(g.start) - start) > 36 * 3600000) g = null;
+    }
+    if (pairs) {
+      if (g && g.stage !== "GR") out.push({ game_no: g.no, home, away });
+      continue;
     }
     if (!g || nowMs < Date.parse(g.start) + PLAYED_MS) continue;
     const swap = g.stage === "GR" && g.home !== home;

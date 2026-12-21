@@ -32,3 +32,29 @@ CREATE TABLE IF NOT EXISTS tournament_results (
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (tournament, game_no)
 );
+
+-- The score of every single game, apart from the bracket: may be changed until the game starts.
+-- The teams are kept with the guess: if the pair of a play-off game turns out to be another one, the guess gives nothing.
+CREATE TABLE IF NOT EXISTS tournament_picks (
+  tournament TEXT NOT NULL,
+  telegram_user_id INTEGER NOT NULL,
+  game_no INTEGER NOT NULL,
+  home TEXT NOT NULL,
+  away TEXT NOT NULL,
+  home_score INTEGER NOT NULL,
+  away_score INTEGER NOT NULL,
+  points INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (tournament, telegram_user_id, game_no)
+);
+
+-- The pairs of the play-off games, known some hours before them (Wikipedia or an admin).
+CREATE TABLE IF NOT EXISTS tournament_pairs (
+  tournament TEXT NOT NULL,
+  game_no INTEGER NOT NULL,
+  home TEXT NOT NULL,
+  away TEXT NOT NULL,
+  source TEXT NOT NULL CHECK (source IN ('wiki','admin')),
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (tournament, game_no)
+);
