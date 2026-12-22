@@ -8,7 +8,7 @@ export function weekApp() {
   const V = (window.HOHV37 = {});
   const API = "/api/telegram-center-v37";
   const TOP = 5;
-  const st = { d: null, at: 0, busy: false, sending: false, pick: false, change: false, all: false, note: "", picture: null };
+  const st = { d: null, at: 0, busy: false, sending: false, pick: false, change: false, all: false, note: "", picture: null, cm: null, cmQ: 0, cmAt: 0, cmBusy: false, cmSending: false, cmNote: "", cmDraft: "" };
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const inTelegram = () => Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
   const signedIn = () => inTelegram() || Boolean(window.HOHAuth && window.HOHAuth.signedIn());
@@ -66,6 +66,38 @@ html:not(.v15Light) .v37Chip{background:rgba(255,255,255,.08)}
 .v37Acts{display:flex;flex-wrap:wrap;gap:8px}
 .v37Act{padding:9px 12px;border:1px solid rgba(122,61,240,.35);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .v37Note{font-size:12.5px;font-weight:700;color:#c2410c}
+.v37Duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.v37Duo.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.v37Pick{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;min-height:64px;padding:12px 6px 10px;border:1px solid rgba(122,61,240,.25);border-radius:16px;background:rgba(255,255,255,.7);color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
+html:not(.v15Light) .v37Pick{background:rgba(255,255,255,.05);border-color:#3a2d63}
+.v37Pick>b{font-size:19px;font-weight:900;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
+.v37Pick>small{font-size:13px;font-weight:900;color:#7a3df0}
+html:not(.v15Light) .v37Pick>small{color:#c4a6ff}
+.v37Pick.mine{border-color:#ff5a00;box-shadow:inset 0 0 0 1px #ff5a00}
+.v37Pick.right{border-color:#17a06b;box-shadow:inset 0 0 0 1px #17a06b}
+.v37Pick[disabled]{cursor:default}
+.v37Pick .v47Who{--v47-ring:#fff}
+html:not(.v15Light) .v37Pick .v47Who{--v47-ring:#1c1530}
+.v37Row .v47Who{justify-self:start;margin-top:2px;--v47-ring:#f4eefe}
+html:not(.v15Light) .v37Row .v47Who{--v47-ring:#1c1530}
+.v37Cm{display:grid;gap:8px;padding-top:4px}
+.v37Cm>b{font-size:14px;font-weight:900}
+.v37CmList{display:grid;gap:8px}
+.v37C{display:grid;grid-template-columns:28px minmax(0,1fr);gap:9px;padding:10px;border-radius:14px;background:rgba(255,255,255,.72)}
+html:not(.v15Light) .v37C{background:rgba(255,255,255,.05)}
+.v37CAv{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;overflow:hidden;background:#ffe7d8;color:#c2490a;font-size:11px;font-weight:900}
+html:not(.v15Light) .v37CAv{background:#3a2a22;color:#ffb48a}
+.v37CAv.host{box-shadow:0 0 0 2px rgba(255,154,92,.75)}
+.v37CAv img{width:100%;height:100%;object-fit:cover}
+.v37C>div{min-width:0}
+.v37C b{font-size:13px;font-weight:800}
+.v37C b i{margin-left:6px;font-style:normal;font-weight:700;font-size:11.5px;opacity:.65}
+.v37C p{margin:2px 0 0;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.v37CmForm{display:flex;gap:8px}
+.v37CmForm textarea{flex:1;min-width:0;min-height:44px;max-height:120px;padding:11px 12px;border:1px solid rgba(122,61,240,.3);border-radius:12px;background:rgba(255,255,255,.85);color:inherit;font:inherit;font-size:16px;line-height:1.3;resize:none}
+html:not(.v15Light) .v37CmForm textarea{background:rgba(255,255,255,.06);border-color:#3a2d63}
+.v37CmForm button{flex:none;min-width:48px;border:0;border-radius:12px;background:#ff5a00;color:#fff;font:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.v37CmForm button[disabled]{opacity:.6}
 .v37Shade{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(10,8,18,.82)}
 .v37Pic{display:grid;gap:10px;max-width:420px;width:100%}
 .v37Pic img{width:100%;height:auto;border-radius:16px}
@@ -82,6 +114,20 @@ html:not(.v15Light) .v37Chip{background:rgba(255,255,255,.08)}
     if (o.logo) return `<button type="button" class="v37Team${mine}" data-v37-answer="${esc(o.key)}" aria-label="${esc(o.label)}"><img src="${esc(o.logo)}" alt=""><span>${esc(o.label)}</span></button>`;
     return `<button type="button" class="v37Var${mine}" data-v37-answer="${esc(o.key)}">${esc(o.label)}</button>`;
   }
+  const who = (v) => (window.HOHV47 && v ? window.HOHV47.who(v) : "");
+  const duo = (q) => q.options.length >= 2 && q.options.length <= 3 && q.options.every((o) => !o.logo);
+  function duoHtml(q) {
+    const open = q.status === "open";
+    const seen = Boolean(q.results);
+    const byKey = new Map((q.results || []).map((r) => [r.key, r]));
+    const btns = q.options.map((o) => {
+      const r = byKey.get(o.key);
+      const w = seen && r ? who(r.voters) : "";
+      const cls = `v37Pick${q.my === o.key ? " mine" : ""}${q.answer === o.key ? " right" : ""}`;
+      return `<button type="button" class="${cls}" data-v37-answer="${esc(o.key)}"${w ? " data-v47-hold" : ""}${open ? "" : " disabled"} aria-pressed="${q.my === o.key}"><b>${esc(o.label)}</b>${seen ? `<small>${esc(r ? r.pct : 0)}%</small>` : ""}${w}</button>`;
+    }).join("");
+    return `<div class="v37Duo${q.options.length === 3 ? " n3" : ""}">${btns}</div>`;
+  }
   function pickHtml(q) {
     const teams = q.options.filter((o) => o.logo);
     const vars = q.options.filter((o) => !o.logo);
@@ -95,17 +141,67 @@ html:not(.v15Light) .v37Chip{background:rgba(255,255,255,.08)}
     const row = (r) => {
       const cls = `v37Row${q.my === r.key ? " mine" : ""}${q.answer === r.key ? " right" : ""}`;
       const pic = r.logo ? `<img src="${esc(r.logo)}" alt="">` : `<span class="v37Dot">${esc(String(r.label).slice(0, 1))}</span>`;
-      const hosts = r.commentators.length ? `<small>🎙 ${esc(r.commentators.map((c) => surname(c.name)).join(", "))}</small>` : "";
-      return `<div class="${cls}" data-v37-row="${esc(r.key)}">${pic}<span class="v37Bar"><b>${esc(r.label)}</b><i><span style="width:${Math.max(2, r.pct)}%"></span></i>${hosts}</span><strong>${esc(r.pct)}%</strong></div>`;
+      // no names under an answer (the owner, 2026-12-22): the circles of who chose it
+      return `<div class="${cls}" data-v37-row="${esc(r.key)}">${pic}<span class="v37Bar"><b>${esc(r.label)}</b><i><span style="width:${Math.max(2, r.pct)}%"></span></i>${who(r.voters)}</span><strong>${esc(r.pct)}%</strong></div>`;
     };
     const more = rows.length > TOP ? `<button type="button" class="v37More" data-v37-all>${st.all ? "Свернуть ▴" : `Ещё ${rows.length - TOP} ▾`}</button>` : "";
     return rows.length ? `<div class="v37Res">${shown.map(row).join("")}${more}</div>` : '<div class="v37Line">Пока никто не ответил — будьте первым.</div>';
   }
-  function hostsHtml(q) {
-    const list = q.commentators || [];
-    if (!list.length) return "";
-    return `<div class="v37Hosts" data-v37-hosts><b>🎙 Комментаторы HOH</b> <div class="v37Chips">${list.map((c) => `<span class="v37Chip" data-v37-host="${esc(c.id)}"><span class="v37Mic" aria-hidden="true">🎙</span>${esc(c.name)}${c.verified ? window.HOHCHECK || "" : ""} — ${esc(c.label)}</span>`).join("")}</div></div>`;
+  // ---- the comments under the question (v47, 2026-12-22) ----------------------------------------------------------------------
+  const ago = (iso) => {
+    const t = Date.parse(String(iso || "").replace(" ", "T") + (/Z|[+-]\d\d:?\d\d$/.test(String(iso || "")) ? "" : "Z"));
+    if (!Number.isFinite(t)) return "";
+    const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    return m < 1 ? "сейчас" : m < 60 ? `${m} мин` : m < 1440 ? `${Math.round(m / 60)} ч` : `${Math.round(m / 1440)} д`;
+  };
+  const initials = (name) => { const w = String(name || "").replace(/^@/, "").replace(/[^\p{L}\p{N}\s]+/gu, " ").trim().split(/\s+/).filter(Boolean); return w.length ? (w[0][0] + (w[1] ? w[1][0] : "")).toUpperCase() : "•"; };
+  function commentsHtml(q, d) {
+    const list = st.cmQ === q.id && st.cm ? st.cm : null;
+    const items = list ? list.map((c) => {
+      const av = c.photo_url ? `<img src="${esc(c.photo_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc(initials(c.author));
+      const num = d.admin && c.id ? ` · №${esc(c.id)}` : "";
+      return `<div class="v37C"><span class="v37CAv${c.host ? " host" : ""}">${av}</span><div><b>${esc(c.author)}${c.host ? " 🎙" : ""}<i>${esc(ago(c.created_at))}${num}</i></b><p>${esc(c.body)}</p></div></div>`;
+    }).join("") : "";
+    const empty = list && !list.length ? '<div class="v37Line">Пока без комментариев — напишите первым.</div>' : "";
+    const wait = !list ? '<div class="v37Line">Загружаем комментарии…</div>' : "";
+    const login = st.cmNote === "login" && window.HOHAuth ? window.HOHAuth.needLogin("Войдите через Telegram, чтобы написать комментарий.") : "";
+    const note = st.cmNote && st.cmNote !== "login" ? `<div class="v37Note">${esc(st.cmNote)}</div>` : "";
+    return `<div class="v37Cm" data-v37-cm><b>Комментарии</b><div class="v37CmList">${items}${empty}${wait}</div>${note}${login}<form class="v37CmForm" data-v37-cm-form><textarea id="v37CmText" rows="1" maxlength="300" placeholder="Ваше мнение…" aria-label="Комментарий"></textarea><button type="submit"${st.cmSending ? " disabled" : ""} aria-label="Отправить">↑</button></form></div>`;
   }
+  async function loadComments(q) {
+    if (st.cmBusy) return;
+    st.cmBusy = true;
+    try {
+      const d = await H.api(`${API}/comments?q=${encodeURIComponent(q.id)}`);
+      if (d && Array.isArray(d.comments)) { st.cm = d.comments; st.cmQ = q.id; }
+    } catch {} finally {
+      st.cmAt = Date.now();
+      st.cmBusy = false;
+      paint(true);
+    }
+  }
+  async function sendComment() {
+    const q = st.d && st.d.question;
+    const box = document.getElementById("v37CmText");
+    const body = String((box && box.value) || st.cmDraft || "").trim();
+    if (!q || st.cmSending || body.length < 2) return;
+    if (!signedIn()) { st.cmNote = "login"; paint(true); return; }
+    st.cmSending = true;
+    st.cmNote = "";
+    try {
+      const d = await H.api(`${API}/comments`, { method: "POST", body: JSON.stringify({ question_id: q.id, body }) });
+      if (d && Array.isArray(d.comments)) { st.cm = d.comments; st.cmQ = q.id; st.cmAt = Date.now(); }
+      st.cmDraft = "";
+      if (box) box.value = "";
+    } catch (error) {
+      const m = String(error && error.message);
+      st.cmNote = /too_fast|429/.test(m) ? "Чуть помедленнее: один комментарий в 15 секунд" : /401|need_login|missing_telegram/.test(m) ? "login" : "Не получилось отправить — попробуйте ещё раз";
+    } finally {
+      st.cmSending = false;
+      paint(true);
+    }
+  }
+
   function cardHtml() {
     const d = st.d;
     const q = d && d.question;
@@ -115,14 +211,15 @@ html:not(.v15Light) .v37Chip{background:rgba(255,255,255,.08)}
     let status = "";
     if (q.status === "closed") status = '<div class="v37Line">Ответы закрыты — ждём развязку.</div>';
     if (q.status === "settled") status = `<div class="v37Line${q.right ? " ok" : ""}">Ответ: ${esc(q.answer_label || "")}${q.right ? ` · ✅ Вы угадали! +${esc(q.xp)} XP` : q.my ? " · в этот раз не угадали" : ""}</div>`;
-    const teaser = answering && !q.my && q.commentators_total ? `<div class="v37Teaser" data-v37-teaser><span class="v37Mic" aria-hidden="true">🎙</span>Ответили комментаторы HOH: ${esc(q.commentators_total)} — их выбор после вашего ответа</div>` : "";
+    // no counts and no names of the commentators (the owner, 2026-12-22): the shares and the circles say it
     const login = st.note === "login" && window.HOHAuth ? window.HOHAuth.needLogin("Войдите через Telegram, чтобы ответить на вопрос недели.") : "";
     const note = st.note && st.note !== "login" ? `<div class="v37Note">${esc(st.note)}</div>` : "";
-    const body = answering ? teaser + pickHtml(q) + login : resultsHtml(q) + hostsHtml(q);
+    // own variants (Да / Нет): one row of big buttons, always there; one taps another to change the answer
+    const body = duo(q) ? duoHtml(q) + login : answering ? pickHtml(q) + login : resultsHtml(q);
     const acts = [];
-    if (open && q.my && !st.change) acts.push('<button type="button" class="v37Act" data-v37-change>Изменить ответ</button>');
+    if (open && q.my && !st.change && !duo(q)) acts.push('<button type="button" class="v37Act" data-v37-change>Изменить ответ</button>');
     if (d.admin && !answering) acts.push('<button type="button" class="v37Act" data-v37-picture>🖼 Картинка для соцсетей</button>');
-    return `<section class="v37Week" id="v37Week" data-v37-q="${esc(q.id)}"><div class="v37Top"><span class="v37Tag">🗳 ВОПРОС НЕДЕЛИ</span><span class="v37Count">${esc(q.total)} ${esc(answersWord(q.total))}</span></div><b class="v37Q">${esc(q.text)}</b>${status}${body}${note}${acts.length ? `<div class="v37Acts">${acts.join("")}</div>` : ""}</section>`;
+    return `<section class="v37Week" id="v37Week" data-v37-q="${esc(q.id)}"><div class="v37Top"><span class="v37Tag">🗳 ВОПРОС НЕДЕЛИ</span></div><b class="v37Q">${esc(q.text)}</b>${status}${body}${note}${acts.length ? `<div class="v37Acts">${acts.join("")}</div>` : ""}${commentsHtml(q, d)}</section>`;
   }
 
   // ---- the picture for the social networks (admins) ----------------------------------------------------------------------------
@@ -258,15 +355,13 @@ html:not(.v15Light) .v37Chip{background:rgba(255,255,255,.08)}
       paint(true);
     }
   }
+  // «Трибуна» only, the first thing on it (the owner, 2026-12-22: «его место на Трибуне… одной из главных историй, в самом верху»);
+  // not on the home screen any more
   function anchor() {
     if (inside()) return null;
-    if (tab() === "games") {
-      const hero = document.querySelector('#view .v27Sec[data-sec="hero"]');
-      return hero ? { el: hero, order: hero.style.order } : null;
-    }
     if (["follows", "mine"].includes(tab())) {
-      const el = document.getElementById("v35Hosts") || document.getElementById("v33Ach") || document.getElementById("v34Box") || document.getElementById("v29Me");
-      return el ? { el, order: "" } : null;
+      const view = document.getElementById("view");
+      return view ? { top: view, order: "" } : null;
     }
     return null;
   }
@@ -275,16 +370,25 @@ html:not(.v15Light) .v37Chip{background:rgba(255,255,255,.08)}
     const old = document.getElementById("v37Week");
     if (!a) { if (old) old.remove(); return; }
     if (!st.busy && (!st.d || Date.now() - st.at > 60000)) load();
+    const q = st.d && st.d.question;
+    if (q && !st.cmBusy && (st.cmQ !== q.id || Date.now() - st.cmAt > 60000)) loadComments(q);
     const html = cardHtml();
     if (!html) { if (old) old.remove(); return; }
-    if (old && old.dataset.v37Html === html && old.previousElementSibling === a.el && !force) return;
+    if (old && old.dataset.v37Html === html && old.parentNode === a.top && a.top.firstElementChild === old && !force) return;
+    // a repaint keeps what one is typing
+    const typed = document.getElementById("v37CmText");
+    if (typed) st.cmDraft = typed.value;
+    const hadFocus = typed && document.activeElement === typed;
     const box = document.createElement("div");
     box.innerHTML = html;
     const next = box.firstElementChild;
     next.dataset.v37Html = html;
     if (a.order) next.style.order = a.order;
     if (old) old.remove();
-    a.el.after(next);
+    a.top.prepend(next);
+    const area = document.getElementById("v37CmText");
+    if (area && st.cmDraft) area.value = st.cmDraft;
+    if (area && hadFocus) area.focus();
   }
   V.paint = paint;
   V.state = st;
@@ -295,13 +399,20 @@ html:not(.v15Light) .v37Chip{background:rgba(255,255,255,.08)}
     if (!el) return;
     e.preventDefault();
     e.stopPropagation();
-    if (el.dataset.v37Answer) answer(el.dataset.v37Answer);
+    if (el.dataset.v37Answer) { if (!(window.HOHV47 && window.HOHV47.held(el))) answer(el.dataset.v37Answer); }
     else if (el.hasAttribute("data-v37-open")) { st.pick = true; paint(true); }
     else if (el.hasAttribute("data-v37-change")) { st.change = true; st.pick = true; paint(true); }
     else if (el.hasAttribute("data-v37-all")) { st.all = !st.all; paint(true); }
     else if (el.hasAttribute("data-v37-picture")) showPicture();
     else if (el.hasAttribute("data-v37-close")) { const s = document.querySelector(".v37Shade"); if (s) s.remove(); }
   }, true);
+
+  document.addEventListener("submit", (e) => {
+    if (!e.target || !e.target.matches || !e.target.matches("[data-v37-cm-form]")) return;
+    e.preventDefault();
+    sendComment();
+  }, true);
+  document.addEventListener("input", (e) => { if (e.target && e.target.id === "v37CmText") st.cmDraft = e.target.value; }, true);
 
   css();
   let pending = null;

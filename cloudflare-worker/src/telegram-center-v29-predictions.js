@@ -9,6 +9,7 @@
 //   GET  /api/telegram-center-v29/status             counts only, for the checks
 import { predictionsApp } from "./telegram-center-v29-predictions-ui.js";
 import { withAppLink } from "./telegram-center-app-links.js";
+import { circlesOf, votersRows } from "./telegram-center-v47-voters.js";
 import {
   GAME_TYPES, PERIODS, DIGEST_FROM_HOUR, DIGEST_TO_HOUR, DEFAULT_TIMEZONE, PEER_MIN_PICKS,
   levelOf, nhlDateOf, addDays, dayStartUtc, isOpen, settleGame, periodRange, fanLabel, digestText, localParts, validScore, XP_RULES,
@@ -186,6 +187,16 @@ function gameBlock(x, mine, now, offer = null, hostPicks = []) {
   };
 }
 
+// v47: the circles of who voted for each side, only for the games whose split is shown to this person
+async function withVoters(env, blocks, me) {
+  const ids = blocks.filter((b) => b && b.votes && b.votes.home !== null && b.votes.total > 0).map((b) => b.game_pk);
+  if (!ids.length) return blocks;
+  const rows = await votersRows(env.DB, `SELECT game_pk g,pick side,telegram_user_id id FROM fan_predictions WHERE game_pk IN (${ids.map(() => "?").join(",")}) AND pick IN ('home','away') ORDER BY updated_at DESC`, ids);
+  const map = await circlesOf(env, rows, me).catch((error) => { console.error("v47 circles failed", error); return new Map(); });
+  for (const b of blocks) { const v = b && map.get(String(b.game_pk)); if (v) b.voters = { home: v.home || null, away: v.away || null }; }
+  return blocks;
+}
+
 async function slate(request, env, now) {
   const db = env.DB;
   const auth = await telegramAuth(request, env, false);
@@ -209,7 +220,8 @@ async function slate(request, env, now) {
   const offers = mine.size ? await loadOffers(db, rows) : new Map();
   const hostPicks = await loadHostPicks(db, ids);
   const [last, facts] = auth.ok ? await Promise.all([lastNight(db, auth.user.id), fanFacts(db, auth.user.id, now)]) : [null, null];
-  return json({ ok: true, now: nowIso, date, signed_in: auth.ok, games: rows.map((x) => gameBlock(x, mine.get(Number(x.game_pk)), now, offers.get(Number(x.game_pk)), hostPicks.get(Number(x.game_pk)))), last, facts });
+  const blocks = await withVoters(env, rows.map((x) => gameBlock(x, mine.get(Number(x.game_pk)), now, offers.get(Number(x.game_pk)), hostPicks.get(Number(x.game_pk)))), auth.ok ? auth.user.id : null);
+  return json({ ok: true, now: nowIso, date, signed_in: auth.ok, games: blocks, last, facts });
 }
 
 // the facts of the head of "Матчи" (the owner: «в стиле дуалинга… первый день в приложении… сколько дней… точнее, чем у такого-то
@@ -250,7 +262,8 @@ async function games(request, env, now) {
   const mine = auth.ok ? await loadMine(env.DB, auth.user.id, ids) : new Map();
   const offers = mine.size ? await loadOffers(env.DB, rows) : new Map();
   const hostPicks = await loadHostPicks(env.DB, ids);
-  return json({ ok: true, signed_in: auth.ok, games: rows.map((x) => gameBlock(x, mine.get(Number(x.game_pk)), now, offers.get(Number(x.game_pk)), hostPicks.get(Number(x.game_pk)))) });
+  const blocks = await withVoters(env, rows.map((x) => gameBlock(x, mine.get(Number(x.game_pk)), now, offers.get(Number(x.game_pk)), hostPicks.get(Number(x.game_pk)))), auth.ok ? auth.user.id : null);
+  return json({ ok: true, signed_in: auth.ok, games: blocks });
 }
 
 async function predict(request, env, now) {
@@ -297,7 +310,8 @@ async function predict(request, env, now) {
   const mine = await loadMine(db, auth.user.id, [gamePk]);
   const offers = await loadOffers(db, rows);
   const hostPicks = await loadHostPicks(db, [gamePk]);
-  return json({ ok: true, game: gameBlock(rows[0], mine.get(gamePk), now, offers.get(gamePk), hostPicks.get(gamePk)) });
+  const [game] = await withVoters(env, [gameBlock(rows[0], mine.get(gamePk), now, offers.get(gamePk), hostPicks.get(gamePk))], auth.user.id);
+  return json({ ok: true, game });
 }
 
 // ---- me and the table ------------------------------------------------------------------------------------------------------

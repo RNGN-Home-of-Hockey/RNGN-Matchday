@@ -12,6 +12,7 @@ import { handleTelegramCenterV29 } from "../cloudflare-worker/src/telegram-cente
 import { weekXpOf } from "../cloudflare-worker/src/telegram-center-v29-predictions-data.js";
 import { handleTelegramCenterV35 } from "../cloudflare-worker/src/telegram-center-v35-hosts.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
+import { handleTelegramCenterV47, SCRIPT_PATH as V47_PATH } from "../cloudflare-worker/src/telegram-center-v47-voters.js";
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const text = (el) => String(el?.textContent || "").replace(/\s+/g, " ").trim();
@@ -216,14 +217,70 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
   globalThis.fetch = realFetch;
 }
 
+// ---- 5b) v47: the circles of who answered, the comments, /week_del, the first question of the migration ----------------------
+{
+  raw.exec(createOf("0028_user_profiles_and_exact_player_news.sql", "app_user_profiles"));
+  raw.exec(migration("0067_telegram_photos.sql"));
+  raw.exec(createOf("0066_week_comments.sql", "week_comments"));
+  const OVI_TEXT = "Забьёт ли Овечкин 10 голов до конца сезона?";
+  await bot(ADMIN, `/week ${OVI_TEXT} | Да; Нет`);
+  sent.pop();
+  // 9101 has a photo in the profile; 9102 none; 7001 is a commentator with a Telegram photo; 9103 hid the name
+  raw.prepare("INSERT INTO app_user_profiles(telegram_user_id,display_username,avatar_mime,avatar_base64) VALUES(?,?,?,?)").run(9101, "fan_one", "image/webp", "AAAA");
+  raw.prepare("INSERT OR IGNORE INTO telegram_users(telegram_user_id,first_name,last_name) VALUES(?,?,?)").run(7001, "Андрей", "Протасов");
+  raw.prepare("INSERT INTO app_user_tg_photos(telegram_user_id,version,photo_mime,photo_base64,checked_at) VALUES(?,?,?,?,?)").run(7001, "tg:abc", "image/jpeg", "AAAA", "2026-12-22T10:00:00Z");
+  raw.prepare("INSERT OR IGNORE INTO telegram_users(telegram_user_id,first_name,last_name) VALUES(?,?,?)").run(9103, "Скрытый", "Фан");
+  raw.prepare("INSERT INTO fan_profiles(telegram_user_id,public_board) VALUES(?,0)").run(9103);
+  const H1 = { id: 7001, first_name: "Андрей", last_name: "Протасов" }, HID = { id: 9103, first_name: "Скрытый" };
+  for (const u of [FAN, H1, HID]) assert.equal((await week({ method: "POST", user: u, body: { question_id: (await week()).body.question.id, answer: "o1" } })).status, 200);
+  const mine = (await week({ method: "POST", user: FAN2, body: { question_id: (await week()).body.question.id, answer: "o2" } })).body.question;
+  const yes = mine.results.find((r) => r.key === "o1"), no = mine.results.find((r) => r.key === "o2");
+  assert.equal(yes.voters.n, 3);
+  assert.deepEqual(plain(yes.voters.circles.map((c) => [Boolean(c.photo_url), c.initials, c.host, c.me])), [[true, null, true, false], [true, null, false, false]], "the commentator first; the hidden fan counted, never drawn");
+  assert.match(yes.voters.circles[0].photo_url, /^\/api\/telegram-center-photos\/7001\/[0-9a-f]{24}\.jpg$/, "the Telegram photo by a signed link");
+  assert.match(yes.voters.circles[1].photo_url, /^\/api\/telegram-center-v22\/avatars\/9101\?v=/, "the photo of the profile");
+  assert.equal(yes.voters.rest, 1);
+  assert.deepEqual(plain(no.voters.circles), [{ photo_url: null, initials: "Д", host: false, me: true }], "few voters: the initials too");
+  assert.equal((await week()).body.question.results, null, "a guest before the answer: no split, no circles");
+  // the comments
+  const qid = mine.id;
+  const cm = (opt) => call(handleTelegramCenterV37, opt?.method === "POST" ? "/api/telegram-center-v37/comments" : `/api/telegram-center-v37/comments?q=${qid}`, opt);
+  assert.equal((await cm({ method: "POST", body: { question_id: qid, body: "привет" } })).status, 401, "a guest cannot write");
+  assert.equal((await cm({ method: "POST", user: FAN, body: { question_id: qid, body: " " } })).status, 400, "an empty one");
+  assert.equal((await cm({ method: "POST", user: FAN, body: { question_id: qid, body: "x".repeat(301) } })).status, 400, "up to 300 letters");
+  const c1 = await cm({ method: "POST", user: FAN, body: { question_id: qid, body: "Забьёт <b>точно</b>" } });
+  assert.equal(c1.status, 200);
+  assert.equal((await cm({ method: "POST", user: FAN, body: { question_id: qid, body: "ещё" } })).status, 429, "one comment in 15 seconds");
+  await cm({ method: "POST", user: H1, body: { question_id: qid, body: "Не забьёт" } });
+  await cm({ method: "POST", user: HID, body: { question_id: qid, body: "тайно" } });
+  const list = (await cm()).body.comments;
+  assert.deepEqual(plain(list.map((c) => [c.author, c.host, Boolean(c.photo_url), c.body, c.id])), [["@fan_one", false, true, "Забьёт <b>точно</b>", null], ["Андрей Протасов", true, true, "Не забьёт", null], ["Болельщик скрыл имя", false, false, "тайно", null]], "the names, the commentator marked, the hidden fan without name or photo, no numbers for a fan");
+  const adminList = (await cm({ user: { id: ADMIN, first_name: "B" } })).body.comments;
+  assert.ok(adminList.every((c) => Number.isInteger(c.id)), "the admin sees the numbers");
+  await bot(ADMIN, `/week_del ${adminList[2].id}`);
+  assert.match(sent.pop(), /^Комментарий №\d+ скрыт: «тайно»/);
+  assert.deepEqual((await cm()).body.comments.map((c) => c.body), ["Забьёт <b>точно</b>", "Не забьёт"]);
+  await bot(ADMIN, "/week_del 99999");
+  assert.match(sent.pop(), /нет или он уже скрыт/);
+  // the migration asks the first question on a database without an open one, and only once
+  const fresh = new DatabaseSync(":memory:");
+  fresh.exec(migration("0059_week_questions.sql"));
+  fresh.exec(migration("0066_week_comments.sql"));
+  fresh.exec(migration("0066_week_comments.sql"));
+  assert.deepEqual(fresh.prepare("SELECT text,kind,options_json,status FROM week_questions").all().map((x) => ({ ...x })), [{ text: OVI_TEXT, kind: "options", options_json: '["Да","Нет"]', status: "open" }]);
+  fresh.close();
+}
+
 // ---- 6) the screen ---------------------------------------------------------------------------------------------------------------
 const SCRIPT = await (await handleTelegramCenterV37(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).text();
-function makeApp({ tab = "games", signedIn = true, admin = false, question, html } = {}) {
-  const dom = new JSDOM(`<!doctype html><html class="v15Light"><body><main id="view">${html ?? '<section class="v27Home"><div class="v27Sec" data-sec="strip" style="order:2"></div><div class="v27Sec" data-sec="hero" style="order:3"><article class="v27Hero"></article></div><div class="v27Sec" data-sec="goals" style="order:4"></div></section>'}</main></body></html>`, { url: "https://x.test/telegram-app", runScripts: "outside-only", pretendToBeVisual: true });
+const V47 = await (await handleTelegramCenterV47(new Request(`https://x.test${V47_PATH}`), {}, V47_PATH)).text();
+const CIRCLES = { n: 5, rest: 3, circles: [{ photo_url: "/api/telegram-center-photos/1/aaaaaaaaaaaaaaaaaaaaaaaa.jpg", initials: null, host: true, me: false }, { photo_url: null, initials: "ИП", host: false, me: true }] };
+function makeApp({ tab = "follows", signedIn = true, admin = false, question, html, comments = [] } = {}) {
+  const dom = new JSDOM(`<!doctype html><html class="v15Light"><body><main id="view">${html ?? '<section id="v29Me"></section><section id="v35Hosts"></section>'}</main></body></html>`, { url: "https://x.test/telegram-app", runScripts: "outside-only", pretendToBeVisual: true });
   const { window } = dom;
   windows.push(window);
   window.HTMLCanvasElement.prototype.getContext = () => null; // no canvas in jsdom (quietly)
-  const box = { calls: [], q: question ? JSON.parse(JSON.stringify(question)) : null };
+  const box = { calls: [], q: question ? JSON.parse(JSON.stringify(question)) : null, comments: JSON.parse(JSON.stringify(comments)) };
   if (signedIn) window.Telegram = { WebApp: { initData: "query_id=AAE&hash=x" } };
   window.HOHAuth = { signedIn: () => signedIn, needLogin: (t) => `<div class="hohNeedLogin"><p>${t}</p><button>Войти через Telegram</button></div>` };
   window.HOHV15 = {
@@ -231,55 +288,98 @@ function makeApp({ tab = "games", signedIn = true, admin = false, question, html
     currentTab: () => tab,
     api: async (url, opt = {}) => {
       box.calls.push({ url, method: opt.method || "GET", body: opt.body ? JSON.parse(opt.body) : null });
+      if (url.includes("/comments")) {
+        if (opt.method === "POST") box.comments.push({ author: "@me", host: false, photo_url: null, body: JSON.parse(opt.body).body, created_at: new Date().toISOString() });
+        return { ok: true, comments: box.comments };
+      }
       if (opt.method === "POST") {
         const b = JSON.parse(opt.body);
         box.q.my = b.answer;
         box.q.total += 1;
-        box.q.commentators = [{ id: 7001, name: "Андрей Протасов", answer: "SJS", label: "Сан-Хосе" }];
-        box.q.results = [{ key: b.answer, label: "Миннесота", logo: "https://l.test/MIN.svg", count: 2, pct: 67, commentators: [] }, { key: "SJS", label: "Сан-Хосе", logo: "https://l.test/SJS.svg", count: 1, pct: 33, commentators: [{ id: 7001, name: "Андрей Протасов" }] }];
+        box.q.results = box.q.kind === "options"
+          ? [{ key: "o1", label: "Да", logo: null, count: 3, pct: 60, commentators: [], voters: CIRCLES }, { key: "o2", label: "Нет", logo: null, count: 2, pct: 40, commentators: [], voters: null }]
+          : [{ key: b.answer, label: "Миннесота", logo: "https://l.test/MIN.svg", count: 2, pct: 67, commentators: [], voters: CIRCLES }, { key: "SJS", label: "Сан-Хосе", logo: "https://l.test/SJS.svg", count: 1, pct: 33, commentators: [{ id: 7001, name: "Андрей Протасов" }], voters: null }];
       }
       return { ok: true, admin, question: box.q };
     },
   };
+  window.eval(V47);
   window.eval(SCRIPT);
   return { window, document: window.document, box, V: window.HOHV37 };
 }
 const OPEN = { id: 2, text: "Куда обменяют Ларкина?", kind: "team", status: "open", total: 4, answer: null, answer_label: null, options: plain(optionsOf(TQ)), commentators_total: 2, commentators: null, results: null, my: null, right: null, xp: null };
+const OVI = { id: 5, text: "Забьёт ли Овечкин 10 голов до конца сезона?", kind: "options", status: "open", total: 0, answer: null, answer_label: null, options: [{ key: "o1", label: "Да" }, { key: "o2", label: "Нет" }], commentators_total: 1, commentators: null, results: null, my: null, right: null, xp: null };
 {
-  // the home: under the match of the day, in its order
+  // «Трибуна»: the first thing on it; not on the home screen any more (the owner, 2026-12-22)
+  const home = makeApp({ tab: "games", question: OPEN, html: '<section class="v27Home"><div class="v27Sec" data-sec="hero"></div></section>' });
+  await tick(60);
+  assert.equal(home.document.getElementById("v37Week"), null, "not on the home screen");
   const { document, box } = makeApp({ question: OPEN });
   await tick(60);
   const card = document.getElementById("v37Week");
   assert.ok(card, "the card of the question");
-  assert.equal(card.previousElementSibling.dataset.sec, "hero", "right under the match of the day");
-  assert.equal(card.style.order, "3", "in the order of the hero");
+  assert.equal(document.getElementById("view").firstElementChild, card, "at the very top of «Трибуна»");
   assert.equal(text(card.querySelector(".v37Tag")), "🗳 ВОПРОС НЕДЕЛИ");
-  assert.equal(text(card.querySelector(".v37Count")), "4 ответа");
+  assert.equal(card.querySelector(".v37Count"), null, "no count of the answers");
+  assert.ok(!/Ответили комментаторы|Проголосовали/.test(text(card)), "no counts of the commentators");
   assert.equal(text(card.querySelector(".v37Q")), "Куда обменяют Ларкина?");
-  assert.match(text(card.querySelector("[data-v37-teaser]")), /Ответили комментаторы HOH: 2 — их выбор после вашего ответа/);
-  assert.ok(!card.querySelector(".v37Grid"), "the 32 logos wait for a tap");
   card.querySelector("[data-v37-open]").click();
   await tick(20);
   assert.equal(document.querySelectorAll("#v37Week .v37Grid .v37Team").length, 32);
-  assert.equal(document.querySelector('#v37Week [data-v37-answer="MIN"] img').getAttribute("src"), "https://assets.nhle.com/logos/nhl/svg/MIN_light.svg");
   assert.equal(text(document.querySelector('#v37Week .v37Var[data-v37-answer="x1"]')), "Останется");
   document.querySelector('#v37Week [data-v37-answer="MIN"]').click();
   await tick(30);
   assert.deepEqual(box.calls.filter((c) => c.method === "POST").map((c) => c.body), [{ question_id: 2, answer: "MIN" }]);
   const after = document.getElementById("v37Week");
   assert.deepEqual([...after.querySelectorAll(".v37Row")].map((r) => [r.dataset.v37Row, text(r.querySelector("strong")), r.classList.contains("mine")]), [["MIN", "67%", true], ["SJS", "33%", false]]);
-  assert.equal(text(after.querySelector('[data-v37-row="SJS"] small')), "🎙 Протасов", "the commentators by the answer");
-  assert.equal(text(after.querySelector("[data-v37-hosts]")), "🎙 Комментаторы HOH 🎙Андрей Протасов — Сан-Хосе");
+  assert.equal(after.querySelectorAll('[data-v37-row="MIN"] .v47Av').length, 2, "the circles of who chose it");
+  assert.equal(text(after.querySelector('[data-v37-row="MIN"] .v47More')), "+3");
+  assert.ok(!/Протасов/.test(text(after)), "no names under the answers (owner 22.12.2026)");
+  assert.equal(after.querySelector("[data-v37-hosts]"), null, "no list of the commentators with names");
   assert.ok(after.querySelector("[data-v37-change]"), "the answer can be changed while the question is open");
   assert.ok(!after.querySelector("[data-v37-picture]"), "the picture is for the admins");
   after.querySelector("[data-v37-change]").click();
   await tick(20);
-  assert.ok(document.querySelector("#v37Week .v37Grid"), "the logos again");
   assert.ok(document.querySelector('#v37Week [data-v37-answer="MIN"]').classList.contains("mine"), "the answer is marked");
 }
 {
-  // a guest: the sign-in instead of the answer
-  const { document, box } = makeApp({ question: OPEN, signedIn: false });
+  // «Да / Нет»: two big buttons, after the answer the shares and the circles under them; a long press does not vote
+  const { document, box, window } = makeApp({ question: OVI, comments: [{ id: 3, author: "Андрей Протасов", host: true, photo_url: null, body: "Забьёт <b>точно</b>", created_at: new Date(NOW).toISOString() }] });
+  await tick(60);
+  const card = document.getElementById("v37Week");
+  assert.deepEqual([...card.querySelectorAll(".v37Duo .v37Pick b")].map(text), ["Да", "Нет"]);
+  assert.equal(card.querySelector(".v37Pick small"), null, "no shares before one's own answer");
+  card.querySelector('[data-v37-answer="o1"]').click();
+  await tick(30);
+  const after = document.getElementById("v37Week");
+  assert.deepEqual([...after.querySelectorAll(".v37Pick")].map((b) => [text(b.querySelector("b")), text(b.querySelector("small")), b.classList.contains("mine")]), [["Да", "60%", true], ["Нет", "40%", false]]);
+  const yes = after.querySelector('[data-v37-answer="o1"]');
+  assert.ok(yes.hasAttribute("data-v47-hold") && yes.querySelector(".v47Av.host img"), "the circles, the commentator ringed");
+  assert.equal(text(yes.querySelector(".v47Av.me")), "ИП", "no photo: the initials");
+  // held down: the circles run apart, the press does not vote
+  const posts = () => box.calls.filter((c) => c.method === "POST" && !c.url.includes("comments")).length;
+  const before = posts();
+  yes.dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true, clientX: 10, clientY: 10, pointerId: 1 }));
+  await tick(300);
+  assert.ok(yes.classList.contains("v47Hold") && yes.querySelector(".v47Av").style.transform, "the circles ran apart");
+  document.dispatchEvent(new window.PointerEvent("pointerup", { bubbles: true, pointerId: 1 }));
+  yes.click();
+  await tick(20);
+  assert.equal(posts(), before, "a long press does not vote");
+  assert.equal(yes.querySelector(".v47Av").style.transform, "", "and the circles come back");
+  // the comments: text, never markup; a new one is sent and shown
+  assert.equal(text(after.querySelector(".v37C p")), "Забьёт <b>точно</b>");
+  assert.ok(after.querySelector(".v37CAv.host"));
+  const area = document.getElementById("v37CmText");
+  area.value = "Да, к марту";
+  document.querySelector("[data-v37-cm-form]").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await tick(30);
+  assert.deepEqual(box.calls.filter((c) => c.url.includes("comments") && c.method === "POST").map((c) => c.body), [{ question_id: 5, body: "Да, к марту" }]);
+  assert.deepEqual([...document.querySelectorAll("#v37Week .v37C p")].map(text), ["Забьёт <b>точно</b>", "Да, к марту"]);
+}
+{
+  // a guest: the sign-in instead of the answer and of the comment
+  const { document, box, window } = makeApp({ question: OPEN, signedIn: false });
   await tick(60);
   document.querySelector("[data-v37-open]").click();
   await tick(20);
@@ -287,18 +387,23 @@ const OPEN = { id: 2, text: "Куда обменяют Ларкина?", kind: "
   await tick(20);
   assert.equal(box.calls.filter((c) => c.method === "POST").length, 0);
   assert.match(text(document.querySelector("#v37Week .hohNeedLogin")), /Войдите через Telegram, чтобы ответить на вопрос недели/);
+  document.getElementById("v37CmText").value = "Привет";
+  document.querySelector("[data-v37-cm-form]").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await tick(20);
+  assert.equal(box.calls.filter((c) => c.method === "POST").length, 0);
+  assert.match(text(document.getElementById("v37Week")), /Войдите через Telegram, чтобы написать комментарий/);
 }
 {
-  // «Мои», an admin, a question with the answer known
+  // an admin, a question with the answer known
   const settled = { ...OPEN, status: "settled", answer: "SJS", answer_label: "Сан-Хосе", my: "SJS", right: true, xp: 30, total: 6, commentators: [{ id: 7001, name: "Андрей Протасов", answer: "SJS", label: "Сан-Хосе" }], results: [{ key: "SJS", label: "Сан-Хосе", logo: "x", count: 4, pct: 67, commentators: [{ id: 7001, name: "Андрей Протасов" }] }, { key: "MIN", label: "Миннесота", logo: "y", count: 1, pct: 17, commentators: [] }, { key: "x1", label: "Останется", logo: null, count: 1, pct: 17, commentators: [] }] };
-  const { document, V } = makeApp({ tab: "follows", admin: true, question: settled, html: '<section id="v29Me"></section><section id="v35Hosts"></section>' });
+  const { document, V } = makeApp({ admin: true, question: settled, comments: [{ id: 12, author: "@fan", host: false, photo_url: null, body: "спам", created_at: new Date(NOW).toISOString() }] });
   await tick(60);
   const card = document.getElementById("v37Week");
-  assert.equal(card.previousElementSibling.id, "v35Hosts", "under the commentators");
   assert.equal(text(card.querySelector(".v37Line")), "Ответ: Сан-Хосе · ✅ Вы угадали! +30 XP");
   assert.ok(card.querySelector('[data-v37-row="SJS"]').classList.contains("right"));
   assert.equal(text(card.querySelector('[data-v37-row="x1"] .v37Dot')), "О", "a variant without a logo");
   assert.ok(!card.querySelector("[data-v37-change]"), "no changes once the answer is known");
+  assert.match(text(card.querySelector(".v37C b i")), /№12/, "the admin sees the number of a comment for /week_del");
   assert.ok(card.querySelector("[data-v37-picture]"), "the admin gets the picture");
   assert.equal(await V.picture(), null, "no canvas in this test browser: no picture");
   card.querySelector("[data-v37-picture]").click();
@@ -317,25 +422,31 @@ const OPEN = { id: 2, text: "Куда обменяют Ларкина?", kind: "
   assert.equal(inside.document.getElementById("v37Week"), null, "inner pages keep their own content");
 }
 
-// ---- 7) the commentators in the cards (v29 screen) ---------------------------------------------------------------------------------
+// ---- 7) the cards of the games (v29 screen): no names, no counts, the circles and the donut ------------------------------------
 {
   const { predictionsApp } = await import("../cloudflare-worker/src/telegram-center-v29-predictions-ui.js");
   const dom = new JSDOM('<!doctype html><html class="v15Light"><body><main id="view"></main></body></html>', { url: "https://x.test/telegram-app", runScripts: "outside-only" });
   const { window } = dom;
   windows.push(window);
   window.HOHV15 = { esc: (v) => String(v), state: { profile: false }, currentTab: () => "games", tabsVisible: () => true, view: () => window.document.getElementById("view"), api: async () => ({ ok: true, games: [] }) };
+  window.eval(V47);
   window.eval(`(function(){const __name=(t)=>t;(${predictionsApp.toString()})();})();`);
   const S = window.HOHV29;
   const team = (tri) => ({ tri, name_ru: tri, logo: "" });
   const g = (extra) => ({ game_pk: 1, start: new Date(NOW + 3600000).toISOString(), open: true, away: team("UTA"), home: team("EDM"), votes: { total: 3, home: null, away: null }, my: null, settled: null, ...extra });
-  const html = (game) => { const d = window.document.createElement("div"); d.innerHTML = S.voteHtml(game, "card"); return d; };
-  assert.equal(text(html(g({ hosts: { total: 3, list: null } })).querySelector("[data-v29-hosts]")), "🎙Проголосовали комментаторы HOH: 3 — их выбор после вашего голоса");
-  const list = [{ id: 1, name: "Андрей Протасов", pick: "away", verified: true }, { id: 2, name: "Михаил Камнев", pick: "home" }, { id: 3, name: "Илья Бобров", pick: "home" }, { id: 4, name: "А Б", pick: "home" }, { id: 5, name: "В Г", pick: "home" }];
-  assert.equal(text(html(g({ open: false, my: { pick: "home" }, votes: { total: 3, home: 2, away: 1 }, hosts: { total: 5, list } })).querySelector("[data-v29-hosts]")), "🎙Комментаторы за UTA: Протасов · за EDM: Камнев, Бобров, Б +1", "who is for whom, three names and the rest counted");
-  assert.equal(html(g({ open: false, my: { pick: "home" }, votes: { total: 3, home: 2, away: 1 }, hosts: { total: 5, list } })).querySelectorAll("[data-v29-hosts] .hohCheck").length, 1, "the check mark only by the one with the form");
-  assert.equal(html(g({ hosts: { total: 0, list: null } })).querySelector("[data-v29-hosts]"), null, "nobody voted: nothing");
-  window.HOHNoSpoilers = () => true;
-  assert.equal(html(g({ open: false, hosts: { total: 2, list: list.slice(0, 2) }, settled: { winner: "home" } })).querySelector("[data-v29-hosts]"), null, "the no-spoilers mode hides them after the start");
+  const html = (game, mode = "card") => { const d = window.document.createElement("div"); d.innerHTML = S.voteHtml(game, mode); return d; };
+  const list = [{ id: 1, name: "Андрей Протасов", pick: "away", verified: true }, { id: 2, name: "Михаил Камнев", pick: "home" }];
+  assert.ok(!/комментатор|Проголосовали/i.test(text(html(g({ hosts: { total: 3, list: null } })))), "no «Проголосовали комментаторы HOH: N»");
+  const closed = html(g({ open: false, my: { pick: "home" }, votes: { total: 6, home: 4, away: 2 }, hosts: { total: 2, list }, voters: { away: CIRCLES, home: null } }));
+  assert.ok(!/Протасов|Камнев/.test(text(closed)), "no surnames (owner 22.12.2026)");
+  assert.equal(closed.querySelectorAll('[data-v29-pick="away"] .v47Av').length, 2, "the circles under the team");
+  assert.equal(closed.querySelector(".hohCheck"), null);
+  assert.equal(html(g({ open: false, my: { pick: "home" }, votes: { total: 6, home: 4, away: 2 }, voters: { away: CIRCLES } }), "list").querySelector(".v47Av"), null, "the narrow list of «Матчи»: no circles");
+  // after one's own pick: the donut of the split with the circles of each side
+  S.state.stage.set(1, "done");
+  const done = html(g({ my: { pick: "home" }, votes: { total: 6, home: 4, away: 2 }, voters: { away: CIRCLES, home: null } }), "full");
+  assert.ok(done.querySelector(".v29Split .v47Pie"), "the donut");
+  assert.equal(text(done.querySelector(".v29Split")), "UTA 33%ИП+3EDM 67%");
 }
 
 for (const w of windows) w.close();
