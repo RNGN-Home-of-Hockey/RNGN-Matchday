@@ -76,6 +76,10 @@ html:not(.v15Light) .v37Pick>small{color:#c4a6ff}
 .v37Pick.mine{border-color:#ff5a00;box-shadow:inset 0 0 0 1px #ff5a00}
 .v37Pick.right{border-color:#17a06b;box-shadow:inset 0 0 0 1px #17a06b}
 .v37Pick[disabled]{cursor:default}
+.v37Pick{overflow:hidden}
+.v37Pick>:not(.v48Fill),.v37Pick .v47Who{position:relative;z-index:1}
+.v37Tick{margin-left:5px;font-style:normal;font-size:.8em;color:#ff6a1a}
+.v48Rise{display:contents}
 .v37Pick .v47Who{--v47-ring:#fff}
 html:not(.v15Light) .v37Pick .v47Who{--v47-ring:#1c1530}
 .v37Row .v47Who{justify-self:start;margin-top:2px;--v47-ring:#f4eefe}
@@ -87,7 +91,7 @@ html:not(.v15Light) .v37Row .v47Who{--v47-ring:#1c1530}
 html:not(.v15Light) .v37C{background:rgba(255,255,255,.05)}
 .v37CAv{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;overflow:hidden;background:#ffe7d8;color:#c2490a;font-size:11px;font-weight:900}
 html:not(.v15Light) .v37CAv{background:#3a2a22;color:#ffb48a}
-.v37CAv.host{box-shadow:0 0 0 2px rgba(255,154,92,.75)}
+.v37CAv.host{box-shadow:0 0 0 3px #ff6a1a}
 .v37CAv img{width:100%;height:100%;object-fit:cover}
 .v37C>div{min-width:0}
 .v37C b{font-size:13px;font-weight:800}
@@ -120,11 +124,21 @@ html:not(.v15Light) .v37CmForm textarea{background:rgba(255,255,255,.06);border-
     const open = q.status === "open";
     const seen = Boolean(q.results);
     const byKey = new Map((q.results || []).map((r) => [r.key, r]));
+    const M = window.HOHV48;
+    const key = `w${q.id}`;
     const btns = q.options.map((o) => {
       const r = byKey.get(o.key);
       const w = seen && r ? who(r.voters) : "";
-      const cls = `v37Pick${q.my === o.key ? " mine" : ""}${q.answer === o.key ? " right" : ""}`;
-      return `<button type="button" class="${cls}" data-v37-answer="${esc(o.key)}"${w ? " data-v47-hold" : ""}${open ? "" : " disabled"} aria-pressed="${q.my === o.key}"><b>${esc(o.label)}</b>${seen ? `<small>${esc(r ? r.pct : 0)}%</small>` : ""}${w}</button>`;
+      const mine = q.my === o.key;
+      const cls = `v37Pick${mine ? " mine" : ""}${q.answer === o.key ? " right" : ""}`;
+      // v48 «кнопки-шкалы»: once answered each button fills to its share (mine orange, the others blue), the number counts up, the
+      // circles come in one by one; right after one's own answer it moves, later it is simply there
+      const pct = r ? r.pct : 0;
+      const fill = seen && M ? M.fill(key, pct, mine) : "";
+      const num = seen ? `<small>${M ? M.num(key, pct) : `${esc(pct)}%`}</small>` : "";
+      const tick = seen && mine ? '<i class="v37Tick" aria-hidden="true">✓</i>' : "";
+      const rise = w ? `<span class="v48Rise"${M ? M.rise(key) : ""}>${w}</span>` : "";
+      return `<button type="button" class="${cls}" data-v37-answer="${esc(o.key)}"${w ? " data-v47-hold" : ""}${open ? "" : " disabled"} aria-pressed="${mine}">${fill}<b>${esc(o.label)}${tick}</b>${num}${rise}</button>`;
     }).join("");
     return `<div class="v37Duo${q.options.length === 3 ? " n3" : ""}">${btns}</div>`;
   }
@@ -344,6 +358,7 @@ html:not(.v15Light) .v37CmForm textarea{background:rgba(255,255,255,.06);border-
     try {
       const d = await H.api(`${API}/week`, { method: "POST", body: JSON.stringify({ question_id: q.id, answer: key }) });
       if (d && d.ok !== false) st.d = d;
+      if (window.HOHV48) window.HOHV48.begin(`w${q.id}`);
       st.pick = false;
       st.change = false;
     } catch (error) {

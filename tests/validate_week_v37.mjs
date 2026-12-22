@@ -13,6 +13,7 @@ import { weekXpOf } from "../cloudflare-worker/src/telegram-center-v29-predictio
 import { handleTelegramCenterV35 } from "../cloudflare-worker/src/telegram-center-v35-hosts.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
 import { handleTelegramCenterV47, SCRIPT_PATH as V47_PATH } from "../cloudflare-worker/src/telegram-center-v47-voters.js";
+import { handleTelegramCenterV48, SCRIPT_PATH as V48_PATH } from "../cloudflare-worker/src/telegram-center-v48-motion.js";
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const text = (el) => String(el?.textContent || "").replace(/\s+/g, " ").trim();
@@ -203,7 +204,7 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
 // ---- 5) the routes -------------------------------------------------------------------------------------------------------------
 {
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v37-week.js?build=37.1"), "the script is in the app");
+  assert.ok(shell.includes("/telegram-app/v37-week.js?build=37.2"), "the script is in the app");
   assert.ok(shell.indexOf("/telegram-app/v37-week.js") > shell.indexOf("/telegram-app/v35-hosts.js"), "after the commentators");
   const script = await (await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).text();
   assert.match(script, /^\(function\(\)\{const __name=/, "wrapped like the other layers");
@@ -274,6 +275,7 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
 // ---- 6) the screen ---------------------------------------------------------------------------------------------------------------
 const SCRIPT = await (await handleTelegramCenterV37(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).text();
 const V47 = await (await handleTelegramCenterV47(new Request(`https://x.test${V47_PATH}`), {}, V47_PATH)).text();
+const V48 = await handleTelegramCenterV48(new Request(`https://x.test${V48_PATH}`), V48_PATH).text();
 const CIRCLES = { n: 5, rest: 3, circles: [{ photo_url: "/api/telegram-center-photos/1/aaaaaaaaaaaaaaaaaaaaaaaa.jpg", initials: null, host: true, me: false }, { photo_url: null, initials: "ИП", host: false, me: true }] };
 function makeApp({ tab = "follows", signedIn = true, admin = false, question, html, comments = [] } = {}) {
   const dom = new JSDOM(`<!doctype html><html class="v15Light"><body><main id="view">${html ?? '<section id="v29Me"></section><section id="v35Hosts"></section>'}</main></body></html>`, { url: "https://x.test/telegram-app", runScripts: "outside-only", pretendToBeVisual: true });
@@ -304,6 +306,7 @@ function makeApp({ tab = "follows", signedIn = true, admin = false, question, ht
     },
   };
   window.eval(V47);
+  window.eval(V48);
   window.eval(SCRIPT);
   return { window, document: window.document, box, V: window.HOHV37 };
 }
@@ -352,8 +355,18 @@ const OVI = { id: 5, text: "Забьёт ли Овечкин 10 голов до 
   card.querySelector('[data-v37-answer="o1"]').click();
   await tick(30);
   const after = document.getElementById("v37Week");
-  assert.deepEqual([...after.querySelectorAll(".v37Pick")].map((b) => [text(b.querySelector("b")), text(b.querySelector("small")), b.classList.contains("mine")]), [["Да", "60%", true], ["Нет", "40%", false]]);
-  const yes = after.querySelector('[data-v37-answer="o1"]');
+  // v48 «кнопки-шкалы»: the buttons fill to their share (mine orange), the numbers count up from 0, the circles come in one by one
+  assert.deepEqual([...after.querySelectorAll(".v37Pick .v48Fill")].map((f) => [f.style.width, f.classList.contains("me"), f.classList.contains("go")]), [["60%", true, true], ["40%", false, true]]);
+  assert.deepEqual([...after.querySelectorAll(".v37Pick [data-v48-n]")].map((n) => n.dataset.v48N), ["60", "40"]);
+  assert.ok(Number(text(after.querySelector(".v37Pick [data-v48-n]")).replace("%", "")) < 60, "the number starts low and counts up");
+  assert.ok(after.querySelector(".v37Pick .v48Rise").getAttribute("style").startsWith("--v48d:-"), "the circles come in after the fill");
+  await tick(1100);
+  assert.deepEqual([...document.getElementById("v37Week").querySelectorAll(".v37Pick")].map((b) => [text(b.querySelector("b")), text(b.querySelector("small")), b.classList.contains("mine")]), [["Да✓", "60%", true], ["Нет", "40%", false]]);
+  window.HOHV37.paint(true);
+  await tick(700);
+  window.HOHV37.paint(true);
+  assert.equal(document.querySelector(".v37Pick .v48Fill.go"), null, "later it is simply there, it does not move again");
+  const yes = document.querySelector('[data-v37-answer="o1"]');
   assert.ok(yes.hasAttribute("data-v47-hold") && yes.querySelector(".v47Av.host img"), "the circles, the commentator ringed");
   assert.equal(text(yes.querySelector(".v47Av.me")), "ИП", "no photo: the initials");
   // held down: the circles run apart, the press does not vote
@@ -442,11 +455,13 @@ const OVI = { id: 5, text: "Забьёт ли Овечкин 10 голов до 
   assert.equal(closed.querySelectorAll('[data-v29-pick="away"] .v47Av').length, 2, "the circles under the team");
   assert.equal(closed.querySelector(".hohCheck"), null);
   assert.equal(html(g({ open: false, my: { pick: "home" }, votes: { total: 6, home: 4, away: 2 }, voters: { away: CIRCLES } }), "list").querySelector(".v47Av"), null, "the narrow list of «Матчи»: no circles");
-  // after one's own pick: the donut of the split with the circles of each side
+  // after one's own pick (v48): the buttons stay as bars, filled to their share, the circles of each side under the name
   S.state.stage.set(1, "done");
   const done = html(g({ my: { pick: "home" }, votes: { total: 6, home: 4, away: 2 }, voters: { away: CIRCLES, home: null } }), "full");
-  assert.ok(done.querySelector(".v29Split .v47Pie"), "the donut");
-  assert.equal(text(done.querySelector(".v29Split")), "UTA 33%ИП+3EDM 67%");
+  assert.ok(!done.querySelector(".v47Pie"), "no donut any more");
+  assert.equal(text(done.querySelector(".v29Split")), "UTA33%EDM✓67%");
+  assert.equal(done.querySelectorAll(".v29ScaleWho .v29ScaleSide:first-child .v47Av").length, 2, "the circles of UTA under its button");
+  assert.ok(done.querySelector(".v29Scale.mine .v29Share"), "without v48 the share is the old plain bar");
 }
 
 for (const w of windows) w.close();

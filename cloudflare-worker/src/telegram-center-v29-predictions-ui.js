@@ -179,6 +179,19 @@ html:not(.v15Light) .v29Offer{background:rgba(255,90,0,.12);border-color:rgba(25
 .v29SpDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6a1a}
 .v29SpDot.home{background:#3f7bff}
 .v29Split .v47Who{--v47-ring:var(--v29-btn)}
+.v29Split.v29Scales{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;border-radius:0;background:none}
+.v29Scale{cursor:default;justify-content:flex-start!important;gap:7px}
+.v29Scale .v29T{display:flex;align-items:center;gap:3px;min-width:0;white-space:nowrap}
+.v29Scale .v29Pc{margin-left:auto}
+.v29ScaleWho{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:-2px}
+.v29ScaleSide{display:flex;justify-content:center;min-height:26px}
+.v29ScaleWho .v47Who{--v47-ring:var(--v29-card-bg,#14161f)}
+html.v15Light .v29ScaleWho .v47Who{--v47-ring:#fff}
+.v29Scale.mine{border-color:#ff6a1a;box-shadow:0 0 0 2px rgba(255,106,26,.16)}
+.v29Scale.mine .v29Tick{color:#ff6a1a}
+.v29Scale .v29Pc{font-size:14px;font-weight:900;color:var(--v29-text)}
+.v48Rise{display:contents}
+.v29Done.slim{padding:2px 2px 0;border:0;background:none}
 .v29Btn .v47Who{margin-top:3px;--v47-ring:var(--v29-btn)}
 .v29OfMain{grid-area:main;display:grid;min-width:0;line-height:1.15}
 .v29OfMain b{font-size:15px;font-weight:900}
@@ -242,6 +255,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
   // the step of an open game with a pick: "pick" (the teams again), "score" (right after the pick), "done" (the pick and the bet)
   const stageOf = (g) => (g && g.open && g.my && !st.pending.has(g.game_pk) ? st.stage.get(g.game_pk) || "done" : null);
   function setStage(pk, stage) {
+    if (!stage && window.HOHV48) window.HOHV48.begin(`p${pk}`); // on to «done»: the buttons fill as bars (v48)
     if (stage) st.stage.set(pk, stage);
     else st.stage.delete(pk);
     st.anim.add(pk);
@@ -314,23 +328,38 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const when = mode === "hero" ? "" : startText(g.start);
     const share = (k) => Math.round((100 * (Number(g.votes[k]) || 0)) / total);
     const invite = g.my.score ? "" : `<button type="button" class="v29ScOpen" data-v29-sc-open="${esc(g.game_pk)}">🎯 Угадать точный счёт${bonusText(mode, " · ")}</button>`;
-    return `<div class="v29Done"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div>${splitHtml(g, mode)}${when ? `<div class="v29Line"><span class="v29Nb">${esc(when)}</span></div>` : ""}${invite}`;
+    const bars = splitHtml(g, mode);
+    return `${bars}<div class="v29Done${bars ? " slim" : ""}"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div>${when ? `<div class="v29Line"><span class="v29Nb">${esc(when)}</span></div>` : ""}${invite}`;
   }
 
-  // the split after one's own pick (the owner, 2026-12-22: «красивая круговая диаграмма… и рядом кружки», no surnames, no counts):
-  // the circles of each side (v47) around a donut of the shares; the shares only from MIN_SPLIT_VOTES votes
+  // the split after one's own pick (v48, the owner, 2026-12-22: «кнопки-шкалы» in the place of the donut of v47): the two buttons stay
+  // where they were and fill with colour to their share (mine orange, the other blue), the percentages count up from 0, my button has
+  // the tick, the circles of each side (v47) come in one by one under its name. The shares only from MIN_SPLIT_VOTES votes; with fewer
+  // the buttons stay plain, with the tick and the circles. The narrow list of «Матчи» has no circles. They are not buttons any more:
+  // a tap on them changes nothing (that is «Изменить»), a long press shows who voted.
   const whoOf = (g, k) => (window.HOHV47 && g.voters && g.voters[k] ? window.HOHV47.who(g.voters[k]) : "");
   function splitHtml(g, mode) {
     const v = g.votes;
+    if (!g.away || !g.home || (noSpoilers() && !g.open)) return "";
     const total = v ? Number(v.total) || 0 : 0;
-    if (!v || v.home == null || !total || (noSpoilers() && !g.open)) return "";
-    const pct = total >= MIN_SPLIT_VOTES;
+    const pct = Boolean(v) && v.home != null && total >= MIN_SPLIT_VOTES;
     const share = (k) => Math.round((100 * (Number(v[k]) || 0)) / total);
     const circles = mode !== "list";
-    const half = (k) => `<span class="v29SpSide ${k}"><b><i class="v29SpDot ${k}"></i>${esc((g[k] || {}).tri || "")}${pct ? ` ${share(k)}%` : ""}</b>${circles ? whoOf(g, k) : ""}</span>`;
-    const pie = pct && window.HOHV47 ? window.HOHV47.pie(share("away"), share("home")) : "";
-    if (!pct && !(circles && (whoOf(g, "away") || whoOf(g, "home")))) return "";
-    return `<div class="v29Split${circles ? "" : " slim"}">${half("away")}${pie}${half("home")}</div>`;
+    const M = window.HOHV48;
+    const key = `p${g.game_pk}`;
+    const side = (k) => {
+      const t = g[k] || {};
+      const mine = Boolean(g.my && g.my.pick === k);
+      const who = circles ? whoOf(g, k) : "";
+      const fill = !pct ? "" : M ? M.fill(key, share(k), mine) : `<span class="v29Share" style="width:${share(k)}%"></span>`;
+      const num = pct ? `<span class="v29Pc">${M ? M.num(key, share(k)) : `${share(k)}%`}</span>` : "";
+      const label = `${t.name_ru || t.tri || ""}${pct ? ` ${share(k)}%` : ""}${mine ? ", ваш прогноз" : ""}`;
+      return `<div class="v29Btn v29Scale${mine ? " mine" : ""}" role="img" aria-label="${esc(label)}">${fill}<img src="${esc(t.logo)}" alt=""><span class="v29T"><b>${esc(t.tri)}</b>${mine ? '<i class="v29Tick">✓</i>' : ""}</span>${num}</div>`;
+    };
+    // the circles under each button, as in the prototype: a long press on them shows who voted
+    const whoCell = (k) => { const w = whoOf(g, k); return `<span class="v29ScaleSide"${w ? " data-v47-hold" : ""}>${w ? `<span class="v48Rise"${M ? M.rise(key) : ""}>${w}</span>` : ""}</span>`; };
+    const row = circles && (whoOf(g, "away") || whoOf(g, "home")) ? `<div class="v29ScaleWho">${whoCell("away")}${whoCell("home")}</div>` : "";
+    return `<div class="v29Split v29Scales${circles ? "" : " slim"}" data-v29-scales="${esc(g.game_pk)}">${side("away")}${side("home")}</div>${row}`;
   }
 
   // full: the match screen; hero / cover: the match of the day with the time above the vote / with the picture of the broadcast in the

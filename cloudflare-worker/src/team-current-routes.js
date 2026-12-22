@@ -75,6 +75,7 @@ import { handleTelegramCenterV44, BUILD as V44_BUILD } from "./telegram-center-v
 import { handleTelegramCenterV45 } from "./telegram-center-v45-players.js";
 import { handleTelegramCenterV46, BUILD as V46_BUILD } from "./telegram-center-v46-hosts.js";
 import { handleTelegramCenterV47, BUILD as V47_BUILD } from "./telegram-center-v47-voters.js";
+import { handleTelegramCenterV48, BUILD as V48_BUILD } from "./telegram-center-v48-motion.js";
 import { handleWebLogin } from "./telegram-center-web-login.js";
 
 export async function handleTeamCurrentRequest(request, env, path) {
@@ -122,6 +123,8 @@ export async function handleTeamCurrentRequest(request, env, path) {
   if (centerV46Response) return centerV46Response;
   const centerV47Response = handleTelegramCenterV47(request, env, path);
   if (centerV47Response) return centerV47Response;
+  const centerV48Response = handleTelegramCenterV48(request, path);
+  if (centerV48Response) return centerV48Response;
 
   // the Home of Hockey logo by the month of the calendar (the owner's prepared file, 2026-10-19)
   if (["/telegram-app/goalie-bg.webp", "/telegram-app/hoh-logo.png", "/telegram-app/hoh-logo-white.png", "/telegram-app/wjc-2027.png"].includes(path) && request.method === "GET" && env.ASSETS?.fetch) {
@@ -241,14 +244,15 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v27-home.js?build=27.0",
       "/telegram-app/v28-backdrop.js?build=28.0",
       `/telegram-app/v47-voters.js?build=${V47_BUILD}`,
-      "/telegram-app/v29-predict.js?build=29.5",
+      `/telegram-app/v48-motion.js?build=${V48_BUILD}`,
+      "/telegram-app/v29-predict.js?build=29.6",
       "/telegram-app/v30-nav.js?build=30.2",
       "/telegram-app/v31-player.js?build=31.2",
       "/telegram-app/v32-live.js?build=32.0",
       "/telegram-app/v33-fan.js?build=33.1",
       "/telegram-app/v34-recap.js?build=34.0",
       "/telegram-app/v35-hosts.js?build=35.3",
-      "/telegram-app/v37-week.js?build=37.1",
+      "/telegram-app/v37-week.js?build=37.2",
       "/telegram-app/v38-native.js?build=38.0",
       "/telegram-app/v39-me.js?build=39.0",
       "/telegram-app/v40-guest.js?build=40.0",

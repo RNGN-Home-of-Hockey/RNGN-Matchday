@@ -6,7 +6,7 @@ export const SCRIPT_PATH = "/telegram-app/v42-shell.js";
 export const APP_PATH = "/app"; // the permanent address of the app: always the current look, no version number
 export const PREVIEW_PATH = "/telegram-app-next"; // where the look was shown before it became the main one
 export const CLASSIC_PATH = "/telegram-app-classic"; // the look before v42
-export const BUILD = "42.3"; // 42.3: no title on «Главное» (2026-12-21); 42.2: «Игра» became «Трибуна» (2026-12-14)
+export const BUILD = "42.4"; // 42.4: the old screen stays while a tab is made, a line on top (v48, 2026-12-22); 42.3: no title on «Главное» (2026-12-21); 42.2: «Игра» became «Трибуна» (2026-12-14)
 
 export async function handleTelegramCenterV42(request, env, path) {
   if (path !== SCRIPT_PATH) return null;

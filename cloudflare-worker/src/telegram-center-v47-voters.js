@@ -1,7 +1,7 @@
 // Live Center v47: the little round photos of who voted (the owner, 2026-12-22: «кто как проголосовал — маленькие круглые фото без
 // подписей»; the surnames under a played game «сбили вообще всё»).
 //   - under every answer (a team of a prediction, a variant of the question of the week): at most 3 circles, then «+N»;
-//   - the commentators of HOH (app_hosts) first, marked by a thin ring, no name; then me; then the fans;
+//   - the commentators of HOH (app_hosts) first, marked by a thick orange ring (v48), no name; then me; then the fans;
 //   - only people with a photo (the one of the profile, else the one of Telegram: photoUrlsOf) when more than 3 voted; with 3 or
 //     fewer everybody is shown, a person without a photo as the initials;
 //   - three commentators and fans too: 2 commentators + 1 fan;
@@ -12,7 +12,7 @@ import { votersApp } from "./telegram-center-v47-voters-ui.js";
 import { photoUrlsOf } from "./telegram-center-tg-photos.js";
 
 export const SCRIPT_PATH = "/telegram-app/v47-voters.js";
-export const BUILD = "47.0";
+export const BUILD = "47.1";
 export const SHOW = 3;
 const MAX_ROWS = 20000;
 
