@@ -245,6 +245,7 @@ jobs:
           node tests/validate_shell_v42.mjs
           node tests/validate_tribune_v42.mjs
           node tests/validate_votes_v43.mjs
+          node tests/validate_tg_photos.mjs
           node tests/validate_bracket_v44.mjs
           node tests/validate_app_scripts_bundled.mjs
           node tests/validate_host_form_v46.mjs
