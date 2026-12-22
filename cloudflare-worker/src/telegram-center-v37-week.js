@@ -10,9 +10,16 @@
 //   GET  /api/telegram-center-v37/week                    the question of the week
 //   POST /api/telegram-center-v37/week                    {question_id, answer}
 //   GET  /api/telegram-center-v37/logo/<TRI>.svg          the logo of a team from our address (the picture may draw it)
+//   GET  /api/telegram-center-v37/comments?q=<id>          the comments under the question (v47, 2026-12-22)
+//   POST /api/telegram-center-v37/comments                 {question_id, body}
+// v47 (the owner, 2026-12-22): under every answer the circles of who chose it (no names), the comments of the fans, the card on
+// «Трибуна» at the very top.
 import { weekApp } from "./telegram-center-v37-week-ui.js";
 import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predictions.js";
+import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 import { SHORT_RU } from "./telegram-center-v7.js";
+import { circlesOf, votersRows } from "./telegram-center-v47-voters.js";
+import { photoUrlsOf } from "./telegram-center-tg-photos.js";
 
 export const SCRIPT_PATH = "/telegram-app/v37-week.js";
 const API = "/api/telegram-center-v37";
@@ -120,6 +127,74 @@ async function answersOf(db, q) {
   return { counts: counts.results || [], people: people.results || [] };
 }
 
+// v47: the circles of who chose each answer, where the split is shown
+async function withCircles(env, payload, me) {
+  const q = payload && payload.question;
+  if (!q || !Array.isArray(q.results) || !q.results.length) return payload;
+  const rows = await votersRows(env.DB, "SELECT question_id g,answer side,telegram_user_id id FROM week_answers WHERE question_id=? ORDER BY updated_at DESC", [q.id]);
+  const map = await circlesOf(env, rows, me).catch((error) => { console.error("v47 week circles failed", error); return new Map(); });
+  const sides = map.get(String(q.id)) || {};
+  for (const r of q.results) r.voters = sides[r.key] || null;
+  return payload;
+}
+
+// ---- the comments ------------------------------------------------------------------------------------------------------------
+export const COMMENT_MAX = 300;
+const COMMENT_MIN = 2;
+const COMMENT_GAP_S = 15;
+const COMMENTS_SHOWN = 40;
+export function cleanComment(raw) {
+  const t = String(raw ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  return t.length >= COMMENT_MIN && t.length <= COMMENT_MAX ? t : null;
+}
+async function commentsOf(env, questionId, admin) {
+  const r = await env.DB.prepare(`
+    SELECT c.comment_id id,c.telegram_user_id uid,c.body,c.created_at,a.display_username nick,COALESCE(f.public_board,1) pub,h.display_name host
+    FROM week_comments c LEFT JOIN app_user_profiles a ON a.telegram_user_id=c.telegram_user_id
+    LEFT JOIN fan_profiles f ON f.telegram_user_id=c.telegram_user_id
+    LEFT JOIN app_hosts h ON h.telegram_user_id=c.telegram_user_id AND h.active=1
+    WHERE c.question_id=? AND c.status='shown' ORDER BY c.created_at DESC,c.comment_id DESC LIMIT ${COMMENTS_SHOWN};
+  `).bind(questionId).all();
+  const rows = (r.results || []).reverse();
+  const shown = rows.filter((x) => Number(x.pub) !== 0 || x.host);
+  const photos = await photoUrlsOf(env, [...new Set(shown.map((x) => Number(x.uid)))]).catch(() => new Map());
+  return rows.map((x) => {
+    const hidden = Number(x.pub) === 0 && !x.host;
+    return {
+      id: admin ? Number(x.id) : undefined,
+      author: x.host ? String(x.host) : hidden ? "Болельщик скрыл имя" : fanLabel(Number(x.uid), x.nick),
+      host: Boolean(x.host),
+      photo_url: hidden ? null : photos.get(Number(x.uid)) || null,
+      body: x.body,
+      created_at: x.created_at,
+    };
+  });
+}
+async function commentsGet(request, env, url) {
+  const id = Number(url.searchParams.get("q"));
+  if (!Number.isSafeInteger(id) || id <= 0) return json({ ok: false, error: "invalid_question" }, 400);
+  const auth = await telegramAuth(request, env, false);
+  const admin = auth.ok ? await adminOf(env.DB, auth.user.id) : false;
+  return json({ ok: true, comments: await commentsOf(env, id, admin) });
+}
+async function commentsPost(request, env) {
+  const db = env.DB;
+  const auth = await telegramAuth(request, env, true);
+  if (!auth.ok) return json({ ok: false, error: auth.error, need_login: true }, 401);
+  let body;
+  try { body = await request.json(); } catch { return json({ ok: false, error: "invalid_json" }, 400); }
+  const id = Number(body?.question_id);
+  const text = cleanComment(body?.body);
+  if (!text) return json({ ok: false, error: "invalid_comment" }, 400);
+  const q = Number.isSafeInteger(id) && id > 0 ? await db.prepare(`SELECT question_id,status FROM week_questions WHERE question_id=? LIMIT 1;`).bind(id).first() : null;
+  if (!q || q.status === "hidden") return json({ ok: false, error: "question_not_found" }, 404);
+  const recent = await db.prepare(`SELECT 1 x FROM week_comments WHERE telegram_user_id=? AND created_at>datetime('now','-${COMMENT_GAP_S} seconds') LIMIT 1;`).bind(auth.user.id).first();
+  if (recent) return json({ ok: false, error: "too_fast" }, 429);
+  await upsertTelegramUser(db, auth.user);
+  await db.prepare(`INSERT INTO week_comments(question_id,telegram_user_id,body) VALUES(?,?,?);`).bind(id, auth.user.id, text).run();
+  return json({ ok: true, comments: await commentsOf(env, id, await adminOf(db, auth.user.id)) });
+}
+
 async function weekGet(request, env) {
   const db = env.DB;
   const auth = await telegramAuth(request, env, false);
@@ -130,7 +205,7 @@ async function weekGet(request, env) {
     auth.ok ? db.prepare(`SELECT answer FROM week_answers WHERE question_id=? AND telegram_user_id=? LIMIT 1;`).bind(q.question_id, auth.user.id).first() : null,
     auth.ok ? adminOf(db, auth.user.id) : false,
   ]);
-  return json(weekPayload(q, counts, people, mine?.answer || null, admin));
+  return json(await withCircles(env, weekPayload(q, counts, people, mine?.answer || null, admin), auth.ok ? auth.user.id : null));
 }
 
 async function weekPost(request, env) {
@@ -149,7 +224,7 @@ async function weekPost(request, env) {
   await db.prepare(`INSERT INTO week_answers(question_id,telegram_user_id,answer) VALUES(?,?,?)
     ON CONFLICT(question_id,telegram_user_id) DO UPDATE SET answer=excluded.answer,entered_by=NULL,updated_at=CURRENT_TIMESTAMP;`).bind(q.question_id, auth.user.id, answer).run();
   const [{ counts, people }, admin] = await Promise.all([answersOf(db, q), adminOf(db, auth.user.id)]);
-  return json(weekPayload(q, counts, people, answer, admin));
+  return json(await withCircles(env, weekPayload(q, counts, people, answer, admin), auth.user.id));
 }
 
 // the logo of a team from our own address: a picture drawn by the app may use only pictures of its own site
@@ -161,13 +236,14 @@ async function logo(tri) {
 }
 
 // ---- the bot (admins only) ----------------------------------------------------------------------------------------------------
-export const WEEK_COMMANDS = ["week", "week_close", "week_answer", "week_result", "week_hide", "week_stats"];
+export const WEEK_COMMANDS = ["week", "week_close", "week_answer", "week_result", "week_hide", "week_stats", "week_del"];
 export const WEEK_HELP = [
   "«Вопрос недели» в приложении:",
   "/week Куда обменяют Ларкина? | команда | Останется — ответ: любая команда НХЛ (+ свои варианты через ;)",
   "/week Вопрос? | Да; Нет; Не знаю — свои варианты (2–8)",
   "/week_answer Протасов = Сан-Хосе — ответ комментатора из чата · /week_stats — как отвечают",
   "/week_close — закрыть ответы · /week_result Миннесота — правильный ответ (+30 XP угадавшим) · /week_hide — убрать",
+  "/week_del 12 — скрыть комментарий №12 (номера видны админам под комментариями в приложении)",
 ].join("\n");
 
 async function latest(db, statuses) {
@@ -227,6 +303,13 @@ export async function handleWeekCommand(env, cmd, adminId, reply) {
     await reply(`Ответ: ${optionsOf(q).find((o) => o.key === key).label} ✅ Угадали ${Number(r?.hits) || 0} из ${Number(r?.n) || 0}, им +${WEEK_XP} XP.`);
     return true;
   }
+  if (cmd.name === "week_del") {
+    const n = Number(String(cmd.arg || "").replace(/^[#№]/, "").trim());
+    if (!Number.isSafeInteger(n) || n <= 0) { await reply("Напишите так: /week_del 12 (номер виден админам под комментарием)"); return true; }
+    const r = await db.prepare(`UPDATE week_comments SET status='hidden' WHERE comment_id=? AND status='shown' RETURNING body;`).bind(n).first();
+    await reply(r ? `Комментарий №${n} скрыт: «${String(r.body).slice(0, 80)}»` : `Комментария №${n} нет или он уже скрыт.`);
+    return true;
+  }
   if (cmd.name === "week_stats") {
     const q = await latest(db, ["open", "closed", "settled"]);
     if (!q) { await reply("Вопросов нет."); return true; }
@@ -256,6 +339,8 @@ export async function handleTelegramCenterV37(request, env, path) {
   try {
     if (path === `${API}/week` && request.method === "GET") return await weekGet(request, env);
     if (path === `${API}/week` && request.method === "POST") return await weekPost(request, env);
+    if (path === `${API}/comments` && request.method === "GET") return await commentsGet(request, env, new URL(request.url));
+    if (path === `${API}/comments` && request.method === "POST") return await commentsPost(request, env);
   } catch (error) {
     console.error("v37 week failed", path, error);
     return json({ ok: false, error: "week_failed" }, 503);

@@ -171,8 +171,15 @@ html:not(.v15Light) .v29ScBad{color:#ff9a5c}
 .v29Offer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo main odds" "win win win";gap:6px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,90,0,.08);border:1px solid rgba(255,90,0,.32);color:var(--v29-text);text-decoration:none}
 html:not(.v15Light) .v29Offer{background:rgba(255,90,0,.12);border-color:rgba(255,120,40,.38)}
 .v29OfLogo{grid-area:logo;display:block;height:18px;width:auto}
-.v29Hosts{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:12px;background:rgba(255,90,0,.08);font-size:12.5px;font-weight:700;line-height:1.3}
-.v29Mic{display:inline-grid;place-items:center;flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#ff5a00;color:#fff;font-size:11px}
+.v29Split{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(127,127,140,.08)}
+.v29Split.slim{padding:4px 8px}
+.v29SpSide{display:grid;gap:5px;justify-items:start;min-width:0}
+.v29SpSide.home{justify-items:end}
+.v29SpSide b{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:900;white-space:nowrap}
+.v29SpDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6a1a}
+.v29SpDot.home{background:#3f7bff}
+.v29Split .v47Who{--v47-ring:var(--v29-btn)}
+.v29Btn .v47Who{margin-top:3px;--v47-ring:var(--v29-btn)}
 .v29OfMain{grid-area:main;display:grid;min-width:0;line-height:1.15}
 .v29OfMain b{font-size:15px;font-weight:900}
 .v29OfMain span{font-size:12px;font-weight:700;color:var(--v29-muted)}
@@ -209,14 +216,13 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     if (g.open) {
       if (st.pending.has(g.game_pk)) return { text: "Сохраняем…" };
       if (my) return { text: [`Ваш выбор: ${tri}${my.score ? `, счёт ${my.score.away}:${my.score.home}` : ""}`, startText(g.start)].filter(Boolean).join(" · ") };
-      // the match of the day and the match screen add what the pick opens (the cards of "Матчи" are too narrow for it)
-      const hint = signedIn() ? "Выберите победителя, угадайте счёт — и покажем коэффициент Winline" : "";
-      return { text: g.votes && g.votes.total ? `Проголосовали: ${g.votes.total} · с учётом ОТ и буллитов` : "Победа с учётом ОТ и буллитов", hint };
+      // no hints and no count of the voters (the owner, 2026-12-22): only the rule, then the shares and the circles
+      return { text: "Победа с учётом ОТ и буллитов" };
     }
     if (noSpoilers()) return { text: "Итог скрыт: режим без спойлеров" };
     if (g.settled && g.settled.winner === "void") return { text: "Матч не состоялся — прогнозы без очков" };
     if (g.settled && my && my.result) return my.result === "win" ? { text: `✓ Угадали${my.exact ? " · 🎯 точный счёт" : ""} · +${my.xp} XP`, ok: true, fact: factOf(g) } : { text: `Не угадали · +${my.xp} XP` };
-    if (g.settled) return { text: g.votes && g.votes.total >= MIN_SPLIT_VOTES ? `Как голосовали болельщики · ${g.votes.total}` : g.votes && g.votes.total ? `Проголосовали: ${g.votes.total}` : "Матч завершён" };
+    if (g.settled) return { text: g.votes && g.votes.total >= MIN_SPLIT_VOTES ? "Как голосовали болельщики" : "Матч завершён" };
     return { text: my ? `Матч идёт · ваш выбор ${tri}${my.score ? `, счёт ${my.score.away}:${my.score.home}` : ""}` : "Прогнозы закрыты — матч начался" };
   }
 
@@ -307,21 +313,24 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const total = g.votes ? Number(g.votes.total) || 0 : 0;
     const when = mode === "hero" ? "" : startText(g.start);
     const share = (k) => Math.round((100 * (Number(g.votes[k]) || 0)) / total);
-    const split = g.votes && g.votes.home != null && total >= MIN_SPLIT_VOTES ? `Болельщики: <span class="v29Nb">${esc(g.away.tri)} ${share("away")}% — ${share("home")}% ${esc(g.home.tri)}</span>${when ? " · " : ""}` : "";
     const invite = g.my.score ? "" : `<button type="button" class="v29ScOpen" data-v29-sc-open="${esc(g.game_pk)}">🎯 Угадать точный счёт${bonusText(mode, " · ")}</button>`;
-    return `<div class="v29Done"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div>${split || when ? `<div class="v29Line">${split}${when ? `<span class="v29Nb">${esc(when)}</span>` : ""}</div>` : ""}${invite}`;
+    return `<div class="v29Done"><img src="${esc(t.logo)}" alt=""><span class="v29DoneT">Ваш прогноз: <b>${esc(t.tri)}</b>${sc}</span><button type="button" class="v29Edit" data-v29-edit="${esc(g.game_pk)}">Изменить</button></div>${splitHtml(g, mode)}${when ? `<div class="v29Line"><span class="v29Nb">${esc(when)}</span></div>` : ""}${invite}`;
   }
 
-  // the commentators of HOH on this game (2026-10-19): before one's own pick only how many; then who is for whom, 🎙 marked
-  const surname = (name) => String(name || "").trim().split(/\s+/).pop();
-  function hostsHtml(g) {
-    const h = g && g.hosts;
-    if (!h || !h.total || noSpoilers() && !g.open) return "";
-    if (!h.list) return `<div class="v29Hosts" data-v29-hosts="teaser"><span class="v29Mic" aria-hidden="true">🎙</span>Проголосовали комментаторы HOH: ${esc(h.total)} — их выбор после вашего голоса</div>`;
-    const side = (k) => h.list.filter((x) => x.pick === k).map((x) => esc(surname(x.name)) + (x.verified ? window.HOHCHECK : ""));
-    const part = (k) => { const names = side(k); return names.length ? `за ${esc((g[k] || {}).tri || "")}: ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` +${names.length - 3}` : ""}` : ""; };
-    const text = [part("away"), part("home")].filter(Boolean).join(" · ");
-    return text ? `<div class="v29Hosts" data-v29-hosts="list"><span class="v29Mic" aria-hidden="true">🎙</span>Комментаторы ${text}</div>` : "";
+  // the split after one's own pick (the owner, 2026-12-22: «красивая круговая диаграмма… и рядом кружки», no surnames, no counts):
+  // the circles of each side (v47) around a donut of the shares; the shares only from MIN_SPLIT_VOTES votes
+  const whoOf = (g, k) => (window.HOHV47 && g.voters && g.voters[k] ? window.HOHV47.who(g.voters[k]) : "");
+  function splitHtml(g, mode) {
+    const v = g.votes;
+    const total = v ? Number(v.total) || 0 : 0;
+    if (!v || v.home == null || !total || (noSpoilers() && !g.open)) return "";
+    const pct = total >= MIN_SPLIT_VOTES;
+    const share = (k) => Math.round((100 * (Number(v[k]) || 0)) / total);
+    const circles = mode !== "list";
+    const half = (k) => `<span class="v29SpSide ${k}"><b><i class="v29SpDot ${k}"></i>${esc((g[k] || {}).tri || "")}${pct ? ` ${share(k)}%` : ""}</b>${circles ? whoOf(g, k) : ""}</span>`;
+    const pie = pct && window.HOHV47 ? window.HOHV47.pie(share("away"), share("home")) : "";
+    if (!pct && !(circles && (whoOf(g, "away") || whoOf(g, "home")))) return "";
+    return `<div class="v29Split${circles ? "" : " slim"}">${half("away")}${pie}${half("home")}</div>`;
   }
 
   // full: the match screen; hero / cover: the match of the day with the time above the vote / with the picture of the broadcast in the
@@ -333,7 +342,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const stage = stageOf(g);
     const cls = `v29Vote${card ? " compact" : ""}`;
     if (stage === "score") return `<div class="${cls}" data-v29-stage="score">${scoreHtml(g, mode)}</div>`;
-    if (stage === "done") return `<div class="${cls}" data-v29-stage="done">${doneHtml(g, mode)}${hostsHtml(g)}${mode === "list" ? "" : offerHtml(g, card)}</div>`;
+    if (stage === "done") return `<div class="${cls}" data-v29-stage="done">${doneHtml(g, mode)}${mode === "list" ? "" : offerHtml(g, card)}</div>`;
     const hide = !g.open && noSpoilers();
     const total = g.votes ? Number(g.votes.total) || 0 : 0;
     if (card && !g.open && !g.my && total === 0) return "";
@@ -346,12 +355,13 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
       const share = split ? Math.round((100 * (Number(g.votes[k]) || 0)) / total) : null;
       const cls = `v29Btn${mine ? " mine" : ""}${winner === k ? " won" : ""}${st.pending.has(g.game_pk) ? " busy" : ""}`;
       // the share of the fans goes under the name
-      return `<button type="button" class="${cls}" data-v29-pick="${k}" data-v29-game="${esc(g.game_pk)}"${g.open ? "" : " disabled"} aria-pressed="${mine}" aria-label="${esc(t.name_ru || t.tri)}">${share != null ? `<span class="v29Share" style="width:${share}%"></span>` : ""}<img src="${esc(t.logo)}" alt=""><span class="v29Nm"><span class="v29T"><b>${esc(t.tri)}</b>${mine ? '<i class="v29Tick">✓</i>' : ""}</span>${share != null ? `<small class="v29Pc">${share}%</small>` : ""}</span></button>`;
+      const who = hide || mode === "list" ? "" : whoOf(g, k);
+      return `<button type="button" class="${cls}" data-v29-pick="${k}" data-v29-game="${esc(g.game_pk)}"${who ? " data-v47-hold" : ""}${g.open ? "" : " disabled"} aria-pressed="${mine}" aria-label="${esc(t.name_ru || t.tri)}">${share != null ? `<span class="v29Share" style="width:${share}%"></span>` : ""}<img src="${esc(t.logo)}" alt=""><span class="v29Nm"><span class="v29T"><b>${esc(t.tri)}</b>${mine ? '<i class="v29Tick">✓</i>' : ""}</span>${share != null ? `<small class="v29Pc">${share}%</small>` : ""}${who}</span></button>`;
     };
     // «← Назад» from the score: the teams again, the pick still marked; the same team goes on to the score, another one is a new pick
-    const line = stage === "pick" ? { text: "Выберите команду" } : lineOf(g);
+    const line = stage === "pick" ? { text: "" } : lineOf(g);
     const row = card ? `<div class="v29Btns">${side("away")}${side("home")}</div>` : `<div class="v29Row3">${side("away")}<span class="v29Mid">Кто<br>победит?</span>${side("home")}</div>`;
-    return `<div class="${cls}"${stage ? ' data-v29-stage="pick"' : ""}>${row}<div class="v29Line${line.ok ? " ok" : ""}">${esc(line.text)}</div>${line.fact ? `<div class="v29Fact">${esc(line.fact)}</div>` : ""}${line.hint && !card ? `<div class="v29Fact">${esc(line.hint)}</div>` : ""}${hostsHtml(g)}</div>`;
+    return `<div class="${cls}"${stage ? ' data-v29-stage="pick"' : ""}>${row}${line.text ? `<div class="v29Line${line.ok ? " ok" : ""}">${esc(line.text)}</div>` : ""}${line.fact ? `<div class="v29Fact">${esc(line.fact)}</div>` : ""}</div>`;
   }
 
   // ---- the exact score: in the place of the teams right after the pick, +25 XP when it is right ----------------------------------
@@ -786,7 +796,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     e.preventDefault();
     e.stopPropagation();
     const d = el.dataset;
-    if (d.v29Pick) vote(Number(d.v29Game), d.v29Pick);
+    if (d.v29Pick) { if (!(window.HOHV47 && window.HOHV47.held(el))) vote(Number(d.v29Game), d.v29Pick); }
     else if (d.v29Sc) stepScore(d.v29Sc);
     else if (d.v29ScSave) saveScore(Number(d.v29ScSave));
     else if (d.v29Back || d.v29Edit) {

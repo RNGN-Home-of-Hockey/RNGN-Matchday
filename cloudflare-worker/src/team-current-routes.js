@@ -74,6 +74,7 @@ import { handleTelegramCenterV43 } from "./telegram-center-v43-votes.js";
 import { handleTelegramCenterV44, BUILD as V44_BUILD } from "./telegram-center-v44-bracket.js";
 import { handleTelegramCenterV45 } from "./telegram-center-v45-players.js";
 import { handleTelegramCenterV46, BUILD as V46_BUILD } from "./telegram-center-v46-hosts.js";
+import { handleTelegramCenterV47, BUILD as V47_BUILD } from "./telegram-center-v47-voters.js";
 import { handleWebLogin } from "./telegram-center-web-login.js";
 
 export async function handleTeamCurrentRequest(request, env, path) {
@@ -119,6 +120,8 @@ export async function handleTeamCurrentRequest(request, env, path) {
   if (centerV45Response) return centerV45Response;
   const centerV46Response = await handleTelegramCenterV46(request, env, path);
   if (centerV46Response) return centerV46Response;
+  const centerV47Response = handleTelegramCenterV47(request, env, path);
+  if (centerV47Response) return centerV47Response;
 
   // the Home of Hockey logo by the month of the calendar (the owner's prepared file, 2026-10-19)
   if (["/telegram-app/goalie-bg.webp", "/telegram-app/hoh-logo.png", "/telegram-app/hoh-logo-white.png", "/telegram-app/wjc-2027.png"].includes(path) && request.method === "GET" && env.ASSETS?.fetch) {
@@ -237,7 +240,8 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v26-goals.js?build=26.0",
       "/telegram-app/v27-home.js?build=27.0",
       "/telegram-app/v28-backdrop.js?build=28.0",
-      "/telegram-app/v29-predict.js?build=29.4",
+      `/telegram-app/v47-voters.js?build=${V47_BUILD}`,
+      "/telegram-app/v29-predict.js?build=29.5",
       "/telegram-app/v30-nav.js?build=30.2",
       "/telegram-app/v31-player.js?build=31.2",
       "/telegram-app/v32-live.js?build=32.0",

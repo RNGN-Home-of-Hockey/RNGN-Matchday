@@ -462,7 +462,7 @@ const script = await (await handleTelegramCenterV29(new Request(`https://x.test$
   assert.match(script, /^\(function\(\)\{const __name=/, "wrapped like the other layers");
   assert.equal((await handleTelegramCenterV29(new Request(`https://x.test${SCRIPT_PATH}`, { method: "POST" }), env, SCRIPT_PATH)).status, 405);
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v29-predict.js?build=29.4"), "the script is in the app (29.3: the commentators of HOH by the pick)");
+  assert.ok(shell.includes("/telegram-app/v29-predict.js?build=29.5"), "the script is in the app (29.5: the circles of who voted, v47)");
   assert.ok(shell.indexOf("/telegram-app/v29-predict.js") > shell.indexOf("/telegram-app/v28-backdrop.js"), "after the backdrop");
   assert.equal((await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).status, 200, "reachable through the main router");
   assert.equal((await handleTeamCurrentRequest(new Request(`https://x.test${API}/slate`), {}, `${API}/slate`)).status, 503, "the API too (no database here)");
@@ -551,7 +551,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   assert.equal(text(row.querySelector(".v29Mid")), "Ктопобедит?", "the question in the middle (the owner), on two lines");
   assert.deepEqual([...hero.querySelectorAll(".v29Btn b")].map(text), ["TBL", "NYR"], "the guests on the left, the hosts on the right, as the teams above");
   assert.ok(!/1\.62|2\.30|кэф/i.test(text(hero)), "no odds on the buttons (the owner: «уберём кэфы на исход с учётом буллитов»)");
-  assert.equal(text(hero.querySelector(".v29Line")), "Проголосовали: 7 · с учётом ОТ и буллитов");
+  assert.equal(text(hero.querySelector(".v29Line")), "Победа с учётом ОТ и буллитов", "no count of the voters (owner 22.12.2026)");
   assert.ok(!document.querySelector(".v29MatchesHead") && !document.querySelector("[data-sec='predict']"), "no list of the night on the home page any more");
 
   // a vote from the match of the day: the card under it does not open the match
@@ -580,7 +580,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   assert.deepEqual([...hero.querySelectorAll(".v29Btn .v29Pc")].map(text), ["88%", "13%"], "after the vote: the split of the fans");
   assert.ok([...hero.querySelectorAll(".v29Btn")].every((b) => b.querySelector(".v29Nm .v29Pc")), "the share sits under the name");
   assert.ok(hero.querySelector('[data-v29-pick="away"]').classList.contains("mine"));
-  assert.equal(text(hero.querySelector(".v29Line")), "Выберите команду");
+  assert.ok(!hero.querySelector(".v29Line"), "no hint «Выберите команду» (owner 22.12.2026)");
   // the same team again sends nothing and goes on to the score
   hero.querySelector('[data-v29-pick="away"]').click();
   await tick(10);
@@ -590,19 +590,20 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   hero.querySelector("[data-v29-skip]").click();
   await tick(10);
   assert.equal(text(hero.querySelector(".v29DoneT")), "Ваш прогноз: TBL");
-  assert.match(text(hero.querySelector(".v29Line")), /^Болельщики: TBL 88% — 13% NYR · начало через 2 ч$/, "no «можно поменять до 3:30» (owner 14.12.2026): how soon it starts");
+  assert.equal(text(hero.querySelector(".v29Split")), "TBL 88%NYR 13%", "the split as the two sides of the donut, no «Болельщики:»");
+  assert.equal(text(hero.querySelector(".v29Line")), "начало через 2 ч", "no «можно поменять до 3:30» (owner 14.12.2026): how soon it starts");
   assert.equal(text(hero.querySelector("[data-v29-sc-open]")), "🎯 Угадать точный счёт");
   assert.equal(ctx.box.calls.filter((c) => c.method === "POST").length, 1, "skipping the score sends nothing");
   // with the teams and the time above the vote (.v27HeroMid) the time is not said twice; under the picture of a broadcast it stays
   const { voteHtml, slotHtml, state } = ctx.window.HOHV29;
-  assert.ok(!/начало/.test(slotHtml(9002)) && /Болельщики: /.test(slotHtml(9002)));
+  assert.ok(!/начало/.test(slotHtml(9002)) && /v29Split/.test(slotHtml(9002)));
   assert.match(slotHtml(9002, "cover"), /начало через 2 ч/);
   assert.match(voteHtml(state.games.get(9002), "full"), /начало через 2 ч[\s\S]*\+25 XP/, "the match screen is as before");
   hero.insertAdjacentHTML("beforebegin", '<div class="v27HeroMid"></div>');
   hero.querySelector("[data-v29-sc-open]").click();
   hero.querySelector("[data-v29-skip]").click();
   await tick(10);
-  assert.equal(text(hero.querySelector(".v29Line")), "Болельщики: TBL 88% — 13% NYR");
+  assert.ok(!hero.querySelector(".v29Line") && text(hero.querySelector(".v29Split")) === "TBL 88%NYR 13%");
   hero.querySelector("[data-v29-sc-open]").click();
   await tick(10);
   assert.ok(hero.querySelector('[data-v29-stage="score"]'), "the invitation opens the score");
@@ -610,7 +611,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   await tick(10);
   hero.querySelector("[data-v29-edit]").click();
   await tick(10);
-  assert.equal(text(hero.querySelector(".v29Line")), "Выберите команду", "«Изменить»: the teams again");
+  assert.ok(hero.querySelector(".v29Row3") && !hero.querySelector(".v29Line"), "«Изменить»: the teams again, no hint");
   assert.equal(heroClicks, 0, "none of the steps opens the match");
   // the game is on: my pick with my score
   const g = ctx.window.HOHV29.state.games.get(9002);
@@ -645,7 +646,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   assert.ok(!old.hidden, "an old game with votes: how the fans voted");
   assert.deepEqual([...old.querySelectorAll(".v29Pc")].map(text), ["75%", "25%"]);
   assert.ok(old.querySelector('[data-v29-pick="home"]').classList.contains("won"), "and who won");
-  assert.equal(text(old.querySelector(".v29Line")), "Как голосовали болельщики · 12");
+  assert.equal(text(old.querySelector(".v29Line")), "Как голосовали болельщики", "no count");
   // a vote in a card does not open the match; the card itself still does
   slotOf(9002).querySelector('[data-v29-pick="home"]').click();
   await tick(30);
@@ -674,7 +675,8 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   assert.deepEqual(ctx.box.calls.filter((c) => c.method === "POST").at(-1).body, { game_pk: 9002, pick: "home", score: { home: 5, away: 4 } });
   assert.equal(text(slotOf(9002).querySelector(".v29DoneT")), "Ваш прогноз: NYR · 4:5", "saved: the pick with its score");
   assert.ok(!slotOf(9002).querySelector("[data-v29-sc-open]"), "no invitation once the score is set");
-  assert.match(text(slotOf(9002).querySelector(".v29Line")), /^Болельщики: TBL 75% — 25% NYR · начало через/);
+  assert.equal(text(slotOf(9002).querySelector(".v29Split")), "TBL 75%NYR 25%");
+  assert.match(text(slotOf(9002).querySelector(".v29Line")), /^начало через/);
   // «Изменить» → the same team → the saved score again; unchanged it is not sent again
   slotOf(9002).querySelector("[data-v29-edit]").click();
   await tick(10);
@@ -758,7 +760,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   await tick(30);
   assert.deepEqual(broken.box.alerts, ["Не удалось сохранить прогноз. Попробуйте ещё раз."]);
   assert.ok(!broken.document.querySelector(".v29Btn.mine"), "a failed vote is taken back everywhere");
-  assert.match(text(broken.document.querySelector(".v29Slot .v29Line")), /Проголосовали: 7/);
+  assert.equal(text(broken.document.querySelector(".v29Slot .v29Line")), "Победа с учётом ОТ и буллитов");
   broken.window.close();
 }
 
@@ -1079,7 +1081,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
     await tick(250);
     const hero = document.querySelector(".v27Hero");
     assert.ok(hero.classList.contains("v29Asked"), "an open game in Telegram: the vote comes first");
-    assert.equal(text(hero.querySelector(".v29Fact")), "Выберите победителя, угадайте счёт — и покажем коэффициент Winline");
+    assert.ok(!/Выберите/.test(text(hero)), "no hint «Выберите победителя, угадайте счёт» (owner 22.12.2026)");
     assert.ok(!hero.querySelector(".v29Offer"), "no offer before the pick");
     hero.querySelector('[data-v29-pick="away"]').click();
     await tick(40);
