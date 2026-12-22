@@ -140,7 +140,8 @@ const livePayload = (away, home, label, code = "LIVE", phase = "live") => ({ ok:
   });
   const games = [mk(1, "LIVE", true), mk(2, "FUT", true), mk(3, "CRIT", false), mk(4, "OFF", true)];
   window.HOHV15 = {
-    esc, state: { profile: false }, currentTab: () => "games", tabsVisible: () => true, view: () => window.document.getElementById("view"), V2: "/v2",
+    // as the real HOHV15.currentTab(): the tab marked active (v19 draws «Матчи» only while it is the tab shown)
+    esc, state: { profile: false }, currentTab: () => window.document.querySelector(".tab.active")?.dataset.tab || "", tabsVisible: () => true, view: () => window.document.getElementById("view"), V2: "/v2",
     api: async (url) => {
       if (url.includes("/api/telegram-center-v19/broadcasts")) return { ok: true, days: [{ date: localToday, count: games.length }], games };
       return { ok: true };
@@ -240,8 +241,8 @@ const livePayload = (away, home, label, code = "LIVE", phase = "live") => ({ ok:
   {
     const dom = new JSDOM('<!doctype html><html class="v15Light"><body><main id="view"></main></body></html>', { url: "https://x.test/telegram-app", runScripts: "outside-only" });
     const { window } = dom;
-    const lines = v8.split("\n").filter((l) => /^(const STAND_VIEWS|const CONF_SHORT|let standCache|function standView|function standForm|function standRow|function standBlock|function zoneCut|const byPoints|async function renderTeams)/.test(l));
-    assert.equal(lines.length, 10, "the table code is found in the app");
+    const lines = v8.split("\n").filter((l) => /^(const STAND_VIEWS|const CONF_SHORT|let standCache|function standView|function standForm|function standRow|function standBlock|function zoneCut|const byPoints|function gone|async function renderTeams)/.test(l));
+    assert.equal(lines.length, 11, "the table code is found in the app (with gone(): a late answer of a tab left is not drawn)");
     const row = (tri, short, dr, cr, pts, gp, status, gd, form) => ({ tri, short, name: short, logo: `https://l.test/${tri}.svg`, gp, w: 3, l: 1, otl: 1, pts, gd, form, division_rank: dr, conference_rank: cr, playoff_status: status });
     const standings = { ok: true, conferences: [
       { key: "EAST", title: "Восточная конференция", divisions: [
@@ -383,7 +384,7 @@ import { handleTelegramCenterV19ProductData } from "../cloudflare-worker/src/tel
     mk(3, "FUT", {}),
   ];
   window.HOHV15 = {
-    esc, state: { profile: false }, currentTab: () => "games", tabsVisible: () => true, view: () => window.document.getElementById("view"), V2: "/v2",
+    esc, state: { profile: false }, currentTab: () => window.document.querySelector(".tab.active")?.dataset.tab || "", tabsVisible: () => true, view: () => window.document.getElementById("view"), V2: "/v2",
     api: async (url) => (url.includes("/api/telegram-center-v19/broadcasts") ? { ok: true, days: [{ date: today, count: 3 }], games } : { ok: true }),
     teamLogo: () => "",
   };
@@ -434,7 +435,7 @@ import { handleTelegramCenterV19ProductData } from "../cloudflare-worker/src/tel
   const games = [1, 2].map((pk) => ({ calendar_date: day(3), game_pk: pk, game_type: 2, is_playoff: false, scheduled_start_utc: `${day(3)}T23:00:00Z`, game_state: "FUT", home_score: 0, away_score: 0, period_type: null,
     home: { tri: "BOS", name_ru: "Бостон", logo: "https://l.test/BOS.svg" }, away: { tri: "PHI", name_ru: "Филадельфия", logo: "https://l.test/PHI.svg" }, vk: null, winline: null, historical_odds: null, cover_url: null }));
   window.HOHV15 = {
-    esc, state: { profile: false }, currentTab: () => "games", tabsVisible: () => true, view: () => window.document.getElementById("view"), V2: "/v2",
+    esc, state: { profile: false }, currentTab: () => window.document.querySelector(".tab.active")?.dataset.tab || "", tabsVisible: () => true, view: () => window.document.getElementById("view"), V2: "/v2",
     api: async (url) => (url.includes("/api/telegram-center-v19/broadcasts") ? { ok: true, days, games } : { ok: true }),
     teamLogo: () => "",
   };
