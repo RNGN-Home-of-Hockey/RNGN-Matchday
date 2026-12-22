@@ -172,3 +172,10 @@ export async function handleTelegramPhotos(request, env, path) {
   // the link changes with the photo, so it may be kept long; only in this browser, never on shared caches or search engines
   return new Response(bytes, { headers: { "Content-Type": row.photo_mime || "image/jpeg", "Cache-Control": "private, max-age=604800, immutable", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" } });
 }
+
+// for the voter circles (v47, agreed with that session 2026-12-22): only the people who have a photo; a missing id = initials.
+// Takes env, not env.DB: the link of a Telegram photo is signed with a key made from the bot token.
+export async function photoUrlsOf(env, ids) {
+  const all = await photoUrlsFor(env, ids);
+  return new Map([...all].filter(([, url]) => url));
+}

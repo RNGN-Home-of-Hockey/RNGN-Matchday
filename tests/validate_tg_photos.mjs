@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createHmac } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { refreshTelegramPhoto, photoUrlsFor, handleTelegramPhotos, forgetMemo, CHECK_AGAIN_MS, NEW_LAUNCH_MS, PHOTO_API } from "../cloudflare-worker/src/telegram-center-tg-photos.js";
+import { refreshTelegramPhoto, photoUrlsFor, photoUrlsOf, handleTelegramPhotos, forgetMemo, CHECK_AGAIN_MS, NEW_LAUNCH_MS, PHOTO_API } from "../cloudflare-worker/src/telegram-center-tg-photos.js";
 
 const MIG = new URL("../migrations/", import.meta.url);
 const migration = (file) => fs.readFileSync(new URL(file, MIG), "utf8");
@@ -153,5 +153,12 @@ const forged = initDataFor({ id: 503 }, sec(T0)).replace(/hash=[0-9a-f]+/, "hash
 assert.equal((await refreshTelegramPhoto(reqFor(forged), env, { nowMs: T0, fetchImpl })).skipped, "telegram_signature_invalid");
 assert.equal(asked.length, 0);
 assert.equal(row(503), null);
+
+// ---- 9) photoUrlsOf for the voter circles: only the people with a photo ------------------------------------------------------
+{
+  const m = await photoUrlsOf(env, [501, 502, 777]);
+  assert.deepEqual([...m.keys()], [502], "501 hid the photo, 777 never came: no entries, the circles show initials");
+  assert.match(m.get(502), new RegExp(`^${PHOTO_API}/502/[0-9a-f]{24}\\.jpg$`));
+}
 
 console.log("tg photos: ok");
