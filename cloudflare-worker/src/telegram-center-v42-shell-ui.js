@@ -181,6 +181,7 @@ html.v42 .v27HeroMid .v42Count{display:block;margin-top:1px;font-size:11.5px;fon
 html.v42 .v27Hero .v29Mid,html.v42 .v27Hero .v29Line{color:#c3c6d4!important}
 html.v42 .v27Hero .v29Btn{min-height:46px;border:1px solid rgba(255,255,255,.2)!important;border-radius:14px;background:rgba(255,255,255,.08)!important;color:#fff!important}
 html.v42 .v27Hero .v29Btn[aria-pressed="true"]{border-color:#ff5a00!important;background:#ff5a00!important;color:#fff!important}
+html.v42 :is(.v27Hero,#v42Deck) .v29Scale.mine{border-color:#ff6a1a!important;box-shadow:0 0 0 1px #ff6a1a}
 html.v42 .v27Hero .v29Btn b{color:#fff!important}
 html.v42 .v27Hero .v27Cta{border:1px solid rgba(255,255,255,.16)!important;border-radius:12px;background:rgba(255,255,255,.05)!important;color:#e7e8ee!important}
 html.v42 .v27Hero .v27Cta span{color:#e7e8ee!important}
@@ -356,7 +357,16 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
   // its own placeholder («Загрузка…» in the old style), the header strips of the new tab come a moment later, and the page jumped
   // through all of that. Now the state of the new tab is set before the old button is pressed, and the page stays hidden until
   // the new tab has real content (at most GOING_MS), then it fades in at once.
+  //
+  // v48 (2026-12-22, the owner chose «полоска сверху»): the page no longer goes blank. Why it jumped: the old app draws its own
+  // «Загрузка…» at once, then the content, and every layer adds its part later at its own moment (the strips of the head, the
+  // question of the week on top of «Трибуна», the votes in the cards), so the page grew and moved in pieces; ready() let «Трибуна»,
+  // «Таблица» and «Профиль» show as soon as anything at all was there. Now (with window.HOHV48) a picture of the old screen stays on
+  // top, a thin orange line runs along the top, the new tab is made out of sight and shown only whole: ready, and nothing changed
+  // in it for QUIET_MS (at most GHOST_MS), then it comes in from the side of the tapped tab.
   const GOING_MS = 1400;
+  const GHOST_MS = 2500;
+  const QUIET_MS = 140;
   const LOADING = ".empty,.v15Loading,.loading,.v42Wait";
   function ready(tab) {
     const view = document.getElementById("view");
@@ -365,13 +375,34 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
     if (!real) return false;
     if (tab === "home") return Boolean(view.querySelector(".v27Home"));
     if (tab === "matches") return Boolean(view.querySelector(".v19Archive,.v19BroadcastList,.v19Cal"));
+    if (tab === "game") {
+      if (st.busy && !st.slate) return false; // today's games of the cards
+      const w = window.HOHV37 && window.HOHV37.state;
+      if (w && w.busy && !w.d) return false; // the question of the week comes on top
+    }
     return true;
   }
+  // the html marks of the tab (they choose what #view shows): kept as they were while the picture of the old screen is up
+  const ghosting = () => Boolean(st.going && st.going.ghost);
   function settle() {
-    if (!st.going) return;
-    if (Date.now() - st.going.at < GOING_MS && (oldTab() !== st.going.old || !ready(st.going.tab))) return;
+    const g = st.going;
+    if (!g) return;
+    if (Date.now() - g.at < (g.ghost ? GHOST_MS : GOING_MS)) {
+      if (oldTab() !== g.old || !ready(g.tab)) return;
+      const calm = Date.now() - g.quiet;
+      if (g.ghost && calm < QUIET_MS) {
+        clearTimeout(g.timer);
+        g.timer = setTimeout(sync, QUIET_MS - calm + 10);
+        return;
+      }
+    }
+    clearTimeout(g.timer);
     st.going = null;
     root.classList.remove("v42Going");
+    if (g.ghost) {
+      marks();
+      if (window.HOHV48) window.HOHV48.tabEnd(g.dir);
+    }
   }
   S.settle = settle;
 
@@ -380,17 +411,24 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
     if (!t) return;
     const old = id === "table" ? st.sub : t.old;
     const same = atRoot() && oldTab() === old;
+    const M = window.HOHV48;
+    const at = (x) => TABS.findIndex((y) => y.id === x);
+    const dir = at(id) >= at(st.tab) ? 1 : -1; // the new tab comes from the side of its button
+    const moved = id !== st.tab;
     st.deck = null; // a tap on any tab closes the cards, a tap on «Трибуна» itself leads back to its first screen
+    if (st.going && st.going.ghost && M) M.tabEnd(0); // a second tap while the first is coming
+    // the picture is taken before the page goes to the top
+    const ghost = !same && M ? M.tabStart() : false;
     st.tab = id;
-    root.dataset.v42Tab = id;
+    if (!ghost) root.dataset.v42Tab = id;
     try { window.scrollTo(0, 0); } catch {}
     if (!same) {
-      st.going = { tab: id, old, from: atRoot() ? oldTab() : "", at: Date.now() };
-      root.classList.add("v42Going");
-      setTimeout(() => sync(), GOING_MS + 20);
+      st.going = { tab: id, old, from: atRoot() ? oldTab() : "", at: Date.now(), ghost, dir, quiet: Date.now(), timer: 0 };
+      if (!ghost) root.classList.add("v42Going");
+      setTimeout(() => sync(), (ghost ? GHOST_MS : GOING_MS) + 20);
       const b = oldButton(old);
       if (b) b.click();
-    }
+    } else if (moved && M) M.slide(dir); // «Трибуна» ↔ «Профиль»: the content is there already, it only comes in
     sync();
   }
   S.go = go;
@@ -400,7 +438,12 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
     const cur = oldTab();
     if (st.going) {
       if (cur === st.going.from) return; // the switch in progress knows its tab; the old app may not have switched yet
-      if (cur !== st.going.old) { st.going = null; root.classList.remove("v42Going"); } // someone else pressed another tab
+      if (cur !== st.going.old) { // someone else pressed another tab
+        const had = st.going.ghost;
+        st.going = null;
+        root.classList.remove("v42Going");
+        if (had && window.HOHV48) window.HOHV48.tabEnd(0);
+      }
       else return;
     }
     if (cur === "games") st.tab = "home";
@@ -668,16 +711,21 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
     if (el.textContent !== text) el.textContent = text;
   }
 
-  function sync() {
-    frame();
-    derive();
-    const atTop = atRoot();
-    if (root.classList.contains("v42Root") !== atTop) root.classList.toggle("v42Root", atTop);
+  function marks() {
     if (root.dataset.v42Tab !== st.tab) root.dataset.v42Tab = st.tab;
     const calOpen = st.cal && st.tab === "matches";
     if (root.classList.contains("v42CalOpen") !== calOpen) root.classList.toggle("v42CalOpen", calOpen);
     const deckOpen = st.deck != null && st.tab === "game";
     if (root.classList.contains("v42DeckOpen") !== deckOpen) root.classList.toggle("v42DeckOpen", deckOpen);
+    const season = st.tab === "game" && Boolean(document.querySelector("#v42Bar .v42Season"));
+    if (root.classList.contains("v42Season") !== season) root.classList.toggle("v42Season", season);
+  }
+  function sync() {
+    frame();
+    derive();
+    const atTop = atRoot();
+    if (root.classList.contains("v42Root") !== atTop) root.classList.toggle("v42Root", atTop);
+    if (!ghosting()) marks();
     const t = TABS.find((x) => x.id === st.tab) || TABS[0];
     const title = document.getElementById("v42Title");
     if (title && title.textContent !== t.title) title.textContent = t.title;
@@ -693,8 +741,7 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
       }
     });
     paintBar(atTop);
-    const season = st.tab === "game" && Boolean(document.querySelector("#v42Bar .v42Season"));
-    if (root.classList.contains("v42Season") !== season) root.classList.toggle("v42Season", season);
+    if (!ghosting()) marks();
     paintMarks();
     paintHero();
     settle();
@@ -706,7 +753,12 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
   root.classList.add("v42");
   let pending = null;
   const soon = (ms) => { if (pending) return; pending = setTimeout(() => { pending = null; sync(); }, ms); };
-  if (typeof MutationObserver === "function" && document.body) new MutationObserver(() => { if (st.going) sync(); else soon(80); }).observe(document.body, { childList: true, subtree: true });
+  // while a new tab is made out of sight, any change in #view says «not whole yet» (the picture of the old screen is not counted)
+  const inView = (n) => { const v = document.getElementById("view"); return Boolean(v && n && (n === v || v.contains(n))); };
+  if (typeof MutationObserver === "function" && document.body) new MutationObserver((list) => {
+    if (st.going && st.going.ghost && list.some((m) => inView(m.target))) st.going.quiet = Date.now();
+    if (st.going) sync(); else soon(80);
+  }).observe(document.body, { childList: true, subtree: true });
   // on window: several older layers stop the event on document before it could reach a listener there
   window.addEventListener("click", (e) => {
     const t = e.target && e.target.closest ? e.target : null;

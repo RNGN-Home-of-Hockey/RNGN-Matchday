@@ -17,14 +17,17 @@ export function votersApp() {
     const style = document.createElement("style");
     style.id = "v47css";
     style.textContent = `
-.v47Who{display:inline-flex;align-items:center;justify-content:center;height:26px;pointer-events:none;vertical-align:middle}
+.v47Who{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 3px;pointer-events:none;vertical-align:middle}
 .v47Av{position:relative;display:grid;place-items:center;flex:none;width:24px;height:24px;margin-left:-7px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--v47-ring,#14161f);background:#3a2a22;color:#ffb48a;font-size:9.5px;font-weight:900;line-height:1;letter-spacing:-.2px;transition:transform .5s cubic-bezier(.34,1.56,.64,1);will-change:transform}
 .v47Av:first-child{margin-left:0}
 .v47Av img{width:100%;height:100%;object-fit:cover;display:block}
-.v47Av.host{box-shadow:0 0 0 2px var(--v47-ring,#14161f),0 0 0 3.2px rgba(255,154,92,.75)}
+/* a commentator of HOH (app_hosts): a thick orange ring, the circle itself the size of the fans' (the owner, 2026-12-22, v48) */
+.v47Av.host{box-shadow:0 0 0 1.5px var(--v47-ring,#14161f),0 0 0 4.5px #ff6a1a}
+.v47Av.host+.v47Av{margin-left:-2px}
+.v47Av+.v47Av.host{margin-left:-1px}
 .v47Av.me:not(.pic){background:#ff6a1a;color:#fff}
 html.v15Light .v47Av{background:#ffe7d8;color:#c2490a;box-shadow:0 0 0 2px var(--v47-ring,#fff)}
-html.v15Light .v47Av.host{box-shadow:0 0 0 2px var(--v47-ring,#fff),0 0 0 3.2px rgba(230,92,10,.6)}
+html.v15Light .v47Av.host{box-shadow:0 0 0 1.5px var(--v47-ring,#fff),0 0 0 4.5px #ff6a1a}
 html.v15Light .v47Av.me:not(.pic){background:#ff6a1a;color:#fff}
 .v47More{margin-left:4px;padding:2px 6px;border-radius:99px;background:rgba(127,127,140,.18);color:inherit;opacity:.85;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
 [data-v47-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
