@@ -85,13 +85,27 @@ for (const reduce of [false, true]) {
     assert.ok(!box.querySelector(".v48Fill.go") && !box.querySelector("[data-v48-n]") && !box.querySelector(".v48Rise[style]"), "reduced motion: everything in place at once");
     assert.deepEqual([...box.querySelectorAll(".v29Pc")].map(text), ["25%", "75%"]);
   }
-  // fewer than 5 votes: no colour, no numbers, the tick and the circles still there
+  // v49 (the owner, 2026-12-22): three votes are a scale too, the two shares make 100
   box = draw({ ...game, votes: { total: 3, home: 2, away: 1 } });
-  assert.ok(box.querySelectorAll(".v29Scale").length === 2 && !box.querySelector(".v48Fill,.v29Share,.v29Pc"), "under 5 votes: plain buttons");
+  assert.equal(box.querySelectorAll(".v29Scale").length, 2);
+  assert.deepEqual([...box.querySelectorAll(".v29Scale")].map((b) => b.getAttribute("aria-label").match(/\d+%/)[0]), ["33%", "67%"], "three votes: 33% and 67%");
   assert.ok(box.querySelector(".v29Scale.mine .v29Tick") && box.querySelector(".v29ScaleWho .v47Av"));
   // the narrow list of «Матчи»: the bars without circles
   box = draw(game, "list");
   assert.ok(box.querySelector(".v29Scales.slim") && !box.querySelector(".v47Av"));
+  assert.equal(box.querySelector(".v29Tally"), null, "after one's own pick: no even scale");
+  // v49: before one's own pick the server keeps the shares back; an even scale says how many voted
+  const before = { ...game, my: null, voters: null, votes: { total: 3, home: null, away: null } };
+  for (const [total, want] of [[3, "3 голоса · доли откроются после вашего прогноза"], [1, "1 голос · доли откроются после вашего прогноза"], [11, "11 голосов · доли откроются после вашего прогноза"], [0, "Пока никто не голосовал — будьте первым"]]) {
+    box = draw({ ...before, votes: { total, home: null, away: null } });
+    assert.equal(text(box.querySelector(".v29Tally small")), want);
+    assert.equal(box.querySelectorAll(".v29Tally i b").length, 2, "two even halves");
+    assert.ok(!box.querySelector(".v29Pc,.v29Share,.v48Fill"), "no shares before the pick");
+  }
+  box = draw(before, "list");
+  assert.equal(box.querySelector(".v29Tally"), null, "not in the narrow rows of «Матчи»");
+  box = draw({ ...before, open: false });
+  assert.equal(box.querySelector(".v29Tally"), null, "not on a closed game");
 }
 
 // ---- 2. the thick orange ring of a commentator, the circle the size of the fans' -------------------------------------------------

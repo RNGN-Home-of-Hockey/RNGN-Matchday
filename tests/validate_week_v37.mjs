@@ -204,7 +204,7 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
 // ---- 5) the routes -------------------------------------------------------------------------------------------------------------
 {
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v37-week.js?build=37.2"), "the script is in the app");
+  assert.ok(shell.includes("/telegram-app/v37-week.js?build=37.3"), "the script is in the app");
   assert.ok(shell.indexOf("/telegram-app/v37-week.js") > shell.indexOf("/telegram-app/v35-hosts.js"), "after the commentators");
   const script = await (await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).text();
   assert.match(script, /^\(function\(\)\{const __name=/, "wrapped like the other layers");
@@ -352,6 +352,9 @@ const OVI = { id: 5, text: "Забьёт ли Овечкин 10 голов до 
   const card = document.getElementById("v37Week");
   assert.deepEqual([...card.querySelectorAll(".v37Duo .v37Pick b")].map(text), ["Да", "Нет"]);
   assert.equal(card.querySelector(".v37Pick small"), null, "no shares before one's own answer");
+  // v49 (the owner, 2026-12-22): an even scale under the buttons before the answer, the number of answers without shares
+  assert.equal(card.querySelectorAll(".v37Tally i b").length, 2, "an even scale, one part per answer");
+  assert.equal(text(card.querySelector(".v37Tally small")), "Пока никто не ответил — будьте первым", "nobody has answered yet");
   card.querySelector('[data-v37-answer="o1"]').click();
   await tick(30);
   const after = document.getElementById("v37Week");

@@ -254,6 +254,7 @@ html.v42Root[data-v42-tab="me"] #view>#v22ProfileCard{display:none!important}
 html.v42Root[data-v42-tab="matches"] #v29MatchesHead{display:none!important}
 html.v42 #view .v19Broadcast .v29Vote.compact:not([data-v29-stage]) .v29Btns{display:none!important}
 html.v42 #view .v19Broadcast .v29Vote.compact:not([data-v29-stage]) .v29Line{display:none!important}
+html.v42 #view .v19Broadcast .v29Vote.compact:not([data-v29-stage]) .v29Tally{display:none!important}
 html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] :is(.v29Edit,.v29ScOpen,.v29Line){display:none!important}
 html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] .v29Done{display:inline-flex!important;align-items:center!important;gap:6px!important;width:auto!important;min-height:0!important;margin:0!important;padding:4px 10px!important;border-radius:99px!important;font-size:12px!important;font-weight:800!important}
 html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] .v29Done img{width:16px!important;height:16px!important}

@@ -87,6 +87,10 @@ html.hohSil:not(.v15Light) .v29Me{--v29-card:rgba(16,18,26,.5)}
 .v29Btn[disabled]{cursor:default}
 .v29Btn.busy{opacity:.6}
 .v29Line{font-size:12px;font-weight:600;color:var(--v29-muted)}
+.v29Tally{display:grid;gap:6px;margin-top:9px}
+.v29Tally i{display:flex;gap:4px;height:6px}
+.v29Tally i b{flex:1;border-radius:99px;background:currentColor;opacity:.2}
+.v29Tally small{font-size:11px;font-weight:600;color:var(--v29-muted);text-align:center;line-height:1.3}
 .v29Nb{white-space:nowrap}
 .v29Line.ok{color:var(--v29-win)}
 .v29Score{display:grid;gap:9px;padding:10px 12px;border:1px solid var(--v29-line);border-radius:14px;background:var(--v29-btn)}
@@ -222,7 +226,16 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
   }
 
   // ---- the vote ----------------------------------------------------------------------------------------------------------------
-  const MIN_SPLIT_VOTES = 5;
+  // v49 (the owner, 2026-12-22: «даже если проголосовали трое, графика должна быть красивой, ровной»): the shares show from the first
+  // vote, once one's own pick is made; before it a calm even scale says only how many voted (the server keeps the shares back)
+  const MIN_SPLIT_VOTES = 1;
+  // the two shares always make 100 (one rounding, the other the rest)
+  const shareOf = (v, total, k) => { const a = Math.round((100 * (Number(v.away) || 0)) / total); return k === "away" ? a : 100 - a; };
+  const votesWord = (n) => { const x = Math.abs(n) % 100, y = x % 10; return x > 10 && x < 20 ? "голосов" : y === 1 ? "голос" : y >= 2 && y <= 4 ? "голоса" : "голосов"; };
+  function tallyHtml(total) {
+    const text = total > 0 ? `${total} ${votesWord(total)} · доли откроются после вашего прогноза` : "Пока никто не голосовал — будьте первым";
+    return `<div class="v29Tally" role="note"><i aria-hidden="true"><b></b><b></b></i><small>${esc(text)}</small></div>`;
+  }
   function lineOf(g) {
     const my = g.my;
     const tri = my && g[my.pick] ? g[my.pick].tri : "";
@@ -343,7 +356,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     if (!g.away || !g.home || (noSpoilers() && !g.open)) return "";
     const total = v ? Number(v.total) || 0 : 0;
     const pct = Boolean(v) && v.home != null && total >= MIN_SPLIT_VOTES;
-    const share = (k) => Math.round((100 * (Number(v[k]) || 0)) / total);
+    const share = (k) => shareOf(v, total, k);
     const circles = mode !== "list";
     const M = window.HOHV48;
     const key = `p${g.game_pk}`;
@@ -375,13 +388,13 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const hide = !g.open && noSpoilers();
     const total = g.votes ? Number(g.votes.total) || 0 : 0;
     if (card && !g.open && !g.my && total === 0) return "";
-    // percentages from a handful of votes say nothing ("100% / 0%" after one vote): the split shows from five votes
+    // the split shows as soon as the server gives it (after one's own pick, or once the game is closed), from the first vote
     const split = !hide && g.votes && g.votes.home != null && total >= MIN_SPLIT_VOTES;
     const winner = !hide && g.settled && g.settled.winner !== "void" ? g.settled.winner : null;
     const side = (k) => {
       const t = g[k] || {};
       const mine = Boolean(g.my && g.my.pick === k);
-      const share = split ? Math.round((100 * (Number(g.votes[k]) || 0)) / total) : null;
+      const share = split ? shareOf(g.votes, total, k) : null;
       const cls = `v29Btn${mine ? " mine" : ""}${winner === k ? " won" : ""}${st.pending.has(g.game_pk) ? " busy" : ""}`;
       // the share of the fans goes under the name
       const who = hide || mode === "list" ? "" : whoOf(g, k);
@@ -390,7 +403,8 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     // «← Назад» from the score: the teams again, the pick still marked; the same team goes on to the score, another one is a new pick
     const line = stage === "pick" ? { text: "" } : lineOf(g);
     const row = card ? `<div class="v29Btns">${side("away")}${side("home")}</div>` : `<div class="v29Row3">${side("away")}<span class="v29Mid">Кто<br>победит?</span>${side("home")}</div>`;
-    return `<div class="${cls}"${stage ? ' data-v29-stage="pick"' : ""}>${row}${line.text ? `<div class="v29Line${line.ok ? " ok" : ""}">${esc(line.text)}</div>` : ""}${line.fact ? `<div class="v29Fact">${esc(line.fact)}</div>` : ""}</div>`;
+    const tally = g.open && !g.my && !hide && mode !== "list" && g.votes && g.votes.home == null ? tallyHtml(total) : "";
+    return `<div class="${cls}"${stage ? ' data-v29-stage="pick"' : ""}>${row}${tally}${line.text ? `<div class="v29Line${line.ok ? " ok" : ""}">${esc(line.text)}</div>` : ""}${line.fact ? `<div class="v29Fact">${esc(line.fact)}</div>` : ""}</div>`;
   }
 
   // ---- the exact score: in the place of the teams right after the pick, +25 XP when it is right ----------------------------------
