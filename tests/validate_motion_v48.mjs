@@ -94,11 +94,12 @@ for (const reduce of [false, true]) {
   box = draw(game, "list");
   assert.ok(box.querySelector(".v29Scales.slim") && !box.querySelector(".v47Av"));
   assert.equal(box.querySelector(".v29Tally"), null, "after one's own pick: no even scale");
-  // v49: before one's own pick the server keeps the shares back; an even scale says how many voted
+  // v49: before one's own pick the server keeps the shares back; an even scale without any number (the owner: «без числа голосов»)
   const before = { ...game, my: null, voters: null, votes: { total: 3, home: null, away: null } };
-  for (const [total, want] of [[3, "3 голоса · доли откроются после вашего прогноза"], [1, "1 голос · доли откроются после вашего прогноза"], [11, "11 голосов · доли откроются после вашего прогноза"], [0, "Пока никто не голосовал — будьте первым"]]) {
+  for (const total of [0, 1, 3, 11]) {
     box = draw({ ...before, votes: { total, home: null, away: null } });
-    assert.equal(text(box.querySelector(".v29Tally small")), want);
+    assert.equal(text(box.querySelector(".v29Tally small")), "Доли откроются после вашего прогноза");
+    assert.ok(!/\d/.test(text(box.querySelector(".v29Tally"))), "no number of votes");
     assert.equal(box.querySelectorAll(".v29Tally i b").length, 2, "two even halves");
     assert.ok(!box.querySelector(".v29Pc,.v29Share,.v48Fill"), "no shares before the pick");
   }

@@ -227,14 +227,13 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
 
   // ---- the vote ----------------------------------------------------------------------------------------------------------------
   // v49 (the owner, 2026-12-22: «даже если проголосовали трое, графика должна быть красивой, ровной»): the shares show from the first
-  // vote, once one's own pick is made; before it a calm even scale says only how many voted (the server keeps the shares back)
+  // vote, once one's own pick is made; before it a calm even scale, no numbers at all (the owner: «без числа голосов, только
+  // процентное соотношение»; the server keeps the shares back)
   const MIN_SPLIT_VOTES = 1;
   // the two shares always make 100 (one rounding, the other the rest)
   const shareOf = (v, total, k) => { const a = Math.round((100 * (Number(v.away) || 0)) / total); return k === "away" ? a : 100 - a; };
-  const votesWord = (n) => { const x = Math.abs(n) % 100, y = x % 10; return x > 10 && x < 20 ? "голосов" : y === 1 ? "голос" : y >= 2 && y <= 4 ? "голоса" : "голосов"; };
-  function tallyHtml(total) {
-    const text = total > 0 ? `${total} ${votesWord(total)} · доли откроются после вашего прогноза` : "Пока никто не голосовал — будьте первым";
-    return `<div class="v29Tally" role="note"><i aria-hidden="true"><b></b><b></b></i><small>${esc(text)}</small></div>`;
+  function tallyHtml() {
+    return '<div class="v29Tally" role="note"><i aria-hidden="true"><b></b><b></b></i><small>Доли откроются после вашего прогноза</small></div>';
   }
   function lineOf(g) {
     const my = g.my;
@@ -403,7 +402,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     // «← Назад» from the score: the teams again, the pick still marked; the same team goes on to the score, another one is a new pick
     const line = stage === "pick" ? { text: "" } : lineOf(g);
     const row = card ? `<div class="v29Btns">${side("away")}${side("home")}</div>` : `<div class="v29Row3">${side("away")}<span class="v29Mid">Кто<br>победит?</span>${side("home")}</div>`;
-    const tally = g.open && !g.my && !hide && mode !== "list" && g.votes && g.votes.home == null ? tallyHtml(total) : "";
+    const tally = g.open && !g.my && !hide && mode !== "list" && g.votes && g.votes.home == null ? tallyHtml() : "";
     return `<div class="${cls}"${stage ? ' data-v29-stage="pick"' : ""}>${row}${tally}${line.text ? `<div class="v29Line${line.ok ? " ok" : ""}">${esc(line.text)}</div>` : ""}${line.fact ? `<div class="v29Fact">${esc(line.fact)}</div>` : ""}</div>`;
   }
 

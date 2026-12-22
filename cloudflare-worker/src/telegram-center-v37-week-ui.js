@@ -144,10 +144,8 @@ html:not(.v15Light) .v37CmForm textarea{background:rgba(255,255,255,.06);border-
       const rise = w ? `<span class="v48Rise"${M ? M.rise(key) : ""}>${w}</span>` : "";
       return `<button type="button" class="${cls}" data-v37-answer="${esc(o.key)}"${w ? " data-v47-hold" : ""}${open ? "" : " disabled"} aria-pressed="${mine}">${fill}<b>${esc(o.label)}${tick}</b>${num}${rise}</button>`;
     }).join("");
-    // v49: before one's own answer an even scale with the number of answers (the shares come after it)
-    const n = Number(q.total) || 0;
-    const word = (() => { const x = n % 100, y = x % 10; return x > 10 && x < 20 ? "ответов" : y === 1 ? "ответ" : y >= 2 && y <= 4 ? "ответа" : "ответов"; })();
-    const tally = open && !seen ? `<div class="v37Tally" role="note"><i aria-hidden="true">${q.options.map(() => "<b></b>").join("")}</i><small>${esc(n > 0 ? `${n} ${word} · доли откроются после вашего ответа` : "Пока никто не ответил — будьте первым")}</small></div>` : "";
+    // v49: before one's own answer an even scale, no numbers (the owner: «без числа голосов»); the shares come after it
+    const tally = open && !seen ? `<div class="v37Tally" role="note"><i aria-hidden="true">${q.options.map(() => "<b></b>").join("")}</i><small>Доли откроются после вашего ответа</small></div>` : "";
     return `<div class="v37Duo${q.options.length === 3 ? " n3" : ""}">${btns}</div>${tally}`;
   }
   function pickHtml(q) {

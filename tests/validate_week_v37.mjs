@@ -352,9 +352,9 @@ const OVI = { id: 5, text: "Забьёт ли Овечкин 10 голов до 
   const card = document.getElementById("v37Week");
   assert.deepEqual([...card.querySelectorAll(".v37Duo .v37Pick b")].map(text), ["Да", "Нет"]);
   assert.equal(card.querySelector(".v37Pick small"), null, "no shares before one's own answer");
-  // v49 (the owner, 2026-12-22): an even scale under the buttons before the answer, the number of answers without shares
+  // v49 (the owner, 2026-12-22): an even scale under the buttons before the answer, no numbers
   assert.equal(card.querySelectorAll(".v37Tally i b").length, 2, "an even scale, one part per answer");
-  assert.equal(text(card.querySelector(".v37Tally small")), "Пока никто не ответил — будьте первым", "nobody has answered yet");
+  assert.equal(text(card.querySelector(".v37Tally small")), "Доли откроются после вашего ответа", "no number of answers");
   card.querySelector('[data-v37-answer="o1"]').click();
   await tick(30);
   const after = document.getElementById("v37Week");
