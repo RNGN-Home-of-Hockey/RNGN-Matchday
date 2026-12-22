@@ -1,8 +1,8 @@
 {
   "audio_storage": "/player-audio/<nhl_player_id>.mp3",
-  "eliteprospects_audio_matched": 555,
-  "eliteprospects_profiles_resolved": 772,
-  "matched": 567,
+  "eliteprospects_audio_matched": 556,
+  "eliteprospects_profiles_resolved": 773,
+  "matched": 568,
   "nhl_audio_fallback_matched": 12,
   "players": {
     "8470613": {
@@ -11274,6 +11274,29 @@
       "team_tri": "CHI",
       "upstream_verified": true,
       "weight_kg": 95
+    },
+    "8482866": {
+      "audio_cached": true,
+      "audio_local_path": "/player-audio/8482866.mp3",
+      "birth_country": "FIN",
+      "birth_date": "2002-08-12",
+      "eliteprospects_id": "530727",
+      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Ville%20Ottavainen",
+      "eliteprospects_slug": "ville-ottavainen",
+      "eliteprospects_url": "https://www.eliteprospects.com/player/530727/ville-ottavainen",
+      "first_name": "Ville",
+      "full_name_en": "Ville Ottavainen",
+      "height_cm": 196,
+      "last_name": "Ottavainen",
+      "player_id": 8482866,
+      "position_code": "D",
+      "pronunciation_source": "eliteprospects_player_audio",
+      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/ville_ottavainen.mp3",
+      "shoots_catches": "R",
+      "sweater_number": 46,
+      "team_tri": "SEA",
+      "upstream_verified": true,
+      "weight_kg": 101
     },
     "8482877": {
       "audio_cached": true,
@@ -27510,6 +27533,29 @@
       "team_tri": "SJS",
       "weight_kg": 98
     },
+    "8482866": {
+      "audio_cached": true,
+      "audio_local_path": "/player-audio/8482866.mp3",
+      "birth_country": "FIN",
+      "birth_date": "2002-08-12",
+      "eliteprospects_id": "530727",
+      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Ville%20Ottavainen",
+      "eliteprospects_slug": "ville-ottavainen",
+      "eliteprospects_url": "https://www.eliteprospects.com/player/530727/ville-ottavainen",
+      "first_name": "Ville",
+      "full_name_en": "Ville Ottavainen",
+      "height_cm": 196,
+      "last_name": "Ottavainen",
+      "player_id": 8482866,
+      "position_code": "D",
+      "pronunciation_source": "eliteprospects_player_audio",
+      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/ville_ottavainen.mp3",
+      "shoots_catches": "R",
+      "sweater_number": 46,
+      "team_tri": "SEA",
+      "upstream_verified": true,
+      "weight_kg": 101
+    },
     "8482874": {
       "audio_cached": false,
       "birth_country": "CAN",
@@ -30941,7 +30987,7 @@
       "weight_kg": 92
     }
   },
-  "roster_players": 798,
+  "roster_players": 799,
   "source": "eliteprospects_player_audio_with_nhl_fallback",
   "source_pattern": "https://files.eliteprospects.com/layout/player_audio/<normalized_player_name>.mp3",
   "unresolved": [
