@@ -1,6 +1,7 @@
 import worker, { ensureLegacyTelegramWebhook } from "./index.js";
 import { spareMode } from "./server-copy-mode.js";
 import { withWebSession } from "./telegram-center-web-login.js";
+import { refreshTelegramPhoto, handleTelegramPhotos } from "./telegram-center-tg-photos.js";
 import { getBackfillStatus, runBackfillStep } from "./data-core-backfill.js";
 import { getBackfillJob, runPersistentBackfillTick } from "./data-core-backfill-job.js";
 import { archiveUpcomingBroadcastAnalytics, handleBroadcastRequest, loadBroadcastWinlineMarkets } from "./broadcast-dashboard-v2.js";
@@ -41,7 +42,7 @@ const WINLINE_NHL_URL = "https://winline.ru/stavki/sport/xokkej/ssha/nhl";
 const WINLINE_EVENT_WINDOW_MS = 45 * 24 * 60 * 60 * 1000;
 
 const entry = {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = stripTrailingSlash(url.pathname);
     // Internal status/probe GETs need the service key (MANAGEMENT_API_SECRET; the operator key is not enough).
@@ -50,6 +51,13 @@ const entry = {
     }
     // «Войти через Telegram» on the website: a valid session key becomes the Telegram initData of that person
     if (path.startsWith("/api/")) request = await withWebSession(request, env);
+    // the Telegram photo of a signed-in fan, for the circles of the voters: checked in the background (telegram-center-tg-photos.js)
+    if (path.startsWith("/api/")) {
+      const photoJob = refreshTelegramPhoto(request, env);
+      if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(photoJob);
+      const photo = await handleTelegramPhotos(request, env, path);
+      if (photo) return photo;
+    }
 
     const vkOauthResponse = handleVkOauthHelper(request, path, env);
     if (vkOauthResponse) return vkOauthResponse;
