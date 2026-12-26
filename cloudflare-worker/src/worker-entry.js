@@ -28,6 +28,7 @@ import { handleVkOauthHelper } from "./vk-oauth-helper.js";
 import { handleVkOauthStore } from "./vk-oauth-helper.js";
 import { getPostgameIngestionStatus, runPostgameFinalizer } from "./postgame-finalizer.js";
 import { broadcastInsightAnalyticsSummary } from "./broadcast-insight-history.js";
+import { runFeedbackDelivery } from "./telegram-center-v54-feedback.js";
 import { runBracketResults } from "./telegram-center-v44-bracket.js";
 import { runFanPredictionDigest, runFanPredictionSettlement } from "./telegram-center-v29-predictions.js";
 import { isProtectedServicePath, isServiceAuthorized } from "./service-auth.js";
@@ -146,6 +147,8 @@ const entry = {
         ctx.waitUntil(trackCronTask(env, cron, "live_score", () => runNhlLiveScoreMaintenance(env)));
       }
       ctx.waitUntil(trackCronTask(env, cron, "telegram_poll", () => pollTelegramCenterUpdates(env)));
+      // «Обратная связь»: what people wrote goes to the admins
+      if (env.DB) ctx.waitUntil(trackCronTask(env, cron, "feedback", () => runFeedbackDelivery(env)));
       if (env.DB && envFlag(env.TELEGRAM_LIVE_NOTIFICATIONS_ENABLED, false)) {
         ctx.waitUntil(trackCronTask(env, cron, "notifications", () => runCenterNotificationTick(env, { dryRun:false })));
       }

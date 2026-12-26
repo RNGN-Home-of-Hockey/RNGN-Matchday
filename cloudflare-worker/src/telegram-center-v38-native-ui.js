@@ -57,7 +57,7 @@ export function nativeApp() {
 
   // ---- the "Back" button of Telegram -----------------------------------------------------------------------------------------
   const backButton = tg && tg.BackButton && typeof tg.BackButton.show === "function" ? tg.BackButton : null;
-  const pageBack = () => document.querySelector("#v51Page") ? document.querySelector("#v51Page [data-v51-back]") : document.querySelector("#v46Page") ? document.querySelector("#v46Page [data-v46-close]") : document.querySelector("#v44Page") ? document.querySelector("#v44Page [data-v44-close]") : document.querySelector("#v52Page") ? document.querySelector("#v52Page [data-v52-close]") : document.querySelector("#v15Back") || document.querySelector("#view button#back");
+  const pageBack = () => document.querySelector("#v54Page") ? document.querySelector("#v54Page [data-v54-close]") : document.querySelector("#v51Page") ? document.querySelector("#v51Page [data-v51-back]") : document.querySelector("#v46Page") ? document.querySelector("#v46Page [data-v46-close]") : document.querySelector("#v44Page") ? document.querySelector("#v44Page [data-v44-close]") : document.querySelector("#v52Page") ? document.querySelector("#v52Page [data-v52-close]") : document.querySelector("#v15Back") || document.querySelector("#view button#back");
   let backShown = null;
   const syncBack = () => {
     if (!backButton) return;

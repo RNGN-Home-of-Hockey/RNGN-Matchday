@@ -5,9 +5,9 @@ export function adminApp() {
   const H = window.HOHV15;
   if (!H || window.HOHV51) return;
   const S = (window.HOHV51 = {});
-  const API = "/api/telegram-center-v51";
+  const API = "/api/telegram-center-v51", FEEDBACK = "/api/telegram-center-v54";
   // sub: the inner page { kind: "new" | "preview" | "result" | "question" | "game" | "bracket", … } · draft: the new question as it is typed
-  const st = { open: false, role: undefined, asked: 0, signed: false, tab: "week", sub: null, week: null, games: null, league: "nhl", date: "", br: null, side: "all", q: "", failed: false, busy: false, note: "", sure: false, copied: "", draft: null };
+  const st = { open: false, role: undefined, asked: 0, signed: false, tab: "week", sub: null, week: null, games: null, league: "nhl", date: "", br: null, side: "all", q: "", fb: null, fbState: "new", failed: false, busy: false, note: "", sure: false, copied: "", draft: null };
   S.state = st;
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
@@ -41,6 +41,7 @@ html.v15Light #v51Page{--a:#c94400;--go:#d94a00;--ink:#10121c;--mut:#5c6276;--ca
 .v51C{display:grid;gap:12px;margin:0 0 12px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
 .v51Top{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:800;color:var(--mut)}.v51Top b{color:var(--a)}
 .v51Q{font-size:19px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.v51Fb{font-size:16px;font-weight:600;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .v51Sp{display:grid;gap:7px}.v51Sp>div:first-child{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--mut)}
 .v51Ln{display:flex;justify-content:space-between;gap:10px;font-weight:800}.v51Ln span{overflow-wrap:anywhere}
 .v51Br{display:flex;gap:3px;height:9px}.v51Br i{border-radius:99px;background:var(--a)}.v51Br i+i{background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
@@ -82,22 +83,23 @@ html.v51Open,html.v51Open body{overflow:hidden!important}
     same_options: "Два ответа одинаковые.", question_closed: "Ответы уже закрыты.", question_settled: "Итог уже подведён.", staff_only: "Доступ к админке закрыт.",
   };
   const explain = (e) => { const m = String((e && e.message) || e), k = Object.keys(ERRORS).find((x) => m.includes(x)); return k ? ERRORS[k] : "Не получилось. Проверьте связь и попробуйте ещё раз."; };
-  const turns = { week: 0, games: 0, brackets: 0 };
+  const turns = { week: 0, games: 0, brackets: 0, feedback: 0 };
   // the answer to an action is newer than any load of the tab that is still on its way
   const setWeek = (d) => { turns.week += 1; st.week = d; };
   async function load() {
     const tab = st.tab, mine = (turns[tab] += 1);
     st.failed = false;
     try {
-      const d = await get(tab === "week" ? "/week" : tab === "games" ? `/games?league=${st.league}${st.date ? `&date=${st.date}` : ""}` : `/brackets?side=${st.side}&q=${encodeURIComponent(st.q)}`);
+      const d = tab === "feedback" ? await H.api(`${FEEDBACK}/list?state=${st.fbState}`) : await get(tab === "week" ? "/week" : tab === "games" ? `/games?league=${st.league}${st.date ? `&date=${st.date}` : ""}` : `/brackets?side=${st.side}&q=${encodeURIComponent(st.q)}`);
       if (mine !== turns[tab]) return; // a later request answers for the screen
       if (tab === "week") st.week = d;
-      else if (tab === "games") { st.games = d; st.date = d.date; } else st.br = d;
+      else if (tab === "games") { st.games = d; st.date = d.date; } else if (tab === "feedback") st.fb = d; else st.br = d;
     } catch {
       if (mine !== turns[tab]) return;
       // old numbers never stay under a new day or a new filter
       if (tab === "week") st.week = null;
       else if (tab === "games") st.games = null;
+      else if (tab === "feedback") st.fb = null;
       else st.br = null;
       if (tab === st.tab) st.failed = true;
     }
@@ -217,6 +219,28 @@ ${d.locked ? "" : '<p class="v51Nt">Сетки болельщиков откро
     return `${block("Чемпион", [b.c])}${block("В финале", b.s)}${block("В полуфинале", b.q)}${block("Третье место", [b.t])}${block("Группа A", b.A, true)}${block("Группа B", b.B, true)}`;
   }
 
+  // ---- what people write (v54), for the full admins only ------------------------------------------------------------------------------
+  function feedbackHtml() {
+    const d = st.fb, n = d ? d.counts : null;
+    const head = seg("fb", st.fbState, [["new", `Новые${n ? ` ${n.new}` : ""}`], ["done", `Разобрано${n ? ` ${n.done}` : ""}`]], "s");
+    if (!d) return head + waiting();
+    const from = (f) => (f.name ? `${f.name}${f.nick ? `, @${f.nick}` : ""}` : `Гость${f.login_failed ? ", вход не сработал" : ""}${f.contact ? `, ${f.contact}` : ""}`);
+    return `${head}${d.items.map((f) => `<section class="v51C"><div class="v51Top"><b>${esc(f.topic)}</b><span>${esc(f.time)}</span></div><div class="v51Fb">${esc(f.text)}</div><p class="v51Nt" style="margin:0">${[from(f), f.screen, f.phone, f.version && `версия ${f.version}`].filter(Boolean).map(esc).join("<br>")}</p>
+<button type="button" class="v51B or" data-v51-done="${f.id}"${off()}>${f.done ? "Вернуть в новые" : "Разобрано"}</button></section>`).join("") || `<p class="v51Nt">${st.fbState === "new" ? "Новых сообщений нет." : "Пока ничего."}</p>`}${d.more ? `<button type="button" class="v51B" data-v51-older${off()}>Показать ещё</button>` : ""}`;
+  }
+  const feedbackDone = (id) => act(async () => {
+    const f = st.fb.items.find((x) => x.id === id);
+    await H.api(`${FEEDBACK}/done`, { method: "POST", body: JSON.stringify({ id, done: !f.done }) });
+    turns.feedback += 1; // a list that is still on its way does not know about it
+    if (!st.fb || !st.fb.items.includes(f)) return;
+    const k = f.done ? -1 : 1;
+    st.fb = { ...st.fb, items: st.fb.items.filter((x) => x !== f), counts: { new: st.fb.counts.new - k, done: st.fb.counts.done + k } };
+  });
+  const feedbackOlder = () => act(async () => {
+    const was = st.fb, d = await H.api(`${FEEDBACK}/list?state=${was.state}&before=${was.items[was.items.length - 1].id}`);
+    if (st.fb === was) st.fb = { ...d, items: was.items.concat(d.items) };
+  });
+
   // ---- the page --------------------------------------------------------------------------------------------------------------------
   const byId = (id) => (st.week ? st.week.questions.find((q) => q.id === id) : null);
   const SUBS = {
@@ -229,7 +253,7 @@ ${d.locked ? "" : '<p class="v51Nt">Сетки болельщиков откро
     if (st.role === undefined) return frame("Админка", waiting(), "В приложение");
     if (!st.role) return frame("Админка", `<p class="v51Nt">${!st.signed && window.HOHAuth ? window.HOHAuth.needLogin("Войдите через Telegram, чтобы мы узнали, кто вы.") : "Этот раздел только для команды Home of Hockey."}</p>`, "В приложение");
     if (st.sub) { const [title, body] = SUBS[st.sub.kind](); return frame(title, body); }
-    return frame("Админка", seg("tab", st.tab, [["week", "Вопрос"], ["games", "Цифры"], ["brackets", "Сетки"]]) + (st.tab === "week" ? weekHtml() : st.tab === "games" ? gamesHtml() : bracketsHtml()), "В приложение");
+    return frame("Админка", seg("tab", st.tab, [["week", "Вопрос"], ["games", "Цифры"], ["brackets", "Сетки"], ...(st.role === "admin" ? [["feedback", "Отзывы"]] : [])]) + (st.tab === "feedback" ? feedbackHtml() : st.tab === "week" ? weekHtml() : st.tab === "games" ? gamesHtml() : bracketsHtml()), "В приложение");
   }
   function paint() {
     let page = document.getElementById("v51Page");
@@ -304,6 +328,9 @@ ${d.locked ? "" : '<p class="v51Nt">Сетки болельщиков откро
     else if (d.v51Tab) { st.tab = d.v51Tab; st.note = ""; load(); paint(); }
     else if (d.v51League) { st.league = d.v51League; st.games = null; load(); paint(); }
     else if (d.v51Date) { st.date = d.v51Date; load(); }
+    else if (d.v51Fb) { st.fbState = d.v51Fb; st.fb = null; load(); paint(); }
+    else if (d.v51Done) feedbackDone(Number(d.v51Done));
+    else if (d.v51Older !== undefined) feedbackOlder();
     else if (d.v51Side) { st.side = d.v51Side; st.br = null; load(); paint(); }
     else if (d.v51Game) openGame(Number(d.v51Game));
     else if (d.v51Bracket) go({ kind: "bracket", row: st.br.rows[Number(d.v51Bracket)], teams: st.br.teams });
