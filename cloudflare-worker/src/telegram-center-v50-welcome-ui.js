@@ -119,7 +119,7 @@ html.v15Light .v50{--a:#d94a00;--ink:#10121c;--mut:#5c6276;--card:#fff;--line:#d
         : p === "games" ? { pic: "games", title: "Прогнозы на МЧМ", text: "Угадывайте матчи и соревнуйтесь с нашими комментаторами." } : null,
       { pic: "nhl", title: "Прогнозы на НХЛ", text: "Очки за каждый матч и место в рейтинге болельщиков." },
       { pic: "goals", title: "Голы на видео", text: "Смотрите их в карточке матча и голосуйте за топовый." },
-      { pic: "week", title: "Трибуна", text: "Отвечайте на вопрос недели и спорьте в комментариях." },
+      { pic: "week", title: "Трибуна", text: "Отвечайте на вопрос недели и задавайте свои комментаторам." },
       { pic: "bell", title: "Любимые игроки", text: "Подпишитесь, и бот скажет, когда они играют, и пришлёт отчёт после матча." },
     ].filter(Boolean);
   }
@@ -195,7 +195,7 @@ html.v15Light .v50{--a:#d94a00;--ink:#10121c;--mut:#5c6276;--card:#fff;--line:#d
 
   const busy = () => {
     const link = window.HOHV38 && window.HOHV38.startLink;
-    return Boolean(link || document.querySelector("#v44Page,#v46Page,.v33Shade") || store.get("hoh-web-login-v1")
+    return Boolean(link || document.querySelector("#v44Page,#v46Page,#v51Page,#v52Page,.v33Shade") || store.get("hoh-web-login-v1")
       || (H.state && H.state.profile) || (H.currentTab && !["games", "home"].includes(H.currentTab())));
   };
   async function start() {

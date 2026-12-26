@@ -54,6 +54,7 @@ export function bracketApp(RULES, T) {
   };
   const uri = {}, img = {};
   for (const k of Object.keys(T.teams)) uri[k] = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 24" width="360" height="240">${FLAGS[k] || '<rect width="36" height="24" fill="#4a5066"/>'}</svg>`)}`;
+  S.flags = uri; // «Админка» (v51) draws them too
   const flag = (k) => `<img class="v44F" src="${uri[k]}" alt="">`;
 
   function css() {
@@ -480,7 +481,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   const logoHtml = () => (T.look.logo ? `<img class="v44Logo" src="${esc(T.look.logo)}" alt="">` : "");
   function pageHtml() {
     let title = T.short, line = "26 декабря — 6 января", body = "", back = "", sign = logoHtml();
-    if (st.other) { title = st.other.name; line = st.other.host ? "Комментатор Home of Hockey" : "Сетка болельщика"; back = "К таблице"; body = bracketHtml(); }
+    if (st.other) { title = st.other.name; line = st.other.host ? "Комментатор Home of Hockey" : "Сетка болельщика"; back = st.direct ? "Назад" : "К таблице"; body = bracketHtml(); }
     else if (st.player) { const d = st.data[st.player], p = d && d.player; title = p ? nameOf(p) : "Игрок"; line = nm(st.team); back = nm(st.team); body = playerHtml(st.player); }
     else if (st.team) { title = nm(st.team); line = `Группа ${T.teams[st.team].group}`; back = "К сборным"; body = teamHtml(st.team); }
     else {
@@ -592,6 +593,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   function open(view) {
     st.open = true;
     st.other = st.team = st.player = null;
+    st.direct = false;
     if (!st.b) {
       let draft = null;
       try { draft = JSON.parse(store.get(DRAFT) || "null"); } catch {}
@@ -608,6 +610,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   // one step back; on the first screen of the tab there is nothing to go back to
   function close() {
     if (st.ask) st.ask = false;
+    else if (st.other && st.direct) { st.other = null; st.direct = false; st.open = false; }
     else if (st.other) { st.other = null; go("t"); }
     else if (st.player) { st.player = null; toTop(); }
     else if (st.team) { st.team = null; toTop(); }
@@ -615,6 +618,8 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     paint();
   }
   S.open = open;
+  // one bracket opened from outside (the profile of a commentator, v52): «Назад» closes the page
+  S.openOne = (id) => api(`/brackets/${encodeURIComponent(id)}`).then((r) => { open("t"); st.other = r; st.direct = true; st.step = "po"; toTop(); paint(); });
   S.close = close;
   const alive = () => Date.now() < SHOW_UNTIL;
   function paintTab() {

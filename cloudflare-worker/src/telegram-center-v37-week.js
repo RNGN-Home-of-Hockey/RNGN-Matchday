@@ -55,21 +55,25 @@ export function matchAnswer(q, text) {
   return part.length === 1 ? part[0].key : null;
 }
 
+// a question from the bot or the app («Админка», v51): the clean one, or { error }
+export function checkWeek(raw) {
+  const line = (v) => String(v ?? "").replace(/\s+/g, " ").trim();
+  const text = line(raw?.text), kind = raw?.kind === "team" ? "team" : "options";
+  const options = (Array.isArray(raw?.options) ? raw.options : []).map(line).filter(Boolean);
+  if (text.length < TEXT_MIN || text.length > TEXT_MAX) return { error: "invalid_text" };
+  if (options.some((x) => x.length > LABEL_MAX)) return { error: "option_too_long" };
+  if (kind === "team" ? options.length > EXTRA_MAX : options.length < 2 || options.length > OPTIONS_MAX) return { error: "invalid_options" };
+  if (new Set(options.map((x) => norm(x) || x)).size !== options.length) return { error: "same_options" };
+  return { text, kind, options };
+}
+
 // /week Текст? | команда | Останется; Другое   or   /week Текст? | Да; Нет; Не знаю
 export function parseWeek(arg) {
   const parts = String(arg || "").split("|").map((x) => x.trim());
-  const text = (parts[0] || "").replace(/\s+/g, " ");
-  if (text.length < TEXT_MIN || text.length > TEXT_MAX || parts.length < 2) return null;
-  const list = (s) => String(s || "").split(";").map((x) => x.trim().replace(/\s+/g, " ")).filter(Boolean);
-  if (/^команд/i.test(parts[1])) {
-    const extra = list(parts.slice(2).join(";"));
-    if (extra.length > EXTRA_MAX || extra.some((x) => x.length > LABEL_MAX)) return null;
-    return { text, kind: "team", options: extra };
-  }
-  const options = list(parts.slice(1).join(";"));
-  if (options.length < 2 || options.length > OPTIONS_MAX || options.some((x) => x.length > LABEL_MAX)) return null;
-  if (new Set(options.map(norm)).size !== options.length) return null;
-  return { text, kind: "options", options };
+  if (parts.length < 2) return null;
+  const team = /^команд/i.test(parts[1]);
+  const w = checkWeek({ text: parts[0], kind: team ? "team" : "options", options: parts.slice(team ? 2 : 1).join(";").split(";") });
+  return w.error ? null : w;
 }
 
 // what the app shows: the split only after one's own answer or once the question is not open any more
@@ -104,9 +108,13 @@ export function weekPayload(q, counts, commentators, my, admin) {
   };
 }
 
+// who gets the picture for the social networks: the admins and the SMM (v51)
 async function adminOf(db, id) {
-  const row = await db.prepare(`SELECT 1 ok FROM app_admins WHERE telegram_user_id=? LIMIT 1;`).bind(id).first().catch(() => null);
-  return Boolean(row?.ok);
+  for (const table of ["app_admins", "app_smm"]) {
+    const row = await db.prepare(`SELECT 1 ok FROM ${table} WHERE telegram_user_id=? LIMIT 1;`).bind(id).first().catch(() => null);
+    if (row?.ok) return true;
+  }
+  return false;
 }
 
 // the open question, else the last one of the last three weeks; a hidden last question hides the card (an older one does not come back)
@@ -246,6 +254,30 @@ export const WEEK_HELP = [
   "/week_del 12 — скрыть комментарий №12 (номера видны админам под комментариями в приложении)",
 ].join("\n");
 
+// one question is open at a time: the new one closes the old one
+export async function createQuestion(db, w, by) {
+  // the same question sent again (the answer of the server was lost on the way) stays the one that is open, with its answers
+  const same = await db.prepare(`SELECT question_id id FROM week_questions WHERE status='open' AND text=? AND kind=? AND options_json=? LIMIT 1;`).bind(w.text, w.kind, JSON.stringify(w.options)).first();
+  if (same) return Number(same.id);
+  await db.batch([
+    db.prepare(`UPDATE week_questions SET status='closed',closed_at=CURRENT_TIMESTAMP WHERE status='open';`),
+    db.prepare(`INSERT INTO week_questions(text,kind,options_json,created_by) VALUES(?,?,?,?);`).bind(w.text, w.kind, JSON.stringify(w.options), by),
+  ]);
+  return Number((await db.prepare(`SELECT question_id id FROM week_questions WHERE status='open' ORDER BY question_id DESC LIMIT 1;`).first())?.id) || null;
+}
+// false: it was closed or settled already
+export async function closeQuestion(db, id) {
+  const r = await db.prepare(`UPDATE week_questions SET status='closed',closed_at=CURRENT_TIMESTAMP WHERE question_id=? AND status='open';`).bind(id).run();
+  return Number(r?.meta?.changes) > 0;
+}
+export async function settleQuestion(db, id, key) {
+  const r = await db.batch([
+    db.prepare(`UPDATE week_questions SET status='settled',answer=?,settled_at=CURRENT_TIMESTAMP,closed_at=COALESCE(closed_at,CURRENT_TIMESTAMP) WHERE question_id=? AND status IN ('open','closed');`).bind(key, id),
+    db.prepare(`UPDATE week_answers SET xp=CASE WHEN answer=(SELECT q.answer FROM week_questions q WHERE q.question_id=week_answers.question_id) THEN ${WEEK_XP} ELSE 0 END WHERE question_id=?;`).bind(id),
+  ]);
+  return Number(r?.[0]?.meta?.changes) > 0;
+}
+
 async function latest(db, statuses) {
   const q = statuses.map(() => "?").join(",");
   return db.prepare(`SELECT * FROM week_questions WHERE status IN (${q}) ORDER BY created_at DESC,question_id DESC LIMIT 1;`).bind(...statuses).first();
@@ -256,16 +288,15 @@ export async function handleWeekCommand(env, cmd, adminId, reply) {
   if (cmd.name === "week") {
     const w = parseWeek(cmd.arg);
     if (!w) { await reply(`Напишите так:\n${WEEK_HELP}`); return true; }
-    await db.prepare(`UPDATE week_questions SET status='closed',closed_at=CURRENT_TIMESTAMP WHERE status='open';`).run();
-    const r = await db.prepare(`INSERT INTO week_questions(text,kind,options_json,created_by) VALUES(?,?,?,?) RETURNING question_id;`).bind(w.text, w.kind, JSON.stringify(w.options), adminId).first();
+    const id = await createQuestion(db, w, adminId);
     const what = w.kind === "team" ? `любая команда НХЛ${w.options.length ? ` или: ${w.options.join(", ")}` : ""}` : w.options.join(" / ");
-    await reply(`Вопрос недели #${r?.question_id} в приложении ✅\n«${w.text}»\nОтвет: ${what}\n\nКомментаторы отвечают в приложении сами, или впишите их ответ: /week_answer Протасов = Сан-Хосе`);
+    await reply(`Вопрос недели #${id} в приложении ✅\n«${w.text}»\nОтвет: ${what}\n\nКомментаторы отвечают в приложении сами, или впишите их ответ: /week_answer Протасов = Сан-Хосе`);
     return true;
   }
   if (cmd.name === "week_close") {
     const q = await latest(db, ["open"]);
     if (!q) { await reply("Открытого вопроса нет."); return true; }
-    await db.prepare(`UPDATE week_questions SET status='closed',closed_at=CURRENT_TIMESTAMP WHERE question_id=?;`).bind(q.question_id).run();
+    await closeQuestion(db, q.question_id);
     await reply(`Ответы на «${q.text}» закрыты. Когда станет известен ответ: /week_result …`);
     return true;
   }
@@ -297,8 +328,7 @@ export async function handleWeekCommand(env, cmd, adminId, reply) {
     if (!q) { await reply("Нет вопроса без ответа."); return true; }
     const key = matchAnswer(q, cmd.arg);
     if (!key) { await reply(`Не понял ответ «${cmd.arg}». Напишите так: /week_result Миннесота`); return true; }
-    await db.prepare(`UPDATE week_questions SET status='settled',answer=?,settled_at=CURRENT_TIMESTAMP,closed_at=COALESCE(closed_at,CURRENT_TIMESTAMP) WHERE question_id=?;`).bind(key, q.question_id).run();
-    await db.prepare(`UPDATE week_answers SET xp=CASE WHEN answer=? THEN ${WEEK_XP} ELSE 0 END WHERE question_id=?;`).bind(key, q.question_id).run();
+    await settleQuestion(db, q.question_id, key);
     const r = await db.prepare(`SELECT COUNT(*) n,SUM(CASE WHEN answer=? THEN 1 ELSE 0 END) hits FROM week_answers WHERE question_id=?;`).bind(key, q.question_id).first();
     await reply(`Ответ: ${optionsOf(q).find((o) => o.key === key).label} ✅ Угадали ${Number(r?.hits) || 0} из ${Number(r?.n) || 0}, им +${WEEK_XP} XP.`);
     return true;

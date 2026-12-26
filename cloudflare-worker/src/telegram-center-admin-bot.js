@@ -9,6 +9,8 @@ import { sportsRuName, transliterateName } from "./telegram-center-player-names.
 import { HOST_COMMANDS, HOST_HELP, handleHostCommand } from "./telegram-center-v35-hosts.js";
 import { handleHostRequestCallback } from "./telegram-center-v46-hosts.js";
 import { BRACKET_COMMANDS, BRACKET_HELP, handleBracketCommand } from "./telegram-center-v44-bracket.js";
+import { SMM_COMMANDS, SMM_HELP, claimSmm, handleSmmCommand } from "./telegram-center-v51-admin.js";
+import { appKeyboard } from "./telegram-center-app-links.js";
 import { WEEK_COMMANDS, WEEK_HELP, handleWeekCommand } from "./telegram-center-v37-week.js";
 
 const NAME_RE = /^[А-ЯЁа-яё][А-ЯЁа-яё'’ .\-]{0,58}[А-ЯЁа-яё.]$/;
@@ -139,6 +141,7 @@ const HELP = [
   "/name Финни — найти игрока по английскому или русскому имени и исправить его русское имя",
   "/names — игроки текущих составов с автоматическим переводом имени (их нет на Sports.ru)",
   "/admins — кто админ; /admin_add @ник — добавить админа (если он ещё не открывал бота, станет админом, когда напишет боту /admin)",
+  SMM_HELP,
   "/cancel — отменить правку",
   "",
   HOST_HELP,
@@ -156,11 +159,17 @@ export async function handleAdminMessage(env, message, send) {
   if (!db || !chatId || message?.chat?.type !== "private") return { handled: false };
   const text = String(message?.text || "").trim();
   const cmd = command(text);
-  const adminCommands = ["name", "имя", "names", "admins", "admin_add", "cancel", "admin", ...HOST_COMMANDS, ...WEEK_COMMANDS, ...BRACKET_COMMANDS];
+  const adminCommands = ["name", "имя", "names", "admins", "admin_add", "cancel", "admin", ...SMM_COMMANDS, ...HOST_COMMANDS, ...WEEK_COMMANDS, ...BRACKET_COMMANDS];
   const state = cmd ? null : await getState(db, userId);
   if (!(cmd && adminCommands.includes(cmd.name)) && !(state && state.action === "rename")) return { handled: false };
-  if (!(await isAdmin(db, userId)) && !(await claimAdminInvite(db, message?.from))) return { handled: false };
   const reply = (textOut, extra = {}) => send({ chat_id: chatId, text: textOut, disable_web_page_preview: true, ...extra });
+  const door = () => ({ reply_markup: appKeyboard(env, "🛠 Открыть админку", "admin") });
+  if (!(await isAdmin(db, userId)) && !(await claimAdminInvite(db, message?.from))) {
+    // the SMM (v51) has the section in the app and none of the commands
+    if (cmd?.name !== "admin" || !(await claimSmm(db, message?.from).catch(() => false))) return { handled: false };
+    await reply("Админка для СММ: вопрос недели, цифры по матчам и сетки МЧМ. Она же есть в профиле приложения.", door());
+    return { handled: true };
+  }
 
   if (state && state.action === "rename" && !cmd) {
     const playerId = Number(state.payload);
@@ -180,7 +189,7 @@ export async function handleAdminMessage(env, message, send) {
     return { handled: true };
   }
   if (cmd.name === "admin") {
-    await reply(HELP);
+    await reply(HELP, door());
     return { handled: true };
   }
   if (cmd.name === "name" || cmd.name === "имя") {
@@ -196,6 +205,11 @@ export async function handleAdminMessage(env, message, send) {
     const auto = (rows.results || []).filter((r) => !sportsRuName(r.player_id)).slice(0, MAX_RESULTS);
     if (!auto.length) { await reply("У всех игроков текущих составов имя со Sports.ru или исправлено админом ✅"); return { handled: true }; }
     await reply(`Имя переведено автоматически (нет на Sports.ru):\n\n${auto.map(playerLine).join("\n")}`, { reply_markup: { inline_keyboard: playerButtons(auto) } });
+    return { handled: true };
+  }
+  // the SMM (v51)
+  if (SMM_COMMANDS.includes(cmd.name)) {
+    await handleSmmCommand(env, cmd, userId, reply);
     return { handled: true };
   }
   // «Сетка МЧМ» (v44)

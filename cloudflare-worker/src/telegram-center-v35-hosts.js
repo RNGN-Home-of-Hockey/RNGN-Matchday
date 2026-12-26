@@ -12,11 +12,12 @@
 import { hostsApp } from "./telegram-center-v35-hosts-ui.js";
 import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predictions.js";
 import { appKeyboard } from "./telegram-center-app-links.js";
+import { hostPhotoUrls, hostPublicIds } from "./telegram-center-host-ids.js";
 import { levelOf, nhlDateOf, seasonOf, periodRange, weekXpOf } from "./telegram-center-v29-predictions-data.js";
 
 export const SCRIPT_PATH = "/telegram-app/v35-hosts.js";
 const API = "/api/telegram-center-v35";
-const COMPARE = /^\/api\/telegram-center-v35\/hosts\/(\d{1,15})\/compare$/;
+const COMPARE = /^\/api\/telegram-center-v35\/hosts\/([0-9a-f]{16})\/compare$/;
 export const QUESTION_MIN = 5;
 export const QUESTION_MAX = 300;
 export const QUESTIONS_PER_DAY = 3;
@@ -26,7 +27,7 @@ const SETTLED = "p.settled_at IS NOT NULL AND p.result IN ('win','loss')";
 
 const pct = (c, t) => (t > 0 ? Math.round((100 * c) / t) : null);
 
-async function statsOf(db, ids, season) {
+export async function statsOf(db, ids, season) {
   if (!ids.length) return new Map();
   const q = ids.map(() => "?").join(",");
   const r = await db.prepare(`
@@ -60,9 +61,11 @@ async function hosts(request, env, now) {
   const ids = list.map((h) => Number(h.id));
   const stats = await statsOf(db, ids, season);
   const forms = new Map(((await db.prepare(`
-    SELECT p.telegram_user_id id,p.about,f.city,CASE WHEN COALESCE(f.avatar_base64,'')<>'' THEN 1 ELSE 0 END has_avatar
+    SELECT p.telegram_user_id id,p.about,f.city
     FROM host_profiles p LEFT JOIN app_user_profiles f ON f.telegram_user_id=p.telegram_user_id WHERE p.status='approved';
   `).all().catch(() => null))?.results || []).map((f) => [Number(f.id), f]));
+  // the number of the Telegram account stays on the server (v52)
+  const pids = await hostPublicIds(db), photos = await hostPhotoUrls(db, pids);
   let open = [];
   if (ids.length) {
     const q = ids.map(() => "?").join(",");
@@ -85,7 +88,7 @@ async function hosts(request, env, now) {
       const s = stats.get(Number(h.id)) || { settled: 0, correct: 0, xp: 0 };
       const lv = levelOf(s.xp), f = forms.get(Number(h.id));
       return {
-        id: Number(h.id), name: h.name, verified: Boolean(f), about: f?.about || null, city: f?.city || null, avatar_url: Number(f?.has_avatar) ? `/api/telegram-center-v22/avatars/${Number(h.id)}` : null, settled: s.settled, correct: s.correct, accuracy: pct(s.correct, s.settled), xp: s.xp, level: lv.n, level_note: lv.note,
+        id: pids.get(Number(h.id)), name: h.name, verified: Boolean(f), about: f?.about || null, city: f?.city || null, avatar_url: f ? photos.get(Number(h.id)) || null : null, settled: s.settled, correct: s.correct, accuracy: pct(s.correct, s.settled), xp: s.xp, level: lv.n, level_note: lv.note,
         picks: open.filter((x) => Number(x.id) === Number(h.id)).slice(0, 4).map((x) => ({ tri: x.pick_tri, game: `${x.away_tri} — ${x.home_tri}`, start: x.start })),
       };
     }).filter((h) => h.verified || h.settled > 0 || h.picks.length > 0).sort((a, b) => (b.settled > 0) - (a.settled > 0) || (b.accuracy ?? -1) - (a.accuracy ?? -1) || b.settled - a.settled || b.picks.length - a.picks.length || a.name.localeCompare(b.name, "ru")),
@@ -94,14 +97,14 @@ async function hosts(request, env, now) {
   }, 200, "public, max-age=60");
 }
 
-async function compare(request, env, now, hostId) {
+async function compare(request, env, now, pid) {
   const auth = await telegramAuth(request, env, true);
   if (!auth.ok) return json({ ok: false, error: auth.error }, 401);
   const db = env.DB;
-  const host = await db.prepare(`SELECT telegram_user_id id,display_name name FROM app_hosts WHERE telegram_user_id=? AND active=1 LIMIT 1;`).bind(hostId).first();
+  const host = await db.prepare(`SELECT h.telegram_user_id id,h.display_name name FROM app_hosts h JOIN host_settings s ON s.telegram_user_id=h.telegram_user_id WHERE s.public_id=? AND h.active=1 LIMIT 1;`).bind(pid).first();
   if (!host) return json({ ok: false, error: "host_not_found" }, 404);
   const season = seasonOf(nhlDateOf(new Date(now).toISOString()));
-  const me = auth.user.id;
+  const me = auth.user.id, hostId = Number(host.id);
   const stats = await statsOf(db, [me, hostId], season);
   const common = await db.prepare(`
     SELECT COUNT(*) n,SUM(CASE WHEN a.pick=b.pick THEN 1 ELSE 0 END) agree
@@ -109,7 +112,7 @@ async function compare(request, env, now, hostId) {
     WHERE a.telegram_user_id=? AND b.telegram_user_id=? AND a.season_id=?;
   `).bind(me, hostId, season).first();
   const side = (id) => { const s = stats.get(id) || { settled: 0, correct: 0, xp: 0 }; return { settled: s.settled, correct: s.correct, accuracy: pct(s.correct, s.settled), xp: s.xp }; };
-  return json({ ok: true, host: { id: Number(host.id), name: host.name, ...side(Number(hostId)) }, me: side(me), common: Number(common?.n) || 0, agree: Number(common?.agree) || 0 });
+  return json({ ok: true, host: { id: pid, name: host.name, ...side(hostId) }, me: side(me), common: Number(common?.n) || 0, agree: Number(common?.agree) || 0 });
 }
 
 export function cleanQuestion(text) {
@@ -222,7 +225,7 @@ export async function handleTelegramCenterV35(request, env, path) {
   try {
     if (path === `${API}/hosts` && request.method === "GET") return await hosts(request, env, now);
     const c = COMPARE.exec(path);
-    if (c && request.method === "GET") return await compare(request, env, now, Number(c[1]));
+    if (c && request.method === "GET") return await compare(request, env, now, c[1]);
     if (path === `${API}/questions` && request.method === "GET") return await questionsGet(request, env);
     if (path === `${API}/questions` && request.method === "POST") return await questionsPost(request, env);
   } catch (error) {

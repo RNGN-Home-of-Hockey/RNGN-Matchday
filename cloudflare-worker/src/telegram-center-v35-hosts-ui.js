@@ -201,7 +201,7 @@ html:not(.v15Light) .v35Host button{color:#c4a6ff;border-color:#8b5cf6}
     if (!el) return;
     e.preventDefault();
     e.stopPropagation();
-    if (el.dataset.v35Compare) toggleCompare(Number(el.dataset.v35Compare));
+    if (el.dataset.v35Compare) toggleCompare(el.dataset.v35Compare);
     else if (el.dataset.v35All !== undefined) { st.all = !st.all; paint(true); }
     else send();
   }, true);

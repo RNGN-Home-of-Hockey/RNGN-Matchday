@@ -72,7 +72,7 @@ const raw = new DatabaseSync(":memory:");
 for (const t of ["teams", "games", "telegram_users", "winline_events", "winline_markets"]) raw.exec(createOf("0001_hoh_data_core.sql", t));
 raw.exec(createOf("0010_data_core_meta.sql", "data_core_meta"));
 raw.exec(createOf("0018_winline_market_snapshots.sql", "winline_market_snapshots"));
-for (const f of ["0048_fan_predictions.sql", "0050_fan_prediction_scores.sql", "0052_fan_streaks_privacy.sql", "0049_player_names_admin.sql", "0055_hosts_questions.sql", "0059_week_questions.sql", "0065_host_profiles.sql"]) raw.exec(migration(f));
+for (const f of ["0048_fan_predictions.sql", "0050_fan_prediction_scores.sql", "0052_fan_streaks_privacy.sql", "0049_player_names_admin.sql", "0055_hosts_questions.sql", "0059_week_questions.sql", "0065_host_profiles.sql", "0070_host_talks.sql"]) raw.exec(migration(f));
 const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
   all: async () => ({ results: raw.prepare(sql).all(...args).map((x) => ({ ...x })) }),
@@ -204,7 +204,7 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
 // ---- 5) the routes -------------------------------------------------------------------------------------------------------------
 {
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v37-week.js?build=37.2"), "the script is in the app");
+  assert.ok(shell.includes("/telegram-app/v37-week.js?build=37.4"), "the script is in the app");
   assert.ok(shell.indexOf("/telegram-app/v37-week.js") > shell.indexOf("/telegram-app/v35-hosts.js"), "after the commentators");
   const script = await (await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).text();
   assert.match(script, /^\(function\(\)\{const __name=/, "wrapped like the other layers");
