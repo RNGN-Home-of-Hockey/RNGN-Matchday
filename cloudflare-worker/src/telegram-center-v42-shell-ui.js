@@ -254,9 +254,17 @@ html.v42Root[data-v42-tab="me"] #view>#v22ProfileCard{display:none!important}
 html.v42Root[data-v42-tab="matches"] #v29MatchesHead{display:none!important}
 html.v42 #view .v19Broadcast .v29Vote.compact:not([data-v29-stage]) .v29Btns{display:none!important}
 html.v42 #view .v19Broadcast .v29Vote.compact:not([data-v29-stage]) .v29Line{display:none!important}
+html.v42 #view .v19Broadcast .v29Vote.compact:not([data-v29-stage]) .v29Tally{display:none!important}
 html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] :is(.v29Edit,.v29ScOpen,.v29Line){display:none!important}
 html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] .v29Done{display:inline-flex!important;align-items:center!important;gap:6px!important;width:auto!important;min-height:0!important;margin:0!important;padding:4px 10px!important;border-radius:99px!important;font-size:12px!important;font-weight:800!important}
 html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] .v29Done img{width:16px!important;height:16px!important}
+/* a game with the odds of the partner: the teams and «Прогноз» in the first line, the odds under them in the whole width (they lay over the logos) */
+html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds)>.v19Thumb{grid-column:1!important;grid-row:1!important}
+html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds)>.v19BroadcastText{display:contents!important}
+html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds) .v42PickChip{grid-column:2;grid-row:1}
+html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds) .v19CardOdds{grid-column:1/-1!important;grid-row:2!important;width:100%!important;margin:0!important}
+html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds) .v29CardSlot{grid-column:1/-1!important;grid-row:3!important}
+html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds) .v29CardSlot:has(.v29Vote.compact:not([data-v29-stage])){display:none!important}
 .v42PickChip{justify-self:end;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 11px;border:1px dashed color-mix(in srgb,var(--v42-accent) 70%,transparent);border-radius:99px;background:none;color:var(--v42-accent);font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}
 /* «Трибуна»: «Мой сезон» on a dark poster (both themes), the orange «Играть», the cards of today's games */
 html.v42 :is(.v42Season,#v42Deck){position:relative;border:0;border-radius:22px;background:radial-gradient(120% 80% at 100% -8%,rgba(255,90,0,.38),transparent 55%),linear-gradient(165deg,#1f1528,#0c0d14 72%);color:#fff;box-shadow:0 16px 38px rgba(0,0,0,.3)}
