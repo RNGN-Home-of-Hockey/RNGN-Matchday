@@ -72,7 +72,7 @@ const raw = new DatabaseSync(":memory:");
 for (const t of ["teams", "games", "telegram_users", "winline_events", "winline_markets"]) raw.exec(createOf("0001_hoh_data_core.sql", t));
 raw.exec(createOf("0010_data_core_meta.sql", "data_core_meta"));
 raw.exec(createOf("0018_winline_market_snapshots.sql", "winline_market_snapshots"));
-for (const f of ["0048_fan_predictions.sql", "0050_fan_prediction_scores.sql", "0052_fan_streaks_privacy.sql", "0049_player_names_admin.sql", "0055_hosts_questions.sql", "0059_week_questions.sql", "0065_host_profiles.sql"]) raw.exec(migration(f));
+for (const f of ["0048_fan_predictions.sql", "0050_fan_prediction_scores.sql", "0052_fan_streaks_privacy.sql", "0049_player_names_admin.sql", "0055_hosts_questions.sql", "0059_week_questions.sql", "0065_host_profiles.sql", "0070_host_talks.sql"]) raw.exec(migration(f));
 const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
   all: async () => ({ results: raw.prepare(sql).all(...args).map((x) => ({ ...x })) }),

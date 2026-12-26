@@ -1,6 +1,7 @@
 import { handleAdminMessage, handleAdminCallback } from "./telegram-center-admin-bot.js";
 import { handleWebLoginUpdate } from "./telegram-center-web-login.js";
 import { startLink, startMessage, withAppLink } from "./telegram-center-app-links.js";
+import { handleHostTalkUpdate } from "./telegram-center-v52-talks.js";
 import { spareMode } from "./server-copy-mode.js";
 const DEFAULT_CENTER_WEBHOOK_URL = "https://hoh-nhl-daily-results.rngn.workers.dev/telegram/center?v=20260921-1";
 const CENTER_WEBHOOK_REFRESH_KEY = "telegram_center_webhook_refresh_v3";
@@ -77,6 +78,7 @@ export async function handleTelegramProductBotRequest(request, env, path) {
 
   const webLogin = await webLoginUpdate(env, update);
   if (webLogin.handled) return json({ ok: true, action: webLogin.action });
+  if ((await handleHostTalkUpdate(env, update)).handled) return json({ ok: true, action: "host_talk" });
 
   const callback = update.callback_query || null;
   if (callback) {
@@ -863,6 +865,7 @@ async function adminCallback(env, callback) {
 async function processPolledCenterUpdate(env, update) {
   const updateId = Number(update?.update_id || 0) || null;
   if ((await webLoginUpdate(env, update)).handled) return { retry: false, handled: true };
+  if ((await handleHostTalkUpdate(env, update)).handled) return { retry: false, handled: true };
   const callback = update?.callback_query || null;
   if (callback) {
     const admin = await adminCallback(env, callback);
