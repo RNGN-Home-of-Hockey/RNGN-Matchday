@@ -70,6 +70,17 @@ function makeApp({ telegram = null, storage = {}, url = "https://x.test/telegram
   assert.equal(window.localStorage.getItem("hoh-center-theme-choice"), null, "a default is not the viewer's pick");
   document.querySelector("[data-v29-pick]").click();
   assert.equal(window.HOHV38.back(), false, "nothing to go back from on the home screen");
+  {
+    // «Админка» (v51) lies on top of everything: the way back is its own
+    const page = window.document.createElement("main");
+    page.id = "v51Page";
+    page.innerHTML = "<button data-v51-back></button>";
+    let taps = 0;
+    page.firstChild.onclick = () => { taps += 1; };
+    window.document.body.appendChild(page);
+    assert.deepEqual([window.HOHV38.back(), taps], [true, 1]);
+    page.remove();
+  }
   window.close();
 }
 {

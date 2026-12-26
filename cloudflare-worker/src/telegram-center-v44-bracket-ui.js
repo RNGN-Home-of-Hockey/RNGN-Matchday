@@ -54,6 +54,7 @@ export function bracketApp(RULES, T) {
   };
   const uri = {}, img = {};
   for (const k of Object.keys(T.teams)) uri[k] = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 24" width="360" height="240">${FLAGS[k] || '<rect width="36" height="24" fill="#4a5066"/>'}</svg>`)}`;
+  S.flags = uri; // «Админка» (v51) draws them too
   const flag = (k) => `<img class="v44F" src="${uri[k]}" alt="">`;
 
   function css() {

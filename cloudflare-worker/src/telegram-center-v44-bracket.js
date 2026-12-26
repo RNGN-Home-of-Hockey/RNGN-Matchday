@@ -22,7 +22,7 @@ import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predicti
 import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 
 export const SCRIPT_PATH = "/telegram-app/v44-bracket.js";
-export const BUILD = "44.4"; // 44.4: one bracket opened from the profile of a commentator (v52)
+export const BUILD = "44.5"; // 44.5: one bracket opened from the profile of a commentator (v52)
 const API = "/api/telegram-center-v44";
 const ONE = /^\/api\/telegram-center-v44\/brackets\/([a-f0-9]{16})$/;
 export const BOARD_LIMIT = 100;
@@ -56,9 +56,9 @@ async function whoIs(request, env, required) {
   return n ? { ok: true, user: { id: 9000000000 + Number(n[0]), username: null, first_name: "Тест", last_name: null, language_code: "ru" } } : auth;
 }
 
-const resultsOf = async (db) => (await db.prepare("SELECT game_no,home,away,home_score,away_score,ending,source FROM tournament_results WHERE tournament=? ORDER BY game_no").bind(T.id).all()).results || [];
+export const resultsOf = async (db) => (await db.prepare("SELECT game_no,home,away,home_score,away_score,ending,source FROM tournament_results WHERE tournament=? ORDER BY game_no").bind(T.id).all()).results || [];
 // closed by the clock, or by the first result (on the test copy the results come before the date)
-const isLocked = (rows, now) => now >= Date.parse(lockOf(T)) || rows.length > 0;
+export const isLocked = (rows, now) => now >= Date.parse(lockOf(T)) || rows.length > 0;
 
 function publicBracket(row, truth) {
   const bracket = JSON.parse(row.bracket_json);
@@ -106,7 +106,7 @@ async function save(request, env, now) {
 
 // ---- the scores of single games ----------------------------------------------------------------------------------------------------
 // the schedule with the pairs known by now: the result knows best, then the announced pair
-async function gamesNow(db, rows) {
+export async function gamesNow(db, rows) {
   const pairs = (await db.prepare("SELECT game_no,home,away,source FROM tournament_pairs WHERE tournament=?").bind(T.id).all()).results || [];
   return T.games.map((g) => {
     const result = rows.find((r) => Number(r.game_no) === g.no) || null;
@@ -173,12 +173,12 @@ async function savePick(request, env, now) {
   return json({ ok: true, no, my: publicPick({ home: g.home, away: g.away, home_score: guess[0], away_score: guess[1] }, null) });
 }
 
-const NAMES = `(SELECT h.display_name FROM app_hosts h WHERE h.telegram_user_id=b.telegram_user_id AND h.active=1) host,
+export const NAMES = `(SELECT h.display_name FROM app_hosts h WHERE h.telegram_user_id=b.telegram_user_id AND h.active=1) host,
   EXISTS(SELECT 1 FROM host_profiles v WHERE v.telegram_user_id=b.telegram_user_id AND v.status='approved') verified,
   (SELECT a.display_username FROM app_user_profiles a WHERE a.telegram_user_id=b.telegram_user_id) nick,
   COALESCE((SELECT f.public_board FROM fan_profiles f WHERE f.telegram_user_id=b.telegram_user_id),1) public_board`;
 // a fan who hid his name in the tables of the app stays hidden here; a commentator is public
-const person = (r) => (r.host ? { name: r.host, host: true, verified: Number(r.verified) === 1 } : { name: Number(r.public_board) === 0 ? "Болельщик скрыл имя" : fanLabel(r.telegram_user_id, r.nick), host: false });
+export const person = (r) => (r.host ? { name: r.host, host: true, verified: Number(r.verified) === 1 } : { name: Number(r.public_board) === 0 ? "Болельщик скрыл имя" : fanLabel(r.telegram_user_id, r.nick), host: false });
 
 async function board(request, env, now) {
   const db = env.DB;
