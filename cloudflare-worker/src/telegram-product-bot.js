@@ -2,6 +2,7 @@ import { handleAdminMessage, handleAdminCallback } from "./telegram-center-admin
 import { handleWebLoginUpdate } from "./telegram-center-web-login.js";
 import { startLink, startMessage, withAppLink } from "./telegram-center-app-links.js";
 import { botWelcome } from "./telegram-center-v50-welcome.js";
+import { INSTALL_BUTTON, handleInstallUpdate } from "./telegram-center-v53-install.js";
 import { handleHostTalkUpdate } from "./telegram-center-v52-talks.js";
 import { spareMode } from "./server-copy-mode.js";
 const DEFAULT_CENTER_WEBHOOK_URL = "https://hoh-nhl-daily-results.rngn.workers.dev/telegram/center?v=20260921-1";
@@ -80,6 +81,7 @@ export async function handleTelegramProductBotRequest(request, env, path) {
   const webLogin = await webLoginUpdate(env, update);
   if (webLogin.handled) return json({ ok: true, action: webLogin.action });
   if ((await handleHostTalkUpdate(env, update)).handled) return json({ ok: true, action: "host_talk" });
+  if ((await installUpdate(env, update)).handled) return json({ ok: true, action: "install" });
 
   const callback = update.callback_query || null;
   if (callback) {
@@ -148,7 +150,7 @@ export async function handleTelegramProductBotRequest(request, env, path) {
           text: say.button,
           web_app: { url: miniApp },
         },
-      ]],
+      ], ...(startLink(message.text) ? [] : [[INSTALL_BUTTON]])],
     },
   });
 
@@ -383,6 +385,7 @@ export async function ensureTelegramCenterWebhook(env, { force = false } = {}) {
       commands: [
         { command: "menu", description: "Открыть меню HOH NHL Center" },
         { command: "app", description: "Открыть приложение HOH NHL Center" },
+        { command: "install", description: "Поставить на экран телефона" },
         { command: "help", description: "Помощь по HOH NHL Center" },
       ],
     }),
@@ -485,6 +488,7 @@ export async function ensureTelegramCenterPolling(env, { force = false } = {}) {
       commands: [
         { command: "menu", description: "Открыть меню HOH NHL Center" },
         { command: "app", description: "Открыть приложение HOH NHL Center" },
+        { command: "install", description: "Поставить на экран телефона" },
         { command: "help", description: "Помощь по HOH NHL Center" },
       ],
     }),
@@ -845,6 +849,16 @@ async function webLoginUpdate(env, update) {
   }
 }
 
+// «Поставить на экран телефона»: /install and its buttons (v53)
+async function installUpdate(env, update) {
+  try {
+    return await handleInstallUpdate(update, (method, payload) => telegramRequest(env, method, payload));
+  } catch (error) {
+    console.error("center install guide failed", String(error?.message || error));
+    return { handled: false };
+  }
+}
+
 // admin commands (/name …) — a failure here never blocks the ordinary handling of the update
 async function adminMessage(env, message) {
   try {
@@ -867,6 +881,7 @@ async function processPolledCenterUpdate(env, update) {
   const updateId = Number(update?.update_id || 0) || null;
   if ((await webLoginUpdate(env, update)).handled) return { retry: false, handled: true };
   if ((await handleHostTalkUpdate(env, update)).handled) return { retry: false, handled: true };
+  if ((await installUpdate(env, update)).handled) return { retry: false, handled: true };
   const callback = update?.callback_query || null;
   if (callback) {
     const admin = await adminCallback(env, callback);
@@ -916,7 +931,7 @@ async function processPolledCenterUpdate(env, update) {
           text: say.button,
           web_app: { url: miniApp },
         },
-      ]],
+      ], ...(startLink(message.text) ? [] : [[INSTALL_BUTTON]])],
     },
   });
 
