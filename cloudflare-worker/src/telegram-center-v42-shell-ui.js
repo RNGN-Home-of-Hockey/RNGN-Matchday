@@ -258,7 +258,7 @@ html.v42 #view .v19Broadcast .v29Vote.compact:not([data-v29-stage]) .v29Tally{di
 html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] :is(.v29Edit,.v29ScOpen,.v29Line){display:none!important}
 html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] .v29Done{display:inline-flex!important;align-items:center!important;gap:6px!important;width:auto!important;min-height:0!important;margin:0!important;padding:4px 10px!important;border-radius:99px!important;font-size:12px!important;font-weight:800!important}
 html.v42 #view .v19Broadcast .v29Vote[data-v29-stage="done"] .v29Done img{width:16px!important;height:16px!important}
-/* a game with the odds of Winline: the teams and «Прогноз» in the first line, the odds under them in the whole width (they lay over the logos) */
+/* a game with the odds of the partner: the teams and «Прогноз» in the first line, the odds under them in the whole width (they lay over the logos) */
 html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds)>.v19Thumb{grid-column:1!important;grid-row:1!important}
 html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds)>.v19BroadcastText{display:contents!important}
 html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds) .v42PickChip{grid-column:2;grid-row:1}
