@@ -57,6 +57,9 @@ const fetchImpl = async (url) => {
 };
 const row = (id) => { const x = raw.prepare("SELECT * FROM app_user_tg_photos WHERE telegram_user_id=?").get(id); return x ? { ...x } : null; };
 const T0 = Date.UTC(2026, 11, 22, 10, 0);
+// telegramAuth compares auth_date with the real clock, so the clock of this test stands at T0: otherwise the signatures below
+// expire a day after T0 and the test fails on every later date. The check itself stays on: section 8 sends an expired signature.
+Date.now = () => T0;
 const sec = (ms) => Math.floor(ms / 1000);
 const ANNA = { id: 501, first_name: "Анна" };
 const BORIS = { id: 502, first_name: "Борис" };
@@ -151,6 +154,8 @@ forgetMemo();
 assert.equal((await refreshTelegramPhoto(reqFor(""), env, { nowMs: T0, fetchImpl })).skipped, "no_identity");
 const forged = initDataFor({ id: 503 }, sec(T0)).replace(/hash=[0-9a-f]+/, "hash=" + "a".repeat(64));
 assert.equal((await refreshTelegramPhoto(reqFor(forged), env, { nowMs: T0, fetchImpl })).skipped, "telegram_signature_invalid");
+const expired = initDataFor({ id: 503 }, sec(T0) - 86400 - 1);
+assert.equal((await refreshTelegramPhoto(reqFor(expired), env, { nowMs: T0, fetchImpl })).skipped, "telegram_init_data_expired", "a signature older than a day is refused");
 assert.equal(asked.length, 0);
 assert.equal(row(503), null);
 
