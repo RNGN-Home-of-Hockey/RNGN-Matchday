@@ -204,7 +204,7 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
 // ---- 5) the routes -------------------------------------------------------------------------------------------------------------
 {
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v37-week.js?build=37.2"), "the script is in the app");
+  assert.ok(shell.includes("/telegram-app/v37-week.js?build=37.4"), "the script is in the app");
   assert.ok(shell.indexOf("/telegram-app/v37-week.js") > shell.indexOf("/telegram-app/v35-hosts.js"), "after the commentators");
   const script = await (await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).text();
   assert.match(script, /^\(function\(\)\{const __name=/, "wrapped like the other layers");
