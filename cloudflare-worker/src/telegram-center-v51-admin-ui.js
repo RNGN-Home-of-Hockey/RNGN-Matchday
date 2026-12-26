@@ -226,7 +226,7 @@ ${d.locked ? "" : '<p class="v51Nt">Сетки болельщиков откро
     if (!d) return head + waiting();
     const from = (f) => (f.name ? `${f.name}${f.nick ? `, @${f.nick}` : ""}` : `Гость${f.login_failed ? ", вход не сработал" : ""}${f.contact ? `, ${f.contact}` : ""}`);
     return `${head}${d.items.map((f) => `<section class="v51C"><div class="v51Top"><b>${esc(f.topic)}</b><span>${esc(f.time)}</span></div><div class="v51Fb">${esc(f.text)}</div><p class="v51Nt" style="margin:0">${[from(f), f.screen, f.phone, f.version && `версия ${f.version}`].filter(Boolean).map(esc).join("<br>")}</p>
-<button type="button" class="v51B or" data-v51-done="${f.id}"${off()}>${f.done ? "Вернуть в новые" : "Разобрано"}</button></section>`).join("") || `<p class="v51Nt">${st.fbState === "new" ? "Новых сообщений нет." : "Пока ничего."}</p>`}${d.more ? `<button type="button" class="v51B" data-v51-older${off()}>Показать ещё</button>` : ""}`;
+<button type="button" class="v51B or" data-v51-done="${f.id}"${off()}>${f.done ? "Вернуть в новые" : "Разобрано"}</button></section>`).join("") || `<p class="v51Nt">${d.more ? "На этой странице всё." : st.fbState === "new" ? "Новых сообщений нет." : "Пока ничего."}</p>`}${d.more ? `<button type="button" class="v51B" data-v51-older${off()}>Показать ещё</button>` : ""}`;
   }
   const feedbackDone = (id) => act(async () => {
     const f = st.fb.items.find((x) => x.id === id);
@@ -237,7 +237,7 @@ ${d.locked ? "" : '<p class="v51Nt">Сетки болельщиков откро
     st.fb = { ...st.fb, items: st.fb.items.filter((x) => x !== f), counts: { new: st.fb.counts.new - k, done: st.fb.counts.done + k } };
   });
   const feedbackOlder = () => act(async () => {
-    const was = st.fb, d = await H.api(`${FEEDBACK}/list?state=${was.state}&before=${was.items[was.items.length - 1].id}`);
+    const was = st.fb, d = await H.api(`${FEEDBACK}/list?state=${was.state}&before=${was.items.length ? was.items[was.items.length - 1].id : 0}`);
     if (st.fb === was) st.fb = { ...d, items: was.items.concat(d.items) };
   });
 

@@ -19,7 +19,9 @@ export function feedbackApp(T) {
   const st = { open: false, screen: "", draft: { ...empty(), ...store.get() }, busy: false, sent: false, note: "", before: null };
   S.state = st;
   const tg = window.Telegram && window.Telegram.WebApp;
-  const signedIn = () => Boolean((tg && tg.initData) || (window.HOHAuth && window.HOHAuth.signedIn()));
+  // an app left open for a day keeps a sign-in the server no longer takes: such a person is asked for a contact, as a guest is
+  const fresh = () => { const at = Number(new URLSearchParams(tg.initData).get("auth_date")); return !at || Date.now() / 1000 - at < 23 * 3600; };
+  const signedIn = () => (tg && tg.initData ? fresh() : Boolean(window.HOHAuth && window.HOHAuth.signedIn()));
 
   function css() {
     if (document.getElementById("v54css")) return;

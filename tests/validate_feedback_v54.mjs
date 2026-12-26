@@ -262,6 +262,11 @@ const open = (api, { stored = null, init = "" } = {}) => {
   assert.equal($("#v54Contact"), null, "a signed-in fan is known");
   assert.equal($("#v54Text").value, "С прошлого раза");
 }
+{
+  const { $, press } = open(async () => ({ ok: true }), { init: `user=x&auth_date=${Math.floor(Date.now() / 1000) - 25 * 3600}` });
+  await press("[data-v54-open]");
+  assert.ok($("#v54Contact"), "a sign-in older than a day is a guest for the server: the contact is asked");
+}
 // «Админка»: the tab is for the full admins only
 for (const role of ["admin", "smm"]) {
   const item = (id) => ({ id, topic: "Проблема", text: `Текст ${id} <i>`, name: null, nick: null, contact: "@x", login_failed: true, screen: "Матчи", phone: "iPhone", version: "54.0", time: "сегодня", done: false }), calls = [];
@@ -285,6 +290,14 @@ for (const role of ["admin", "smm"]) {
   assert.deepEqual(calls.at(-1), ["/api/telegram-center-v54/done", '{"id":2,"done":true}']);
   assert.doesNotMatch($("#v51Page").textContent, /Текст 2/);
   assert.match($("#v51Page").textContent, /Новые 1Разобрано 1/);
+  // the loaded page is cleared, there are more: they can still be opened
+  w.HOHV51.state.fb.more = true;
+  await press('[data-v51-done="1"]');
+  await tick(20);
+  await press("[data-v51-older]");
+  await tick(20);
+  assert.match(calls.at(-1)[0], /state=new&before=0$/);
+  assert.match($("#v51Page").textContent, /Текст 2/);
 }
 console.log("v54 feedback: ok");
 process.exit(0);

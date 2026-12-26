@@ -147,7 +147,7 @@ const FULL = "SELECT f.*,u.username,u.first_name,u.last_name FROM app_feedback f
 // what did not go comes again after 2, 4, 8 … minutes, at most six hours, for three days. In «Админка» it stays for good.
 export async function runFeedbackDelivery(env, { now = Date.now(), only = null } = {}) {
   const db = env.DB, at = sqlTime(now);
-  if (!only) await db.prepare("UPDATE app_feedback SET client_hash=NULL WHERE client_hash IS NOT NULL AND created_at<?;").bind(sqlTime(now - 2 * DAY)).run();
+  await db.prepare("UPDATE app_feedback SET client_hash=NULL WHERE client_hash IS NOT NULL AND created_at<?;").bind(sqlTime(now - 2 * DAY)).run();
   const waiting = await all(db.prepare(`SELECT DISTINCT d.admin_id id FROM app_feedback_deliveries d JOIN app_admins a ON a.telegram_user_id=d.admin_id WHERE d.sent_at IS NULL AND d.next_try_at<=?;`).bind(at));
   const done = await Promise.all(waiting.map(async ({ id }) => {
     const past = await db.prepare(`SELECT COUNT(*) n,COALESCE(SUM(f.telegram_user_id IS NULL),0) guests FROM app_feedback_deliveries d JOIN app_feedback f ON f.feedback_id=d.feedback_id WHERE d.admin_id=? AND d.sent_at>?;`).bind(id, sqlTime(now - HOUR)).first();
