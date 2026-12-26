@@ -22,7 +22,7 @@ import { TOURNAMENT as T } from "./telegram-center-v44-bracket-data.js";
 import { SHORT_RU } from "./telegram-center-v7.js";
 
 export const SCRIPT_PATH = "/telegram-app/v51-admin.js";
-export const BUILD = "51.0";
+export const BUILD = "51.1";
 const API = "/api/telegram-center-v51";
 const QUESTIONS = 20;
 const NAMES_SHOWN = 30;
