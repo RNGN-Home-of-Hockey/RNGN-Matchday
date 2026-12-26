@@ -72,6 +72,7 @@ html:not(.v15Light) .v37Chip{background:rgba(255,255,255,.08)}
 .v37Tally i b{flex:1;border-radius:99px;background:currentColor;opacity:.2}
 .v37Tally small{font-size:11px;font-weight:600;opacity:.6;text-align:center;line-height:1.3}
 .v37Duo.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.v37Duo:has(.long){grid-template-columns:minmax(0,1fr)}.v37Pick.long{min-height:48px;align-content:center}
 .v37Pick{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;min-height:64px;padding:12px 6px 10px;border:1px solid rgba(122,61,240,.25);border-radius:16px;background:rgba(255,255,255,.7);color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
 html:not(.v15Light) .v37Pick{background:rgba(255,255,255,.05);border-color:#3a2d63}
 .v37Pick>b{font-size:19px;font-weight:900;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
@@ -134,7 +135,9 @@ html:not(.v15Light) .v37CmForm textarea{background:rgba(255,255,255,.06);border-
       const r = byKey.get(o.key);
       const w = seen && r ? who(r.voters) : "";
       const mine = q.my === o.key;
-      const cls = `v37Pick${mine ? " mine" : ""}${q.answer === o.key ? " right" : ""}`;
+      // a long word does not break in the middle: the answers go one under another
+      const long = q.options.some((x) => String(x.label).split(/[\s-]+/).some((word) => word.length > (q.options.length === 3 ? 6 : 10)));
+      const cls = `v37Pick${long ? " long" : ""}${mine ? " mine" : ""}${q.answer === o.key ? " right" : ""}`;
       // v48 «кнопки-шкалы»: once answered each button fills to its share (mine orange, the others blue), the number counts up, the
       // circles come in one by one; right after one's own answer it moves, later it is simply there
       const pct = r ? r.pct : 0;
@@ -222,7 +225,7 @@ html:not(.v15Light) .v37CmForm textarea{background:rgba(255,255,255,.06);border-
     }
   }
 
-  function cardHtml() {
+  function cardHtml(preview) {
     const d = st.d;
     const q = d && d.question;
     if (!q) return "";
@@ -239,7 +242,7 @@ html:not(.v15Light) .v37CmForm textarea{background:rgba(255,255,255,.06);border-
     const acts = [];
     if (open && q.my && !st.change && !duo(q)) acts.push('<button type="button" class="v37Act" data-v37-change>Изменить ответ</button>');
     if (d.admin && !answering) acts.push('<button type="button" class="v37Act" data-v37-picture>🖼 Картинка для соцсетей</button>');
-    return `<section class="v37Week" id="v37Week" data-v37-q="${esc(q.id)}"><div class="v37Top"><span class="v37Tag">🗳 ВОПРОС НЕДЕЛИ</span></div><b class="v37Q">${esc(q.text)}</b>${status}${body}${note}${acts.length ? `<div class="v37Acts">${acts.join("")}</div>` : ""}${commentsHtml(q, d)}</section>`;
+    return `<section class="v37Week" id="v37Week" data-v37-q="${esc(q.id)}"><div class="v37Top"><span class="v37Tag">🗳 ВОПРОС НЕДЕЛИ</span></div><b class="v37Q">${esc(q.text)}</b>${status}${body}${note}${acts.length ? `<div class="v37Acts">${acts.join("")}</div>` : ""}${preview ? "" : commentsHtml(q, d)}</section>`;
   }
 
   // ---- the picture for the social networks (admins) ----------------------------------------------------------------------------
@@ -414,6 +417,13 @@ html:not(.v15Light) .v37CmForm textarea{background:rgba(255,255,255,.06);border-
   V.paint = paint;
   V.state = st;
   V.picture = picture;
+  // «Админка» (v51) shows a question before it is published: the very same card, without the comments and dead to taps
+  V.preview = (question) => {
+    const was = [st.d, st.pick];
+    st.d = { question, admin: false };
+    st.pick = true;
+    try { return cardHtml(true).replace(/ (?:id|data-v\d\d-[a-z-]+)="[^"]*"| data-v37-open/g, ""); } finally { [st.d, st.pick] = was; }
+  };
 
   document.addEventListener("click", (e) => {
     const el = e.target && e.target.closest && e.target.closest("[data-v37-answer],[data-v37-open],[data-v37-change],[data-v37-all],[data-v37-picture],[data-v37-close]");

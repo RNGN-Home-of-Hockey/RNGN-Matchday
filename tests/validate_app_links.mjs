@@ -95,7 +95,7 @@ assert.equal(matchKeyboard({}, "abc", "final"), null);
     for (const [name, via] of [["webhook", viaWebhook], ["polling", viaPolling]]) {
       await via(message("/start match_2026020511"));
       assert.equal(lastButton().web_app.url, `${APP}?build=24.8.0&go=match_2026020511`, `${name}: the button opens the match`);
-      assert.equal(lastButton().text, "🏒 Открыть HOH NHL Center");
+      assert.equal(lastButton().text, "🏒 Открыть приложение");
       await via(message("/start team_njd"));
       assert.equal(lastButton().web_app.url, `${APP}?build=24.8.0&go=team_NJD`, name);
       await via(message("/start predict"));

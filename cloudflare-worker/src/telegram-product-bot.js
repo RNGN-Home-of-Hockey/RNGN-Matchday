@@ -1,6 +1,8 @@
 import { handleAdminMessage, handleAdminCallback } from "./telegram-center-admin-bot.js";
 import { handleWebLoginUpdate } from "./telegram-center-web-login.js";
 import { startLink, startMessage, withAppLink } from "./telegram-center-app-links.js";
+import { botWelcome } from "./telegram-center-v50-welcome.js";
+import { handleHostTalkUpdate } from "./telegram-center-v52-talks.js";
 import { spareMode } from "./server-copy-mode.js";
 const DEFAULT_CENTER_WEBHOOK_URL = "https://hoh-nhl-daily-results.rngn.workers.dev/telegram/center?v=20260921-1";
 const CENTER_WEBHOOK_REFRESH_KEY = "telegram_center_webhook_refresh_v3";
@@ -77,6 +79,7 @@ export async function handleTelegramProductBotRequest(request, env, path) {
 
   const webLogin = await webLoginUpdate(env, update);
   if (webLogin.handled) return json({ ok: true, action: webLogin.action });
+  if ((await handleHostTalkUpdate(env, update)).handled) return json({ ok: true, action: "host_talk" });
 
   const callback = update.callback_query || null;
   if (callback) {
@@ -130,8 +133,8 @@ export async function handleTelegramProductBotRequest(request, env, path) {
     return json({ ok: true, skipped: "missing_chat" });
   }
 
-  const special = startMessage(startLink(message.text));
-  const centerText = special?.text || "🏒 HOH NHL Center\n\nТвой персональный центр NHL:\n\n• игроки\n• команды\n• матчи\n• уведомления\n• статистика";
+  const say = startMessage(startLink(message.text)) || botWelcome();
+  const centerText = say.text;
   // "/start match_…" (a link from a post or a message) opens the app on that screen; a plain /start as before
   const miniApp = withAppLink(miniAppUrl(request, env), startLink(message.text));
 
@@ -142,7 +145,7 @@ export async function handleTelegramProductBotRequest(request, env, path) {
     reply_markup: {
       inline_keyboard: [[
         {
-          text: special?.button || "🏒 Открыть HOH NHL Center",
+          text: say.button,
           web_app: { url: miniApp },
         },
       ]],
@@ -863,6 +866,7 @@ async function adminCallback(env, callback) {
 async function processPolledCenterUpdate(env, update) {
   const updateId = Number(update?.update_id || 0) || null;
   if ((await webLoginUpdate(env, update)).handled) return { retry: false, handled: true };
+  if ((await handleHostTalkUpdate(env, update)).handled) return { retry: false, handled: true };
   const callback = update?.callback_query || null;
   if (callback) {
     const admin = await adminCallback(env, callback);
@@ -899,8 +903,8 @@ async function processPolledCenterUpdate(env, update) {
   const chatId = message.chat?.id;
   if (!chatId) return { retry: false, handled: false };
 
-  const special = startMessage(startLink(message.text));
-  const centerText = special?.text || "🏒 HOH NHL Center\n\nТвой персональный центр NHL:\n\n• игроки\n• команды\n• матчи\n• уведомления\n• статистика";
+  const say = startMessage(startLink(message.text)) || botWelcome();
+  const centerText = say.text;
   const miniApp = withAppLink(versionedMiniAppUrl(String(env.TELEGRAM_MINI_APP_URL || "").trim() || CENTER_DEFAULT_MINI_APP_URL), startLink(message.text));
   const primary = await telegramRequest(env, "sendMessage", {
     chat_id: chatId,
@@ -909,7 +913,7 @@ async function processPolledCenterUpdate(env, update) {
     reply_markup: {
       inline_keyboard: [[
         {
-          text: special?.button || "🏒 Открыть HOH NHL Center",
+          text: say.button,
           web_app: { url: miniApp },
         },
       ]],

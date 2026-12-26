@@ -213,24 +213,32 @@ html:not(.v15Light) .v33Ach{border-color:#30334a;background:rgba(16,18,26,.8);co
       if (!skipped) toast("Готово! Главная настроена под вас");
     }
   }
-  async function maybeOnboard() {
-    if (!signedIn() || store.get(KEY_DONE) === "1" || st.sheet) return;
-    if (H.currentTab && !["games", "home"].includes(H.currentTab())) return;
+  // is this somebody who has not been asked yet?
+  async function wanted() {
+    if (!signedIn() || store.get(KEY_DONE) === "1" || st.sheet) return false;
     const me = await loadMe();
-    if (!me || me.guest) return;
-    if (me.onboarded) { store.set(KEY_DONE, "1"); return; }
+    if (!me || me.guest) return false;
+    if (me.onboarded) { store.set(KEY_DONE, "1"); return false; }
     // somebody who already follows teams or players set the app up long ago: not asked, only remembered
     if (Number(me.follows) > 0) {
       store.set(KEY_DONE, "1");
       Promise.resolve(H.api(`${API}/me`, { method: "PUT", body: JSON.stringify({ onboarded: true }) })).catch(() => {});
-      return;
+      return false;
     }
+    return true;
+  }
+  async function maybeOnboard() {
+    if (H.currentTab && !["games", "home"].includes(H.currentTab())) return;
+    if (!(await wanted())) return;
     // a person who came by a link to the bracket or to the form of a commentator came for that: the steps wait for the next visit
     const link = window.HOHV38 && window.HOHV38.startLink;
     if ((link && ["bracket", "host"].includes(link.kind)) || document.querySelector("#v44Page,#v46Page")) return;
     openSheet();
   }
   F.maybeOnboard = maybeOnboard;
+  F.wanted = wanted;
+  F.loadMe = loadMe;
+  F.later = () => finish(true); // «Позже» on the last slide of v50
 
   // ---- «Достижения» on the «Мои» screen --------------------------------------------------------------------------------------------
   async function loadMe() {
@@ -322,5 +330,9 @@ html:not(.v15Light) .v33Ach{border-color:#30334a;background:rgba(16,18,26,.8);co
   }
   trackOpen();
   applyInterests();
-  setTimeout(maybeOnboard, 1500);
+  // the slides of v50 come first and lead here (one way, never two windows in a row)
+  // only when every script of the page has run: on a slow line v50 comes seconds after this one
+  const alone = () => setTimeout(() => { if (!window.HOHV50) maybeOnboard(); }, 1500);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", alone, { once: true });
+  else alone();
 }
