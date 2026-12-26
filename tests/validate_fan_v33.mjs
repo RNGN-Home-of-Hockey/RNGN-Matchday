@@ -44,6 +44,7 @@ raw.exec(migration("0048_fan_predictions.sql"));
 raw.exec(migration("0050_fan_prediction_scores.sql"));
 raw.exec(migration("0052_fan_streaks_privacy.sql"));
 raw.exec(migration("0053_fan_onboarding_activity.sql"));
+raw.exec(migration("0068_fan_welcome.sql"));
 const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
   all: async () => ({ results: raw.prepare(sql).all(...args).map((x) => ({ ...x })) }),
@@ -144,6 +145,10 @@ const call = async (path, { method = "GET", user = null, body } = {}) => {
   await call("/api/telegram-center-v33/me", { method: "PUT", user: U, body: { onboarded: true } });
   assert.equal(raw.prepare("SELECT onboarded_at FROM fan_profiles WHERE telegram_user_id=501").get().onboarded_at, first, "the first time is kept");
   assert.deepEqual((await call("/api/telegram-center-v33/me", { user: U })).body.interests, ["bets", "streams"], "only «onboarded» keeps the interests");
+  assert.equal(after.body.welcome, false, "the slides of v50 are remembered apart from the questions");
+  await call("/api/telegram-center-v33/me", { method: "PUT", user: U, body: { welcome: true } });
+  const seen = (await call("/api/telegram-center-v33/me", { user: U })).body;
+  assert.deepEqual([seen.welcome, seen.onboarded, seen.interests], [true, true, ["bets", "streams"]]);
   assert.equal((await call("/api/telegram-center-v33/nothing")).status, 404);
   assert.equal((await call("/api/telegram-center-v33/me", { method: "DELETE", user: U })).status, 405);
 }
@@ -156,7 +161,7 @@ const script = await (await handleTelegramCenterV33(new Request(`https://x.test$
   assert.equal((await handleTelegramCenterV33(new Request(`https://x.test${SCRIPT_PATH}`, { method: "POST" }), env, SCRIPT_PATH)).status, 405);
   assert.equal(await handleTelegramCenterV33(new Request("https://x.test/api/other"), env, "/api/other"), null);
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v33-fan.js?build=33.1"));
+  assert.ok(shell.includes("/telegram-app/v33-fan.js?build=33.2"));
   assert.ok(shell.indexOf("/telegram-app/v33-fan.js") > shell.indexOf("/telegram-app/v32-live.js"), "after the live layer");
   assert.equal((await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), env, SCRIPT_PATH)).status, 200);
 }

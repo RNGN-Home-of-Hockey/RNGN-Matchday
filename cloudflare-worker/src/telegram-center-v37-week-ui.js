@@ -67,6 +67,10 @@ html:not(.v15Light) .v37Chip{background:rgba(255,255,255,.08)}
 .v37Act{padding:9px 12px;border:1px solid rgba(122,61,240,.35);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .v37Note{font-size:12.5px;font-weight:700;color:#c2410c}
 .v37Duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.v37Tally{display:grid;gap:6px;margin-top:9px}
+.v37Tally i{display:flex;gap:4px;height:6px}
+.v37Tally i b{flex:1;border-radius:99px;background:currentColor;opacity:.2}
+.v37Tally small{font-size:11px;font-weight:600;opacity:.6;text-align:center;line-height:1.3}
 .v37Duo.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .v37Duo:has(.long){grid-template-columns:minmax(0,1fr)}.v37Pick.long{min-height:48px;align-content:center}
 .v37Pick{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;min-height:64px;padding:12px 6px 10px;border:1px solid rgba(122,61,240,.25);border-radius:16px;background:rgba(255,255,255,.7);color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
@@ -143,7 +147,9 @@ html:not(.v15Light) .v37CmForm textarea{background:rgba(255,255,255,.06);border-
       const rise = w ? `<span class="v48Rise"${M ? M.rise(key) : ""}>${w}</span>` : "";
       return `<button type="button" class="${cls}" data-v37-answer="${esc(o.key)}"${w ? " data-v47-hold" : ""}${open ? "" : " disabled"} aria-pressed="${mine}">${fill}<b>${esc(o.label)}${tick}</b>${num}${rise}</button>`;
     }).join("");
-    return `<div class="v37Duo${q.options.length === 3 ? " n3" : ""}">${btns}</div>`;
+    // v49: before one's own answer an even scale, no numbers (the owner: «без числа голосов»); the shares come after it
+    const tally = open && !seen ? `<div class="v37Tally" role="note"><i aria-hidden="true">${q.options.map(() => "<b></b>").join("")}</i><small>Доли откроются после вашего ответа</small></div>` : "";
+    return `<div class="v37Duo${q.options.length === 3 ? " n3" : ""}">${btns}</div>${tally}`;
   }
   function pickHtml(q) {
     const teams = q.options.filter((o) => o.logo);

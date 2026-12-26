@@ -463,7 +463,7 @@ const script = await (await handleTelegramCenterV29(new Request(`https://x.test$
   assert.match(script, /^\(function\(\)\{const __name=/, "wrapped like the other layers");
   assert.equal((await handleTelegramCenterV29(new Request(`https://x.test${SCRIPT_PATH}`, { method: "POST" }), env, SCRIPT_PATH)).status, 405);
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v29-predict.js?build=29.6"), "the script is in the app (29.6: the buttons as bars after a vote, v48)");
+  assert.ok(shell.includes("/telegram-app/v29-predict.js?build=29.7"), "the script is in the app (29.7: the shares from the first vote, an even scale before it, v49)");
   assert.ok(shell.indexOf("/telegram-app/v29-predict.js") > shell.indexOf("/telegram-app/v28-backdrop.js"), "after the backdrop");
   assert.equal((await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).status, 200, "reachable through the main router");
   assert.equal((await handleTeamCurrentRequest(new Request(`https://x.test${API}/slate`), {}, `${API}/slate`)).status, 503, "the API too (no database here)");
@@ -578,7 +578,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   // «← Назад»: the teams again, the pick still marked, the split of the fans under the names
   sc.querySelector("[data-v29-back]").click();
   await tick(10);
-  assert.deepEqual([...hero.querySelectorAll(".v29Btn .v29Pc")].map(text), ["88%", "13%"], "after the vote: the split of the fans");
+  assert.deepEqual([...hero.querySelectorAll(".v29Btn .v29Pc")].map(text), ["88%", "12%"], "after the vote: the split of the fans (the two make 100, v49)");
   assert.ok([...hero.querySelectorAll(".v29Btn")].every((b) => b.querySelector(".v29Nm .v29Pc")), "the share sits under the name");
   assert.ok(hero.querySelector('[data-v29-pick="away"]').classList.contains("mine"));
   assert.ok(!hero.querySelector(".v29Line"), "no hint «Выберите команду» (owner 22.12.2026)");
@@ -591,7 +591,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   hero.querySelector("[data-v29-skip]").click();
   await tick(10);
   assert.equal(text(hero.querySelector(".v29DoneT")), "Ваш прогноз: TBL");
-  assert.equal(text(hero.querySelector(".v29Split")), "TBL✓88%NYR13%", "the split: the two buttons stay as bars (v48), my tick, no «Болельщики:»");
+  assert.equal(text(hero.querySelector(".v29Split")), "TBL✓88%NYR12%", "the split: the two buttons stay as bars (v48), my tick, no «Болельщики:»");
   assert.equal(hero.querySelector(".v29Split").nextElementSibling, hero.querySelector(".v29Done"), "the bars where the buttons were, my pick under them");
   assert.ok(!hero.querySelector(".v29Scale button,button.v29Scale,.v29Scale[data-v29-pick]"), "a tap on a bar votes nothing");
   assert.equal(text(hero.querySelector(".v29Line")), "начало через 2 ч", "no «можно поменять до 3:30» (owner 14.12.2026): how soon it starts");
@@ -606,7 +606,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   hero.querySelector("[data-v29-sc-open]").click();
   hero.querySelector("[data-v29-skip]").click();
   await tick(10);
-  assert.ok(!hero.querySelector(".v29Line") && text(hero.querySelector(".v29Split")) === "TBL✓88%NYR13%");
+  assert.ok(!hero.querySelector(".v29Line") && text(hero.querySelector(".v29Split")) === "TBL✓88%NYR12%");
   hero.querySelector("[data-v29-sc-open]").click();
   await tick(10);
   assert.ok(hero.querySelector('[data-v29-stage="score"]'), "the invitation opens the score");
@@ -643,7 +643,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   assert.ok(!slotOf(9001).querySelector(".v29Mid"), "the card is narrow: no question between the buttons, the head says it");
   assert.ok(!/1\.8|1\.9/.test(text(slotOf(9001))), "no odds in the card vote either");
   assert.ok(slotOf(9004).querySelector(".v29Btn").disabled, "a game that is on: closed");
-  assert.deepEqual([...slotOf(9004).querySelectorAll(".v29Pc")].map(text), [], "three votes: no percentages, they would say nothing");
+  assert.deepEqual([...slotOf(9004).querySelectorAll(".v29Pc")].map(text), ["33%", "67%"], "three votes are shares too (v49, the owner 2026-12-22)");
   assert.ok(slotOf(9010).hidden, "an old game nobody voted on: nothing in its card");
   const old = slotOf(9011);
   assert.ok(!old.hidden, "an old game with votes: how the fans voted");

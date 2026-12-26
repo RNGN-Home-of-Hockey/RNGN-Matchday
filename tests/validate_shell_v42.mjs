@@ -347,6 +347,10 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   assert.match(css, /html\.v42 \.v27Home>\.v27Sec\[data-sec="hero"\][^{]*\{order:-2!important\}/, "the match of the day is right under it");
   assert.match(css, /env\(safe-area-inset-bottom/, "the bar keeps above the home indicator");
   assert.ok(!/Winline|v29-bet/i.test(css), "the partner's line is not touched");
+  // «Матчи» (the owner, 2026-12-26): the odds only get a line of their own under the teams, they are never hidden or repainted
+  const odds = css.split("\n").filter((l) => /\.v19CardOdds\{/.test(l));
+  assert.equal(odds.length, 1);
+  assert.match(odds[0], /\{grid-column:1\/-1!important;grid-row:2!important;width:100%!important;margin:0!important\}/);
   window.close();
 }
 

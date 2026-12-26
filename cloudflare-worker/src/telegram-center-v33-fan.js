@@ -5,8 +5,8 @@
 //     follows — the first step of each is easy (the owner: «первые ступени лёгкие, чтобы их было приятно закрывать»).
 //   GET  /api/telegram-center-v33/onboarding          the 32 teams
 //   GET  /api/telegram-center-v33/teams/<TRI>/stars   the best players of a team this season (points)
-//   GET  /api/telegram-center-v33/me                  onboarded?, follows, interests, achievements
-//   PUT  /api/telegram-center-v33/me                  {interests:[...], onboarded:true}
+//   GET  /api/telegram-center-v33/me                  onboarded?, welcome? (the slides of v50 seen), follows, interests, achievements
+//   PUT  /api/telegram-center-v33/me                  {interests:[...], onboarded:true, welcome:true}
 //   POST /api/telegram-center-v33/activity            {kind:"open"|"stream"|"news", news_id?}
 import { fanApp } from "./telegram-center-v33-fan-ui.js";
 import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predictions.js";
@@ -123,11 +123,11 @@ async function getMe(request, env, now) {
   const auth = await telegramAuth(request, env, true);
   if (!auth.ok) return json({ ok: false, error: auth.error }, 401);
   const id = auth.user.id;
-  const prof = await env.DB.prepare(`SELECT interests,onboarded_at FROM fan_profiles WHERE telegram_user_id=? LIMIT 1;`).bind(id).first();
+  const prof = await env.DB.prepare(`SELECT interests,onboarded_at,welcome_at FROM fan_profiles WHERE telegram_user_id=? LIMIT 1;`).bind(id).first();
   let interests = [];
   try { interests = cleanInterests(JSON.parse(prof?.interests || "[]")) || []; } catch { interests = []; }
   const values = await valuesOf(env.DB, id, now);
-  return json({ ok: true, onboarded: Boolean(prof?.onboarded_at), follows: values.follows, interests, achievements: achievementsOf(values) });
+  return json({ ok: true, onboarded: Boolean(prof?.onboarded_at), welcome: Boolean(prof?.welcome_at), follows: values.follows, interests, achievements: achievementsOf(values) });
 }
 
 async function putMe(request, env) {
@@ -137,15 +137,16 @@ async function putMe(request, env) {
   try { body = await request.json(); } catch { return json({ ok: false, error: "invalid_json" }, 400); }
   const interests = body?.interests === undefined ? undefined : cleanInterests(body.interests);
   if (interests === null) return json({ ok: false, error: "invalid_interests" }, 400);
-  if (interests === undefined && body?.onboarded !== true) return json({ ok: false, error: "invalid_settings" }, 400);
+  if (interests === undefined && body?.onboarded !== true && body?.welcome !== true) return json({ ok: false, error: "invalid_settings" }, 400);
   await upsertTelegramUser(env.DB, auth.user);
   const value = interests === undefined ? null : JSON.stringify(interests);
-  const done = body?.onboarded === true ? 1 : 0;
+  const done = body?.onboarded === true ? 1 : 0, seen = body?.welcome === true ? 1 : 0;
   await env.DB.prepare(`
-    INSERT INTO fan_profiles(telegram_user_id,interests,onboarded_at,updated_at) VALUES(?,?,CASE WHEN ?=1 THEN CURRENT_TIMESTAMP END,CURRENT_TIMESTAMP)
+    INSERT INTO fan_profiles(telegram_user_id,interests,onboarded_at,welcome_at,updated_at) VALUES(?,?,CASE WHEN ?=1 THEN CURRENT_TIMESTAMP END,CASE WHEN ?=1 THEN CURRENT_TIMESTAMP END,CURRENT_TIMESTAMP)
     ON CONFLICT(telegram_user_id) DO UPDATE SET interests=COALESCE(?,fan_profiles.interests),
-      onboarded_at=CASE WHEN ?=1 THEN COALESCE(fan_profiles.onboarded_at,CURRENT_TIMESTAMP) ELSE fan_profiles.onboarded_at END,updated_at=CURRENT_TIMESTAMP;
-  `).bind(auth.user.id, value, done, value, done).run();
+      onboarded_at=CASE WHEN ?=1 THEN COALESCE(fan_profiles.onboarded_at,CURRENT_TIMESTAMP) ELSE fan_profiles.onboarded_at END,
+      welcome_at=CASE WHEN ?=1 THEN COALESCE(fan_profiles.welcome_at,CURRENT_TIMESTAMP) ELSE fan_profiles.welcome_at END,updated_at=CURRENT_TIMESTAMP;
+  `).bind(auth.user.id, value, done, seen, value, done, seen).run();
   return json({ ok: true, ...(interests === undefined ? {} : { interests }) });
 }
 
