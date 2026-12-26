@@ -204,13 +204,13 @@ function makeApp({ hosts = HOSTS, signedIn = true } = {}) {
 }
 {
   // the check mark only by the ones with the form; a long list opens after a tap
-  const many = Array.from({ length: 9 }, (_, i) => ({ ...HOSTS.hosts[0], id: 9200 + i, name: `Имя Фамилия${i}`, verified: i === 0, avatar_url: i === 0 ? "/api/telegram-center-v22/avatars/9200" : null }));
+  const many = Array.from({ length: 9 }, (_, i) => ({ ...HOSTS.hosts[0], id: 9200 + i, name: `Имя Фамилия${i}`, verified: i === 0, avatar_url: i === 0 ? "/api/telegram-center-v52/hosts/00000000000000a1/photo" : null }));
   const { window, document } = makeApp({ hosts: { ...HOSTS, hosts: many } });
   window.HOHCHECK = '<svg class="hohCheck"></svg>';
   await tick(250);
   assert.equal(document.querySelectorAll(".v35Host").length, 6);
   assert.deepEqual([...document.querySelectorAll(".v35Host")].map((x) => Boolean(x.querySelector(".hohCheck"))), [true, false, false, false, false, false]);
-  assert.equal(document.querySelector(".v35Av img").getAttribute("src"), "/api/telegram-center-v22/avatars/9200", "a picture: the background of the circle belongs to the shell");
+  assert.equal(document.querySelector(".v35Av img").getAttribute("src"), "/api/telegram-center-v52/hosts/00000000000000a1/photo", "a picture: the background of the circle belongs to the shell");
   document.querySelector("[data-v35-all]").click();
   assert.equal(document.querySelectorAll(".v35Host").length, 9);
   assert.equal(text(document.querySelector("[data-v35-all]")), "Свернуть");

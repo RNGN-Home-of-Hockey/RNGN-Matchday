@@ -14,6 +14,7 @@ raw.exec("PRAGMA foreign_keys=OFF;"); // app_user_profiles points at teams, whic
 raw.exec(createOf("0001_hoh_data_core.sql", "telegram_users"));
 raw.exec(createOf("0028_user_profiles_and_exact_player_news.sql", "app_user_profiles"));
 raw.exec(migration("0067_telegram_photos.sql"));
+raw.exec(migration("0071_user_public_ids.sql"));
 const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
   all: async () => ({ results: raw.prepare(sql).all(...args).map((x) => ({ ...x })) }),
@@ -57,6 +58,9 @@ const fetchImpl = async (url) => {
 };
 const row = (id) => { const x = raw.prepare("SELECT * FROM app_user_tg_photos WHERE telegram_user_id=?").get(id); return x ? { ...x } : null; };
 const T0 = Date.UTC(2026, 11, 22, 10, 0);
+// telegramAuth compares auth_date with the real clock, so the clock of this test stands at T0: otherwise the signatures below
+// expire a day after T0 and the test fails on every later date. The check itself stays on: section 8 sends an expired signature.
+Date.now = () => T0;
 const sec = (ms) => Math.floor(ms / 1000);
 const ANNA = { id: 501, first_name: "Анна" };
 const BORIS = { id: 502, first_name: "Борис" };
@@ -86,7 +90,9 @@ assert.equal(asked.filter((x) => x.includes("getFile")).length, 0, "and it is no
 
 // ---- 3) the fan changes the photo in Telegram → updated at the next opening, and the link changes -------------------------
 const url1 = (await photoUrlsFor(env, [501])).get(501);
-assert.match(url1, new RegExp(`^${PHOTO_API}/501/[0-9a-f]{24}\\.jpg$`));
+const pidOf = (id) => raw.prepare("SELECT public_id p FROM user_public_ids WHERE telegram_user_id=?").get(id)?.p;
+assert.match(pidOf(501), /^[0-9a-f]{16}$/);
+assert.match(url1, new RegExp(`^${PHOTO_API}/${pidOf(501)}/[0-9a-f]{24}\\.jpg$`), "a random number in the address, not the one of the account");
 photos.set(501, "p2");
 forgetMemo();
 r = await refreshTelegramPhoto(reqFor(initDataFor(ANNA, sec(T0 + 1200000))), env, { nowMs: T0 + 1200000, fetchImpl });
@@ -94,6 +100,7 @@ assert.equal(r.state, "saved");
 assert.equal(row(501).version, "tg:p2u160");
 const url2 = (await photoUrlsFor(env, [501])).get(501);
 assert.notEqual(url2, url1, "a new photo gets a new link");
+assert.equal(url2.split("/")[3], url1.split("/")[3], "the public number of the person stays");
 // and without a new launch it is checked again after 6 hours anyway
 photos.set(501, "p3");
 forgetMemo();
@@ -107,7 +114,7 @@ assert.equal(res.status, 200);
 assert.equal(res.headers.get("content-type"), "image/jpeg");
 assert.match(res.headers.get("cache-control"), /^private/);
 assert.deepEqual(new Uint8Array(await res.arrayBuffer()), fakeJpeg(3));
-for (const bad of [url2, `${PHOTO_API}/501`, `${PHOTO_API}/501/${"0".repeat(24)}.jpg`, url3.replace("/501/", "/502/")]) {
+for (const bad of [url2, `${PHOTO_API}/501`, url3.replace(pidOf(501), "501"), `${PHOTO_API}/${pidOf(501)}`, `${PHOTO_API}/${pidOf(501)}/${"0".repeat(24)}.jpg`, url3.replace(pidOf(501), "0123456789abcdef")]) {
   res = await handleTelegramPhotos(new Request("https://hoh.test" + bad), env, bad);
   assert.equal(res.status, 404, `not opened: ${bad}`);
 }
@@ -116,8 +123,22 @@ assert.equal(await handleTelegramPhotos(new Request("https://hoh.test/api/other"
 // ---- 5) the photo of the profile wins over the Telegram one ----------------------------------------------------------------
 raw.prepare("INSERT INTO telegram_users(telegram_user_id) VALUES(501)").run();
 raw.prepare("INSERT INTO app_user_profiles(telegram_user_id,avatar_mime,avatar_base64,avatar_bytes,updated_at) VALUES(501,'image/webp','UklGRg==',6,'2026-12-22 09:00:00')").run();
-assert.equal((await photoUrlsFor(env, [501])).get(501), "/api/telegram-center-v22/avatars/501?v=2026-12-22%2009%3A00%3A00");
+assert.equal((await photoUrlsFor(env, [502], { profileOnly: true })).get(502), null);
+const own = (await photoUrlsFor(env, [501])).get(501);
+assert.notEqual(own, url3);
+assert.equal((await photoUrlsFor(env, [501], { profileOnly: true })).get(501), own, "the uploaded photo only: the same address");
+res = await handleTelegramPhotos(new Request("https://hoh.test" + own), env, own);
+assert.equal(res.headers.get("content-type"), "image/webp");
+assert.equal(Buffer.from(await res.arrayBuffer()).toString("base64"), "UklGRg==", "the picture of the profile by the same kind of link");
+// the table is not there yet (the new code before its migration): the initials, never the number of the account
+raw.exec("ALTER TABLE user_public_ids RENAME TO away");
+const realError = console.error;
+console.error = () => {};
+assert.equal((await photoUrlsFor(env, [501])).get(501), null);
+console.error = realError;
+raw.exec("ALTER TABLE away RENAME TO user_public_ids");
 raw.prepare("UPDATE app_user_profiles SET avatar_base64=NULL WHERE telegram_user_id=501").run();
+assert.equal((await photoUrlsFor(env, [501], { profileOnly: true })).get(501), null, "a Telegram photo is not an uploaded one");
 assert.equal((await photoUrlsFor(env, [501])).get(501), url3, "the profile photo removed → the Telegram one again");
 
 // ---- 6) removed or hidden in Telegram → cleared, the initials (null) -------------------------------------------------------
@@ -151,6 +172,8 @@ forgetMemo();
 assert.equal((await refreshTelegramPhoto(reqFor(""), env, { nowMs: T0, fetchImpl })).skipped, "no_identity");
 const forged = initDataFor({ id: 503 }, sec(T0)).replace(/hash=[0-9a-f]+/, "hash=" + "a".repeat(64));
 assert.equal((await refreshTelegramPhoto(reqFor(forged), env, { nowMs: T0, fetchImpl })).skipped, "telegram_signature_invalid");
+const expired = initDataFor({ id: 503 }, sec(T0) - 86400 - 1);
+assert.equal((await refreshTelegramPhoto(reqFor(expired), env, { nowMs: T0, fetchImpl })).skipped, "telegram_init_data_expired", "a signature older than a day is refused");
 assert.equal(asked.length, 0);
 assert.equal(row(503), null);
 
@@ -158,7 +181,7 @@ assert.equal(row(503), null);
 {
   const m = await photoUrlsOf(env, [501, 502, 777]);
   assert.deepEqual([...m.keys()], [502], "501 hid the photo, 777 never came: no entries, the circles show initials");
-  assert.match(m.get(502), new RegExp(`^${PHOTO_API}/502/[0-9a-f]{24}\\.jpg$`));
+  assert.match(m.get(502), new RegExp(`^${PHOTO_API}/${pidOf(502)}/[0-9a-f]{24}\\.jpg$`));
 }
 
 console.log("tg photos: ok");

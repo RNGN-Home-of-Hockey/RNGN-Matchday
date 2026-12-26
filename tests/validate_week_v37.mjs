@@ -48,14 +48,14 @@ assert.equal(matchAnswer(OQ, "нет"), "o2");
 {
   const q = { question_id: 7, text: "Куда?", kind: "team", options_json: "[]", status: "open", created_at: "2026-10-19 10:00:00" };
   const counts = [{ answer: "MIN", n: 3 }, { answer: "SJS", n: 1 }];
-  const people = [{ id: 1, name: "Андрей Протасов", answer: "SJS" }, { id: 2, name: "Михаил Камнев", answer: "MIN" }];
+  const people = [{ pid: "a1", name: "Андрей Протасов", answer: "SJS" }, { pid: "b2", name: "Михаил Камнев", answer: "MIN" }];
   const guest = weekPayload(q, counts, people, null, false).question;
   assert.deepEqual([guest.total, guest.results, guest.commentators, guest.commentators_total], [4, null, null, 2], "before one's own answer: how many, not who");
   const me = weekPayload(q, counts, people, "MIN", true);
   assert.equal(me.admin, true);
   assert.equal(me.question.right, null, "no right or wrong before the answer is known");
   assert.deepEqual(plain(me.question.results.map((r) => [r.key, r.count, r.pct, r.commentators.map((c) => c.name)])), [["MIN", 3, 75, ["Михаил Камнев"]], ["SJS", 1, 25, ["Андрей Протасов"]]]);
-  assert.deepEqual(plain(me.question.commentators), [{ id: 1, name: "Андрей Протасов", verified: false, answer: "SJS", label: "Сан-Хосе" }, { id: 2, name: "Михаил Камнев", verified: false, answer: "MIN", label: "Миннесота" }]);
+  assert.deepEqual(plain(me.question.commentators), [{ id: "a1", name: "Андрей Протасов", verified: false, answer: "SJS", label: "Сан-Хосе" }, { id: "b2", name: "Михаил Камнев", verified: false, answer: "MIN", label: "Миннесота" }]);
   assert.ok(weekPayload({ ...q, status: "closed" }, counts, people, null, false).question.results, "a closed question shows the split to everybody");
   const settled = weekPayload({ ...q, status: "settled", answer: "MIN" }, counts, people, "MIN", false).question;
   assert.deepEqual([settled.answer, settled.answer_label, settled.right, settled.xp], ["MIN", "Миннесота", true, WEEK_XP]);
@@ -192,7 +192,10 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
   const v29 = (opt) => call(handleTelegramCenterV29, "/api/telegram-center-v29/games?ids=300", opt);
   assert.deepEqual(plain((await v29()).body.games[0].hosts), { total: 3, list: null }, "before one's own pick: only how many commentators voted");
   pick.run(9101, 300, "home", "EDM", start.slice(0, 10), "20262027");
-  assert.deepEqual(plain((await v29({ user: FAN })).body.games[0].hosts), { total: 3, list: [{ id: 7001, name: "Андрей Протасов", pick: "away", verified: false }, { id: 7003, name: "Илья Бобров", pick: "home", verified: false }, { id: 7002, name: "Михаил Камнев", pick: "home", verified: false }] }, "after it: who is for whom");
+  const v29hosts = (await v29({ user: FAN })).body.games[0].hosts;
+  const pid = (id) => raw.prepare("SELECT public_id p FROM host_settings WHERE telegram_user_id=?").get(id).p;
+  assert.match(pid(7001), /^[0-9a-f]{16}$/);
+  assert.deepEqual(plain(v29hosts), { total: 3, list: [{ id: pid(7001), name: "Андрей Протасов", pick: "away", verified: false }, { id: pid(7003), name: "Илья Бобров", pick: "home", verified: false }, { id: pid(7002), name: "Михаил Камнев", pick: "home", verified: false }] }, "after it: who is for whom");
   raw.prepare("UPDATE app_hosts SET active=0 WHERE telegram_user_id=7003").run();
   assert.equal((await v29({ user: FAN })).body.games[0].hosts.total, 2, "a commentator who was removed is not shown");
   raw.prepare("UPDATE app_hosts SET active=1 WHERE telegram_user_id=7003").run();
@@ -222,6 +225,7 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
 {
   raw.exec(createOf("0028_user_profiles_and_exact_player_news.sql", "app_user_profiles"));
   raw.exec(migration("0067_telegram_photos.sql"));
+  raw.exec(migration("0071_user_public_ids.sql"));
   raw.exec(createOf("0066_week_comments.sql", "week_comments"));
   const OVI_TEXT = "Забьёт ли Овечкин 10 голов до конца сезона?";
   await bot(ADMIN, `/week ${OVI_TEXT} | Да; Нет`);
@@ -238,8 +242,8 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
   const yes = mine.results.find((r) => r.key === "o1"), no = mine.results.find((r) => r.key === "o2");
   assert.equal(yes.voters.n, 3);
   assert.deepEqual(plain(yes.voters.circles.map((c) => [Boolean(c.photo_url), c.initials, c.host, c.me])), [[true, null, true, false], [true, null, false, false]], "the commentator first; the hidden fan counted, never drawn");
-  assert.match(yes.voters.circles[0].photo_url, /^\/api\/telegram-center-photos\/7001\/[0-9a-f]{24}\.jpg$/, "the Telegram photo by a signed link");
-  assert.match(yes.voters.circles[1].photo_url, /^\/api\/telegram-center-v22\/avatars\/9101\?v=/, "the photo of the profile");
+  assert.match(yes.voters.circles[0].photo_url, /^\/api\/telegram-center-photos\/[0-9a-f]{16}\/[0-9a-f]{24}\.jpg$/, "the Telegram photo by a signed link");
+  assert.match(yes.voters.circles[1].photo_url, /^\/api\/telegram-center-photos\/[0-9a-f]{16}\/[0-9a-f]{24}\.jpg$/, "the photo of the profile");
   assert.equal(yes.voters.rest, 1);
   assert.deepEqual(plain(no.voters.circles), [{ photo_url: null, initials: "Д", host: false, me: true }], "few voters: the initials too");
   assert.equal((await week()).body.question.results, null, "a guest before the answer: no split, no circles");
@@ -276,7 +280,7 @@ const bot = (from, msg, username) => handleAdminMessage(env, { from: { id: from,
 const SCRIPT = await (await handleTelegramCenterV37(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).text();
 const V47 = await (await handleTelegramCenterV47(new Request(`https://x.test${V47_PATH}`), {}, V47_PATH)).text();
 const V48 = await handleTelegramCenterV48(new Request(`https://x.test${V48_PATH}`), V48_PATH).text();
-const CIRCLES = { n: 5, rest: 3, circles: [{ photo_url: "/api/telegram-center-photos/1/aaaaaaaaaaaaaaaaaaaaaaaa.jpg", initials: null, host: true, me: false }, { photo_url: null, initials: "ИП", host: false, me: true }] };
+const CIRCLES = { n: 5, rest: 3, circles: [{ photo_url: "/api/telegram-center-photos/00000000000000a1/aaaaaaaaaaaaaaaaaaaaaaaa.jpg", initials: null, host: true, me: false }, { photo_url: null, initials: "ИП", host: false, me: true }] };
 function makeApp({ tab = "follows", signedIn = true, admin = false, question, html, comments = [] } = {}) {
   const dom = new JSDOM(`<!doctype html><html class="v15Light"><body><main id="view">${html ?? '<section id="v29Me"></section><section id="v35Hosts"></section>'}</main></body></html>`, { url: "https://x.test/telegram-app", runScripts: "outside-only", pretendToBeVisual: true });
   const { window } = dom;

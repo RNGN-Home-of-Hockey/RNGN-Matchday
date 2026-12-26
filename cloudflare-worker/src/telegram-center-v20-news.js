@@ -1,3 +1,5 @@
+import { photoUrlsFor } from "./telegram-center-tg-photos.js";
+
 const API="/api/telegram-center-v20";
 const NHL_PAGE="https://www.sports.ru/hockey/tournament/nhl/";
 const NHL_NEWS_PAGE="https://www.sports.ru/hockey/tournament/nhl/news/";
@@ -123,7 +125,10 @@ async function comments(env,newsId){
       WHERE c.news_id=? AND c.deleted=0
       ORDER BY c.created_at ASC,c.comment_id ASC LIMIT 250;
     `).bind(newsId).all();
-    return json({ok:true,news_id:newsId,comments:(rows.results||[]).map(x=>({...x,author:displayName(x),avatar_url:Number(x.has_avatar)?"/api/telegram-center-v22/avatars/"+x.telegram_user_id:null}))});
+    const list=rows.results||[];
+    const photos=await photoUrlsFor(env,list.map(x=>x.telegram_user_id),{profileOnly:true}).catch(()=>new Map());
+    // the number of the Telegram account stays here: the screen gets the name and the address of the photo
+    return json({ok:true,news_id:newsId,comments:list.map(({telegram_user_id:id,...x})=>({...x,author:displayName(x),avatar_url:photos.get(Number(id))||null}))});
   }catch(error){return json({ok:false,error:"comments_failed",detail:errorText(error)},503)}
 }
 
