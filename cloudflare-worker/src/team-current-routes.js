@@ -79,6 +79,7 @@ import { handleTelegramCenterV48, BUILD as V48_BUILD } from "./telegram-center-v
 import { handleTelegramCenterV50, BUILD as V50_BUILD } from "./telegram-center-v50-welcome.js";
 import { handleTelegramCenterV51, BUILD as V51_BUILD } from "./telegram-center-v51-admin.js";
 import { handleTelegramCenterV52, BUILD as V52_BUILD } from "./telegram-center-v52-hosts.js";
+import { INSTALL_LINKS, handleInstallManifest } from "./telegram-center-v53-install.js";
 import { handleWebLogin } from "./telegram-center-web-login.js";
 
 export async function handleTeamCurrentRequest(request, env, path) {
@@ -140,6 +141,10 @@ export async function handleTeamCurrentRequest(request, env, path) {
     return env.ASSETS.fetch(request);
   }
 
+  // v53: the app on the home screen of a phone: its name and look, and the two short videos the bot sends
+  const manifest = handleInstallManifest(request, path);
+  if (manifest) return manifest;
+  if (/^\/install\/(?:ios|android)\.mp4$/.test(path) && ["GET", "HEAD"].includes(request.method) && env.ASSETS?.fetch) return env.ASSETS.fetch(request);
   if (/^\/player-audio\/\d+\.mp3$/.test(path) && request.method === "GET" && env.ASSETS?.fetch) {
     return env.ASSETS.fetch(request);
   }
@@ -235,7 +240,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
     body = body.replace('<span class="v8">V8</span>', '<span class="v8">V24.8.0</span>');
     if (!body.includes('/telegram-app/v8-brand.css')) body = body.replace('</head>', '<link rel="stylesheet" href="/telegram-app/v8-brand.css?build=24.8.0"></head>');
     if (!body.includes('/telegram-app/v9.css')) body = body.replace('</head>', '<link rel="stylesheet" href="/telegram-app/v9.css?build=24.8.0"></head>');
-    body = body.replace('</head>', FONT_PRELOAD_LINKS + '<link rel="stylesheet" href="/telegram-app/hoh-font.css?v=26.0"></head>');
+    body = body.replace('</head>', INSTALL_LINKS + FONT_PRELOAD_LINKS + '<link rel="stylesheet" href="/telegram-app/hoh-font.css?v=26.0"></head>');
     body = body.replace('</body>', '<script>window.HOH_CANONICAL_PLAYER_UI="V24";window.HOH_MINI_APP_BUILD="24.8.0";</script></body>');
     // «Войти через Telegram» (telegram-center-web-login-ui.js) runs before every other layer: they read the sign-in when they start
     body = body.replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', (tag) => tag + '<script src="/telegram-app/v36-login.js?build=36.0"></script>');

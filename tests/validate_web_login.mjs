@@ -100,7 +100,7 @@ assert.ok(menu.length && menu.every((u) => u.startsWith(`${DOOR}/app?`)), `menu 
 
 // «✅ Войти» — any user, not only an admin
 await viaPolling(press(ok.callback_data, 55));
-assert.equal(sent("editMessageText").text, "✅ Готово — сайт вас узнал. Можно вернуться в браузер.");
+assert.equal(sent("editMessageText").text, "✅ Готово — сайт вас узнал. Вернитесь туда, где нажимали «Войти»: в браузер или в приложение с иконки.");
 assert.equal(sent("answerCallbackQuery").text, "Вход выполнен");
 
 // ---- 3) the key: handed out once, 180 days, only its hash stored -------------------------------------------------------------
