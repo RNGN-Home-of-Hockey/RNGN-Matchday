@@ -76,6 +76,7 @@ import { handleTelegramCenterV45 } from "./telegram-center-v45-players.js";
 import { handleTelegramCenterV46, BUILD as V46_BUILD } from "./telegram-center-v46-hosts.js";
 import { handleTelegramCenterV47, BUILD as V47_BUILD } from "./telegram-center-v47-voters.js";
 import { handleTelegramCenterV48, BUILD as V48_BUILD } from "./telegram-center-v48-motion.js";
+import { handleTelegramCenterV52, BUILD as V52_BUILD } from "./telegram-center-v52-hosts.js";
 import { handleWebLogin } from "./telegram-center-web-login.js";
 
 export async function handleTeamCurrentRequest(request, env, path) {
@@ -125,6 +126,8 @@ export async function handleTeamCurrentRequest(request, env, path) {
   if (centerV47Response) return centerV47Response;
   const centerV48Response = handleTelegramCenterV48(request, path);
   if (centerV48Response) return centerV48Response;
+  const centerV52Response = await handleTelegramCenterV52(request, env, path);
+  if (centerV52Response) return centerV52Response;
 
   // the Home of Hockey logo by the month of the calendar (the owner's prepared file, 2026-10-19)
   if (["/telegram-app/goalie-bg.webp", "/telegram-app/hoh-logo.png", "/telegram-app/hoh-logo-white.png", "/telegram-app/wjc-2027.png"].includes(path) && request.method === "GET" && env.ASSETS?.fetch) {
@@ -251,7 +254,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v32-live.js?build=32.0",
       "/telegram-app/v33-fan.js?build=33.1",
       "/telegram-app/v34-recap.js?build=34.0",
-      "/telegram-app/v35-hosts.js?build=35.3",
+      "/telegram-app/v35-hosts.js?build=35.4",
       "/telegram-app/v37-week.js?build=37.2",
       "/telegram-app/v38-native.js?build=38.0",
       "/telegram-app/v39-me.js?build=39.0",
@@ -260,6 +263,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v43-votes.js?build=43.0",
       `/telegram-app/v44-bracket.js?build=${V44_BUILD}`,
       `/telegram-app/v46-hosts.js?build=${V46_BUILD}`,
+      `/telegram-app/v52-hosts.js?build=${V52_BUILD}`,
       ...(classicLook ? [] : [`/telegram-app/v42-shell.js?build=${V42_BUILD}`]),
       "/telegram-app/game-follow.js?build=25.0.1",
       "/telegram-app/preferences.js?build=25.0.1"

@@ -40,6 +40,7 @@ raw.exec(migration("0052_fan_streaks_privacy.sql"));
 raw.exec(migration("0049_player_names_admin.sql"));
 raw.exec(migration("0055_hosts_questions.sql"));
 raw.exec(migration("0065_host_profiles.sql"));
+raw.exec(migration("0070_host_talks.sql"));
 const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
   all: async () => ({ results: raw.prepare(sql).all(...args).map((x) => ({ ...x })) }),
@@ -105,7 +106,11 @@ const ADMIN = 9500;
   // the hosts on the screen: the active ones, their numbers, their picks of tonight, the contest of the week
   const h = await call("/api/telegram-center-v35/hosts");
   assert.equal(h.status, 200);
-  assert.deepEqual(h.body.hosts.map((x) => [x.id, x.name, x.settled, x.correct, x.accuracy]), [[9001, "Иван Ведущий", 4, 3, 75]], "the hidden host is not shown");
+  assert.deepEqual(h.body.hosts.map((x) => [x.name, x.settled, x.correct, x.accuracy]), [["Иван Ведущий", 4, 3, 75]], "the hidden host is not shown");
+  const pid = h.body.hosts[0].id;
+  assert.match(pid, /^[0-9a-f]{16}$/, "a random number");
+  assert.doesNotMatch(JSON.stringify(h.body), /9001/, "not the number of the Telegram account");
+  raw.exec("INSERT INTO host_settings(telegram_user_id,public_id) VALUES(9002,'00000000000000ff')");
   assert.deepEqual(h.body.hosts[0].picks, [{ tri: "UTA", game: "UTA — EDM", start: "2026-10-16T01:00:00Z" }], "what the host picked for tonight");
   assert.deepEqual(h.body.contest, { fans: { accuracy: 63, players: 2 }, hosts: { accuracy: 75, players: 1 }, leader: "hosts" });
   assert.deepEqual(h.body.week, { from: "2026-10-12", to: "2026-10-18" });
@@ -119,10 +124,11 @@ const ADMIN = 9500;
   raw.exec("DELETE FROM app_hosts WHERE telegram_user_id IN (9601,9602); DELETE FROM host_profiles; DELETE FROM telegram_users WHERE telegram_user_id IN (9601,9603);");
 
   // «Сравнить со мной»
-  assert.equal((await call("/api/telegram-center-v35/hosts/9001/compare")).status, 401);
-  assert.equal((await call("/api/telegram-center-v35/hosts/9002/compare", { user: FAN })).status, 404, "a hidden host cannot be compared");
-  const cmp = (await call("/api/telegram-center-v35/hosts/9001/compare", { user: FAN })).body;
-  assert.deepEqual(plain(cmp), { ok: true, host: { id: 9001, name: "Иван Ведущий", settled: 4, correct: 3, accuracy: 75, xp: 34 }, me: { settled: 4, correct: 4, accuracy: 100, xp: 44 }, common: 4, agree: 3 });
+  assert.equal((await call(`/api/telegram-center-v35/hosts/${pid}/compare`)).status, 401);
+  assert.equal((await call("/api/telegram-center-v35/hosts/9001/compare", { user: FAN })).status, 404);
+  assert.equal((await call("/api/telegram-center-v35/hosts/00000000000000ff/compare", { user: FAN })).status, 404, "a hidden host cannot be compared");
+  const cmp = (await call(`/api/telegram-center-v35/hosts/${pid}/compare`, { user: FAN })).body;
+  assert.deepEqual(plain(cmp), { ok: true, host: { id: pid, name: "Иван Ведущий", settled: 4, correct: 3, accuracy: 75, xp: 34 }, me: { settled: 4, correct: 4, accuracy: 100, xp: 44 }, common: 4, agree: 3 });
 
   // «Задай вопрос комментаторам»
   assert.equal((await call("/api/telegram-center-v35/questions", { method: "POST", body: { text: "Вопрос без входа" } })).status, 401);
@@ -169,13 +175,13 @@ const script = await (await handleTelegramCenterV35(new Request(`https://x.test$
   assert.match(script, /^\(function\(\)\{const __name=/);
   assert.equal(await handleTelegramCenterV35(new Request("https://x.test/api/other"), env, "/api/other"), null);
   const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-  assert.ok(shell.includes("/telegram-app/v35-hosts.js?build=35.3"));
+  assert.ok(shell.includes("/telegram-app/v35-hosts.js?build=35.4"));
   assert.ok(shell.indexOf("/telegram-app/v35-hosts.js") > shell.indexOf("/telegram-app/v34-recap.js"));
   assert.equal((await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), env, SCRIPT_PATH)).status, 200);
 }
 
 // ---- 4) the screen ----------------------------------------------------------------------------------------------------------------
-const HOSTS = { ok: true, hosts: [{ id: 9001, name: "Иван Ведущий", settled: 4, correct: 3, accuracy: 75, xp: 34, level: 2, level_note: "Подносчик шайб", picks: [{ tri: "UTA", game: "UTA — EDM" }] }], contest: { fans: { accuracy: 63, players: 2 }, hosts: { accuracy: 75, players: 1 }, leader: "hosts" } };
+const HOSTS = { ok: true, hosts: [{ id: "0123456789abcdef", name: "Иван Ведущий", settled: 4, correct: 3, accuracy: 75, xp: 34, level: 2, level_note: "Подносчик шайб", picks: [{ tri: "UTA", game: "UTA — EDM" }] }], contest: { fans: { accuracy: 63, players: 2 }, hosts: { accuracy: 75, players: 1 }, leader: "hosts" } };
 const MINE = { ok: true, questions: [{ id: 1, text: "Кто лучший вратарь?", status: "picked" }], ama: "20 октября, 19:00" };
 function makeApp({ hosts = HOSTS, signedIn = true } = {}) {
   const dom = new JSDOM('<!doctype html><html class="v15Light"><head></head><body><main id="view"><section id="v29Me"></section><section id="v33Ach"></section></main></body></html>', { url: "https://x.test/telegram-app-v24", runScripts: "outside-only", pretendToBeVisual: true });
@@ -187,7 +193,7 @@ function makeApp({ hosts = HOSTS, signedIn = true } = {}) {
     api: async (url, opt = {}) => {
       calls.push({ url, method: opt.method || "GET", body: opt.body ? JSON.parse(opt.body) : null });
       if (url === "/api/telegram-center-v35/hosts") return hosts;
-      if (url === "/api/telegram-center-v35/hosts/9001/compare") return { ok: true, host: { name: "Иван Ведущий", settled: 4, correct: 3, accuracy: 75 }, me: { settled: 4, correct: 4, accuracy: 100 }, common: 4, agree: 3 };
+      if (url === "/api/telegram-center-v35/hosts/0123456789abcdef/compare") return { ok: true, host: { name: "Иван Ведущий", settled: 4, correct: 3, accuracy: 75 }, me: { settled: 4, correct: 4, accuracy: 100 }, common: 4, agree: 3 };
       if (url === "/api/telegram-center-v35/questions" && opt.method === "POST") return { ok: true, level: 2 };
       if (url === "/api/telegram-center-v35/questions") return MINE;
       throw new Error(`unexpected ${url}`);
@@ -221,7 +227,7 @@ function makeApp({ hosts = HOSTS, signedIn = true } = {}) {
   assert.match(text(card.querySelector(".v35Host")), /Сейчас за: UTA \(UTA — EDM\)/);
   card.querySelector("[data-v35-compare]").click();
   await tick(60);
-  assert.ok(calls.some((x) => x.url === "/api/telegram-center-v35/hosts/9001/compare"));
+  assert.ok(calls.some((x) => x.url === "/api/telegram-center-v35/hosts/0123456789abcdef/compare"));
   assert.equal(text(document.querySelector(".v35Cmp p")), "Общих прогнозов: 4, совпали 3");
   assert.deepEqual([...document.querySelectorAll(".v35Cmp div")].map(text), ["100% вы · 4 из 4", "75% Иван Ведущий · 3 из 4"]);
   // the questions: the date on air, my question with its status, a new one sent

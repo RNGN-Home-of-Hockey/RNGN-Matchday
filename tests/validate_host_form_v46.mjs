@@ -35,7 +35,7 @@ for (const t of ["teams", "games", "telegram_users"]) raw.exec(createOf("0001_ho
 raw.exec(createOf("0010_data_core_meta.sql", "data_core_meta"));
 raw.exec(createOf("0028_user_profiles_and_exact_player_news.sql", "app_user_profiles"));
 for (const f of ["0029_user_profile_username_norm", "0030_user_profile_no_spoilers", "0048_fan_predictions", "0050_fan_prediction_scores", "0052_fan_streaks_privacy", "0049_player_names_admin", "0053_fan_onboarding_activity",
-  "0055_hosts_questions", "0059_week_questions", "0062_tournament_brackets", "0065_host_profiles"]) raw.exec(migration(`${f}.sql`));
+  "0055_hosts_questions", "0059_week_questions", "0062_tournament_brackets", "0065_host_profiles", "0070_host_talks"]) raw.exec(migration(`${f}.sql`));
 const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
   all: async () => ({ results: raw.prepare(sql).all(...args).map((x) => ({ ...x })) }),
@@ -155,7 +155,9 @@ assert.equal((await call("/me", { method: "POST", body: FORM })).status, 401);
   raw.prepare("INSERT INTO fan_predictions(telegram_user_id,game_pk,pick,pick_tri,game_date,season_id,result,xp,settled_at) VALUES(9001,100,'home','UTA',?,'20262027','win',11,'x')").run(day(1));
   const url = "/api/telegram-center-v35/hosts", res = await handleTelegramCenterV35(new Request(`https://x.test${url}`), env, url), text = await res.text();
   const h = JSON.parse(text).hosts[0];
-  assert.deepEqual([h.name, h.about, h.city, h.avatar_url], ["Кирилл Тестов", "Комментирую с 2019 года", "Казань", "/api/telegram-center-v22/avatars/9001"]);
+  assert.deepEqual([h.name, h.about, h.city], ["Кирилл Тестов", "Комментирую с 2019 года", "Казань"]);
+  assert.match(h.avatar_url, /^\/api\/telegram-center-v52\/hosts\/[0-9a-f]{16}\/photo\?v=\d+$/);
+  assert.ok(!text.includes("9001"), "the number of the Telegram account stays on the server");
   assert.ok(!text.includes("79000000001"), "the phone stays with the admins");
   const replies = [];
   await handleAdminMessage(env, { from: { id: 9500 }, chat: { id: 9500, type: "private" }, text: "/hosts" }, async (m) => { replies.push(m); });
