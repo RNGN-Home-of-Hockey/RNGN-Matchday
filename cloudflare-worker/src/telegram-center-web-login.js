@@ -178,7 +178,7 @@ export async function handleWebLoginUpdate(env, update, tg) {
     const chatId = cq.message?.chat?.id, yes = pressed[1] === "ok";
     const done = await answerLogin(env, Number(pressed[2]), cq.from || {}, yes);
     const text = !done ? "Эта ссылка для входа уже не действует — нажмите «Войти через Telegram» на сайте ещё раз."
-      : yes ? "✅ Готово — сайт вас узнал. Можно вернуться в браузер." : "Вход отменён. Никто не вошёл под вашим именем.";
+      : yes ? "✅ Готово — сайт вас узнал. Вернитесь туда, где нажимали «Войти»: в браузер или в приложение с иконки." : "Вход отменён. Никто не вошёл под вашим именем.";
     await tg("answerCallbackQuery", { callback_query_id: cq.id, text: done && yes ? "Вход выполнен" : "" });
     if (chatId && cq.message?.message_id) await tg("editMessageText", { chat_id: chatId, message_id: cq.message.message_id, text });
     return { handled: true, action: "web_login_answer", confirmed: done && yes };
