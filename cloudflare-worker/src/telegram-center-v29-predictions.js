@@ -10,6 +10,8 @@
 import { predictionsApp } from "./telegram-center-v29-predictions-ui.js";
 import { withAppLink } from "./telegram-center-app-links.js";
 import { circlesOf, votersRows } from "./telegram-center-v47-voters.js";
+import { photoUrlsFor } from "./telegram-center-tg-photos.js";
+import { hostPublicIds } from "./telegram-center-host-ids.js";
 import {
   GAME_TYPES, PERIODS, DIGEST_FROM_HOUR, DIGEST_TO_HOUR, DEFAULT_TIMEZONE, PEER_MIN_PICKS,
   levelOf, nhlDateOf, addDays, dayStartUtc, isOpen, settleGame, periodRange, fanLabel, digestText, localParts, validScore, XP_RULES,
@@ -22,7 +24,6 @@ const MAX_IDS = 24;
 const BOARD_LIMIT = 50;
 const BOARD_CACHE_SECONDS = 60;
 const DIGEST_BUDGET = 25;
-const AVATAR_PATH = "/api/telegram-center-v22/avatars/";
 const MINI_APP_URL = "https://hoh.winpro.media/app"; // the owner's own name for the Moscow server, as the bot buttons
 const TYPES_SQL = GAME_TYPES.join(",");
 const SETTLED = "settled_at IS NOT NULL AND result IN ('win','loss')";
@@ -88,9 +89,12 @@ async function loadHostPicks(db, ids) {
   const q = ids.map(() => "?").join(",");
   const r = await db.prepare(`SELECT p.game_pk,p.pick,h.telegram_user_id id,h.display_name name,EXISTS(SELECT 1 FROM host_profiles v WHERE v.telegram_user_id=h.telegram_user_id AND v.status='approved') verified FROM fan_predictions p JOIN app_hosts h ON h.telegram_user_id=p.telegram_user_id
     WHERE h.active=1 AND p.game_pk IN (${q}) ORDER BY h.display_name;`).bind(...ids).all().catch(() => ({ results: [] }));
-  for (const x of r.results || []) {
+  const rows = r.results || [];
+  // the random number of the commentator (v52), never the one of the Telegram account
+  const pids = rows.length ? await hostPublicIds(db).catch(() => new Map()) : new Map();
+  for (const x of rows) {
     const list = map.get(Number(x.game_pk)) || [];
-    list.push({ id: Number(x.id), name: x.name, pick: x.pick, verified: Number(x.verified) === 1 });
+    list.push({ id: pids.get(Number(x.id)) || null, name: x.name, pick: x.pick, verified: Number(x.verified) === 1 });
     map.set(Number(x.game_pk), list);
   }
   return map;
@@ -431,8 +435,8 @@ async function putMe(request, env) {
   return json({ ok: true, prefs: { morning_digest: Number(row?.morning_digest) === 1, public_board: Number(row?.public_board) === 1 } });
 }
 
-async function boardRows(db, where) {
-  const r = await db.prepare(`
+async function boardRows(env, where) {
+  const r = await env.DB.prepare(`
     SELECT p.telegram_user_id id,SUM(p.xp) xp,SUM(CASE WHEN p.result='win' THEN 1 ELSE 0 END) correct,COUNT(*) total,
            MAX(a.display_username) nick,
            MAX(CASE WHEN a.avatar_base64 IS NOT NULL AND a.avatar_base64<>'' THEN 1 ELSE 0 END) has_avatar,
@@ -444,14 +448,17 @@ async function boardRows(db, where) {
     ORDER BY xp DESC,correct DESC,total ASC,p.telegram_user_id ASC
     LIMIT ${BOARD_LIMIT};
   `).bind(...where.args).all();
-  return (r.results || []).map((x, i) => {
+  const rows = r.results || [];
+  const shown = rows.filter((x) => Number(x.public_board) !== 0 && Number(x.has_avatar));
+  const photos = await photoUrlsFor(env, shown.map((x) => x.id), { profileOnly: true }).catch(() => new Map());
+  return rows.map((x, i) => {
     const hidden = Number(x.public_board) === 0;
     const lv = levelOf(x.xp);
     return {
       rank: i + 1,
       label: hidden ? "Болельщик скрыл имя" : fanLabel(x.id, x.nick),
       hidden,
-      avatar_url: !hidden && Number(x.has_avatar) ? AVATAR_PATH + x.id : null,
+      avatar_url: hidden ? null : photos.get(Number(x.id)) || null,
       xp: Number(x.xp) || 0,
       correct: Number(x.correct) || 0,
       total: Number(x.total) || 0,
@@ -467,7 +474,7 @@ async function leaderboard(request, env, now) {
   if (!PERIODS.includes(period)) return json({ ok: false, error: "invalid_period" }, 400);
   const where = periodWhere(period, now);
   // the table itself is the same for everybody: kept a minute at the edge; "me" is added per person
-  const cacheKey = new Request(`https://cache.hoh/v29/board/${period}/${where.season || `${where.from}_${where.to}`}`);
+  const cacheKey = new Request(`https://cache.hoh/v29/board-2/${period}/${where.season || `${where.from}_${where.to}`}`);
   const cache = typeof caches !== "undefined" && caches.default ? caches.default : null;
   let table = null;
   if (cache) {
@@ -475,7 +482,7 @@ async function leaderboard(request, env, now) {
     if (hit) table = await hit.json().catch(() => null);
   }
   if (!table) {
-    const rows = await boardRows(env.DB, where);
+    const rows = await boardRows(env, where);
     const players = await env.DB.prepare(`SELECT COUNT(DISTINCT telegram_user_id) n FROM fan_predictions WHERE ${SETTLED} AND ${where.sql};`).bind(...where.args).first();
     table = { rows, players: Number(players?.n) || 0 };
     if (cache) await cache.put(cacheKey, new Response(JSON.stringify(table), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${BOARD_CACHE_SECONDS}` } })).catch(() => {});

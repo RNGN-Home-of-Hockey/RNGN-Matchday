@@ -1,3 +1,5 @@
+import { profilePhotoUrl } from "./telegram-center-tg-photos.js";
+
 const API="/api/telegram-center-v22";
 
 export async function handleTelegramCenterV22Profiles(request,env,path){
@@ -7,8 +9,7 @@ export async function handleTelegramCenterV22Profiles(request,env,path){
   if(path===API+"/me"&&request.method==="GET")return getMe(request,env);
   if(path===API+"/me"&&request.method==="PUT")return putMe(request,env);
 
-  const m=/^\/api\/telegram-center-v22\/avatars\/(\d+)$/.exec(path);
-  if(m&&request.method==="GET")return avatar(env,Number(m[1]));
+  // no /avatars/<Telegram id> any more: the photos are given by a random number (telegram-center-tg-photos.js)
   return json({ok:false,error:"not_found"},404);
 }
 
@@ -23,7 +24,7 @@ async function getMe(request,env){
            avatar_bytes,username_changed_at,updated_at
     FROM app_user_profiles WHERE telegram_user_id=? LIMIT 1;
   `).bind(auth.user.id).first();
-  return json({ok:true,user:auth.user,profile:decorateProfile(p,auth.user.id)});
+  return json({ok:true,user:auth.user,profile:await decorateProfile(env,p,auth.user.id)});
 }
 
 async function putMe(request,env){
@@ -96,23 +97,12 @@ async function putMe(request,env){
            avatar_bytes,username_changed_at,updated_at
     FROM app_user_profiles WHERE telegram_user_id=? LIMIT 1;
   `).bind(auth.user.id).first();
-  return json({ok:true,profile:decorateProfile(saved,auth.user.id)});
+  return json({ok:true,profile:await decorateProfile(env,saved,auth.user.id)});
 }
 
-async function avatar(env,id){
-  if(!Number.isSafeInteger(id)||id<=0)return new Response("not_found",{status:404});
-  const p=await env.DB.prepare("SELECT avatar_mime,avatar_base64 FROM app_user_profiles WHERE telegram_user_id=? LIMIT 1").bind(id).first();
-  if(!p?.avatar_base64)return new Response("not_found",{status:404});
-  try{
-    const raw=atob(String(p.avatar_base64)),bytes=new Uint8Array(raw.length);
-    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-    return new Response(bytes,{headers:{"Content-Type":p.avatar_mime||"image/webp","Cache-Control":"public, max-age=3600","X-Content-Type-Options":"nosniff"}});
-  }catch{return new Response("not_found",{status:404})}
-}
-
-function decorateProfile(p,id){
+async function decorateProfile(env,p,id){
   if(!p)return {exists:false,telegram_user_id:id,display_username:null,profile_name:null,birth_date:null,city:null,hockey_since_year:null,favorite_team_tri:null,favorite_player:null,theme_mode:"light",no_spoilers:false,has_avatar:false,avatar_url:null,username_changed_at:null};
-  return {...p,exists:true,no_spoilers:Boolean(Number(p.no_spoilers)),has_avatar:Boolean(Number(p.has_avatar)),avatar_url:Number(p.has_avatar)?API+"/avatars/"+id:null};
+  return {...p,exists:true,no_spoilers:Boolean(Number(p.no_spoilers)),has_avatar:Boolean(Number(p.has_avatar)),avatar_url:Number(p.has_avatar)?await profilePhotoUrl(env,id):null};
 }
 function cleanUsername(v){const s=String(v||"").trim().replace(/^@/,"");return /^[A-Za-zА-Яа-яЁё0-9_]{3,24}$/u.test(s)?s:null}
 function usernameNorm(v){return v?String(v).normalize("NFKC").toLocaleLowerCase("ru-RU"):null}

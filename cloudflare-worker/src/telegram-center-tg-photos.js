@@ -6,13 +6,13 @@
 //   - a new photo in Telegram replaces the kept one at the next opening (checked again after CHECK_AGAIN_MS, or at once on a new
 //     Mini App launch); a removed photo, or one hidden from bots by the privacy settings, clears it → the initials are shown.
 //   - the photo uploaded by the fan in the profile (app_user_profiles.avatar_base64) always wins over the Telegram one.
-//   - the picture is served only by a signed link (/api/telegram-center-photos/<id>/<sig>.jpg) that the app's own APIs give:
-//     the id alone opens nothing, and the link changes with the photo.
+//   - the picture is served only by a signed link (/api/telegram-center-photos/<public id>/<sig>.jpg) that the app's own APIs
+//     give: the public id is random (user_public_ids, migration 0071), the number of the Telegram account is never in an address;
+//     the public id alone opens nothing, and the link changes with the photo.
 //   photoUrlsFor(env, ids)  → Map(id → url | null): the photo to show for each person (profile > Telegram > null = initials)
 import { telegramAuth } from "./telegram-center-v29-predictions.js";
 
 export const PHOTO_API = "/api/telegram-center-photos";
-const PROFILE_AVATAR = "/api/telegram-center-v22/avatars/";
 export const CHECK_AGAIN_MS = 6 * 3600000;   // an open app asks Telegram again after 6 hours…
 export const NEW_LAUNCH_MS = 5 * 60000;      // …or on a new launch of the Mini App, but not more often than every 5 minutes
 const MAX_BYTES = 80000;
@@ -32,9 +32,9 @@ function toBase64(bytes) {
   return btoa(s);
 }
 
-async function sigOf(token, id, version) {
+async function sigOf(token, pid, version) {
   const key = await crypto.subtle.importKey("raw", enc.encode(`hoh-photo:${token}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return hexOf(await crypto.subtle.sign("HMAC", key, enc.encode(`${id}:${version}`))).slice(0, 24);
+  return hexOf(await crypto.subtle.sign("HMAC", key, enc.encode(`${pid}:${version}`))).slice(0, 24);
 }
 
 // ---- reading Telegram ------------------------------------------------------------------------------------------------------------
@@ -133,44 +133,86 @@ export async function refreshTelegramPhoto(request, env, { nowMs = Date.now(), f
 
 // ---- giving it to the app --------------------------------------------------------------------------------------------------------
 
-// the photo to show for each person: the one of the profile, else the one of Telegram, else null (= initials)
-export async function photoUrlsFor(env, ids) {
+// Map(telegram id → random public id) of these people; a new one gets the number here. The base cannot do it → an empty Map: the
+// screen then shows the initials, never an address with the number of the account.
+async function publicIdsOf(db, ids) {
+  const marks = ids.map(() => "?").join(",");
+  const read = async () => (await db.prepare(`SELECT telegram_user_id id,public_id pid FROM user_public_ids WHERE telegram_user_id IN (${marks});`).bind(...ids).all()).results || [];
+  try {
+    let rows = await read();
+    const known = new Set(rows.map((r) => Number(r.id))), fresh = ids.filter((id) => !known.has(id));
+    if (fresh.length) {
+      await db.prepare(`INSERT INTO user_public_ids(telegram_user_id,public_id) VALUES ${fresh.map(() => "(?,lower(hex(randomblob(8))))").join(",")} ON CONFLICT(telegram_user_id) DO NOTHING;`).bind(...fresh).run();
+      rows = await read();
+    }
+    return new Map(rows.map((r) => [Number(r.id), r.pid]));
+  } catch (error) {
+    console.error("photo public ids failed", String(error?.message || error));
+    return new Map();
+  }
+}
+// a photo of the profile and one of Telegram never share a version
+const ownVersion = (updatedAt) => `own:${updatedAt || ""}`;
+
+// the photo to show for each person: the one of the profile, else the one of Telegram, else null (= initials).
+// profileOnly: only the photo the person uploaded himself (the table of the fans, the comments of the news, the profile)
+export async function photoUrlsFor(env, ids, { profileOnly = false } = {}) {
   const list = [...new Set((ids || []).map(Number).filter((x) => Number.isSafeInteger(x) && x > 0))].slice(0, 500);
   const out = new Map(list.map((id) => [id, null]));
-  if (!list.length || !env?.DB) return out;
-  const token = String(env.TELEGRAM_CENTER_BOT_TOKEN || "").trim();
+  const token = String(env?.TELEGRAM_CENTER_BOT_TOKEN || "").trim();
+  if (!list.length || !env?.DB || !token) return out;
   for (let i = 0; i < list.length; i += 90) {
     const part = list.slice(i, i + 90);
     const marks = part.map(() => "?").join(",");
     const [prof, tg] = await Promise.all([
       env.DB.prepare(`SELECT telegram_user_id id,updated_at FROM app_user_profiles WHERE telegram_user_id IN (${marks}) AND COALESCE(avatar_base64,'')<>'';`).bind(...part).all(),
-      env.DB.prepare(`SELECT telegram_user_id id,version FROM app_user_tg_photos WHERE telegram_user_id IN (${marks}) AND COALESCE(photo_base64,'')<>'';`).bind(...part).all(),
+      profileOnly ? { results: [] } : env.DB.prepare(`SELECT telegram_user_id id,version FROM app_user_tg_photos WHERE telegram_user_id IN (${marks}) AND COALESCE(photo_base64,'')<>'';`).bind(...part).all(),
     ]);
-    if (token) for (const r of tg.results || []) out.set(Number(r.id), `${PHOTO_API}/${Number(r.id)}/${await sigOf(token, Number(r.id), r.version)}.jpg`);
-    for (const r of prof.results || []) out.set(Number(r.id), `${PROFILE_AVATAR}${Number(r.id)}?v=${encodeURIComponent(r.updated_at || "")}`);
+    const versions = new Map((tg.results || []).filter((r) => r.version).map((r) => [Number(r.id), r.version]));
+    for (const r of prof.results || []) versions.set(Number(r.id), ownVersion(r.updated_at));
+    if (!versions.size) continue;
+    const pids = await publicIdsOf(env.DB, [...versions.keys()]);
+    for (const [id, version] of versions) {
+      const pid = pids.get(id);
+      if (pid) out.set(id, `${PHOTO_API}/${pid}/${await sigOf(token, pid, version)}.jpg`);
+    }
   }
   return out;
 }
 
+// the photo one person uploaded himself, or null
+export const profilePhotoUrl = async (env, id) => (await photoUrlsFor(env, [id], { profileOnly: true }).catch(() => new Map())).get(Number(id)) || null;
+
+function sameText(a, b) {
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.min(a.length, b.length); i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
 export async function handleTelegramPhotos(request, env, path) {
   if (!path.startsWith(PHOTO_API + "/")) return null;
-  const m = /^\/api\/telegram-center-photos\/(\d{1,15})\/([0-9a-f]{24})\.jpg$/.exec(path);
+  const m = /^\/api\/telegram-center-photos\/([0-9a-f]{16})\/([0-9a-f]{24})\.jpg$/.exec(path);
   const none = () => new Response("not_found", { status: 404, headers: { "Cache-Control": "no-store" } });
   if (!m || request.method !== "GET") return none();
   const token = String(env?.TELEGRAM_CENTER_BOT_TOKEN || "").trim();
   if (!token || !env?.DB) return none();
-  const id = Number(m[1]);
-  const row = await env.DB.prepare("SELECT version,photo_mime,photo_base64 FROM app_user_tg_photos WHERE telegram_user_id=? LIMIT 1;").bind(id).first();
-  if (!row?.photo_base64 || !row.version) return none();
-  const good = await sigOf(token, id, row.version);
-  let d = good.length ^ m[2].length;
-  for (let i = 0; i < Math.min(good.length, m[2].length); i++) d |= good.charCodeAt(i) ^ m[2].charCodeAt(i);
-  if (d !== 0) return none();
-  const raw = atob(String(row.photo_base64));
+  // the photo of the profile and the one of Telegram: the signature says which of them this link was given for
+  const row = await env.DB.prepare(`SELECT a.avatar_mime,a.avatar_base64,a.updated_at,p.version,p.photo_mime,p.photo_base64 FROM user_public_ids u
+    LEFT JOIN app_user_profiles a ON a.telegram_user_id=u.telegram_user_id LEFT JOIN app_user_tg_photos p ON p.telegram_user_id=u.telegram_user_id
+    WHERE u.public_id=? LIMIT 1;`).bind(m[1]).first();
+  if (!row) return none();
+  const kept = [
+    { mime: row.avatar_mime || "image/webp", data: row.avatar_base64, version: ownVersion(row.updated_at) },
+    { mime: row.photo_mime || "image/jpeg", data: row.photo_base64, version: row.version },
+  ].filter((p) => p.data && p.version);
+  let photo = null;
+  for (const p of kept) if (sameText(await sigOf(token, m[1], p.version), m[2])) photo = p;
+  if (!photo) return none();
+  const raw = atob(String(photo.data));
   const bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
   // the link changes with the photo, so it may be kept long; only in this browser, never on shared caches or search engines
-  return new Response(bytes, { headers: { "Content-Type": row.photo_mime || "image/jpeg", "Cache-Control": "private, max-age=604800, immutable", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" } });
+  return new Response(bytes, { headers: { "Content-Type": photo.mime, "Cache-Control": "private, max-age=604800, immutable", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" } });
 }
 
 // for the voter circles (v47, agreed with that session 2026-12-22): only the people who have a photo; a missing id = initials.

@@ -127,6 +127,7 @@ function makeDb() {
   raw.exec(migration("0048_fan_predictions.sql"));
   raw.exec(migration("0050_fan_prediction_scores.sql"));
   raw.exec(migration("0052_fan_streaks_privacy.sql"));
+  raw.exec(migration("0071_user_public_ids.sql"));
   const norm = (v) => (v === undefined ? null : typeof v === "boolean" ? (v ? 1 : 0) : v);
   const stmt = (sql, args = []) => ({
     bind: (...a) => stmt(sql, a),
@@ -370,7 +371,7 @@ const API = "/api/telegram-center-v29";
   assert.equal(week.body.to, "2026-10-18");
   assert.equal(week.body.players, 12);
   assert.deepEqual(week.body.rows.slice(0, 3).map((r) => [r.rank, r.label.startsWith("@") ? r.label : "Болельщик", r.xp]), [[1, "@kaprizov97", 26], [2, "Болельщик", 26], [3, "Болельщик", 1]]);
-  assert.equal(week.body.rows[0].avatar_url, "/api/telegram-center-v22/avatars/101", "an avatar only for a person who has one");
+  assert.match(week.body.rows[0].avatar_url, /^\/api\/telegram-center-photos\/[0-9a-f]{16}\/[0-9a-f]{24}\.jpg$/, "an avatar only for a person who has one");
   assert.equal(week.body.rows[1].avatar_url, null);
   assert.equal(week.body.rows[0].level, "Уровень 2");
   assert.ok(week.body.rows.every((r) => !("id" in r) && !("telegram_user_id" in r)), "no Telegram ids in the public table");
@@ -500,7 +501,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   window.scrollTo = () => {};
   window.HOHNoSpoilers = () => spoilers;
   const ME = me || { ok: true, label: "@kaprizov97", has_nick: true, level: { key: "l2", n: 2, name: "Уровень 2", note: "Первая победа", min: 20, xp: 37, next: { key: "l3", n: 3, name: "Уровень 3", min: 60 }, to_next: 23, progress: 0.42 }, stats: { total: 4, settled: 2, correct: 2, pending: 1, accuracy: 100 }, ranks: { week: { rank: 1, players: 12, xp: 26, correct: 1, total: 1 } }, recent: [], prefs: { morning_digest: true } };
-  const BOARD = board || ((period) => ({ ok: true, period, players: 12, rows: Array.from({ length: 12 }, (_, i) => ({ rank: i + 1, label: i === 0 ? "@kaprizov97" : `Болельщик ${1000 + i}`, avatar_url: i === 0 ? "/api/telegram-center-v22/avatars/101" : null, xp: period === "month" ? 100 - i : 50 - i, correct: 1, total: 2, level: "Уровень 2" })), me: signedIn ? { rank: 1, players: 12, xp: 26, correct: 1, total: 1 } : null }));
+  const BOARD = board || ((period) => ({ ok: true, period, players: 12, rows: Array.from({ length: 12 }, (_, i) => ({ rank: i + 1, label: i === 0 ? "@kaprizov97" : `Болельщик ${1000 + i}`, avatar_url: i === 0 ? "/api/telegram-center-photos/0123456789abcdef/aaaaaaaaaaaaaaaaaaaaaaaa.jpg" : null, xp: period === "month" ? 100 - i : 50 - i, correct: 1, total: 2, level: "Уровень 2" })), me: signedIn ? { rank: 1, players: 12, xp: 26, correct: 1, total: 1 } : null }));
   window.HOHV15 = {
     esc,
     state: { profile: false },
@@ -824,7 +825,7 @@ function makeApp({ tab = "games", games = null, signedIn = true, postError = nul
   const board = box.querySelector(".v29Board");
   assert.equal(board.querySelectorAll("li").length, 10, "the top ten");
   assert.ok(board.querySelector("li").classList.contains("me"), "my row is marked");
-  assert.equal(board.querySelector("li .av img").getAttribute("src"), "/api/telegram-center-v22/avatars/101");
+  assert.equal(board.querySelector("li .av img").getAttribute("src"), "/api/telegram-center-photos/0123456789abcdef/aaaaaaaaaaaaaaaaaaaaaaaa.jpg");
   assert.match(text(board.querySelector("li")), /@kaprizov97\s*Уровень 2 · угадано 1 из 2\s*50 XP$/);
   board.querySelector("[data-v29-board-more]").click();
   assert.equal(box.querySelectorAll(".v29Board li").length, 12, "the whole table");

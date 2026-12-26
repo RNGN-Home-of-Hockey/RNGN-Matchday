@@ -12,6 +12,7 @@
 import { hostFormApp } from "./telegram-center-v46-hosts-ui.js";
 import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predictions.js";
 import { handleTelegramCenterV22Profiles } from "./telegram-center-v22-profiles.js";
+import { profilePhotoUrl } from "./telegram-center-tg-photos.js";
 import { TOURNAMENT } from "./telegram-center-v44-bracket-data.js";
 import { appKeyboard } from "./telegram-center-app-links.js";
 
@@ -59,7 +60,7 @@ async function formOf(env, user) {
   const [host, form, person, admin, teams] = await Promise.all([
     db.prepare("SELECT display_name,active FROM app_hosts WHERE telegram_user_id=? LIMIT 1;").bind(id).first(),
     db.prepare("SELECT full_name,about,phone,status FROM host_profiles WHERE telegram_user_id=? LIMIT 1;").bind(id).first(),
-    db.prepare("SELECT city,favorite_team_tri,CASE WHEN COALESCE(avatar_base64,'')<>'' THEN 1 ELSE 0 END has_avatar,updated_at FROM app_user_profiles WHERE telegram_user_id=? LIMIT 1;").bind(id).first(),
+    db.prepare("SELECT city,favorite_team_tri,CASE WHEN COALESCE(avatar_base64,'')<>'' THEN 1 ELSE 0 END has_avatar FROM app_user_profiles WHERE telegram_user_id=? LIMIT 1;").bind(id).first(),
     adminRow(db, id),
     db.prepare("SELECT tri_code tri,COALESCE(name_ru,name_en) name FROM teams WHERE active=1 ORDER BY name;").all(),
   ]);
@@ -71,7 +72,7 @@ async function formOf(env, user) {
     form: {
       full_name: form?.full_name || host?.display_name || squeeze(`${user.first_name || ""} ${user.last_name || ""}`),
       about: form?.about || "", phone: form?.phone || "", city: person?.city || "", favorite_team_tri: person?.favorite_team_tri || "",
-      avatar_url: Number(person?.has_avatar) ? `/api/telegram-center-v22/avatars/${id}?v=${encodeURIComponent(person.updated_at || "")}` : null,
+      avatar_url: Number(person?.has_avatar) ? await profilePhotoUrl(env, id) : null,
     },
     teams: (teams.results || []).map((t) => ({ tri: t.tri, name: t.name })),
   };

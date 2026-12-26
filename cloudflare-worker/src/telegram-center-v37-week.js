@@ -20,6 +20,7 @@ import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 import { SHORT_RU } from "./telegram-center-v7.js";
 import { circlesOf, votersRows } from "./telegram-center-v47-voters.js";
 import { photoUrlsOf } from "./telegram-center-tg-photos.js";
+import { hostPublicIds } from "./telegram-center-host-ids.js";
 
 export const SCRIPT_PATH = "/telegram-app/v37-week.js";
 const API = "/api/telegram-center-v37";
@@ -76,6 +77,7 @@ export function parseWeek(arg) {
   return w.error ? null : w;
 }
 
+// commentators: [{pid, name, answer, verified}], pid = the random number of host_settings.
 // what the app shows: the split only after one's own answer or once the question is not open any more
 export function weekPayload(q, counts, commentators, my, admin) {
   if (!q) return { ok: true, question: null, admin: Boolean(admin) };
@@ -84,7 +86,7 @@ export function weekPayload(q, counts, commentators, my, admin) {
   const total = counts.reduce((s, c) => s + (Number(c.n) || 0), 0);
   const open = q.status === "open";
   const visible = Boolean(my) || !open;
-  const people = commentators.filter((c) => byKey.has(c.answer)).map((c) => ({ id: Number(c.id), name: c.name, verified: Number(c.verified) === 1, answer: c.answer, label: byKey.get(c.answer).label }));
+  const people = commentators.filter((c) => byKey.has(c.answer)).map((c) => ({ id: c.pid || null, name: c.name, verified: Number(c.verified) === 1, answer: c.answer, label: byKey.get(c.answer).label }));
   const results = visible ? counts.filter((c) => byKey.has(c.answer)).map((c) => {
     const o = byKey.get(c.answer);
     return { key: o.key, label: o.label, logo: o.logo || null, count: Number(c.n) || 0, pct: total ? Math.round((100 * (Number(c.n) || 0)) / total) : 0, commentators: people.filter((p) => p.answer === o.key).map((p) => ({ id: p.id, name: p.name })) };
@@ -132,7 +134,9 @@ async function answersOf(db, q) {
     db.prepare(`SELECT a.telegram_user_id id,h.display_name name,a.answer,EXISTS(SELECT 1 FROM host_profiles v WHERE v.telegram_user_id=h.telegram_user_id AND v.status='approved') verified FROM week_answers a JOIN app_hosts h ON h.telegram_user_id=a.telegram_user_id
       WHERE a.question_id=? AND h.active=1 ORDER BY h.display_name;`).bind(q.question_id).all().catch(() => ({ results: [] })),
   ]);
-  return { counts: counts.results || [], people: people.results || [] };
+  const found = people.results || [];
+  const pids = found.length ? await hostPublicIds(db).catch(() => new Map()) : new Map();
+  return { counts: counts.results || [], people: found.map(({ id, ...p }) => ({ ...p, pid: pids.get(Number(id)) || null })) };
 }
 
 // v47: the circles of who chose each answer, where the split is shown
