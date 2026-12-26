@@ -250,6 +250,7 @@ jobs:
           node tests/validate_bracket_v44.mjs
           node tests/validate_app_scripts_bundled.mjs
           node tests/validate_host_form_v46.mjs
+          node tests/validate_admin_v51.mjs
           node tests/validate_wjc_players_v45.mjs
           node tests/validate_site_icons.mjs
           node tests/validate_broadcast_live_situations.mjs
