@@ -1,9 +1,10 @@
 // Live Center v44: the goals of the last game day of МЧМ on its page (the owner, 2026-12-27: «отдельно на странице МЧМ, как на главной,
 // голы за вчерашний игровой день, все»). The cards, the arrows and the 🔥 are those of «Главное» (v27 and v43), here is only the data.
-//   - the source is the same page of Wikipedia the results come from: the scorer, the assists, the time. It has no video, and the clip
-//     server cuts only the NHL, so these cards have none
+//   - the source is the same page of Wikipedia the results come from: the scorer, the assists, the time
+//   - the video is our own broadcast cut by the clip server (deploy/app/hoh-wjc-clips.py sends the list); a goal without one is a card of text
 //   - a game is taken when its list is complete (as many goals as the score says), never half of it
-//   GET /api/telegram-center-v44/goals   the goals of the last finished game day, the newest first
+//   GET  /api/telegram-center-v44/goals   the goals of the last finished game day, the newest first
+//   POST /api/telegram-center-v44/clips   the list of the clips, only from the clip server
 import { TOURNAMENT as T } from "./telegram-center-v44-bracket-data.js";
 import { nhlDateOf, periodShort } from "./telegram-center-v27-home-data.js";
 
@@ -86,37 +87,66 @@ export function dayTitle(day, now) {
 
 // the Russian name from the rosters: the full name, the first and the last word of it («Tor Elis Hansson» is «Tor Elis Viking Hansson»
 // there), or the surname; always only when one player of the team fits
-export function nameFinder(players) {
-  const all = players.map((p) => ({ team: p.team, ru: p.name_ru, en: plain(p.name_en) }));
+export function playerFinder(players) {
+  const all = players.map((p) => ({ team: p.team, row: p, en: plain(p.name_en) }));
   return (team, name) => {
     const initial = /^(\p{L})\.\s*(.+)$/u.exec(String(name).trim()), want = plain(initial ? initial[2] : name), own = all.filter((p) => p.team === team);
     const ends = (s) => { const w = s.split(" "); return `${w[0]} ${w[w.length - 1]}`; };
     const full = own.filter((p) => p.en === want), near = want.includes(" ") ? own.filter((p) => ends(p.en) === ends(want)) : [];
     const hits = full.length ? full : near.length ? near : own.filter((p) => p.en.endsWith(` ${want}`) && (!initial || p.en.startsWith(plain(initial[1]))));
-    return hits.length === 1 ? hits[0].ru : null;
+    return hits.length === 1 ? hits[0].row : null;
   };
 }
+export const nameFinder = (players) => { const find = playerFinder(players); return (team, name) => find(team, name)?.name_ru ?? null; };
 
-export async function goalsPayload(db, results, now) {
+// ---- the clips ---------------------------------------------------------------------------------------------------------------------------
+const CLIPS_KEY = "wjc_clips_v1";
+const CLIP_FILE = /^\d{8}\/[a-z]{3}-[a-z]{3}\/[A-Za-z0-9._+-]+\.(mp4|jpg)(\?v=\d+)?$/;
+// only what the feed needs, and only paths of the clip folder; null = not a list of clips
+export function cleanClips(doc) {
+  if (!doc || !Array.isArray(doc.clips) || doc.clips.length > 400) return null;
+  const file = (v, kind) => { const m = typeof v === "string" ? CLIP_FILE.exec(v) : null; return m && m[1] === kind ? v : null; };
+  return doc.clips.map((c) => ({
+    teams: (Array.isArray(c?.teams) ? c.teams : []).map(String).sort().join("-"), day: String(c?.day || ""), team: String(c?.team || ""),
+    second: Number(c?.second), file: file(c?.file, "mp4"), poster: file(c?.poster, "jpg"), duration: Number(c?.duration) || null,
+  })).filter((c) => c.file && Number.isInteger(c.second) && /^[A-Z]{3}-[A-Z]{3}$/.test(c.teams) && /^\d{8}$/.test(c.day));
+}
+export async function saveClips(db, clips) {
+  await db.prepare("INSERT INTO data_core_meta(meta_key,meta_value,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(meta_key) DO UPDATE SET meta_value=excluded.meta_value,updated_at=CURRENT_TIMESTAMP").bind(CLIPS_KEY, JSON.stringify(clips)).run();
+}
+async function loadClips(db) {
+  try { return JSON.parse((await db.prepare("SELECT meta_value v FROM data_core_meta WHERE meta_key=?").bind(CLIPS_KEY).first())?.v || "[]"); } catch { return []; }
+}
+// the same two teams within a day, the same scoring team, the same second of the game: nothing near is taken instead
+export function clipFor(clips, game, goal) {
+  const teams = [game.home, game.away].sort().join("-"), at = Date.parse(game.start);
+  return clips.find((c) => c.teams === teams && c.team === goal.team && c.second === Number(goal.second)
+    && Math.abs(Date.parse(`${c.day.slice(0, 4)}-${c.day.slice(4, 6)}-${c.day.slice(6)}T18:00:00Z`) - at) < 30 * HOUR) || null;
+}
+
+export async function goalsPayload(db, results, now, base = "") {
   const day = lastDay(results, now);
   if (!day) return { ok: true, day: null, items: [], waiting: [] };
   const games = T.games.filter((g) => nhlDateOf(Date.parse(g.start)) === day);
-  const [goals, players] = await Promise.all([
+  const [goals, players, clips] = await Promise.all([
     db.prepare(`SELECT * FROM tournament_goals WHERE tournament=? AND game_no IN (${games.map(() => "?").join(",")}) ORDER BY game_no DESC,n DESC`).bind(T.id, ...games.map((g) => g.no)).all(),
     db.prepare("SELECT team,name_en,name_ru FROM tournament_players WHERE tournament=?").bind(T.id).all().catch(() => ({ results: [] })),
+    loadClips(db),
   ]);
   const ru = nameFinder(players.results || []);
   const items = (goals.results || []).flatMap((g) => {
     const r = results.find((x) => Number(x.game_no) === Number(g.game_no));
     if (!r) return []; // the result was taken back
     const second = Number(g.second), period = second > 3600 ? 4 : Math.max(1, Math.ceil(second / 1200)), played = second - (period - 1) * 1200;
-    const playoff = T.games.find((x) => x.no === Number(g.game_no)).stage !== "GR";
+    const game = T.games.find((x) => x.no === Number(g.game_no)), playoff = game.stage !== "GR";
+    const clip = clipFor(clips, { home: r.home, away: r.away, start: game.start }, g);
     return [{
       key: `w${g.game_no}:${g.n}`, team: g.team, scorer_ru: ru(g.team, g.scorer), scorer_en: g.scorer,
       assists: JSON.parse(g.assists_json).map((a) => ru(g.team, a) || a),
       period_short: periodShort(period, playoff ? 3 : 2), time: `${pad2(Math.floor(played / 60))}:${pad2(played % 60)}`, tag_ru: TAG_RU[g.tag] || null,
       // the first team of the schedule stands on the left, as everywhere on the page of the tournament
       left: r.home, right: r.away, left_score: Number(g.home_score), right_score: Number(g.away_score),
+      clip_url: clip ? `${base}/wjc-clips/${clip.file}` : null, poster_url: clip && clip.poster ? `${base}/wjc-clips/${clip.poster}` : null, duration: clip ? clip.duration : null,
     }];
   });
   const waiting = results.filter((r) => games.some((g) => g.no === Number(r.game_no)) && !items.some((i) => i.key.startsWith(`w${r.game_no}:`))).map((r) => [r.home, r.away]);

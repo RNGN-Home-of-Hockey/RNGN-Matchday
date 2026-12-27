@@ -8,7 +8,7 @@
 export function homeScreenApp() {
   const H = window.HOHV15;
   if (!H || window.HOHV27) return;
-  const S = (window.HOHV27 = { version: "27.1", failed: false });
+  const S = (window.HOHV27 = { version: "27.2", failed: false });
   S.owns = () => !S.failed;
 
   const API = "/api/telegram-center-v27";
@@ -302,14 +302,14 @@ html.v15Light .v27Wl{border-color:#e4a176;background:#fff7f0}
 .v27Step.prev{left:4px}
 .v27Step.next{right:4px}
 .v27Step svg{box-sizing:border-box;width:34px;height:34px;padding:8px;border-radius:50%;background:rgba(10,11,16,.62);fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-/* a goal without a video: the flags and the score in the place of the picture */
-.v27Stage.none{aspect-ratio:2/1}
-.v27None{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;justify-items:center;gap:8px;padding:0 48px 14px;background:radial-gradient(circle at 50% 40%,#33205e,#12141c 80%);color:#fff}
-.v27None span{display:grid;justify-items:center;gap:8px;font-size:14px;font-weight:800;text-align:center;opacity:.6}.v27None span.on{opacity:1}
-.v27None img{display:block;width:60px;height:40px;border-radius:6px;object-fit:cover}
-.v27None b{font-size:38px;font-weight:900;white-space:nowrap}
-.v27Stage.none>.at{position:absolute;left:var(--v27-pad);bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.5);color:#fff;font-size:12px;font-weight:700}
-.v27SlideInfo .as{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--c-muted);padding:0}
+/* a goal without a video is a card of text: nothing in it looks like a picture or a player */
+.v27Txt{display:grid;gap:10px;margin:0 var(--v27-pad);padding:14px;border:1px solid var(--c-line);border-radius:16px;background:var(--c-card)}
+.v27TxtTop{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--c-muted)}
+.v27TxtWho{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center}.v27TxtWho img{grid-row:1/3;width:48px;height:32px;border-radius:5px;object-fit:cover}
+.v27TxtWho b{font-size:19px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}.v27TxtWho span,.v27Txt p{margin:0;font-size:14px;font-weight:600;color:var(--c-muted)}
+.v27TxtSc{font-size:15px;font-weight:800}
+.v27TxtNav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;font-size:13px;font-weight:700;color:var(--c-muted)}
+.v27TxtNav .v27Step{position:static;margin:0}.v27TxtNav .v27Step svg{background:none;stroke:var(--c-text)}.v27TxtNav .v27Step.prev{grid-column:1}.v27TxtNav .at{grid-column:2;grid-row:1}.v27TxtNav .v27Step.next{grid-column:3;grid-row:1}
 .v27SlideInfo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:0 var(--v27-pad)}
 .v27Slide .v27SlideInfo .nm{padding:0;font-size:18px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v27Slide .v27SlideInfo .sc{grid-row:2;padding:0;font-size:13px;white-space:nowrap}
@@ -668,14 +668,16 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
   }
 
   // ---- the goals feed of the home page: one goal is as wide as the screen, its clip plays in the card ------------------------
-  const goalKey = (t) => (t.game_pk && t.event_id ? `${t.game_pk}:${t.event_id}` : "");
+  const goalKey = (t) => t.key || (t.game_pk && t.event_id ? `${t.game_pk}:${t.event_id}` : "");
   const stepHtml = (dir) => `<button type="button" class="v27Step ${dir}" data-v27-step="${dir}" aria-label="${dir === "next" ? "Следующий гол" : "Предыдущий гол"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir === "next" ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"}"/></svg></button>`;
   function slideHtml(t, i, total, last, mine) {
     const name = t.scorer_ru || t.scorer_en || "Гол";
     if (!t.clip_url) {
-      const side = (x) => `<span class="${x.tri === t.team ? "on" : ""}"><img src="${esc(x.logo || "")}" alt="">${esc(x.name || x.tri)}</span>`;
-      const as = (t.assists || []).map(surname);
-      return `<article class="v27Goal v27Slide" data-v27-slide="${i}"${t.key ? ` data-v27-key="${esc(t.key)}"` : ""}><div class="v27Stage none"><div class="v27None">${side(t.away)}<b>${n0(t.away_score)}:${n0(t.home_score)}</b>${side(t.home)}</div><span class="at">${i + 1} из ${total}</span>${i > 0 ? stepHtml("prev") : ""}${last ? "" : stepHtml("next")}</div><div class="v27SlideInfo"><span class="nm">${esc(surname(name))}</span><span class="sc"><span class="tm">${esc([t.period_short, t.time, t.tag_ru].filter(Boolean).join(" · "))}</span></span><span class="as">${as.length ? `${as.length > 1 ? "Передачи" : "Передача"}: ${esc(as.join(", "))}` : "Без передач"}</span></div>${t.key ? '<div class="v27FireSlot" data-v43-slot></div>' : ""}</article>`;
+      const as = (t.assists || []).map(surname), own = t.home && t.home.tri === t.team ? t.home : t.away || {};
+      const club = (x) => esc((x && (x.name || x.tri)) || "");
+      return `<article class="v27Goal v27Slide" data-v27-slide="${i}"${t.key ? ` data-v27-key="${esc(t.key)}"` : ""}><div class="v27Txt"><div class="v27TxtTop"><span class="v27TxtSc">${club(t.away)} ${n0(t.away_score)}:${n0(t.home_score)} ${club(t.home)}</span><span>${esc([t.period_short, t.time].filter(Boolean).join(" · "))}</span></div>`
+        + `<div class="v27TxtWho"><img src="${esc(own.logo || "")}" alt=""><b>${esc(name)}</b><span>${club(own)}${t.tag_ru ? ` · ${esc(t.tag_ru)}` : ""}</span></div><p>${as.length ? `${as.length > 1 ? "Передачи" : "Передача"}: ${esc(as.join(", "))}` : "Без передач"}</p>`
+        + `<div class="v27TxtNav">${i > 0 ? stepHtml("prev") : ""}<span class="at">${i + 1} из ${total}</span>${last ? "" : stepHtml("next")}</div></div>${t.key ? '<div class="v27FireSlot" data-v43-slot></div>' : ""}</article>`;
     }
     const logo = t.team && t.home && t.team === t.home.tri ? t.home.logo : t.away && t.away.logo;
     const poster = t.poster_url
@@ -691,6 +693,11 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
   S.reel = (items, title) => { css(); return reelHtml(items, title, () => false); };
   S.hidden = () => noSpoilers() && !st.revealed;
   S.reveal = () => { st.revealed = true; paintHome(); };
+  // the clips of such a feed: in the card, on the whole screen, and away when its page closes
+  S.play = (button, items) => playInline(Number(button.dataset.v27Play), button.closest(".v27Reel"), items);
+  S.full = (button, items) => openWide(Number(button.dataset.v27Full), items, button.closest(".v27Reel"));
+  S.scrolled = (e) => onReelScroll(e);
+  S.stop = () => stopInline();
   S.step = (button) => { const box = button.closest(".v27Reel"); goTo(box, slideAt(box) + (button.dataset.v27Step === "next" ? 1 : -1), true); };
   const reel = () => { const el = home(); return el ? el.querySelector(".v27Reel") : null; };
   const slideAt = (box) => (box.clientWidth ? Math.round(box.scrollLeft / box.clientWidth) : 0);
@@ -707,9 +714,9 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     try { cur.video.pause(); cur.video.removeAttribute("src"); cur.video.load(); } catch (e) { /* ignore */ }
     cur.video.remove();
   }
-  function playInline(i) {
-    const t = st.data && st.data.goals && st.data.goals.items && st.data.goals.items[i];
-    const box = reel();
+  const homeGoals = () => (st.data && st.data.goals && st.data.goals.items) || [];
+  function playInline(i, box = reel(), items = homeGoals()) {
+    const t = items[i];
     const stage = box && box.querySelector(`[data-v27-slide="${i}"] .v27Stage`);
     if (!t || !stage) return;
     stopInline();
@@ -1072,19 +1079,27 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
       ov.remove();
     }
     document.documentElement.classList.remove("v27OvOpen");
-    const box = st.goalIndex >= 0 && st.fromReel ? reel() : null; // back in the feed at the goal the fan stopped at
-    if (box) goTo(box, Math.min(st.goalIndex, SHELF_TILES - 1), false);
+    // back in the feed at the goal the fan stopped at; the feed may have been drawn anew
+    const from = st.goalIndex >= 0 ? st.fromReel : null, box = from ? (from.isConnected ? from : reel()) : null, at = st.queue[st.goalIndex];
+    if (box) goTo(box, Math.min(at ? at.slide : 0, box.querySelectorAll("[data-v27-slide]").length - 1), false);
     st.goalIndex = -1;
-    st.fromReel = false;
+    st.fromReel = null;
   }
 
   function overlayHtml(t, i, total) {
     const name = t.scorer_ru || t.scorer_en || "Гол";
     const score = `${t.away && t.away.tri} ${n0(t.away_score)}:${n0(t.home_score)} ${t.home && t.home.tri}`;
     const key = goalKey(t);
-    return `<div class="v27OvBox"${key ? ` data-v27-key="${esc(key)}"` : ""}><div class="v27OvTop"><span>Гол ${i + 1} из ${total}</span><button type="button" data-v27-ov="close" aria-label="Закрыть">✕</button></div><video controls playsinline webkit-playsinline preload="metadata"${t.poster_url ? ` poster="${esc(t.poster_url)}"` : ""} src="${esc(t.clip_url)}"></video><div class="v27OvErr" hidden></div><div class="v27OvInfo"><b>${esc(name)}</b><span>${esc(score)} · ${esc(t.period_short)}${t.time ? ` ${esc(t.time)}` : ""}${t.season_goal ? ` · ${t.season_goal}-я шайба в сезоне` : ""}</span></div>${key ? '<div class="v27FireSlot" data-v43-slot></div>' : ""}<div class="v27OvBtns"><button type="button" data-v27-ov="prev"${i <= 0 ? " disabled" : ""}>‹ Назад</button><button type="button" class="main" data-v27-ov="match">К матчу</button><button type="button" data-v27-ov="next"${i >= total - 1 ? " disabled" : ""}>Дальше ›</button></div></div>`;
+    return `<div class="v27OvBox"${key ? ` data-v27-key="${esc(key)}"` : ""}><div class="v27OvTop"><span>Гол ${i + 1} из ${total}</span><button type="button" data-v27-ov="close" aria-label="Закрыть">✕</button></div><video controls playsinline webkit-playsinline preload="metadata"${t.poster_url ? ` poster="${esc(t.poster_url)}"` : ""} src="${esc(t.clip_url)}"></video><div class="v27OvErr" hidden></div><div class="v27OvInfo"><b>${esc(name)}</b><span>${esc(score)} · ${esc(t.period_short)}${t.time ? ` ${esc(t.time)}` : ""}${t.season_goal ? ` · ${t.season_goal}-я шайба в сезоне` : ""}</span></div>${key ? '<div class="v27FireSlot" data-v43-slot></div>' : ""}<div class="v27OvBtns"><button type="button" data-v27-ov="prev"${i <= 0 ? " disabled" : ""}>‹ Назад</button>${t.game_pk ? '<button type="button" class="main" data-v27-ov="match">К матчу</button>' : ""}<button type="button" data-v27-ov="next"${i >= total - 1 ? " disabled" : ""}>Дальше ›</button></div></div>`;
   }
 
+  // a goal without a video is not in the queue of the player
+  function openWide(i, items, box) {
+    const from = st.inline && st.inline.index === i ? st.inline.video.currentTime : 0, all = items.map((t, at) => ({ ...t, slide: at }));
+    st.queue = all.filter((t) => t.clip_url);
+    showGoal(st.queue.findIndex((t) => t.slide === i), from);
+    st.fromReel = box;
+  }
   function showGoal(i, from) {
     const t = st.queue[i];
     if (!t) return;
@@ -1146,12 +1161,7 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     if (play) return playInline(Number(play.dataset.v27Play));
     const wide = t.closest("[data-v27-full]");
     if (wide) {
-      const i = Number(wide.dataset.v27Full);
-      const from = st.inline && st.inline.index === i ? st.inline.video.currentTime : 0;
-      st.queue = ((st.data && st.data.goals && st.data.goals.items) || []).slice();
-      showGoal(i, from);
-      st.fromReel = true;
-      return;
+      return openWide(Number(wide.dataset.v27Full), homeGoals(), reel());
     }
     if (t.closest("[data-v27-goals-all]")) return openGoalsPage();
     const dayBtn = t.closest("[data-v27-day]");

@@ -258,7 +258,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v23-player.js?build=24.8.0",
       "/telegram-app/v24-visual.js?build=24.8.0",
       "/telegram-app/v26-goals.js?build=26.0",
-      "/telegram-app/v27-home.js?build=27.1",
+      "/telegram-app/v27-home.js?build=27.2",
       "/telegram-app/v28-backdrop.js?build=28.0",
       `/telegram-app/v47-voters.js?build=${V47_BUILD}`,
       `/telegram-app/v48-motion.js?build=${V48_BUILD}`,

@@ -1,0 +1,22 @@
+[Unit]
+Description=HOH: light copies of the goals of МЧМ and their list for the app
+Documentation=https://github.com/RNGN-Home-of-Hockey/RNGN-Matchday/tree/main/deploy/app
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=hohclips
+Group=hohclips
+ExecStart=/usr/bin/python3 /opt/hoh-app/hoh-wjc-clips.py
+Environment=HOH_PUSH_IP=109.172.113.187
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+StateDirectory=hoh-wjc-clips
+ReadOnlyPaths=/opt/hoh-highlights
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=400%
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+TimeoutStartSec=1800s
