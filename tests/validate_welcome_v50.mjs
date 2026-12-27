@@ -7,16 +7,17 @@ import { botWelcome, handleTelegramCenterV50, wjcPhase, SCRIPT_PATH } from "../c
 import { handleTelegramCenterV33 } from "../cloudflare-worker/src/telegram-center-v33-fan.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
 
-const BEFORE = Date.parse("2026-12-26T17:59:59Z"), AFTER = Date.parse("2026-12-26T18:00:00Z"), OVER = Date.parse("2027-01-08T10:00:00Z");
+const BEFORE = Date.parse("2026-12-26T17:59:59Z"), AFTER = Date.parse("2026-12-26T18:00:00Z"), FINAL = Date.parse("2027-01-06T01:30:00Z"), OVER = Date.parse("2027-01-08T10:00:00Z");
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
 // ---- the bot ---------------------------------------------------------------------------------------------------------------------
-assert.deepEqual([BEFORE, AFTER, OVER].map(wjcPhase), ["bracket", "games", "over"], "the bracket closes at 21:00 Moscow time by the clock");
-assert.match(botWelcome(BEFORE).text, /сетка турнира \(до 26 декабря, 21:00 МСК\)/);
-assert.doesNotMatch(botWelcome(AFTER).text, /сетк/i, "closed: nobody is called to fill it in");
-assert.match(botWelcome(AFTER).text, /МЧМ-2027: прогнозы на матчи/);
+assert.deepEqual([BEFORE, AFTER, FINAL - 1, FINAL, OVER].map(wjcPhase), ["bracket", "bracket", "bracket", "games", "over"], "the bracket may be filled in until the final starts");
+for (const at of [BEFORE, AFTER]) assert.match(botWelcome(at).text, /МЧМ-2027: сетка турнира и прогнозы на матчи/);
+assert.doesNotMatch(botWelcome(BEFORE).text, /26 декабря/, "no deadline any more");
+assert.doesNotMatch(botWelcome(FINAL).text, /сетк/i, "closed: nobody is called to fill it in");
+assert.match(botWelcome(FINAL).text, /МЧМ-2027: прогнозы на матчи/);
 assert.doesNotMatch(botWelcome(OVER).text, /МЧМ/);
-for (const at of [BEFORE, AFTER, OVER]) {
+for (const at of [BEFORE, AFTER, FINAL, OVER]) {
   const { text, button } = botWelcome(at), lines = text.split("\n\n")[1].split("\n");
   assert.ok(lines.length >= 4 && lines.length <= 6 && text.length < 600, "short: 4–6 lines");
   assert.equal(button, "🏒 Открыть приложение");
@@ -125,8 +126,12 @@ for (const o of [{ link: { kind: "bracket" } }, { link: { kind: "match", id: 1 }
     v.window.close();
   }
 }
-{ // after 21:00 the clock of the server changes the slide; after the final it is gone
-  const a = await visit({ now: AFTER, guest: true });
+{ // after the start of the final the clock of the server changes the slide; after the final it is gone
+  const during = await visit({ now: AFTER, guest: true });
+  assert.equal(during.title(), "Соберите сетку МЧМ");
+  assert.match(during.d.querySelector(".v50").textContent, /Заполнить можно в любой день турнира/);
+  during.window.close();
+  const a = await visit({ now: FINAL, guest: true });
   assert.equal(a.title(), "Прогнозы на МЧМ");
   assert.doesNotMatch(a.d.querySelector(".v50").textContent, /сетк/i);
   a.window.close();

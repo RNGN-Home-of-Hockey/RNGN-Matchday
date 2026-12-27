@@ -9,14 +9,16 @@
 //     best goals of the week (Monday to Sunday, Moscow time) need no NHL request
 //   GET  /api/telegram-center-v43/votes?goals=<game>:<event>,…    the 🔥 of these goals and whether one of them is mine
 //   POST /api/telegram-center-v43/vote   {game_pk, event_id, on}  put or take back my 🔥
+//     the goals of МЧМ (keys «w<game>:<goal>», the vote is {goal, on}) lie in a table of their own: the week below is only the NHL
 //   GET  /api/telegram-center-v43/week                             the best goals of this week and of the last one
 import { votesApp } from "./telegram-center-v43-votes-ui.js";
 import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predictions.js";
 import { loadGoalsPayload } from "./telegram-center-v26-goals.js";
+import { goalVotes, parseGoalKey, voteGoal } from "./telegram-center-v44-goals.js";
 import { clipsBaseOf } from "./telegram-center-v26-covers.js";
 
 export const SCRIPT_PATH = "/telegram-app/v43-votes.js";
-export const BUILD = "43.0";
+export const BUILD = "43.1";
 const API = "/api/telegram-center-v43";
 export const MAX_GOALS = 60;
 const MAX_GAMES = 30;
@@ -85,6 +87,8 @@ async function votesGet(request, env, url) {
       for (const r of mine?.results || []) { const k = `${r.game_pk}:${r.event_id}`; if (out[k]) out[k].mine = true; }
     }
   }
+  const wjc = String(url.searchParams.get("goals") || "").split(",").slice(0, MAX_GOALS).map(parseGoalKey).filter(Boolean);
+  Object.assign(out, await goalVotes(env.DB, wjc, me));
   return json({ ok: true, signed_in: Boolean(me), votes: out });
 }
 
@@ -120,6 +124,12 @@ async function votePost(request, env, goalsOf) {
   if (!auth.ok) return json({ ok: false, error: auth.error, need_login: true }, 401);
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: "invalid_json" }, 400); }
+  const wjc = parseGoalKey(body && body.goal);
+  if (wjc) {
+    await upsertTelegramUser(env.DB, auth.user);
+    const v = await voteGoal(env.DB, wjc, auth.user.id, body.on !== false);
+    return v ? json({ ok: true, key: wjc.key, ...v }) : json({ ok: false, error: "goal_not_found" }, 404);
+  }
   const game_pk = int(body && body.game_pk), event_id = int(body && body.event_id);
   if (!game_pk || !event_id) return json({ ok: false, error: "invalid_goal" }, 400);
   const on = body.on !== false;

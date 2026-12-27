@@ -1,7 +1,8 @@
 // Live Center v44: «Сетка МЧМ-2027» (the owner, 2026-12-18: «заполните сетку этого турнира прямо в нашем приложении… наши комментаторы
 // заполнили сетки… приходите, соревнуйтесь с нами»).
 //   - a fan puts the teams of both groups in order and plays the play-off to the champion: one bracket for the whole tournament. Once
-//     saved it cannot be changed (the owner, 2026-12-21); nobody can save one after the first game started
+//     saved it cannot be changed (the owner, 2026-12-21). It may be filled in on any day before the final (the owner, 2026-12-27): then
+//     what is decided stands as it is, and a stage that has started gives no points (the column scored of tournament_brackets)
 //   - every single game is a guess apart from the bracket: the winner in one tap, the exact score if one likes (the owner, 2026-12-21).
 //     It may be changed until that game starts
 //   - a commentator (app_hosts) fills his own bracket in the same app, nobody does it for him; it is open to everybody at once.
@@ -12,17 +13,19 @@
 //   POST /api/telegram-center-v44/bracket              {bracket}
 //   GET  /api/telegram-center-v44/games                the schedule, the results, my scores
 //   POST /api/telegram-center-v44/games                {no, winner[, home_score, away_score]}: the winner alone is enough
+//   GET  /api/telegram-center-v44/goals                the goals of the last game day (telegram-center-v44-goals.js)
 //   GET  /api/telegram-center-v44/board                the table, the fans against the commentators
 //   GET  /api/telegram-center-v44/brackets/<public id> the bracket of a commentator, or of a fan after the start
 //   POST /api/telegram-center-v44/test                 {action}: only with BRACKET_TEST_MODE=1 (the test copy), 404 otherwise
 // The bot (admins only): /wjc · /wjc Швеция Финляндия 3:2 от · /wjc чф SWE LAT 6:3 · /wjc_undo 12 · /wjc_pair 22 Швеция Латвия
 import { bracketApp } from "./telegram-center-v44-bracket-ui.js";
-import { TOURNAMENT as T, bracketRules, lockOf, parseWiki, scoreOf, scorePick, testResults, truthOf } from "./telegram-center-v44-bracket-data.js";
+import { TOURNAMENT as T, bracketRules, closeOf, factsOf, lockOf, maxOf, openParts, parseWiki, scoreOf, scorePick, testResults, truthOf } from "./telegram-center-v44-bracket-data.js";
+import { goalsPayload, keepGoals, readGoals } from "./telegram-center-v44-goals.js";
 import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predictions.js";
 import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 
 export const SCRIPT_PATH = "/telegram-app/v44-bracket.js";
-export const BUILD = "44.5"; // 44.5: one bracket opened from the profile of a commentator (v52)
+export const BUILD = "44.6"; // 44.6: the bracket on any day of the tournament, the goals of the last game day
 const API = "/api/telegram-center-v44";
 const ONE = /^\/api\/telegram-center-v44\/brackets\/([a-f0-9]{16})$/;
 export const BOARD_LIMIT = 100;
@@ -33,7 +36,7 @@ const RULES = bracketRules();
 // everybody who has a bracket or a guess of a game, with the points of both. Three times the tournament
 const ALL = `WITH p AS (SELECT telegram_user_id id,SUM(points) pts,MIN(updated_at) at FROM tournament_picks WHERE tournament=? GROUP BY 1),
   u AS (SELECT telegram_user_id id FROM tournament_brackets WHERE tournament=? UNION SELECT id FROM p),
-  b AS (SELECT u.id telegram_user_id,t.public_id,t.champion,COALESCE(t.score,0) bracket,COALESCE(p.pts,0) picks,
+  b AS (SELECT u.id telegram_user_id,t.public_id,t.champion,t.scored,COALESCE(t.score,0) bracket,COALESCE(p.pts,0) picks,
     COALESCE(t.score,0)+COALESCE(p.pts,0) score,COALESCE(t.created_at,p.at) updated_at
     FROM u LEFT JOIN tournament_brackets t ON t.tournament=? AND t.telegram_user_id=u.id LEFT JOIN p ON p.id=u.id)`;
 const ALL_ARGS = [T.id, T.id, T.id];
@@ -57,12 +60,24 @@ async function whoIs(request, env, required) {
 }
 
 export const resultsOf = async (db) => (await db.prepare("SELECT game_no,home,away,home_score,away_score,ending,source FROM tournament_results WHERE tournament=? ORDER BY game_no").bind(T.id).all()).results || [];
-// closed by the clock, or by the first result (on the test copy the results come before the date)
+// the tournament has started: by the clock, or by the first result (on the test copy the results come before the date)
 export const isLocked = (rows, now) => now >= Date.parse(lockOf(T)) || rows.length > 0;
+
+const isClosed = (rows, now) => now >= Date.parse(closeOf(T)) || rows.some((r) => Number(r.game_no) === T.games[T.games.length - 1].no);
+const scoredOf = (row) => (row.scored ? JSON.parse(row.scored) : null);
+// the day a bracket was filled in, only for one saved after the start
+const lateOf = (row, at) => (row.scored ? `${String(at).replace(" ", "T")}Z` : null);
 
 function publicBracket(row, truth) {
   const bracket = JSON.parse(row.bracket_json);
-  return { id: row.public_id, bracket, score: scoreOf(bracket, truth, T.points), updated_at: row.updated_at };
+  return { id: row.public_id, bracket, score: scoreOf(bracket, truth, T.points, scoredOf(row)), late: lateOf(row, row.created_at), updated_at: row.updated_at };
+}
+
+// what a person without a bracket may still fill in
+async function stillOpen(db, rows, truth, now) {
+  if (isClosed(rows, now)) return null;
+  const scored = openParts(T, rows, now);
+  return { scored, max: maxOf(T.points, scored), facts: factsOf(T, truth, rows, await gamesNow(db, rows)) };
 }
 
 async function rankOf(db, id) {
@@ -79,6 +94,7 @@ async function mine(env, auth, now) {
     ok: true, signed_in: auth.ok, locked: isLocked(rows, now), lock: lockOf(T), truth,
     test: testMode(env) ? { results: rows.some((r) => r.source === "test") } : null,
     my: row ? publicBracket(row, truth) : null,
+    fill: row ? null : await stillOpen(db, rows, truth, now), // null = my bracket is saved, or it is too late
     me: auth.ok ? await rankOf(db, auth.user.id) : null,
   };
 }
@@ -91,14 +107,18 @@ async function save(request, env, now) {
   let body;
   try { body = JSON.parse(raw); } catch { return json({ ok: false, error: "invalid_json" }, 400); }
   const db = env.DB;
-  if (isLocked(await resultsOf(db), now)) return json({ ok: false, error: "bracket_closed" }, 409);
-  const bracket = RULES.clean(body?.bracket, T.teams);
-  if (!bracket) return json({ ok: false, error: "invalid_bracket" }, 400);
+  const rows = await resultsOf(db), open = await stillOpen(db, rows, truthOf(T, rows), now);
+  if (!open) return json({ ok: false, error: "bracket_closed" }, 409);
+  const sent = RULES.clean(body?.bracket, T.teams);
+  if (!sent) return json({ ok: false, error: "invalid_bracket" }, 400);
+  // a game ended or a stage started while the person was filling it in: he looks at it again, nothing is changed behind his back
+  const bracket = RULES.clean(RULES.withFacts(sent, open.facts), T.teams), late = isLocked(rows, now);
+  if (JSON.stringify(bracket) !== JSON.stringify(sent) || (late && String(body.scored) !== String(open.scored))) return json({ ok: false, error: "bracket_moved" }, 409);
   await upsertTelegramUser(db, auth.user);
   const text = JSON.stringify(bracket);
   // one bracket for the whole tournament: the first saved one stays
-  await db.prepare(`INSERT INTO tournament_brackets(tournament,telegram_user_id,public_id,bracket_json,champion) VALUES(?,?,?,?,?)
-    ON CONFLICT(tournament,telegram_user_id) DO NOTHING`).bind(T.id, auth.user.id, hex(8), text, bracket.c).run();
+  await db.prepare(`INSERT INTO tournament_brackets(tournament,telegram_user_id,public_id,bracket_json,champion,scored) VALUES(?,?,?,?,?,?)
+    ON CONFLICT(tournament,telegram_user_id) DO NOTHING`).bind(T.id, auth.user.id, hex(8), text, bracket.c, late ? JSON.stringify(open.scored) : null).run();
   const kept = await db.prepare("SELECT bracket_json j FROM tournament_brackets WHERE tournament=? AND telegram_user_id=?").bind(T.id, auth.user.id).first();
   if (kept?.j !== text) return json({ ok: false, error: "bracket_saved" }, 409);
   return json(await mine(env, auth, now));
@@ -195,7 +215,7 @@ async function board(request, env, now) {
   // before the start the choice of a fan is hidden: only the commentators play with open cards
   const line = (r, i) => {
     const p = person(r), open = p.host || locked || r.telegram_user_id === me;
-    return { rank: i === null ? null : i + 1, ...p, me: Number(r.telegram_user_id) === me, id: open ? r.public_id : null, champion: open ? r.champion : null, score: Number(r.score) || 0, bracket: Number(r.bracket) || 0, picks: Number(r.picks) || 0 };
+    return { rank: i === null ? null : i + 1, ...p, me: Number(r.telegram_user_id) === me, id: open ? r.public_id : null, champion: open ? r.champion : null, late: lateOf(r, r.updated_at), score: Number(r.score) || 0, bracket: Number(r.bracket) || 0, picks: Number(r.picks) || 0 };
   };
   const list = (top.results || []).map(line);
   return json({
@@ -230,8 +250,8 @@ const RECOUNT_PICKS = `UPDATE tournament_picks SET points=COALESCE((SELECT CASE 
 export async function recount(db) {
   await db.prepare(RECOUNT_PICKS).bind(T.id).run();
   const truth = truthOf(T, await resultsOf(db));
-  const all = (await db.prepare("SELECT telegram_user_id id,bracket_json,score FROM tournament_brackets WHERE tournament=?").bind(T.id).all()).results || [];
-  const changed = all.map((r) => ({ id: r.id, was: Number(r.score), now: scoreOf(JSON.parse(r.bracket_json), truth, T.points).total })).filter((r) => r.was !== r.now);
+  const all = (await db.prepare("SELECT telegram_user_id id,bracket_json,score,scored FROM tournament_brackets WHERE tournament=?").bind(T.id).all()).results || [];
+  const changed = all.map((r) => ({ id: r.id, was: Number(r.score), now: scoreOf(JSON.parse(r.bracket_json), truth, T.points, scoredOf(r)).total })).filter((r) => r.was !== r.now);
   for (let i = 0; i < changed.length; i += 50) {
     await db.batch(changed.slice(i, i + 50).map((r) => db.prepare("UPDATE tournament_brackets SET score=? WHERE tournament=? AND telegram_user_id=?").bind(r.now, T.id, r.id)));
   }
@@ -245,7 +265,7 @@ const put = (db, r, source, adminId = null) => db.prepare(`INSERT INTO tournamen
 
 // a result in the order of the announced pair: the guesses are kept in that order
 const inOrder = (r, pairs) => (pairs.some((p) => Number(p.game_no) === r.game_no && p.home === r.away && p.away === r.home)
-  ? { ...r, home: r.away, away: r.home, home_score: r.away_score, away_score: r.home_score } : r);
+  ? { ...r, home: r.away, away: r.home, home_score: r.away_score, away_score: r.home_score, ...(r.goals ? { goals: r.goals.map((g) => ({ ...g, home_score: g.away_score, away_score: g.home_score })) } : {}) } : r);
 const pairsOf = async (db) => (await db.prepare("SELECT game_no,home,away,source FROM tournament_pairs WHERE tournament=?").bind(T.id).all()).results || [];
 const putPair = (db, p, source) => db.prepare(`INSERT INTO tournament_pairs(tournament,game_no,home,away,source) VALUES(?,?,?,?,?)
   ON CONFLICT(tournament,game_no) DO UPDATE SET home=excluded.home,away=excluded.away,source=excluded.source,updated_at=CURRENT_TIMESTAMP`).bind(T.id, p.game_no, p.home, p.away, source);
@@ -270,7 +290,8 @@ export async function runBracketResults(env, { now = Date.now(), load = loadWiki
     await db.batch(fresh.map((p) => putPair(db, p, "wiki")));
     pairs = await pairsOf(db);
   }
-  const found = parseWiki(text, T, now).map((r) => inOrder(r, pairs)).filter((r) => {
+  const read = parseWiki(text, T, now, false, readGoals).map((r) => inOrder(r, pairs));
+  const found = read.filter((r) => {
     const old = have.get(r.game_no);
     if (!old) return true;
     return old.source === "wiki" && ["home", "away", "home_score", "away_score", "ending"].some((k) => old[k] !== r[k]);
@@ -279,7 +300,9 @@ export async function runBracketResults(env, { now = Date.now(), load = loadWiki
     await db.batch(found.map((r) => put(db, r, "wiki")));
     await recount(db);
   }
-  return { found: found.length, due: due.length, pairs: fresh.length };
+  // the goals stand apart from the points: a trouble with them must not stop the results
+  const goals = await keepGoals(db, read).catch((error) => { console.error("v44 goals not kept", error); return 0; });
+  return { found: found.length, due: due.length, pairs: fresh.length, goals };
 }
 
 async function loadWiki() {
@@ -410,8 +433,8 @@ async function testAction(request, env, now) {
 export async function handleTelegramCenterV44(request, env, path, { now = () => Date.now() } = {}) {
   if (path === SCRIPT_PATH) {
     if (request.method !== "GET") return new Response("method_not_allowed", { status: 405 });
-    const { id, title, short, closes_ru, final_ru, look, points, pick, teams, games: schedule } = T;
-    const settings = JSON.stringify({ id, title, short, closes_ru, final_ru, look, points, pick, teams, games: schedule }).replace(/</g, "\\u003c");
+    const { id, title, short, start_ru, final_ru, look, points, pick, teams, games: schedule } = T;
+    const settings = JSON.stringify({ id, title, short, start_ru, final_ru, look, points, pick, teams, games: schedule }).replace(/</g, "\\u003c");
     const body = `(function(){const __name=(target,value)=>target;(${bracketApp.toString()})((${bracketRules.toString()})(),${settings});})();`;
     return new Response(body, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" } });
   }
@@ -423,6 +446,7 @@ export async function handleTelegramCenterV44(request, env, path, { now = () => 
     if (path === `${API}/bracket` && method === "POST") return await save(request, env, at);
     if (path === `${API}/games` && method === "GET") return await games(request, env, at);
     if (path === `${API}/games` && method === "POST") return await savePick(request, env, at);
+    if (path === `${API}/goals` && method === "GET") return json(await goalsPayload(env.DB, await resultsOf(env.DB), at));
     if (path === `${API}/board` && method === "GET") return await board(request, env, at);
     if (person && method === "GET") return await one(request, env, at, person[1]);
     if (path === `${API}/test` && method === "POST" && testMode(env)) return await testAction(request, env, at);
@@ -430,6 +454,6 @@ export async function handleTelegramCenterV44(request, env, path, { now = () => 
     console.error("v44 bracket failed", path, error);
     return json({ ok: false, error: "bracket_failed" }, 503);
   }
-  const known = path === `${API}/bracket` || path === `${API}/games` || path === `${API}/board` || Boolean(person);
+  const known = path === `${API}/bracket` || path === `${API}/games` || path === `${API}/goals` || path === `${API}/board` || Boolean(person);
   return json({ ok: false, error: known ? "method_not_allowed" : "not_found" }, known ? 405 : 404);
 }

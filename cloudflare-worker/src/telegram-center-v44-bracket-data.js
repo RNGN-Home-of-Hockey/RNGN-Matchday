@@ -10,7 +10,7 @@ export const TOURNAMENT = {
   id: "wjc2027",
   title: "Сетка МЧМ-2027",
   short: "МЧМ-2027",
-  closes_ru: "26 декабря, 21:00 МСК",
+  start_ru: "26 декабря, 21:00 МСК",
   final_ru: "6 января, 04:30 МСК",
   look: {
     // the owner, 2026-12-21: the colours of our own project, violet and turquoise, no blue; the buttons are our orange
@@ -46,10 +46,12 @@ export const TOURNAMENT = {
     game(28, "BR", "2027-01-05", "15:30"), game(29, "FN", "2027-01-05", "19:30"),
   ],
 };
-export const lockOf = (t) => t.games[0].start;
+export const lockOf = (t) => t.games[0].start; // the start of the tournament: the brackets of the fans open to everybody
+export const closeOf = (t) => t.games[t.games.length - 1].start; // the final: after it starts there is nothing left to fill in
 
 // The rules both sides need. The app gets this very function as text (toString), so it must not use anything from outside itself.
 // A bracket: { A:[five teams], B:[five teams], q:[winners of the quarter-finals], s:[winners of the semi-finals], c: champion, t: third }
+// and, only in one filled in after the quarter-finals, sf: the real pairs of the semi-finals
 export function bracketRules() {
   const list = (v) => (Array.isArray(v) ? v : []);
   const groupOf = (teams, g) => Object.keys(teams).filter((k) => teams[k].group === g).sort((a, b) => teams[a].seed - teams[b].seed);
@@ -67,7 +69,8 @@ export function bracketRules() {
       const place = (x) => (teams[x].group === "A" ? A : B).indexOf(x);
       // two teams with the same place: the points are not known in a bracket, so the seeding before the tournament decides
       const r = [...qw].sort((x, y) => place(x) - place(y) || teams[x].seed - teams[y].seed);
-      sf = [[r[0], r[3]], [r[1], r[2]]];
+      const real = list(b.sf);
+      sf = real.length === 2 && qw.every((k) => real.flat().includes(k)) ? real : [[r[0], r[3]], [r[1], r[2]]];
     }
     const sw = sf.map((p) => pick(p, b.s)), ready = sw.every(Boolean);
     const final = ready ? sw : none();
@@ -81,9 +84,16 @@ export function bracketRules() {
     const same = (arr, g) => { const want = groupOf(teams, g); return Array.isArray(arr) && arr.length === want.length && want.every((k) => arr.includes(k)); };
     if (!b || typeof b !== "object" || !same(b.A, "A") || !same(b.B, "B")) return null;
     const v = view(b, teams);
-    return v.done === v.total ? { A: [...b.A], B: [...b.B], q: v.qw, s: v.sw, c: v.champion, t: v.third } : null;
+    return v.done === v.total ? { A: [...b.A], B: [...b.B], q: v.qw, s: v.sw, c: v.champion, t: v.third, ...(list(b.sf).length ? { sf: b.sf } : {}) } : null;
   }
-  return { view, clean, groupOf, quarters };
+  // a bracket filled in after the start: what is decided already stands as it is, the person picks only the rest
+  function withFacts(b, f) {
+    const { sf, ...own } = b;
+    if (!f) return own;
+    const set = (picks, won) => [...list(picks).filter((k) => !won.includes(k) && !f.out.includes(k)), ...won];
+    return { ...own, A: f.A ? [...f.A] : list(b.A), B: f.B ? [...f.B] : list(b.B), q: set(b.q, f.q), s: set(b.s, f.s), t: f.t || b.t, ...(f.sf ? { sf: f.sf } : {}) };
+  }
+  return { view, clean, groupOf, quarters, withFacts };
 }
 
 // ---- the real tournament ------------------------------------------------------------------------------------------------------------
@@ -168,7 +178,31 @@ export function truthOf(t, rows) {
   };
 }
 
-export function scoreOf(b, truth, points) {
+// ---- a bracket filled in after the start (the owner, 2026-12-27: «сетку можно заполнять в любой день») --------------------------------
+// the parts of the points in the order of the tournament, with the stage that decides each
+const PARTS = [["place", "GR", 10], ["semi", "QF", 4], ["final", "SF", 2], ["third", "BR", 1], ["champion", "FN", 1]];
+// what still gives points: a part whose first game has started gives nothing, so nobody earns on a known result
+export function openParts(t, rows, now) {
+  const begun = (stage) => t.games.some((g) => g.stage === stage && (now >= Date.parse(g.start) || rows.some((r) => Number(r.game_no) === g.no)));
+  return PARTS.filter(([, stage]) => !begun(stage)).map(([key]) => key);
+}
+export const maxOf = (points, scored = null) => PARTS.reduce((n, [key, , of]) => n + (!scored || scored.includes(key) ? of * points[key] : 0), 0);
+// what is decided and so is not picked any more; pairs = the games with the teams known by now
+export function factsOf(t, truth, rows, pairs) {
+  const stage = (s) => t.games.filter((g) => g.stage === s).map((g) => g.no);
+  const lost = (s) => rows.filter((r) => stage(s).includes(Number(r.game_no))).map(loserOf);
+  const { A, B } = truth.places, facts = { A, B, q: [], s: [], t: null, sf: null, out: [] };
+  // the play-off stands on both groups; a winner that is not in the pairs they give (a result typed wrong) is no fact
+  const { qw } = bracketRules().view({ A, B, q: truth.semis }, t.teams);
+  if (!A || !B || !truth.semis.every((k) => qw.includes(k))) return facts;
+  Object.assign(facts, { q: truth.semis, out: lost("QF") });
+  const sf = stage("SF").map((no) => pairs.find((p) => p.no === no)).filter((p) => p && p.home).map((p) => [p.home, p.away]);
+  if (truth.semis.length < 4 || sf.length < 2 || !truth.semis.every((k) => sf.flat().includes(k))) return facts;
+  return { ...facts, sf, s: truth.finalists, t: truth.finalists.length === 2 ? truth.third : null, out: [...facts.out, ...lost("SF")] };
+}
+
+// scored: the parts that give points; null = all of them, a bracket filled in before the start
+export function scoreOf(b, truth, points, scored = null) {
   const places = ["A", "B"].reduce((n, g) => n + (truth.places[g] ? b[g].filter((k, i) => truth.places[g][i] === k).length : 0), 0);
   const semis = b.q.filter((k) => truth.semis.includes(k)).length;
   const finalists = b.s.filter((k) => truth.finalists.includes(k)).length;
@@ -181,7 +215,8 @@ export function scoreOf(b, truth, points) {
     { key: "champion", label: "Чемпион", hits: champion, of: 1, points: champion * points.champion },
     { key: "third", label: "3-е место", hits: third, of: 1, points: third * points.third },
   ];
-  return { total: parts.reduce((s, p) => s + p.points, 0), parts };
+  for (const p of parts) if (scored && !scored.includes(p.key)) { p.off = true; p.points = 0; }
+  return { total: parts.reduce((s, p) => s + p.points, 0), max: maxOf(points, scored), parts };
 }
 
 // the points of a guess of one game; null = not played yet. The winner is who won in the end, overtime and shootout included
@@ -198,7 +233,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const PLAYED_MS = 2 * 3600000; // a game of three periods lasts longer: a score before that is a game in progress
 // the boxes {{Ice hockey box}} of the top division. A game counts when it started two hours ago, has the scores of three periods and a winner.
 // pairs = true: the play-off games that have both teams already, played or not.
-export function parseWiki(text, t, nowMs, pairs = false) {
+export function parseWiki(text, t, nowMs, pairs = false, goalsOf = null) {
   const top = String(text || "").split(/\n==\s*Division I\s*==/)[0];
   const out = [];
   for (const chunk of top.split(/\{\{\s*Ice hockey box/i).slice(1)) {
@@ -227,11 +262,13 @@ export function parseWiki(text, t, nowMs, pairs = false) {
     if (!g || nowMs < Date.parse(g.start) + PLAYED_MS) continue;
     const swap = g.stage === "GR" && g.home !== home;
     const how = field("score").replace(s[0], "");
-    out.push({
+    const row = {
       game_no: g.no, home: swap ? away : home, away: swap ? home : away,
       home_score: Number(swap ? s[2] : s[1]), away_score: Number(swap ? s[1] : s[2]),
       ending: /shootout|GWS|\bSO\b/i.test(how) ? "SO" : /overtime|\bOT\b/i.test(how) ? "OT" : "REG",
-    });
+    };
+    // the reader of the goals lives in telegram-center-v44-goals.js
+    out.push(goalsOf ? { ...row, goals: goalsOf(row, home, away, field("goals1"), field("goals2")) } : row);
   }
   return out;
 }

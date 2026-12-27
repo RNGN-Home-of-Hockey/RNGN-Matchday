@@ -21,7 +21,7 @@ export function votesApp() {
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const signedIn = () => { const a = window.HOHAuth; return a && typeof a.signedIn === "function" ? Boolean(a.signedIn()) : Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData); };
   const reduced = () => { try { return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch { return false; } };
-  const KEY = /^\d{1,12}:\d{1,9}$/;
+  const KEY = /^w?\d{1,12}:\d{1,9}$/; // w = a goal of МЧМ
   const STICK = '<svg class="v43Stick" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 3 27 33h11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="v43Puck"></i><b class="v43Flame">🔥</b>';
 
   function css() {
@@ -50,6 +50,9 @@ html.v15Light .v27Goal>.v43Fire:not(.on){background:rgba(10,11,16,.62);color:#ff
 .v43Fire.big.on span{background:rgba(255,255,255,.24)}
 .v43Fire.big:active{transform:scale(.97)}
 html.v15Light :is(.v27Ov,.v43Player) .v43Fire.big:not(.on){background:rgba(255,90,0,.12);color:#ff8a4d;border-color:rgba(255,138,61,.45)}
+/* the page of МЧМ is dark in both themes and has colours of its own for buttons */
+#v44Page .v43Fire.big:not(.on){background:rgba(255,90,0,.12);color:#ff8a4d;border-color:rgba(255,138,61,.45)}
+#v44Page .v43Fire.big{font-size:16px;font-weight:900}
 .v26Right{display:flex;flex-direction:column;align-items:flex-end}
 .v26Right .v43Fire{margin-top:6px}
 /* the tap: the stick hits the puck, the flame flares up */
@@ -212,7 +215,7 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
     if (on && b) burst(b);
     const [game_pk, event_id] = key.split(":").map(Number);
     try {
-      const d = await H.api(`${API}/vote`, { method: "POST", body: JSON.stringify({ game_pk, event_id, on }) });
+      const d = await H.api(`${API}/vote`, { method: "POST", body: JSON.stringify(key[0] === "w" ? { goal: key, on } : { game_pk, event_id, on }) });
       votes.set(key, { n: Number(d && d.n) || 0, mine: Boolean(d && d.mine), at: Date.now() });
       st.weekAt = 0;
     } catch (e) {
