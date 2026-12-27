@@ -1,5 +1,5 @@
 // Live Center v44 on the screen: the tab «МЧМ» of its own in the bar below (the owner, 2026-12-21) and a card on «Главное».
-//   Матчи    who wins: one tap on a team saves it, the exact score is asked after it and may be skipped, as on the match of the day
+//   Матчи    the goals of the last game day (the feed of «Главное», v27) and who wins: one tap on a team saves it, the exact score is asked after it and may be skipped, as on the match of the day
 //            (the owner, 2026-12-21). May be changed until the game starts
 //   Сетка    one bracket for the whole tournament, final once saved; the picture for a story
 //   Таблица  the fans against the commentators · Сборные  the rosters and the players (data: telegram-center-v45)
@@ -17,10 +17,10 @@ export function bracketApp(RULES, T) {
   const SHOW_UNTIL = Date.UTC(2027, 0, 12); // the card leaves the app a week after the final
   const FRESH_MS = 60000;
   // view: m | b | t | s · step of the bracket: grp | po | pic · b: the bracket on the screen · d: the answer of the server
-  // g: the games · gSkew: the clock of the server minus the one of the phone · gStep: the open step of a game, no → pick | score
+  // goals: the goals of the last game day · g: the games · gSkew: the clock of the server minus the one of the phone · gStep: the open step of a game, no → pick | score
   // sc: the scores typed but not saved · gSaving: the guesses on their way, gRev grows with each · gLogin: the guess that waits for the sign-in
   //  other: the bracket of another person · data: the answers of v45
-  const st = { open: false, view: "m", step: "grp", b: null, d: null, at: 0, busy: false, g: null, gAt: 0, gBusy: false, gSkew: null, gRev: 0, gStep: {}, sc: {}, gLogin: null, gNote: {}, gSaving: {},
+  const st = { open: false, view: "m", step: "grp", b: null, d: null, at: 0, busy: false, goals: null, goalsAt: 0, g: null, gAt: 0, gBusy: false, gSkew: null, gRev: 0, gStep: {}, sc: {}, gLogin: null, gNote: {}, gSaving: {},
     board: null, boardAt: 0, boardBusy: false, other: null, team: null, player: null, data: {}, note: "", login: false, ask: false };
   S.state = st;
   const tg = () => (window.Telegram && window.Telegram.WebApp) || null;
@@ -139,6 +139,7 @@ html.v44Open #v42Nav [data-v42-tab].on{color:#8a8fa3}html.v44Open #v42Nav [data-
 .v44K>span{flex:1;overflow-wrap:anywhere}.v44K small{display:block;color:var(--mut);font-size:13px;font-weight:700}.v44K>i{font-style:normal;width:34px;text-align:center;font-size:18px;font-weight:900;color:var(--b)}
 .v44T{border:2px dashed #ffd24a;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:14px;font-weight:700}
 .v44T button{min-height:44px;border:0;border-radius:10px;background:#ffd24a;color:#171100!important;font-weight:800!important;padding:0 12px;margin:8px 6px 0 0}
+#v44Goals{margin:2px 0 18px}#v44Goals .v27Head b{font-size:18px;font-weight:900}#v44Goals .v27Head small{font-size:14px;font-weight:700}#v44Goals>.v44N{margin-top:10px}
 .v44Sp{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px;color:var(--mut);font-size:13px}.v44Sp img{max-height:28px}
 .v44Ask{position:fixed;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,6,12,.74)}
 .v44Ask>div{width:100%;max-width:560px;padding:20px 16px calc(78px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:#1a1d2b}
@@ -157,7 +158,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   function take(d) {
     st.d = d;
     st.at = Date.now();
-    if (d.my) { st.b = { ...empty(), ...d.my.bracket }; store.set(DRAFT, null); } else if (d.locked) st.b = empty();
+    if (d.my) { st.b = { ...empty(), ...d.my.bracket }; store.set(DRAFT, null); } else if (!d.fill) st.b = empty(); else if (st.b) st.b = RULES.withFacts(st.b, d.fill.facts);
   }
   async function load() {
     if (st.busy) return;
@@ -185,8 +186,13 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     // a list asked before a guess was saved does not know it: the list on the screen is newer then
     try { const d = await api("/games"); if (rev === st.gRev) st.g = d.games; if (d.now) st.gSkew = Date.parse(d.now) - Date.now(); } catch {} finally { st.gAt = Date.now(); st.gBusy = false; paint(); }
   }
+  async function loadGoals() {
+    if (Date.now() - st.goalsAt < FRESH_MS) return;
+    st.goalsAt = Date.now();
+    try { st.goals = await api("/goals"); paint(); } catch { st.goalsAt = 0; }
+  }
   const ERRORS = {
-    bracket_closed: "Турнир уже начался, сетки закрыты.", invalid_bracket: "Сетка заполнена не до конца. Проверьте группы и плей-офф.",
+    bracket_closed: "Финал уже начался, новую сетку не собрать.", bracket_moved: "Пока вы заполняли сетку, турнир ушёл дальше. Проверьте её и сохраните ещё раз.", invalid_bracket: "Сетка заполнена не до конца. Проверьте группы и плей-офф.",
     bracket_saved: "У вас уже есть сохранённая сетка, изменить её нельзя.", game_started: "Матч уже начался, прогноз не принят.",
     invalid_winner: "Пара этого матча изменилась. Выберите команду ещё раз.",
   };
@@ -201,7 +207,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     st.note = "";
     paint();
     try {
-      const d = await api("/bracket", { method: "POST", body: JSON.stringify({ bracket: st.b }) });
+      const d = await api("/bracket", { method: "POST", body: JSON.stringify({ bracket: st.b, scored: st.d && st.d.fill ? st.d.fill.scored : undefined }) });
       take(d);
       st.boardAt = 0;
       st.step = "pic";
@@ -209,7 +215,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     } catch (error) {
       const code = String((error && error.message) || "");
       st.note = errorText(code);
-      if (code === "bracket_closed" || code === "bracket_saved") load();
+      if (/^bracket_(closed|saved|moved)$/.test(code)) load();
     } finally { st.saving = false; paint(); }
   }
   // what goes to the server: { winner } or { winner, home_score, away_score }; the scores are null to take the saved score off
@@ -321,12 +327,35 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     else body = step === "score" ? exactHtml(g) : doneHtml(g);
     return `<div class="v44G" data-no="${g.no}">${head}${body}${waits ? loginHtml("Войдите через Telegram, чтобы сохранить прогноз.") : ""}${note}</div>`;
   }
+  // the feed is one element for the whole life of the page: a guess saved below must not throw the fan back to the first goal
+  let feed = null;
+  function goalsHtml() {
+    const d = st.goals, items = (d && d.items) || [];
+    if (!items.length || !window.HOHV27 || !window.HOHV27.reel) return "";
+    const head = `<div class="v27Head"><b>${esc(d.title)}</b>`;
+    if (window.HOHV27.hidden()) return `${head}</div><div class="v27Note">Включён режим «без спойлеров»: голы и счёт скрыты.<button type="button" data-v44-reveal="1">Показать голы</button></div>`;
+    const side = (k) => ({ tri: k, name: nm(k), logo: uri[k] });
+    const tiles = items.map((g) => ({ ...g, away: side(g.left), home: side(g.right), away_score: g.left_score, home_score: g.right_score }));
+    const wait = d.waiting.length ? `<p class="v44N">${d.waiting.map(([a, b]) => `${esc(nm(a))} — ${esc(nm(b))}`).join(", ")}: голы появятся позже.</p>` : "";
+    return `${head}<small>${items.length} ${word(items.length, "гол", "гола", "голов")}</small></div>${window.HOHV27.reel(tiles, d.title)}${wait}`;
+  }
+  function placeGoals() {
+    const at = document.getElementById("v44GoalsAt"), html = at ? goalsHtml() : "";
+    if (!html) return;
+    if (!feed) { feed = document.createElement("section"); feed.id = "v44Goals"; feed.className = "v27Away"; feed.addEventListener("scroll", (e) => { feed.v44Left = e.target.scrollLeft; }, { capture: true, passive: true }); }
+    if (feed.v44Html !== html) { feed.innerHTML = html; feed.v44Html = html; feed.v44Left = 0; }
+    const left = feed.v44Left || 0;
+    at.replaceWith(feed);
+    const reel = feed.querySelector(".v27Reel");
+    if (left && reel) reel.scrollLeft = left;
+  }
+  const placeAgain = () => { const at = document.createElement("div"); at.id = "v44GoalsAt"; feed.replaceWith(at); placeGoals(); };
   function matchesHtml() {
     if (!st.g) return `<p class="v44N">${st.gAt ? "Матчи не загрузились. Проверьте связь." : "Загружаем матчи…"}</p>${st.gAt ? '<button type="button" class="v44Go" data-v44-retry>Повторить</button>' : ""}`;
     const unknown = (g) => `<div class="v44G"><div class="v44M" style="margin:0"><span>${msk(g.start).time} МСК</span><span>${STAGE[g.stage]}</span></div><p class="v44N" style="margin:4px 0 0">Прогноз откроется, когда станет известна пара</p></div>`;
     const byDay = (list) => { let day = ""; return list.map((g) => { const w = msk(g.start), h = w.day !== day ? `<h3>${w.day}</h3>` : ""; day = w.day; return h + (g.home ? gameHtml(g) : unknown(g)); }).join(""); };
     const done = st.g.filter((g) => g.result), next = st.g.filter((g) => !g.result), P = T.pick;
-    return `<p class="v44N">Нажмите на команду, которая победит: +${points(P.vote + P.winner)}. Точный счёт по желанию, ещё +${P.exact}. Овертайм и буллиты считаются.</p>${byDay(next)}${done.length ? `<h3>Сыгранные матчи</h3>${byDay([...done].reverse())}` : ""}`;
+    return `<div id="v44GoalsAt"></div><p class="v44N">Нажмите на команду, которая победит: +${points(P.vote + P.winner)}. Точный счёт по желанию, ещё +${P.exact}. Овертайм и буллиты считаются.</p>${byDay(next)}${done.length ? `<h3>Сыгранные матчи</h3>${byDay([...done].reverse())}` : ""}`;
   }
 
   // ---- the bracket on the screen ------------------------------------------------------------------------------------------------
@@ -334,7 +363,9 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   const saved = () => Boolean(st.d && st.d.my);
   const shown = () => (st.other ? st.other.bracket : st.b) || empty();
   const truth = () => (st.other ? st.other.truth : st.d && st.d.truth) || null;
-  const readOnly = () => Boolean(st.other) || locked() || saved();
+  const fill = () => (!st.other && !saved() && st.d && st.d.fill) || null; // what I may still fill in, null when it is too late
+  const readOnly = () => Boolean(st.other) || !fill();
+  const facts = () => (fill() && fill().facts) || null;
   // ✓ / ✕ of a pick once its game is played
   function mark(team, list, count) {
     const t = truth();
@@ -346,38 +377,48 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     return list.map((p, i) => `<div class="v44P">${p.map((k) => {
       if (!k) return '<span class="q">?</span>';
       const on = picks[i] === k, cls = picks[i] ? (on ? "on" : "off") : "";
-      const inner = `${flag(k)}<span>${esc(nm(k))}</span>${on ? mark(k, right, count) : ""}`;
-      return readOnly() ? `<span class="${cls}">${inner}</span>` : `<button type="button" data-v44-pick="${kind}" data-i="${i}" data-t="${k}" aria-pressed="${on}" class="${cls}">${inner}</button>`;
+      const f = facts(), won = f && picks[i] && (kind === "q" ? f.q : kind === "s" ? f.s : kind === "t" ? [f.t] : []).includes(picks[i]);
+      const inner = `${flag(k)}<span>${esc(nm(k))}</span>${on ? (won ? "<em>сыграно</em>" : mark(k, right, count)) : ""}`;
+      return readOnly() || won ? `<span class="${cls}">${inner}</span>` : `<button type="button" data-v44-pick="${kind}" data-i="${i}" data-t="${k}" aria-pressed="${on}" class="${cls}">${inner}</button>`;
     }).join("")}</div>`).join("");
   }
   function group(g) {
-    const order = shown()[g], t = truth(), real = t && t.places[g];
+    const order = shown()[g], t = truth(), off = isOff("place"), played = Boolean(facts() && facts()[g]), fixed = readOnly() || played, real = !off && t && t.places[g];
     const rows = [...order, ...RULES.groupOf(T.teams, g).filter((k) => !order.includes(k))];
-    return `<div class="v44G"><div class="v44GH"><h3>Группа ${g}</h3>${readOnly() || !order.length ? "" : `<button type="button" data-v44-reset="${g}">Сбросить</button>`}</div>${rows.map((k) => {
+    return `<div class="v44G"><div class="v44GH"><h3>Группа ${g}</h3>${played ? "<small>сыграна</small>" : fixed || !order.length ? "" : `<button type="button" data-v44-reset="${g}">Сбросить</button>`}</div>${rows.map((k) => {
       const i = order.indexOf(k);
       const note = i < 0 ? "" : real ? (real[i] === k ? '<small class="v44Hit">✓ угадано</small>' : `<small>на деле ${real.indexOf(k) + 1}-е</small>`) : `<small>${i < 4 ? "в плей-офф" : "5-е место"}</small>`;
       const inner = `<i>${i < 0 ? "" : i + 1}</i>${flag(k)}<span>${esc(nm(k))}</span>${note}`;
       const cls = `v44R${i < 0 ? "" : i < 4 ? " on" : " on last"}`;
-      return readOnly() ? `<div class="${cls}">${inner}</div>` : `<button type="button" class="${cls}" data-v44-g="${g}" data-t="${k}">${inner}</button>`;
+      return fixed ? `<div class="${cls}">${inner}</div>` : `<button type="button" class="${cls}" data-v44-g="${g}" data-t="${k}">${inner}</button>`;
     }).join("")}</div>`;
   }
   function scoreHtml(s) {
     if (!s || !truth() || !truth().played) return "";
-    return `<div class="v44S"><div><span>Очки за сетку</span><span>${s.total} из 100</span></div>${s.parts.map((p) => `<div><span>${esc(p.label)}: ${p.hits} из ${p.of}</span><span>+${p.points}</span></div>`).join("")}</div>`;
+    return `<div class="v44S"><div><span>Очки за сетку</span><span>${s.total} из ${s.max}</span></div>${s.parts.map((p) => `<div><span>${esc(p.label)}${p.off ? "" : `: ${p.hits} из ${p.of}`}</span><span>${p.off ? "без очков" : `+${p.points}`}</span></div>`).join("")}</div>`;
   }
   const score = () => (st.other ? st.other.score : saved() ? st.d.my.score : null);
+  // a bracket filled in after the start: which parts give no points
+  const isOff = (key) => { const s = score(), f = fill(); return s ? s.parts.some((p) => p.key === key && p.off) : Boolean(f) && !f.scored.includes(key); };
+  const OFF = { place: "места в группах", semi: "полуфиналистов", final: "финалистов", third: "3-е место" };
+  function lateHtml() {
+    const at = st.other ? st.other.late : saved() ? st.d.my.late : null, f = fill();
+    if (at) return `<p class="v44N">Заполнена ${msk(at).day}, после старта</p>`;
+    const off = f ? Object.keys(OFF).filter((k) => !f.scored.includes(k)) : [];
+    return off.length ? `<div class="v44Msg">Турнир уже идёт, поэтому за ${off.map((k) => OFF[k]).join(", ").replace(/, ([^,]*)$/, " и $1")} очков не будет. Можно набрать до ${f.max}.</div>` : "";
+  }
   const lockHtml = () => (saved() && !st.other && !locked() ? '<div class="v44Msg">🔒 Сетка сохранена, изменить её уже нельзя. Счёт отдельных матчей можно угадывать дальше.</div>' : "");
   function groupsHtml(v) {
-    return `${readOnly() ? "" : `<p class="v44N">Одна сетка на весь турнир, до ${esc(T.closes_ru)}. Нажимайте сборные в том порядке, как они займут места.</p>`}${group("A")}${group("B")}`
+    return `${readOnly() || (facts().A && facts().B) ? "" : `<p class="v44N">Одна сетка на весь турнир. Нажимайте сборные в том порядке, как они займут места.</p>`}${group("A")}${group("B")}`
       + `<button type="button" class="v44Go" data-v44-step="po"${v.full ? "" : " disabled"}>${v.full ? "К плей-офф" : "Расставьте все места"}</button>`;
   }
   function playoffHtml(v) {
     const t = truth();
     if (!v.full) return '<p class="v44N">Сначала расставьте места в обеих группах: из них соберутся пары.</p><button type="button" class="v44Go" data-v44-step="grp">К группам</button>';
     const one = (x) => (t && x ? [x] : t ? [] : null);
-    let html = `<h3>Четвертьфиналы</h3><p class="v44N">${readOnly() ? "Кто выходит в полуфинал" : "Выберите, кто пройдёт дальше"}</p>${pairs(v.qf, v.qw, "q", t && t.semis, 4)}`
-      + `<h3>Полуфиналы</h3><p class="v44N">Лучшая по местам в группах сборная играет с худшей, так решает ИИХФ</p>${pairs(v.sf, v.sw, "s", t && t.finalists, 2)}`
-      + `<h3>Матч за 3-е место</h3>${pairs([v.bronze], [v.third], "t", one(t && t.third), 1)}<h3>Финал</h3><p class="v44N">${esc(T.final_ru)}</p>${pairs([v.final], [v.champion], "c", one(t && t.champion), 1)}`;
+    let html = `<h3>Четвертьфиналы</h3><p class="v44N">${readOnly() ? "Кто выходит в полуфинал" : "Выберите, кто пройдёт дальше"}</p>${pairs(v.qf, v.qw, "q", !isOff("semi") && t && t.semis, 4)}`
+      + `<h3>Полуфиналы</h3><p class="v44N">Лучшая по местам в группах сборная играет с худшей, так решает ИИХФ</p>${pairs(v.sf, v.sw, "s", !isOff("final") && t && t.finalists, 2)}`
+      + `<h3>Матч за 3-е место</h3>${pairs([v.bronze], [v.third], "t", !isOff("third") && one(t && t.third), 1)}<h3>Финал</h3><p class="v44N">${esc(T.final_ru)}</p>${pairs([v.final], [v.champion], "c", one(t && t.champion), 1)}`;
     if (v.champion) html += `<div class="v44C"><img src="${uri[v.champion]}" alt=""><span>${esc(nm(v.champion))} — чемпион</span></div>`;
     if (readOnly()) return html;
     if (st.login) html += loginHtml("Сетка готова. Войдите через Telegram, чтобы сохранить её и попасть в таблицу.");
@@ -386,7 +427,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     return `${html}<button type="button" class="v44Go" data-v44-ask${ready && !st.saving ? "" : " disabled"}>${st.saving ? "Сохраняем…" : ready ? "Сохранить сетку" : `Осталось выбрать: ${v.total - v.done}`}</button>`;
   }
   function askHtml() {
-    return `<div class="v44Ask"><div role="dialog" aria-modal="true" aria-labelledby="v44AskH"><h3 id="v44AskH">Сохранить сетку навсегда?</h3><p>Ваш чемпион: <b>${esc(nm(st.b.c))}</b>. После сохранения изменить сетку будет нельзя, даже до начала турнира.</p><button type="button" class="v44Go" data-v44-save>Да, сохранить</button><button type="button" class="v44Go alt" data-v44-close>Ещё подумаю</button></div></div>`;
+    return `<div class="v44Ask"><div role="dialog" aria-modal="true" aria-labelledby="v44AskH"><h3 id="v44AskH">Сохранить сетку навсегда?</h3><p>Ваш чемпион: <b>${esc(nm(st.b.c))}</b>. После сохранения изменить сетку будет нельзя${locked() ? "" : ", даже до начала турнира"}.</p><button type="button" class="v44Go" data-v44-save>Да, сохранить</button><button type="button" class="v44Go alt" data-v44-close>Ещё подумаю</button></div></div>`;
   }
   function pictureHtml() {
     if (!saved()) return `<p class="v44N">Заполните и сохраните сетку, и здесь появится картинка для сторис.</p><button type="button" class="v44Go" data-v44-step="grp">Заполнить</button>`;
@@ -399,9 +440,9 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (!st.d) return `<p class="v44N">${st.at ? "Не получилось загрузить сетку. Проверьте связь." : "Загружаем…"}</p>${st.at ? '<button type="button" class="v44Go" data-v44-retry>Повторить</button>' : ""}`;
     const v = RULES.view(shown(), T.teams), steps = [["grp", "Группы"], ["po", "Плей-офф"], ["pic", "Картинка"]];
     const nav = seg(st.other ? steps.slice(0, 2) : steps, st.step, "step", "st");
-    if (locked() && !st.other && !saved()) return '<p class="v44N">Вы не заполнили сетку до начала турнира. Счёт матчей всё ещё можно угадывать, очки идут в ту же таблицу.</p><button type="button" class="v44Go" data-v44-view="m">К матчам</button>';
+    if (!st.other && !saved() && !fill()) return '<p class="v44N">Финал уже начался, новую сетку не собрать.</p><button type="button" class="v44Go" data-v44-view="m">К матчам</button>';
     if (st.step === "pic" && !st.other) return nav + pictureHtml();
-    return nav + lockHtml() + scoreHtml(score()) + (st.step === "grp" ? groupsHtml(v) : playoffHtml(v));
+    return nav + lockHtml() + lateHtml() + scoreHtml(score()) + (st.step === "grp" ? groupsHtml(v) : playoffHtml(v));
   }
 
   // ---- the table -----------------------------------------------------------------------------------------------------------------
@@ -410,13 +451,13 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (!b) return `<p class="v44N">${st.boardAt ? "Таблица не загрузилась. Откройте её ещё раз чуть позже." : "Загружаем таблицу…"}</p>`;
     const side = (s, name) => `<div>${name}<b>${b.started ? (s.average == null ? "—" : dec(s.average)) : s.players}</b>${b.started ? "очков в среднем" : word(s.players, "участник", "участника", "участников")}</div>`;
     const line = (r) => {
-      const inner = `${b.started ? `<span>${r.rank || ""}</span>` : ""}<span>${esc(r.name)}${r.verified ? window.HOHCHECK || "" : ""}${r.me ? " (вы)" : ""}${r.host && b.started ? " <mark>HOH</mark>" : ""}${b.started ? `<small>сетка ${r.bracket} · матчи ${r.picks}</small>` : ""}</span>${r.champion ? flag(r.champion) : "<span></span>"}<b>${b.started ? r.score : r.id ? "›" : ""}</b>`;
+      const inner = `${b.started ? `<span>${r.rank || ""}</span>` : ""}<span>${esc(r.name)}${r.verified ? window.HOHCHECK || "" : ""}${r.me ? " (вы)" : ""}${r.host && b.started ? " <mark>HOH</mark>" : ""}${b.started ? `<small>${r.late ? `сетка с ${msk(r.late).day}: ` : "сетка "}${r.bracket} · матчи ${r.picks}</small>` : ""}</span>${r.champion ? flag(r.champion) : "<span></span>"}<b>${b.started ? r.score : r.id ? "›" : ""}</b>`;
       return r.id ? `<button type="button" class="v44L${r.me ? " me" : ""}" data-v44-one="${esc(r.id)}">${inner}</button>` : `<div class="v44L${r.me ? " me" : ""}">${inner}</div>`;
     };
     let html = `${b.test && !(st.d && st.d.test) ? '<div class="v44T">Результаты выдуманные: это проверка подсчёта.</div>' : ""}<div class="v44V">${side(b.fans, "Болельщики")}${side(b.hosts_side, "Комментаторы")}</div>`;
     if (!b.started) {
       html += `<h3>Сетки комментаторов</h3>${b.hosts.length ? `<p class="v44N">Флаг показывает, кого выбрали чемпионом. Нажмите, чтобы увидеть всю сетку.</p><div class="v44Pre">${b.hosts.map(line).join("")}</div>` : '<p class="v44N">Комментаторы ещё заполняют свои сетки. Загляните позже.</p>'}`;
-      return `${html}<p class="v44N" style="margin-top:14px">Сетки болельщиков откроются с первым матчем, ${esc(T.closes_ru)}.</p>`;
+      return `${html}<p class="v44N" style="margin-top:14px">Сетки болельщиков откроются с первым матчем, ${esc(T.start_ru)}.</p>`;
     }
     html += `<p class="v44N">Сыграно матчей: ${b.played} из ${b.total}${b.my_rank ? ` · ваше место: ${b.my_rank}` : ""}. Флаг показывает, кого выбрали чемпионом.</p>`;
     return html + (b.rows.length ? b.rows.map(line).join("") : '<p class="v44N">Участников пока нет.</p>');
@@ -502,7 +543,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     x.onerror = () => done();
     x.src = uri[k];
   }))));
-  function draw(canvas, bracket, total) {
+  function draw(canvas, bracket, total, max = 100, late = null) {
     const x = canvas && canvas.getContext && canvas.getContext("2d");
     if (!x) return false;
     const v = RULES.view(bracket, T.teams), L = T.look, W = 1080, mid = W / 2;
@@ -532,8 +573,8 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
       bracket[g].forEach((k, i) => { const y = 1262 + i * 90; f(900, 38); t(String(i + 1), a, y + 4, i < 4 ? L.soft : "#8a90a5"); fl(k, a + 46, y - 34, 66); f(700, 38); t(nm(k), a + 130, y + 4, i < 4 ? "#fff" : "#a3a8ba"); });
     });
     x.fillStyle = L.ice; x.fillRect(0, 1740, W, 180);
-    f(900, 50); t(total == null ? "Обыграй меня в приложении HOH" : `У меня ${points(total)} из 100`, mid, 1820, L.ice_ink, "center");
-    f(700, 36); t(total == null ? `до ${T.closes_ru}` : "Приложение Home of Hockey", mid, 1876, L.ice_ink, "center");
+    f(900, 50); t(total == null ? "Обыграй меня в приложении HOH" : `У меня ${points(total)} из ${max}`, mid, 1820, L.ice_ink, "center");
+    f(700, 36); t(`${late ? `Заполнена ${msk(late).day} · ` : ""}Приложение Home of Hockey`, mid, 1876, L.ice_ink, "center");
     return true;
   }
   S.draw = draw;
@@ -542,8 +583,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (!canvas || !my) return;
     await pictures();
     try { if (document.fonts && document.fonts.load) await document.fonts.load('900 50px Inter', "Мой чемпион"); } catch {}
-    const played = st.d.truth && st.d.truth.played;
-    draw(canvas, my.bracket, played ? my.score.total : null);
+    draw(canvas, my.bracket, my.score.total || null, my.score.max, my.late);
   }
   async function share(kind) {
     st.note = "Готовим картинку…";
@@ -587,7 +627,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     st.ask = false;
     toTop();
     if (view === "t" && Date.now() - st.boardAt > 15000) loadBoard();
-    if (view === "m" && Date.now() - st.gAt > 15000) loadGames();
+    if (view === "m") { loadGoals(); if (Date.now() - st.gAt > 15000) loadGames(); }
     if (view === "s") loadData("teams", "/teams");
   }
   function open(view) {
@@ -600,7 +640,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
       const known = (list) => (Array.isArray(list) ? list.filter((k) => T.teams[k]) : []);
       st.b = draft ? { A: known(draft.A), B: known(draft.B), q: known(draft.q), s: known(draft.s), c: draft.c || null, t: draft.t || null } : empty();
     }
-    if (st.d && (st.d.my || st.d.locked)) st.b = st.d.my ? { ...empty(), ...st.d.my.bracket } : empty();
+    if (st.d) st.b = st.d.my ? { ...empty(), ...st.d.my.bracket } : st.d.fill ? RULES.withFacts(st.b, st.d.fill.facts) : empty();
     if (!st.busy && Date.now() - st.at > 15000) load();
     if (view === "b") st.step = "grp";
     go(["m", "b", "t", "s"].includes(view) ? view : st.view);
@@ -640,9 +680,9 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   function cardHtml() {
     // only the name, the start and the two buttons: the list of the games lives in the tab (the owner, 2026-12-21)
     const d = st.d;
-    const line = d && d.locked ? (d.me ? `${points(d.me.points)} · место ${d.me.rank}` : "Турнир идёт") : `Старт ${T.closes_ru}`;
+    const line = d && d.locked ? (d.me ? `${points(d.me.points)} · место ${d.me.rank}` : d.fill ? "Сетку ещё можно заполнить" : "Турнир идёт") : `Старт ${T.start_ru}`;
     return `<div class="v44H">${logoHtml()}<span><b>Молодёжный чемпионат мира</b><small>${esc(line)}</small></span></div>`
-      + `<div class="v44Two"><button type="button" data-v44-open="b">${d && d.my ? "Моя сетка" : "Сетка"}</button><button type="button" data-v44-open="m">Прогнозы</button></div>`;
+      + `<div class="v44Two"><button type="button" data-v44-open="b">${d && d.my ? "Моя сетка" : d && d.locked && d.fill ? "Заполнить" : "Сетка"}</button><button type="button" data-v44-open="m">Прогнозы</button></div>`;
   }
   function paintCard() {
     const bar = document.getElementById("v42Bar"), tab = document.documentElement.dataset.v42Tab;
@@ -673,10 +713,11 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
       document.body.appendChild(page);
     }
     const html = pageHtml();
-    if (page.v44Html === html) return;
+    if (page.v44Html === html) { if (feed && feed.isConnected && feed.v44Html !== goalsHtml()) placeAgain(); else placeGoals(); return; }
     const top = page.scrollTop;
     page.innerHTML = html;
     page.v44Html = html;
+    placeGoals();
     page.scrollTop = top;
     if (st.view === "b" && st.step === "pic" && !st.other) drawPicture();
   }
@@ -698,6 +739,8 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (d.hohLogin !== undefined) return; // the sign-in button belongs to the login layer
     e.preventDefault();
     e.stopPropagation();
+    if (d.v27Step) { window.HOHV27.step(el); return; }
+    if (d.v44Reveal) { window.HOHV27.reveal(); placeAgain(); return; }
     if (el.id === "v44Nav") { open(st.open ? "m" : undefined); return; }
     if (d.v44Open) { open(d.v44Open); return; }
     if (d.v44Close !== undefined) close();

@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { createHmac } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { JSDOM } from "jsdom";
-import { TOURNAMENT as T, bracketRules, lockOf, parseWiki, scoreOf, scorePick, standings, testResults, truthOf } from "../cloudflare-worker/src/telegram-center-v44-bracket-data.js";
+import { TOURNAMENT as T, bracketRules, closeOf, factsOf, lockOf, maxOf, openParts, parseWiki, scoreOf, scorePick, standings, testResults, truthOf } from "../cloudflare-worker/src/telegram-center-v44-bracket-data.js";
 import { SCRIPT_PATH, handleBracketCommand, handleTelegramCenterV44, parseResult, runBracketResults } from "../cloudflare-worker/src/telegram-center-v44-bracket.js";
 import { XP_RULES, weekXpOf } from "../cloudflare-worker/src/telegram-center-v29-predictions-data.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
@@ -129,6 +129,8 @@ raw.exec(createOf("0055_hosts_questions.sql", "app_hosts"));
 raw.exec(createOf("0048_fan_predictions.sql", "fan_profiles"));
 raw.exec("ALTER TABLE fan_profiles ADD COLUMN public_board INTEGER NOT NULL DEFAULT 1; CREATE TABLE app_user_profiles (telegram_user_id INTEGER PRIMARY KEY, display_username TEXT); CREATE TABLE week_answers (telegram_user_id INTEGER, xp INTEGER);");
 raw.exec(migration("0062_tournament_brackets.sql"));
+raw.exec(migration("0073_late_brackets.sql"));
+raw.exec(migration("0074_tournament_goals.sql"));
 raw.exec(migration("0065_host_profiles.sql"));
 const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
@@ -236,9 +238,71 @@ const OTHER = { ...FULL, c: "CAN" };
   assert.equal((await pick(1, 2, 1)).body.error, "game_started");
   assert.equal((await pick(2, 4, 2)).status, 200, "the next game is still open");
   assert.equal((await pick(2, 3, 2)).status, 200);
-  assert.deepEqual([(await call("/bracket", { method: "POST", user: { id: 9105, first_name: "Опоздал" }, body: { bracket: FULL } })).body.error], ["bracket_closed"]);
   assert.equal((await call(`/brackets/${fanPage}`)).body.bracket.c, "CAN");
   assert.equal((await call("/bracket", { method: "DELETE" })).status, 405);
+}
+
+// ---- 6a) a bracket filled in after the start (the owner, 2026-12-27) -----------------------------------------------------------------
+{
+  const ALL_PARTS = ["place", "semi", "final", "third", "champion"], at = (no, ms = 0) => Date.parse(T.games[no - 1].start) + ms;
+  assert.deepEqual(openParts(T, [], at(1) - 1), ALL_PARTS);
+  assert.deepEqual(openParts(T, [], at(1)), ALL_PARTS.slice(1), "the first game started: the places in the groups give nothing");
+  assert.deepEqual([maxOf(T.points), maxOf(T.points, ALL_PARTS.slice(1))], [100, 100 - 10 * T.points.place]);
+  const qf = T.games.find((g) => g.stage === "QF").no, sf = T.games.find((g) => g.stage === "SF").no;
+  assert.deepEqual(openParts(T, [], at(qf)), ["final", "third", "champion"]);
+  assert.deepEqual(openParts(T, [], at(sf)), ["third", "champion"]);
+  assert.deepEqual(openParts(T, [], at(28)), ["champion"]);
+  assert.deepEqual(openParts(T, [], at(29)), []);
+  assert.deepEqual(openParts(T, [{ game_no: 1 }], at(1) - 1), ALL_PARTS.slice(1), "a result before its time counts as a start");
+
+  // on any stage of 60 made-up tournaments: the facts are the truth, a person who guesses all the rest gets the highest score, not more
+  for (let seed = 1; seed <= 60; seed += 1) {
+    const all = testResults(T, seed), end = truthOf(T, all), pairs = all.filter((r) => r.game_no > 20).map((r) => ({ no: r.game_no, home: r.home, away: r.away }));
+    for (const n of [0, 1, 12, 20, 22, 25, 26, 27, 28]) {
+      const rows = all.filter((r) => r.game_no <= n), now = n ? at(n, 1) : at(1) - 1, scored = openParts(T, rows, now), facts = factsOf(T, truthOf(T, rows), rows, pairs);
+      const best = { A: end.places.A, B: end.places.B, q: end.semis, s: end.finalists, c: end.champion, t: end.third };
+      const b = R.clean(R.withFacts(best, facts), T.teams);
+      if (!b) { assert.ok(n < 26 && !facts.sf, `seed ${seed}, ${n} games`); continue; } // the seeding of the test pairs may differ from the rule
+      const s = scoreOf(b, end, T.points, scored);
+      assert.deepEqual([s.total, s.max], [maxOf(T.points, scored), maxOf(T.points, scored)], `seed ${seed}, ${n} games`);
+      assert.ok(s.parts.every((p) => scored.includes(p.key) || (p.off && p.points === 0)));
+    }
+  }
+
+  // the server
+  const post = (user, body) => call("/bracket", { method: "POST", user, body });
+  const LATE = { id: 9110, first_name: "Поздний" }, before = raw.prepare("SELECT * FROM tournament_brackets ORDER BY 1,2").all().map((x) => ({ ...x }));
+  clock = Date.parse("2026-12-27T12:00:00Z");
+  let r = (await call("/bracket", { user: LATE })).body;
+  assert.deepEqual([r.locked, r.my, r.fill.max, r.fill.scored], [true, null, 70, ALL_PARTS.slice(1)]);
+  assert.equal((await call("/bracket", { user: FAN })).body.fill, null, "who has a bracket has nothing to fill in");
+  assert.equal((await post(null, { bracket: FULL })).status, 401);
+  assert.equal((await post(LATE, { bracket: FULL })).body.error, "bracket_moved", "the page was opened before the start: he must see that the places give no points now");
+  r = await post(LATE, { bracket: FULL, scored: r.fill.scored });
+  assert.deepEqual([r.status, r.body.my.score.max, r.body.my.late.slice(0, 4), r.body.fill], [200, 70, String(new Date().getFullYear()), null]);
+  assert.equal((await post(LATE, { bracket: OTHER, scored: ALL_PARTS.slice(1) })).body.error, "bracket_saved", "one bracket for one person, also after the start");
+  assert.equal((await post(FAN, { bracket: FULL, scored: ALL_PARTS.slice(1) })).body.error, "bracket_saved", "and nobody changes the one from before the start");
+  const kept = raw.prepare("SELECT * FROM tournament_brackets WHERE telegram_user_id<>? ORDER BY 1,2").all(LATE.id).map((x) => ({ ...x }));
+  assert.deepEqual(kept, before, "the old brackets are the same to the last letter");
+  assert.ok(kept.every((x) => x.scored === null));
+  assert.ok(!JSON.stringify((await call("/board")).body).includes("91"), "no Telegram id in the table");
+  assert.equal((await call("/board")).body.rows.filter((x) => x.late).length, 1, "the late one is marked, the others are not");
+
+  // the groups are over: another order of them is refused, the real one goes through; then the final starts and it is too late
+  const all = testResults(T, 7), end = truthOf(T, all), put = raw.prepare("INSERT INTO tournament_results(tournament,game_no,home,away,home_score,away_score,ending,source) VALUES(?,?,?,?,?,?,?,'test')");
+  for (const x of all.filter((y) => y.game_no <= 20)) put.run(T.id, x.game_no, x.home, x.away, x.home_score, x.away_score, x.ending);
+  clock = at(20, 4 * 3600000);
+  const NEXT = { id: 9111, first_name: "Ещё" }, f = (await call("/bracket", { user: NEXT })).body.fill;
+  assert.deepEqual([f.facts.A, f.facts.B, f.facts.q], [end.places.A, end.places.B, []]);
+  const wrong = { ...f.facts, A: [f.facts.A[1], f.facts.A[0], ...f.facts.A.slice(2)] };
+  const full = (g) => { const b = { A: g.A, B: g.B, q: [], s: [], c: null, t: null }; b.q = R.view(b, T.teams).qf.map((p) => p[0]); b.s = R.view(b, T.teams).sf.map((p) => p[0]); const v = R.view(b, T.teams); return { ...b, c: v.final[0], t: v.bronze[0] }; };
+  assert.equal((await post(NEXT, { bracket: full(wrong), scored: f.scored })).body.error, "bracket_moved");
+  assert.equal((await post(NEXT, { bracket: full(f.facts), scored: f.scored })).status, 200);
+  clock = Date.parse(closeOf(T));
+  assert.equal((await post({ id: 9112, first_name: "Финал" }, { bracket: FULL, scored: [] })).body.error, "bracket_closed");
+  assert.equal((await call("/bracket", { user: { id: 9112, first_name: "Финал" } })).body.fill, null);
+  raw.exec("DELETE FROM tournament_brackets WHERE telegram_user_id>9105; DELETE FROM tournament_results");
+  clock = Date.parse(lockOf(T)) + 1000;
 }
 
 // ---- 7) the bot, the schedule and the level ------------------------------------------------------------------------------------------------------
@@ -375,7 +439,7 @@ const OTHER = { ...FULL, c: "CAN" };
   const posted = [], scores = [];
   const games = T.games.map((g) => ({ ...g, home: g.home || null, away: g.away || null, open: Boolean(g.home), result: null, my: null }));
   let rosters = false;
-  let server = { ok: true, signed_in: false, locked: false, truth: truthOf(T, []), test: null, my: null };
+  let server = { ok: true, signed_in: false, locked: false, truth: truthOf(T, []), test: null, my: null, fill: { scored: ["place", "semi", "final", "third", "champion"], max: 100, facts: { A: null, B: null, q: [], s: [], t: null, sf: null, out: [] } } };
   w.HOHV15 = { api: async (path, o = {}) => {
     if (path.includes("telegram-center-v45")) {
       if (!rosters) throw new Error("not_found");
@@ -387,7 +451,7 @@ const OTHER = { ...FULL, c: "CAN" };
     if (path.endsWith("/games")) return { ok: true, now: w.serverNow, games: plain(games) };
     if (path.endsWith("/board")) return { ok: true, started: false, test: false, fans: { players: 3 }, hosts_side: { players: 1 }, hosts: [{ id: "a".repeat(16), name: '<img src=x onerror="1">', host: true, champion: "SWE", score: 0 }], rows: [] };
     if (path.includes("/brackets/")) return { ok: true, name: "Комментатор", host: true, bracket: FULL, score: scoreOf(FULL, truthOf(T, []), T.points), truth: truthOf(T, []) };
-    if (o.method === "POST") { posted.push(JSON.parse(o.body).bracket); server = { ...server, signed_in: true, my: { id: "b".repeat(16), bracket: posted.at(-1), score: scoreOf(posted.at(-1), truthOf(T, []), T.points), rank: 1 } }; }
+    if (o.method === "POST") { posted.push(JSON.parse(o.body).bracket); server = { ...server, signed_in: true, fill: null, my: { id: "b".repeat(16), bracket: posted.at(-1), score: scoreOf(posted.at(-1), truthOf(T, []), T.points), rank: 1 } }; }
     return plain(server);
   } };
   w.eval(script);
@@ -569,6 +633,29 @@ const OTHER = { ...FULL, c: "CAN" };
   assert.match($("#v44Page .v44S").textContent, /Очки за сетку/);
   assert.match($("#v44Page .v44Top").textContent, /47 очков · место 2/);
   assert.equal($("#v44Page [data-v44-pick],#v44Page [data-v44-ask]"), null);
+
+  // no bracket yet, the groups are over and one quarter-final is played: the facts stand, the rest is picked
+  const all = testResults(T, 3), some = all.filter((r) => r.game_no <= 22), known = truthOf(T, some);
+  const facts = factsOf(T, known, some, []), scored = ["final", "third", "champion"];
+  assert.ok(facts.q.length >= 1);
+  server = { ok: true, signed_in: true, locked: true, truth: known, test: null, my: null, me: null, fill: { scored, max: maxOf(T.points, scored), facts } };
+  posted.length = 0;
+  w.HOHV44.close();
+  w.HOHV44.state.at = 0;
+  w.HOHV44.state.b = null;
+  w.HOHV44.open("b");
+  await tick();
+  assert.match($("#v44Page").textContent, /Турнир уже идёт, поэтому за места в группах и полуфиналистов очков не будет\. Можно набрать до 46/);
+  assert.equal($("[data-v44-g]"), null, "the groups are played: nothing to tap");
+  tap('.v44Go[data-v44-step="po"]');
+  assert.equal(w.document.querySelectorAll('[data-v44-pick="q"]').length, (4 - facts.q.length) * 2, "a played quarter-final is fixed");
+  for (const kind of ["q", "s", "t", "c"]) for (let i = 0; i < 4; i += 1) { const el = $(`[data-v44-pick="${kind}"][data-i="${i}"]`); if (el) tap(el); }
+  tap("[data-v44-ask]");
+  assert.doesNotMatch($('[role="dialog"]').textContent, /до начала/);
+  tap("[data-v44-save]");
+  await tick();
+  assert.equal(posted.length, 1);
+  assert.deepEqual([posted[0].A, posted[0].B, facts.q.every((k) => posted[0].q.includes(k))], [known.places.A, known.places.B, true]);
   w.close();
 }
 console.log("bracket v44: ok");
