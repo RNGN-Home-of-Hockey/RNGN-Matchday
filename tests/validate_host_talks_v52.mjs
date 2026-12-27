@@ -319,7 +319,7 @@ assert.equal((await call("/hosts", { method: "POST", body: {} })).status, 405);
 
 // ---- 7) the routes ----------------------------------------------------------------------------------------------------------------
 const shell = await (await handleTeamCurrentRequest(new Request("https://x.test/telegram-app-v24"), {}, "/telegram-app-v24")).text();
-assert.ok(shell.indexOf("/telegram-app/v52-hosts.js?build=52.0") > 0 && shell.indexOf("/telegram-app/v52-hosts.js") < shell.indexOf("/telegram-app/v42-shell.js"));
+assert.ok(shell.indexOf("/telegram-app/v52-hosts.js?build=52.1") > 0 && shell.indexOf("/telegram-app/v52-hosts.js") < shell.indexOf("/telegram-app/v42-shell.js"));
 const script = await (await handleTeamCurrentRequest(new Request(`https://x.test${SCRIPT_PATH}`), env, SCRIPT_PATH)).text();
 
 // ---- 8) the screen ----------------------------------------------------------------------------------------------------------------

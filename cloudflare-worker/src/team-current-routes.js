@@ -80,6 +80,7 @@ import { handleTelegramCenterV50, BUILD as V50_BUILD } from "./telegram-center-v
 import { handleTelegramCenterV51, BUILD as V51_BUILD } from "./telegram-center-v51-admin.js";
 import { handleTelegramCenterV52, BUILD as V52_BUILD } from "./telegram-center-v52-hosts.js";
 import { handleTelegramCenterV54, BUILD as V54_BUILD } from "./telegram-center-v54-feedback.js";
+import { handleTelegramCenterV55, BUILD as V55_BUILD } from "./telegram-center-v55-hosts.js";
 import { INSTALL_LINKS, handleInstallManifest } from "./telegram-center-v53-install.js";
 import { handleWebLogin } from "./telegram-center-web-login.js";
 
@@ -138,6 +139,8 @@ export async function handleTeamCurrentRequest(request, env, path) {
   if (centerV52Response) return centerV52Response;
   const centerV54Response = await handleTelegramCenterV54(request, env, path);
   if (centerV54Response) return centerV54Response;
+  const centerV55Response = await handleTelegramCenterV55(request, env, path);
+  if (centerV55Response) return centerV55Response;
 
   // the Home of Hockey logo by the month of the calendar (the owner's prepared file, 2026-10-19)
   if (["/telegram-app/goalie-bg.webp", "/telegram-app/hoh-logo.png", "/telegram-app/hoh-logo-white.png", "/telegram-app/wjc-2027.png"].includes(path) && request.method === "GET" && env.ASSETS?.fetch) {
@@ -257,8 +260,8 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v22.js?build=24.8.0",
       "/telegram-app/v23-player.js?build=24.8.0",
       "/telegram-app/v24-visual.js?build=24.8.0",
-      "/telegram-app/v26-goals.js?build=26.0",
-      "/telegram-app/v27-home.js?build=27.1",
+      "/telegram-app/v26-goals.js?build=26.1",
+      "/telegram-app/v27-home.js?build=27.3",
       "/telegram-app/v28-backdrop.js?build=28.0",
       `/telegram-app/v47-voters.js?build=${V47_BUILD}`,
       `/telegram-app/v48-motion.js?build=${V48_BUILD}`,
@@ -270,7 +273,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v34-recap.js?build=34.0",
       "/telegram-app/v35-hosts.js?build=35.4",
       "/telegram-app/v37-week.js?build=37.5",
-      "/telegram-app/v38-native.js?build=38.3",
+      "/telegram-app/v38-native.js?build=38.4",
       "/telegram-app/v39-me.js?build=39.0",
       "/telegram-app/v40-guest.js?build=40.0",
       "/telegram-app/v41-first.js?build=41.0",
@@ -279,6 +282,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
       `/telegram-app/v46-hosts.js?build=${V46_BUILD}`,
       `/telegram-app/v51-admin.js?build=${V51_BUILD}`,
       `/telegram-app/v52-hosts.js?build=${V52_BUILD}`,
+      `/telegram-app/v55-commentators.js?build=${V55_BUILD}`,
       ...(classicLook ? [] : [`/telegram-app/v42-shell.js?build=${V42_BUILD}`]),
       `/telegram-app/v54-feedback.js?build=${V54_BUILD}`,
       `/telegram-app/v50-welcome.js?build=${V50_BUILD}`,

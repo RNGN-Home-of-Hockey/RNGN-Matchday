@@ -309,7 +309,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     + `${hasScore(g.my) ? "" : `<button type="button" class="v44Add" data-v44-addscore="${g.no}">🎯 Угадать точный счёт</button>`}`;
   function gameHtml(g) {
     const w = msk(g.start), my = g.my;
-    const head = `<div class="v44M"><span>${w.time} МСК</span><span>${stageOf(g)}</span></div>`;
+    const head = `<div class="v44M"><span>${w.time} МСК</span><span>${stageOf(g)}</span></div><div class="v55" data-v55="wjc:${g.no}"></div>`;
     const note = st.gNote[g.no] ? `<div class="v44Msg" role="alert">${esc(st.gNote[g.no])}</div>` : "";
     if (!g.open) {
       const r = g.result;
