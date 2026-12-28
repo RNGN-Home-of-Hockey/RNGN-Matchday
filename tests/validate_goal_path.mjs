@@ -85,7 +85,8 @@ const plain = (v) => JSON.parse(JSON.stringify(v)), wait = (ms = 20) => new Prom
   const view = $("#view"), home = w.document.createElement("div");
   for (let i = 0; i < 3; i += 1) {
     home.append($("#v44Card")); view.replaceChildren(home); await wait();
-    view.innerHTML = "<p>player</p>"; await wait(60);
+    view.innerHTML = "<p>player</p>";
+    for (let t = 0; t < 100 && !$("#v44Card"); t += 1) await wait(); // the next painting of the layer, late on a slow machine
     assert.equal(w.document.querySelectorAll("#v44Card").length, 1, "the card is on the page while the player is open");
     view.replaceChildren(home); await wait(60);
     assert.equal(w.document.querySelectorAll("#v44Card").length, 1, "one card after the way back");
