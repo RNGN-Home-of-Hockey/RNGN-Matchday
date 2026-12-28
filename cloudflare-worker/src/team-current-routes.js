@@ -147,6 +147,16 @@ export async function handleTeamCurrentRequest(request, env, path) {
     return env.ASSETS.fetch(request);
   }
 
+  // Telegram's own Mini App script, a copy on our address (2026-12-28): telegram.org is blocked for many visitors in Russia, and the
+  // page stayed empty until it answered. To renew: download https://telegram.org/js/telegram-web-app.js again and change ?v= in the pages.
+  if (path === "/telegram-app/telegram-web-app.js" && ["GET", "HEAD"].includes(request.method) && env.ASSETS?.fetch) {
+    const asset = await env.ASSETS.fetch(request);
+    if (!asset.ok) return asset;
+    const headers = new Headers(asset.headers);
+    headers.set("Cache-Control", "public, max-age=86400");
+    return new Response(asset.body, { status: asset.status, headers });
+  }
+
   // v53: the app on the home screen of a phone: its name and look, and the two short videos the bot sends
   const manifest = handleInstallManifest(request, path);
   if (manifest) return manifest;
@@ -249,7 +259,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
     body = body.replace('</head>', INSTALL_LINKS + FONT_PRELOAD_LINKS + '<link rel="stylesheet" href="/telegram-app/hoh-font.css?v=26.0"></head>');
     body = body.replace('</body>', '<script>window.HOH_CANONICAL_PLAYER_UI="V24";window.HOH_MINI_APP_BUILD="24.8.0";</script></body>');
     // «Войти через Telegram» (telegram-center-web-login-ui.js) runs before every other layer: they read the sign-in when they start
-    body = body.replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', (tag) => tag + '<script src="/telegram-app/v36-login.js?build=36.0"></script>');
+    body = body.replace('<script src="/telegram-app/telegram-web-app.js?v=20261228"></script>', (tag) => tag + '<script src="/telegram-app/v36-login.js?build=36.0"></script>');
     for (const src of [
       "/telegram-app/v9.js?build=24.8.0",
       "/telegram-app/v15-core.js?build=24.8.0",

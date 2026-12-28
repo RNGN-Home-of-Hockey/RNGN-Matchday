@@ -264,6 +264,7 @@ jobs:
           node tests/validate_site_icons.mjs
           node tests/validate_broadcast_live_situations.mjs
           node tests/validate_web_login.mjs
+          node tests/validate_telegram_script_local.mjs
 
       - name: Kaprizov historical season smoke
         run: |
