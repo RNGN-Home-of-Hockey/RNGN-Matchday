@@ -14,18 +14,23 @@
 //   GET  /api/telegram-center-v44/games                the schedule, the results, my scores
 //   POST /api/telegram-center-v44/games                {no, winner[, home_score, away_score]}: the winner alone is enough
 //   GET  /api/telegram-center-v44/goals                the goals of the last game day (telegram-center-v44-goals.js)
+//   POST /api/telegram-center-v44/clips                their videos, sent by the clip server
+//   GET  /api/telegram-center-v44/stars                the stars and their next games (telegram-center-v44-stars.js)
 //   GET  /api/telegram-center-v44/board                the table, the fans against the commentators
 //   GET  /api/telegram-center-v44/brackets/<public id> the bracket of a commentator, or of a fan after the start
 //   POST /api/telegram-center-v44/test                 {action}: only with BRACKET_TEST_MODE=1 (the test copy), 404 otherwise
 // The bot (admins only): /wjc · /wjc Швеция Финляндия 3:2 от · /wjc чф SWE LAT 6:3 · /wjc_undo 12 · /wjc_pair 22 Швеция Латвия
 import { bracketApp } from "./telegram-center-v44-bracket-ui.js";
 import { TOURNAMENT as T, bracketRules, closeOf, factsOf, lockOf, maxOf, openParts, parseWiki, scoreOf, scorePick, testResults, truthOf } from "./telegram-center-v44-bracket-data.js";
-import { goalsPayload, keepGoals, readGoals } from "./telegram-center-v44-goals.js";
+import { cleanClips, goalsPayload, keepGoals, readGoals, saveClips } from "./telegram-center-v44-goals.js";
+import { starsPayload } from "./telegram-center-v44-stars.js";
+import { clipsBaseOf } from "./telegram-center-v26-covers.js";
+import { bodyText, fromClipServer } from "./telegram-center-v26-clip-push.js";
 import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predictions.js";
 import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 
 export const SCRIPT_PATH = "/telegram-app/v44-bracket.js";
-export const BUILD = "44.8"; // 44.8: the commentators on the cards (v55); 44.6: the bracket on any day of the tournament, the goals of the last game day
+export const BUILD = "44.8"; // 44.8: the commentators on the cards (v55); 44.7: the stars, the videos of the goals; 44.6: the bracket on any day of the tournament, the goals of the last game day
 const API = "/api/telegram-center-v44";
 const ONE = /^\/api\/telegram-center-v44\/brackets\/([a-f0-9]{16})$/;
 export const BOARD_LIMIT = 100;
@@ -430,6 +435,15 @@ async function testAction(request, env, now) {
   return json(await mine(env, auth, now));
 }
 
+async function takeClips(request, env) {
+  if (!fromClipServer(request, env)) return json({ ok: false, error: "forbidden" }, 403);
+  let clips = null;
+  try { clips = cleanClips(JSON.parse(await bodyText(request))); } catch { /* not json */ }
+  if (!clips) return json({ ok: false, error: "invalid_body" }, 400);
+  await saveClips(env.DB, clips);
+  return json({ ok: true, clips: clips.length });
+}
+
 export async function handleTelegramCenterV44(request, env, path, { now = () => Date.now() } = {}) {
   if (path === SCRIPT_PATH) {
     if (request.method !== "GET") return new Response("method_not_allowed", { status: 405 });
@@ -446,7 +460,9 @@ export async function handleTelegramCenterV44(request, env, path, { now = () => 
     if (path === `${API}/bracket` && method === "POST") return await save(request, env, at);
     if (path === `${API}/games` && method === "GET") return await games(request, env, at);
     if (path === `${API}/games` && method === "POST") return await savePick(request, env, at);
-    if (path === `${API}/goals` && method === "GET") return json(await goalsPayload(env.DB, await resultsOf(env.DB), at));
+    if (path === `${API}/goals` && method === "GET") return json(await goalsPayload(env.DB, await resultsOf(env.DB), at, clipsBaseOf(env)));
+    if (path === `${API}/clips` && method === "POST") return await takeClips(request, env);
+    if (path === `${API}/stars` && method === "GET") { const rows = await resultsOf(env.DB); return json(await starsPayload(env.DB, rows, await gamesNow(env.DB, rows), at)); }
     if (path === `${API}/board` && method === "GET") return await board(request, env, at);
     if (person && method === "GET") return await one(request, env, at, person[1]);
     if (path === `${API}/test` && method === "POST" && testMode(env)) return await testAction(request, env, at);
@@ -454,6 +470,6 @@ export async function handleTelegramCenterV44(request, env, path, { now = () => 
     console.error("v44 bracket failed", path, error);
     return json({ ok: false, error: "bracket_failed" }, 503);
   }
-  const known = path === `${API}/bracket` || path === `${API}/games` || path === `${API}/goals` || path === `${API}/board` || Boolean(person);
+  const known = path === `${API}/bracket` || path === `${API}/games` || path === `${API}/goals` || path === `${API}/clips` || path === `${API}/stars` || path === `${API}/board` || Boolean(person);
   return json({ ok: false, error: known ? "method_not_allowed" : "not_found" }, known ? 405 : 404);
 }

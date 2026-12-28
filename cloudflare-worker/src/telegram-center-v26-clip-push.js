@@ -17,18 +17,22 @@ function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 }
 
-async function bodyText(request) {
+export async function bodyText(request) {
   const gz = /gzip/i.test(String(request.headers.get("content-encoding") || ""));
   const stream = gz ? request.body.pipeThrough(new DecompressionStream("gzip")) : request.body;
   return new Response(stream).text();
 }
 
+// Caddy and Cloudflare write this header themselves, so a request from outside cannot name the address of the clip server
+export function fromClipServer(request, env) {
+  const allowed = String(env.CLIP_PUSH_IPS || DEFAULT_IPS).split(",").map((x) => x.trim()).filter(Boolean);
+  return allowed.includes(String(request.headers.get("cf-connecting-ip") || "").trim());
+}
+
 export async function handleClipIndexPush(request, env) {
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
   if (!env?.DB) return json({ ok: false, error: "missing_d1_binding" }, 503);
-  const allowed = String(env.CLIP_PUSH_IPS || DEFAULT_IPS).split(",").map((x) => x.trim()).filter(Boolean);
-  const ip = String(request.headers.get("cf-connecting-ip") || "").trim();
-  if (!ip || !allowed.includes(ip)) return json({ ok: false, error: "forbidden" }, 403);
+  if (!fromClipServer(request, env)) return json({ ok: false, error: "forbidden" }, 403);
   let doc;
   try {
     const text = await bodyText(request);

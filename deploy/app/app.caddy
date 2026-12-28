@@ -69,6 +69,18 @@
 		respond 404
 	}
 
+	# the goals of МЧМ: light copies made by hoh-wjc-clips.py (2026-12-28). Only clips and their pictures, never the rest of the folder
+	handle_path /wjc-clips/* {
+		root * /var/lib/hoh-wjc-clips
+		@clip path_regexp ^/\d\d\d\d\d\d\d\d/[a-z]{3}-[a-z]{3}/[A-Za-z0-9_+-][A-Za-z0-9._+-]*\.(mp4|jpg)$
+		handle @clip {
+			header Cache-Control "public, max-age=3600"
+			header X-Content-Type-Options nosniff
+			file_server
+		}
+		respond 404
+	}
+
 	# the address itself opens the app (/app: the permanent address, always the current look)
 	redir / /app 302
 
