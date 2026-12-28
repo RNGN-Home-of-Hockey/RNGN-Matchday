@@ -6,7 +6,7 @@ import { JSDOM } from "jsdom";
 import { SCRIPT_PATH, handleTelegramCenterV44 } from "../cloudflare-worker/src/telegram-center-v44-bracket.js";
 import { TOURNAMENT as T, truthOf } from "../cloudflare-worker/src/telegram-center-v44-bracket-data.js";
 import { playerGoals } from "../cloudflare-worker/src/telegram-center-v44-goals.js";
-import { MEDIA_FILE } from "../cloudflare-worker/src/telegram-center-v45-media.js";
+import { MEDIA_FILE, ownPhotoCredit } from "../cloudflare-worker/src/telegram-center-v45-media.js";
 
 const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), wait = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
@@ -18,6 +18,7 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8")
     assert.ok(MEDIA_FILE.test(x[key]) && x[key].includes(id), x[key]);
     assert.ok(fs.statSync(new URL(`../cloudflare-worker/public${x[key]}`, import.meta.url)).size > 1000, x[key]);
     assert.match(x.source_url, /^https:\/\//, `${id}: the source`);
+    if (/wikimedia/i.test(x.source_url)) { const c = ownPhotoCredit(id); assert.ok(c.author && c.licence && /^https:\/\//.test(c.licence_url), `${id}: a free photo names its author and licence`); }
   }
   assert.ok(!MEDIA_FILE.test("/player-audio/wjc/../../x.mp3") && !MEDIA_FILE.test("/wjc-photos/a/b.jpg"));
 }
@@ -69,12 +70,15 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8")
   media = { photo: "/wjc-photos/can-test.jpg", pronunciation: { audio_url: "/player-audio/wjc/can-test.mp3" } }; goals = [g({ key: "w2:1", clip_url: null, poster_url: null }), g({})];
   await open();
   assert.equal($(".v44Man img").getAttribute("src"), "/wjc-photos/can-test.jpg");
+  assert.ok(!$(".v44Cr"), "no line about the author without a free licence");
   await tap(".v44Say"); assert.deepEqual(played, ["/player-audio/wjc/can-test.mp3"]);
   assert.equal(w.document.querySelectorAll("#v44Page .v44MG").length, 2);
   assert.equal(w.document.querySelectorAll("#v44Page button.v44MG").length, 1, "only a goal with a video is a button");
   assert.match($(".v44Body").textContent, /Видео есть не для всех голов: 1 из 2/);
   await tap("button.v44MG"); assert.equal(wide[0].key, "w1:1"); assert.equal(wide[0].scorer_id, null, "his name does not lead to the page we are on");
   goals = [g({ clip_url: null, poster_url: null })]; await open(); assert.ok($(".v44MG") && !/не для всех голов/.test($(".v44Body").textContent), "«0 из 1» is not said");
+  media = { ...media, photo_credit: { author: "A <b>", licence: "CC BY-SA 4.0", licence_url: "https://c.test/l", source_url: "javascript:1" } }; await open();
+  assert.equal($(".v44Cr").textContent, "Фото: A <b>, Wikimedia Commons, CC BY-SA 4.0, кадрировано"); assert.equal($(".v44Cr").querySelectorAll("a").length, 1);
   quiet = true; await open(); assert.ok(!$(".v44MG") && /без спойлеров/.test($(".v44Body").textContent));
   media = { photo: "javascript:alert(1)", pronunciation: { audio_url: "/etc/passwd" } }; await open(); assert.ok(!$(".v44Man"), "only our files or a whole https address");
   w.close();

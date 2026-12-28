@@ -87,7 +87,7 @@ const goal = (team, scorer, assists = []) => ({ team, scorer, assists_json: JSON
   raw.prepare("INSERT INTO tournament_players(tournament,player_id,team,name_en,name_ru,name_ru_source,position,draft_overall,sources_json,updated_at) VALUES('wjc2027','can-landon-dupont','FIN','Ilmo Aho','Илмо Ахо','transcription','F',5,'[]','2026-12-20')").run();
   const one = (await call("/api/telegram-center-v44/stars")).body.items;
   assert.deepEqual(Object.keys(one[0]).sort(), ["assists", "games", "goals", "id", "name_en", "name_ru", "next", "photo", "team", "why"], "nothing else leaves the server");
-  assert.deepEqual([one[0].name_ru, one[0].photo, one[0].next.state], ["Илмо Ахо", null, "next"]);
+  assert.deepEqual([one[0].name_ru, one[0].photo, one[0].next.state], ["Илмо Ахо", "/wjc-photos/can-landon-dupont.jpg", "next"], "our own photo goes with the id");
   const body = JSON.stringify({ clips: [] }), post = (ip) => call("/api/telegram-center-v44/clips", { method: "POST", body, headers: ip ? { "CF-Connecting-IP": ip } : {} });
   assert.equal((await post(null)).status, 403);
   assert.equal((await post("203.0.113.9")).status, 403, "a stranger cannot change the videos");
