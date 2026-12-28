@@ -157,6 +157,49 @@ export function goalMoment(game, goal) {
   return game.start_ms + (before + played) * 1000 + (period - 1) * 17 * MIN;
 }
 
+// ---- the official report of the game ----------------------------------------------------------------------------------------
+// The clip is cut the moment a goal is announced, and the clip server never takes it back. The league does: a goal is cancelled
+// after a challenge (Tarasenko, 27.12.2026, offside) or given to another player, sometimes under a new number of the event
+// (Khusnutdinov → Poitras, the same night). So the shelf asks the landing feed of the game what really counted.
+//   → { complete, goals: [{ event_id, scorer_id, scorer, team, period, time, away_score, home_score, n }] }, n = his goals in the season
+export function reportOf(landing) {
+  const text = (v) => String((v && typeof v === "object" ? v.default : v) ?? "").trim();
+  const goals = [];
+  for (const block of landing?.summary?.scoring || []) {
+    for (const g of block?.goals || []) {
+      goals.push({
+        event_id: num(g?.eventId), scorer_id: num(g?.playerId), scorer: [text(g?.firstName), text(g?.lastName)].filter(Boolean).join(" ") || null,
+        team: text(g?.teamAbbrev) || null, period: num(block?.periodDescriptor?.number), time: text(g?.timeInPeriod) || null,
+        away_score: num(g?.awayScore), home_score: num(g?.homeScore), n: num(g?.goalsToDate),
+      });
+    }
+  }
+  // the winner of a shootout has one goal in the score that nobody scored
+  const total = num(landing?.awayTeam?.score) + num(landing?.homeTeam?.score) - (String(landing?.periodDescriptor?.periodType || "").toUpperCase() === "SO" ? 1 : 0);
+  return { complete: num(landing?.awayTeam?.score) !== null && num(landing?.homeTeam?.score) !== null && goals.length >= total, goals };
+}
+
+// The goals of the clip index as the report has them. Without a whole report nothing is taken away, only the numbers it knows are added.
+export function correctGoals(goals, report, gameType) {
+  if (!report) return goals;
+  const taken = new Set(goals.map((g) => num(g.event_id)));
+  const free = report.goals.filter((r) => !taken.has(r.event_id));
+  const out = [];
+  for (const goal of goals) {
+    let real = report.goals.find((r) => r.event_id !== null && r.event_id === num(goal.event_id));
+    if (!real) {
+      // the event got a new number: the same second of the game, or the same scorer at the same score, and no clip of its own
+      const at = playedTime(goal.period, goal.time_remaining, gameType), team = String(goal.team || "").toUpperCase();
+      const i = free.findIndex((r) => r.team === team && ((r.period === num(goal.period) && r.time === at)
+        || (r.scorer_id === num(goal.scorer_id) && r.away_score === num(goal.away_score) && r.home_score === num(goal.home_score))));
+      if (i >= 0) real = free.splice(i, 1)[0];
+    }
+    if (real) out.push({ ...goal, event_id: real.event_id, scorer_id: real.scorer_id ?? goal.scorer_id, scorer: real.scorer || goal.scorer, team: real.team || goal.team, away_score: real.away_score ?? goal.away_score, home_score: real.home_score ?? goal.home_score, season_goal: Number(gameType) === 2 && real.n > 0 ? real.n : null });
+    else if (!report.complete) out.push(goal);
+  }
+  return out;
+}
+
 function tileOf(game, goal, base, russianIds) {
   const clip = clipOf(goal, base);
   if (!clip || clip.state !== "ready" || !clip.url) return null;
@@ -171,7 +214,7 @@ function tileOf(game, goal, base, russianIds) {
     scorer_id: num(goal.scorer_id),
     scorer_ru: null,
     russian: Boolean(russianIds && russianIds.has(num(goal.scorer_id))),
-    season_goal: null,
+    season_goal: goal.season_goal || null,
     scorer_en: String(goal.scorer || "").trim() || null,
     period: num(goal.period),
     period_short: periodShort(goal.period, game.game_type),
@@ -188,13 +231,13 @@ function tileOf(game, goal, base, russianIds) {
 
 // The goals shelf: goals with a ready clip from games that are on or finished within the last 40 hours.
 // The newest day with clips comes first; if it has fewer than MIN_TILES goals the day before fills the shelf.
-export function buildGoalTiles({ games, index, indexOk, now, clipsBase = DEFAULT_CLIPS_BASE, russianIds = null }) {
+export function buildGoalTiles({ games, index, indexOk, now, clipsBase = DEFAULT_CLIPS_BASE, russianIds = null, reports = null }) {
   if (!indexOk) return { ok: false, day: null, live: false, total: 0, items: [] };
   const candidates = (games || []).filter((g) => (g.phase === "live" || g.phase === "final") && g.start_ms <= now && now - g.start_ms <= GOALS_WINDOW_MS);
   const all = [];
   for (const game of candidates) {
     const entry = findIndexGame(index, game.game_pk);
-    for (const goal of entry?.goals || []) {
+    for (const goal of correctGoals(entry?.goals || [], reports?.get(game.game_pk), game.game_type)) {
       const tile = tileOf(game, goal, clipsBase, russianIds);
       if (tile) all.push(tile);
     }
@@ -215,16 +258,6 @@ export function buildGoalTiles({ games, index, indexOk, now, clipsBase = DEFAULT
     total: picked.length,
     items: picked.slice(0, MAX_ALL_TILES).map(({ moment, ...tile }) => tile),
   };
-}
-
-// How many goals the scorer has in the season after this one: key "<game_pk>:<event_id>" -> number.
-export function applyGoalCounts(tiles, counts) {
-  for (const t of tiles.items) {
-    const key = `${t.game_pk}:${t.event_id}`;
-    const n = counts?.get ? counts.get(key) : counts?.[key];
-    if (t.russian && Number.isFinite(Number(n)) && Number(n) > 0) t.season_goal = Number(n);
-  }
-  return tiles;
 }
 
 export function applyNames(tiles, names) {
@@ -264,7 +297,7 @@ export function dayButtons(games, stripDay) {
   return { main: { date: stripDay, count: count(stripDay) }, other: other ? { date: other, count: count(other) } : null };
 }
 
-export function buildHomePayload({ games, now, featured = null, index = null, indexOk = false, clipsBase = DEFAULT_CLIPS_BASE, russianIds = null }) {
+export function buildHomePayload({ games, now, featured = null, index = null, indexOk = false, clipsBase = DEFAULT_CLIPS_BASE, russianIds = null, reports = null }) {
   const pick = pickHome(games, now);
   const strip = pick.stripDay ? stripOf(games, pick.stripDay) : [];
   return {
@@ -278,6 +311,6 @@ export function buildHomePayload({ games, now, featured = null, index = null, in
     games: strip.map(publicGame),
     days: dayButtons(games, pick.stripDay),
     featured,
-    goals: buildGoalTiles({ games, index, indexOk, now, clipsBase, russianIds }),
+    goals: buildGoalTiles({ games, index, indexOk, now, clipsBase, russianIds, reports }),
   };
 }

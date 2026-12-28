@@ -1,15 +1,20 @@
 // Live Center v44: the stars of МЧМ on its page (the owner, 2026-12-27: «лента с игроками как на главной НХЛ … имя-фамилия-страна … и когда
 // у него следующий матч»). Only the data; the strip is in telegram-center-v44-bracket-ui.js, the profile is the one of v45.
-//   the rule, nobody is picked by hand: the points of this tournament (goals + assists), then the goals, then the place in the NHL draft.
-//   Before the first goal everybody has no points, so the draft decides alone.
+//   The owner, 2026-12-28: not the best scorers but the players to follow, whatever they score («2 матча, 0 очков, это тоже показательно»).
+//   It is an editor's list: to change it, change FOLLOW. id = the player in tournament_players, why = the line under the name.
 //   GET /api/telegram-center-v44/stars
 import { TOURNAMENT as T, truthOf } from "./telegram-center-v44-bracket-data.js";
 import { playerFinder } from "./telegram-center-v44-goals.js";
 
-export const STARS = 12;
+export const FOLLOW = [
+  { id: "can-landon-dupont", why: "Вероятный № 1 драфта-2027" },
+  { id: "can-dima-zhilkin", why: "Топ-5 прогнозов драфта-2027" },
+  { id: "can-caleb-malhotra", why: "№ 3 драфта-2026" },
+  { id: "usa-chase-reid", why: "№ 7 драфта-2026" },
+  { id: "cze-vojtech-cihar", why: "MVP прошлого МЧМ" },
+];
 const LIVE_MS = 3 * 3600000; // a game that started this long ago and has no result yet is over: Wikipedia is late
 const SEASON = "20262027";
-const NO_DRAFT = 1000;
 
 // the next game of a team: next | live | wait (it plays on, the pair is not known yet) | over
 export function nextOf(team, games, truth, now) {
@@ -23,17 +28,15 @@ export function nextOf(team, games, truth, now) {
 }
 
 // players: rows of tournament_players, goals: rows of tournament_goals. A name that fits no player, or two, counts for nobody
-export function pickStars(players, goals) {
+export function pickStars(players, goals, list = FOLLOW) {
   const find = playerFinder(players), sum = new Map();
   const add = (p, key) => { if (p) { const s = sum.get(p.player_id) || { g: 0, a: 0 }; s[key] += 1; sum.set(p.player_id, s); } };
   for (const x of goals) {
     add(find(x.team, x.scorer), "g");
     for (const a of JSON.parse(x.assists_json)) add(find(x.team, a), "a");
   }
-  const draft = (p) => Number(p.draft_overall) || NO_DRAFT;
-  return players.map((p) => ({ p, ...(sum.get(p.player_id) || { g: 0, a: 0 }) }))
-    .sort((x, y) => y.g + y.a - x.g - x.a || y.g - x.g || draft(x.p) - draft(y.p) || x.p.player_id.localeCompare(y.p.player_id))
-    .filter((x) => x.g + x.a > 0 || x.p.draft_overall).slice(0, STARS);
+  // one who is not in the rosters is left out
+  return list.map(({ id, why }) => ({ p: players.find((p) => p.player_id === id), why, ...(sum.get(id) || { g: 0, a: 0 }) })).filter((x) => x.p);
 }
 
 // ---- the portrait ----------------------------------------------------------------------------------------------------------------------
@@ -55,15 +58,17 @@ export const forgetPhotos = () => seen.clear();
 
 export async function starsPayload(db, results, games, now, load) {
   const [players, goals] = await Promise.all([
-    db.prepare("SELECT player_id,team,name_en,name_ru,position,nhl_id,nhl_rights,draft_team,draft_overall FROM tournament_players WHERE tournament=?").bind(T.id).all(),
+    db.prepare("SELECT player_id,team,name_en,name_ru,position,nhl_id,nhl_rights,draft_team FROM tournament_players WHERE tournament=?").bind(T.id).all(),
     db.prepare("SELECT game_no,team,scorer,assists_json FROM tournament_goals WHERE tournament=?").bind(T.id).all(),
   ]);
   // the goals of a result that was taken back do not count
   const played = (goals.results || []).filter((g) => results.some((r) => Number(r.game_no) === Number(g.game_no)));
+  // nobody publishes who was on the ice, so these are the games of his team
+  const games_of = (team) => games.filter((g) => g.result && (g.home === team || g.away === team)).length;
   const truth = truthOf(T, results), stars = pickStars(players.results || [], played);
   const photos = await Promise.all(stars.map((s) => photoOf(s.p, now, load)));
   return {
     ok: true, now: new Date(now).toISOString(),
-    items: stars.map(({ p, g, a }, i) => ({ id: p.player_id, team: p.team, name_ru: p.name_ru, name_en: p.name_en, photo: photos[i], goals: g, assists: a, next: nextOf(p.team, games, truth, now) })),
+    items: stars.map(({ p, g, a, why }, i) => ({ id: p.player_id, why, games: games_of(p.team), team: p.team, name_ru: p.name_ru, name_en: p.name_en, photo: photos[i], goals: g, assists: a, next: nextOf(p.team, games, truth, now) })),
   };
 }

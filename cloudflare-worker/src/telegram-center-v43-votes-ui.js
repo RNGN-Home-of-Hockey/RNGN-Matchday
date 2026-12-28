@@ -256,7 +256,7 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
       const thumb = g.clip_url
         ? `<button type="button" class="v43Thumb" data-v43-play="${esc(g.key)}" aria-label="Смотреть гол: ${esc(name)}">${g.poster_url ? `<img src="${esc(g.poster_url)}" alt="" loading="lazy">` : ""}</button>`
         : '<span class="v43Thumb none"></span>';
-      return `<div class="v43Row${i === 0 ? " top" : ""}"><span class="v43Rank">${i + 1}</span>${thumb}<span class="v43Who"><b>${esc(name)}</b><small>${score}${when ? ` · ${esc(when)}` : ""}</small></span><button type="button" data-v43-key="${esc(g.key)}" class="v43Fire"><i aria-hidden="true">🔥</i><span>${Number(g.votes) || 0}</span></button></div>`;
+      return `<div class="v43Row${i === 0 ? " top" : ""}"><span class="v43Rank">${i + 1}</span>${thumb}<span class="v43Who"><b>${g.scorer_id && H.keep ? `<button type="button" class="v27Who" data-v43-who="${Number(g.scorer_id)}">${esc(name)}</button>` : esc(name)}</b><small>${score}${when ? ` · ${esc(when)}` : ""}</small></span><button type="button" data-v43-key="${esc(g.key)}" class="v43Fire"><i aria-hidden="true">🔥</i><span>${Number(g.votes) || 0}</span></button></div>`;
     }).join("");
     return `<div class="v43BestHead"><b>🔥 ${use.title}</b><small>${esc(day(use.w.first_day))} – ${esc(day(use.w.last_day))}</small></div><div class="v43List">${rows}</div>`;
   }
@@ -302,6 +302,8 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
     if (!t) return;
     const fire = t.closest(".v43Fire[data-v43-key]");
     if (fire) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); vote(fire.dataset.v43Key, fire); return; }
+    const who = t.closest("[data-v43-who]");
+    if (who) { e.preventDefault(); e.stopPropagation(); H.keep(); H.openPlayer(Number(who.dataset.v43Who)); return; }
     const p = t.closest("[data-v43-play]");
     if (p) { e.preventDefault(); e.stopPropagation(); play(p.dataset.v43Play); return; }
     const player = t.closest(".v43Player");

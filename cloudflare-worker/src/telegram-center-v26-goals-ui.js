@@ -497,7 +497,7 @@ html.v15Light .v26Wl{border-color:#e4a176;background:#fff8f2}
     const open = pg.openKey === key;
     const sa = g.score_after || {};
     const where = g.team && g.home ? (g.team === g.home ? "дома" : "в гостях") : "";
-    const tags = [where, g.strength_label_ru, g.modifier_label_ru].filter(Boolean).map((t) => `<span class="v26Tag">${esc(t)}</span>`).join("");
+    const tags = [g.season_goal > 0 ? `${Number(g.season_goal)}-я в сезоне` : "", where, g.strength_label_ru, g.modifier_label_ru].filter(Boolean).map((t) => `<span class="v26Tag">${esc(t)}</span>`).join("");
     const clip = g.clip || { state: "none" };
     return `<div class="v26Goal" data-pg-goal="${esc(key)}"><div class="v26Row"><div class="v26When"><small>${esc(g.period.short_ru)}</small><b>${esc(g.time || "")}</b></div><div class="v26Who"><div class="v26WhoTop"><span class="v26Tri">${esc(g.team || "")}</span>${tags}</div><div class="v26Assist">Счёт после гола ${esc(sa.away)}:${esc(sa.home)}</div></div><div class="v26Right">${actionHtml(clip, open, `data-pg-play="${esc(key)}"`)}</div></div><div data-pg-slot="${esc(key)}"></div></div>`;
   }

@@ -11,6 +11,9 @@ const COVERS_WANTED_PATH = "/api/telegram-center-v26/covers/wanted";
 const PLAYER_GAMES_LIMIT = 45;
 const GOALS_PATH = /^\/api\/telegram-center-v26\/games\/(\d{1,12})\/goals$/;
 const PLAYER_GOALS_PATH = /^\/api\/telegram-center-v26\/players\/(\d{1,12})\/goals$/;
+const TEAM_LEADERS_PATH = /^\/api\/telegram-center-v26\/teams\/([A-Z]{3})\/leaders$/;
+const NHL_CLUB_STATS = (tri, season) => `https://api-web.nhle.com/v1/club-stats/${tri}/${season}/2`;
+export const LEADERS = 5;
 const FONT_PATH = /^\/telegram-app\/fonts\/(inter-(?:cyrillic-ext|cyrillic|latin-ext|latin)-wght-normal\.woff2)$/;
 export const FONT_VERSION = "5.3.0";
 
@@ -184,6 +187,20 @@ export async function loadWantedCovers(env, { since = null, before = null, limit
   return { ok: true, games, next: games.length === lim && last ? `${last.start}|${last.game_pk}` : null };
 }
 
+// the best scorers of a team this season, the regular season only, as the league counts them (points, then goals)
+export async function loadTeamLeaders(env, tri, { now = Date.now(), load = fetchJson } = {}) {
+  const stats = await load(NHL_CLUB_STATS(tri, seasonIdOf(now)), { ttl: 900, timeoutMs: 6000 });
+  const n = (v) => Number(v) || 0, text = (v) => String(v?.default ?? "").trim();
+  const top = (stats?.skaters || []).filter((p) => Number(p?.playerId) && n(p.points) > 0)
+    .sort((a, b) => n(b.points) - n(a.points) || n(b.goals) - n(a.goals) || n(a.gamesPlayed) - n(b.gamesPlayed)).slice(0, LEADERS);
+  let names = new Map();
+  try { if (env?.DB && top.length) names = await loadNames(env.DB, top.map((p) => Number(p.playerId))); } catch (error) { console.error("v26 leaders names failed", error); }
+  return {
+    ok: true, team: tri,
+    players: top.map((p) => ({ player_id: Number(p.playerId), name_ru: names.get(Number(p.playerId)) || null, name_en: `${text(p.firstName)} ${text(p.lastName)}`.trim(), position_code: String(p.positionCode || ""), games: n(p.gamesPlayed), goals: n(p.goals), assists: n(p.assists), points: n(p.points) })),
+  };
+}
+
 export async function handleTelegramCenterV26(request, env, path) {
   const playerGoalsMatch = PLAYER_GOALS_PATH.exec(path);
   if (playerGoalsMatch) {
@@ -197,6 +214,15 @@ export async function handleTelegramCenterV26(request, env, path) {
     } catch (error) {
       console.error("v26 player goals failed", error);
       return json({ ok: false, error: "player_goals_failed" }, 500);
+    }
+  }
+
+  const leadersMatch = TEAM_LEADERS_PATH.exec(path);
+  if (leadersMatch) {
+    if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405);
+    try { return json(await loadTeamLeaders(env, leadersMatch[1])); } catch (error) {
+      console.error("v26 team leaders failed", error);
+      return json({ ok: false, error: "nhl_unavailable" }, 502);
     }
   }
 

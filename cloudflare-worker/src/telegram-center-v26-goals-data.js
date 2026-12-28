@@ -252,6 +252,8 @@ export function buildPlayerSeasonPayload({ playerId, names = {}, season = null, 
         score_after: g.score_after,
         strength_label_ru: g.strength_label_ru,
         modifier_label_ru: g.modifier_label_ru,
+        // the league counts the play-offs apart
+        season_goal: String(gamePk).slice(4, 6) !== "02" ? null : g.scorer.goals_to_date,
         clip: g.clip,
       });
     }

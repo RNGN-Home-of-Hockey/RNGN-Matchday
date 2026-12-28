@@ -4,7 +4,7 @@ import { stateInfo, phaseOf, DEFAULT_CLIPS_BASE } from "./telegram-center-v26-go
 import { loadNames, fetchJson, seasonIdOf } from "./telegram-center-v26-goals.js";
 import { handleTelegramCenterV19ProductData } from "./telegram-center-v19-product-data.js";
 import { homeScreenApp } from "./telegram-center-v27-home-ui.js";
-import { gameFromRow, buildHomePayload, applyNames, applyGoalCounts, applyHeroLive, stripOf, publicGame } from "./telegram-center-v27-home-data.js";
+import { gameFromRow, buildHomePayload, buildGoalTiles, reportOf, applyNames, applyHeroLive, stripOf, publicGame } from "./telegram-center-v27-home-data.js";
 import { buildRussians } from "./telegram-center-v27-russians.js";
 import { pushedIndex } from "./telegram-center-v26-clip-push.js";
 
@@ -93,20 +93,14 @@ async function loadRussianIds(env) {
   return new Set((rows.results || []).map((r) => Number(r.player_id)).filter(Boolean));
 }
 
-// "How many goals in the season" of the Russian scorers: the landing feed of each game says it for every goal (goalsToDate).
-async function loadGoalCounts(tiles) {
-  const counts = new Map();
+// The official reports of the games on the shelf: which goals counted, whose they are and their number in the season.
+async function loadReports(tiles) {
+  const reports = new Map();
   const games = [...new Map(tiles.map((t) => [t.game_pk, t.live])).entries()];
   await Promise.allSettled(games.map(async ([gamePk, live]) => {
-    const landing = await fetchJson(NHL_LANDING(gamePk), { ttl: live ? 10 : 3600, timeoutMs: 5000 });
-    for (const period of landing?.summary?.scoring || []) {
-      for (const goal of period?.goals || []) {
-        const n = Number(goal?.goalsToDate);
-        if (goal?.eventId != null && Number.isFinite(n)) counts.set(`${gamePk}:${Number(goal.eventId)}`, n);
-      }
-    }
+    reports.set(gamePk, reportOf(await fetchJson(NHL_LANDING(gamePk), { ttl: live ? 10 : 3600, timeoutMs: 5000 })));
   }));
-  return counts;
+  return reports;
 }
 
 // The clip index of the highlights server. When the server is slow (it answered in more than 4 s now and then) the shelf of goals
@@ -129,7 +123,7 @@ export async function loadClipIndex(base, { fetcher = fetchJson, now = Date.now(
 const realDeps = {
   loadRussians,
   loadRussianIds,
-  loadGoalCounts,
+  loadReports,
   loadGames: (env, now) => loadGames(env.DB, now),
   loadFeatured,
   // the copy pushed by the clip server first (every data centre reads it), the server itself when the copy is stale
@@ -157,20 +151,28 @@ export async function loadHomePayload(env, { now = Date.now(), deps = realDeps }
   const featured = featuredResult.status === "fulfilled" ? featuredResult.value : null;
   if (featuredResult.status === "rejected") console.error("v27 featured failed", featuredResult.reason);
   const index = indexResult.status === "fulfilled" ? indexResult.value : null;
-  const payload = buildHomePayload({
-    games, now, featured, index, indexOk: Boolean(index && Array.isArray(index.games)), clipsBase: base,
+  const goalsFrom = {
+    games, now, index, indexOk: Boolean(index && Array.isArray(index.games)), clipsBase: base,
     russianIds: idsResult.status === "fulfilled" ? idsResult.value : null,
-  });
+  };
+  const payload = buildHomePayload({ ...goalsFrom, featured });
 
   payload.russians = { ok: russiansResult.status === "fulfilled", day: first.strip_day, items: russiansResult.status === "fulfilled" ? russiansResult.value : [] };
+
+  if (deps.loadReports) {
+    const reports = new Map();
+    // twice at most: when cancelled goals leave the shelf short, the day before comes in with games of its own
+    for (let i = 0; i < 2; i += 1) {
+      const fresh = payload.goals.items.filter((t) => !reports.has(t.game_pk));
+      if (!fresh.length) break;
+      try { for (const [pk, report] of await deps.loadReports(fresh)) reports.set(pk, report); } catch (error) { console.error("v27 reports failed", error); break; }
+      payload.goals = buildGoalTiles({ ...goalsFrom, reports });
+    }
+  }
 
   const ids = [...new Set(payload.goals.items.map((t) => t.scorer_id).filter(Boolean))];
   if (ids.length) {
     try { applyNames(payload.goals, await deps.loadNames(env, ids)); } catch (error) { console.error("v27 names failed", error); }
-  }
-  const russianTiles = payload.goals.items.filter((t) => t.russian);
-  if (russianTiles.length && deps.loadGoalCounts) {
-    try { applyGoalCounts(payload.goals, await deps.loadGoalCounts(russianTiles)); } catch (error) { console.error("v27 goal counts failed", error); }
   }
   if (featured && phaseOf(featured.game_state) === "live") {
     try { applyHeroLive(payload, await deps.loadHeroLive(featured)); } catch (error) { console.error("v27 live label failed", error); }
