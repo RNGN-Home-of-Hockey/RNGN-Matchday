@@ -22,7 +22,7 @@ const ANSWERS = {
   broadcasts: { games: [{ game_pk: 1, calendar_date: iso, start_utc: `${iso}T00:00:00Z`, away: { tri: "STL", name: "Сент-Луис" }, home: { tri: "TBL", name: "Тампа-Бэй" }, state: "FUT", broadcasts: [] }] },
   standings: { conferences: [{ key: "E", title: "Восток", divisions: [{ title: "Атлантика", rows: [{ tri: "TBL", name_ru: "Тампа-Бэй", gp: 1, w: 1, l: 0, otl: 0, pts: 2, division_rank: 1 }] }] }] },
 };
-const kind = (u) => (/\/games\?/.test(u) ? "games" : /\/broadcasts\?/.test(u) ? "broadcasts" : /\/standings/.test(u) ? "standings" : "other");
+const kind = (u) => (/\/games\?/.test(u) ? "games" : /\/broadcasts\?/.test(u) ? "broadcasts" : /\/standings/.test(u) ? "standings" : /\/players\?/.test(u) ? "players" : "other");
 
 // one app; every request waits until the test lets its answer go
 function boot() {
@@ -37,7 +37,7 @@ function boot() {
     beforeParse(w) {
       w.fetch = (u) => new Promise((resolve) => {
         const k = kind(String(u));
-        held.push({ k, go: () => resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(ANSWERS[k] || {})) }) });
+        held.push({ k, u: String(u), go: () => resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(ANSWERS[k] || {})) }) });
       });
     },
   });
@@ -127,6 +127,36 @@ function boot() {
   await app.tap("broadcasts");
   await app.release("broadcasts");
   assert.ok(app.view().querySelector(".v19Archive .v19Cal"));
+  app.close();
+}
+
+// ---- 4) the search of players (28.12.2026): «Макдэвид» was looked for only among the Russians of the list and nothing was found ------
+{
+  const app = boot();
+  await tick();
+  const step = async () => { while (app.held.some((h) => h.k === "other")) await app.release("other"); };
+  const asked = () => new URL(app.held.filter((h) => h.k === "players").at(-1).u, "https://x.test").searchParams;
+  const type = async (v) => { const q = app.d.getElementById("q"); q.focus(); q.value = v; q.dispatchEvent(new app.window.Event("input", { bubbles: true })); await tick(300); await step(); };
+  await app.tap("players"); await step();
+  assert.equal(asked().get("country"), "RUS", "the list opens with the Russians, as before");
+  ANSWERS.players = { players: [] };
+  await app.release("players");
+  await type("Макдэвид");
+  assert.deepEqual([asked().get("q"), asked().get("country")], ["Макдэвид", ""], "a name is looked for among all the players");
+  await app.release("players");
+  assert.equal(app.d.querySelector(".playerCountry.on").textContent, "Все");
+  assert.match(app.d.getElementById("players").textContent, /Игроки не найдены/, "an empty answer is said in words");
+  assert.equal(app.d.activeElement.id, "q", "the field keeps the keyboard");
+  // a late answer of an older search does not overwrite the newer one
+  await type("Макд"); await type("Макда");
+  await app.release("players");
+  const before = app.d.getElementById("q");
+  before.dataset.seen = "1";
+  await app.release("players");
+  assert.ok(!app.d.getElementById("q").dataset.seen, "the newest answer is drawn");
+  assert.equal(app.d.getElementById("q").value, "Макда");
+  await type("");
+  assert.equal(asked().get("country"), "RUS", "an empty field: the list as it was");
   app.close();
 }
 

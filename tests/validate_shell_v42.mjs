@@ -350,8 +350,9 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   assert.ok(!/Winline|v29-bet/i.test(css), "the partner's line is not touched");
   // «Матчи» (the owner, 2026-12-26): the odds only get a line of their own under the teams, they are never hidden or repainted
   const odds = css.split("\n").filter((l) => /\.v19CardOdds\{/.test(l));
-  assert.equal(odds.length, 1);
-  assert.match(odds[0], /\{grid-column:1\/-1!important;grid-row:2!important;width:100%!important;margin:0!important\}/);
+  assert.equal(odds.length, 2, "a game without a cover and a game with one");
+  assert.match(odds.find((l) => !l.includes(":not(:has(>.v19Thumb>img))")), /\{grid-column:1\/-1!important;grid-row:3!important;width:100%!important;margin:0!important\}/);
+  assert.match(odds.find((l) => l.includes(":not(:has(>.v19Thumb>img))")), /\{grid-column:1\/-1!important;grid-row:2!important;width:100%!important;margin:0!important\}/);
   window.close();
 }
 

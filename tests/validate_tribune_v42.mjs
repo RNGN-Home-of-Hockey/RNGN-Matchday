@@ -95,6 +95,7 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   assert.match(deck().querySelector(".v42When").textContent, /^Сегодня \d\d:\d\d · через 1 ч 30 мин$/);
   assert.deepEqual([...deck().querySelectorAll(".v29Slot.v29CardSlot")].map((x) => x.dataset.v29Game), ["12"], "the predictions layer draws the vote of this game");
   assert.equal(deck().querySelector('[data-v42-deck="prev"]').disabled, false);
+  assert.equal(deck().querySelector('[data-v42-deck="prev"]').textContent, "‹ Матч 1", "not a second «Назад» beside the one of the exact score");
   // the buttons drawn inside by the other layer survive the next looks at the page
   deck().querySelector(".v29Slot").innerHTML = '<button data-v29-pick="home">MTL</button>';
   window.HOHV42.sync();
@@ -107,6 +108,7 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   deck().querySelector('[data-v42-deck="prev"]').click();
   assert.equal(deck().dataset.v42At, "0");
   assert.equal(deck().querySelector('[data-v42-deck="prev"]').disabled, true);
+  assert.equal(deck().querySelector('[data-v42-deck="prev"]').textContent, "", "the first card has nothing before it");
   assert.ok(deck().querySelector('[data-v42-deck="next"]').classList.contains("go"), "a game with my pick: «Дальше» is the main button");
 
   // a swipe: to the left the next game, to the right the previous one, a vertical move is a scroll

@@ -128,7 +128,7 @@ html.v42 #v29MatchesHead .v29Fx{margin:0!important}
 html.v42 #view .v19BroadcastList{display:grid!important;gap:6px!important}
 html.v42 #view .v19Broadcast{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:6px 10px!important;margin:0!important;padding:8px 10px!important;min-height:0!important;border:1px solid var(--v42-line)!important;border-radius:14px!important;background:var(--v42-card)!important;box-shadow:none!important}
 html.v42 #view .v19Broadcast .v19Thumb{min-width:0!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important}
-html.v42 #view .v19Broadcast .v19ThumbTeams{display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;grid-template-areas:"mid away" "mid home"!important;align-items:center!important;gap:5px 8px!important;padding:0!important;min-height:0!important}
+html.v42 #view .v19Broadcast .v19ThumbTeams{display:grid!important;grid-template-columns:minmax(48px,auto) minmax(0,1fr)!important;grid-template-areas:"mid away" "mid home"!important;align-items:center!important;gap:5px 8px!important;padding:0!important;min-height:0!important}
 html.v42 #view .v19Broadcast .v19ThumbTeams>[data-v19-side]{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;min-width:0!important;text-align:left!important}
 html.v42 #view .v19Broadcast .v19ThumbTeams>[data-v19-side="away"]{grid-area:away!important}
 html.v42 #view .v19Broadcast .v19ThumbTeams>[data-v19-side="home"]{grid-area:home!important}
@@ -265,6 +265,14 @@ html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds) .v42Pic
 html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds) .v19CardOdds{grid-column:1/-1!important;grid-row:2!important;width:100%!important;margin:0!important}
 html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds) .v29CardSlot{grid-column:1/-1!important;grid-row:3!important}
 html.v42 #view .v19Broadcast:not(:has(>.v19Thumb>img)):has(.v19CardOdds) .v29CardSlot:has(.v29Vote.compact:not([data-v29-stage])){display:none!important}
+/* the same with a cover: the cover, the teams beside it, the odds under both (beside the cover they did not fit their buttons) */
+html.v42 #view .v19Broadcast:has(>.v19Thumb>img):has(.v19CardOdds){grid-template-columns:92px minmax(0,1fr)!important}
+html.v42 #view .v19Broadcast:has(>.v19Thumb>img):has(.v19CardOdds)>.v19Thumb{grid-column:1!important;grid-row:1/span 2!important}
+html.v42 #view .v19Broadcast:has(>.v19Thumb>img):has(.v19CardOdds)>.v19BroadcastText{display:contents!important}
+html.v42 #view .v19Broadcast:has(>.v19Thumb>img):has(.v19CardOdds) .v19Board{grid-column:2;grid-row:1}
+html.v42 #view .v19Broadcast:has(>.v19Thumb>img):has(.v19CardOdds) :is(.v42PickChip,.v29CardSlot){grid-column:2!important;grid-row:2!important}
+html.v42 #view .v19Broadcast:has(>.v19Thumb>img):has(.v19CardOdds) .v29CardSlot:has(.v29Vote.compact:not([data-v29-stage])){display:none!important}
+html.v42 #view .v19Broadcast:has(>.v19Thumb>img):has(.v19CardOdds) .v19CardOdds{grid-column:1/-1!important;grid-row:3!important;width:100%!important;margin:0!important}
 .v42PickChip{justify-self:end;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 11px;border:1px dashed color-mix(in srgb,var(--v42-accent) 70%,transparent);border-radius:99px;background:none;color:var(--v42-accent);font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}
 /* «Трибуна»: «Мой сезон» on a dark poster (both themes), the orange «Играть», the cards of today's games */
 html.v42 :is(.v42Season,#v42Deck){position:relative;border:0;border-radius:22px;background:radial-gradient(120% 80% at 100% -8%,rgba(255,90,0,.38),transparent 55%),linear-gradient(165deg,#1f1528,#0c0d14 72%);color:#fff;box-shadow:0 16px 38px rgba(0,0,0,.3)}
@@ -321,7 +329,7 @@ html.v42Root.v42DeckOpen[data-v42-tab="game"] #view{display:none!important}
 .v42DeckNav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .v42DeckNav button{min-height:46px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:none;color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
 .v42DeckNav button.go{border-color:#ff5a00;background:#ff5a00}
-.v42DeckNav button:disabled{opacity:.35;cursor:default}
+.v42DeckNav button:disabled{opacity:.35;cursor:default}.v42DeckNav button:empty{visibility:hidden}
 #v42Deck .v42Note{color:#a9adbf;text-align:center}
 /* «Мой сезон» says the level, the streak and the place: the same lines of the older profile card are not repeated under it */
 html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29Bar,.v29Stats,.v29Streak){display:none!important}
@@ -540,7 +548,7 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
     return `<section id="v42Deck" data-v42-at="${i}" aria-label="Прогнозы на сегодня"><div class="v42DeckTop"><button type="button" data-v42-deck="close">‹ Трибуна</button><span>Матч ${i + 1} из ${games.length}</span></div>`
       + `<div class="v42Steps" aria-hidden="true">${steps}</div><div class="v42When">${esc(when)}</div><div class="v42Duel">${team(g.away)}<span>vs</span>${team(g.home)}</div>`
       + `<div class="v29Slot v29CardSlot" data-v29-game="${esc(g.game_pk)}"></div>`
-      + `<div class="v42DeckNav"><button type="button" data-v42-deck="prev"${i ? "" : " disabled"}>‹ Назад</button><button type="button" class="${g.my || !g.open ? "go" : ""}" data-v42-deck="${last ? "close" : "next"}">${last ? "Готово" : "Дальше ›"}</button></div>`
+      + `<div class="v42DeckNav"><button type="button" data-v42-deck="prev"${i ? "" : " disabled"}>${i ? `‹ Матч ${i}` : ""}</button><button type="button" class="${g.my || !g.open ? "go" : ""}" data-v42-deck="${last ? "close" : "next"}">${last ? "Готово" : "Дальше ›"}</button></div>`
       + '<p class="v42Note">Победа с учётом овертайма и буллитов. Выбор можно менять до начала матча.</p></section>';
   }
   function openDeck(at) {
