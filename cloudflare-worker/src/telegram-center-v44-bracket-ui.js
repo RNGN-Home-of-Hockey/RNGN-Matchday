@@ -750,6 +750,8 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     return `<div class="v44H">${logoHtml()}<span><b>Молодёжный чемпионат мира</b><small>${esc(line)}</small></span></div>`
       + `<div class="v44Two"><button type="button" data-v44-open="b">${d && d.my ? "Моя сетка" : d && d.locked && d.fill ? "Заполнить" : "Сетка"}</button><button type="button" data-v44-open="m">Прогнозы</button></div>`;
   }
+  // one element for the whole life of the page: «Главное» is put aside while a player is open (V15.keep), and a second card would come back with it
+  let onlyCard = null;
   function paintCard() {
     const bar = document.getElementById("v42Bar"), tab = (window.HOHV42 && window.HOHV42.state.tab) || document.documentElement.dataset.v42Tab;
     let card = document.getElementById("v44Card");
@@ -759,9 +761,12 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     }
     const html = cardHtml();
     if (!card) {
-      card = document.createElement("section");
-      card.id = "v44Card";
-      card.setAttribute("aria-label", T.short);
+      card = onlyCard;
+      if (!card) {
+        card = onlyCard = document.createElement("section");
+        card.id = "v44Card";
+        card.setAttribute("aria-label", T.short);
+      }
       bar.before(card);
     }
     if (card.v44Html !== html) { card.innerHTML = html; card.v44Html = html; }
