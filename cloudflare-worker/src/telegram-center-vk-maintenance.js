@@ -14,6 +14,8 @@ const META_LAST_ERROR = "hoh_vk_video_last_error";
 const HISTORICAL_NOT_BEFORE = Date.parse("2024-09-15T00:00:00Z") / 1000;
 const MATCH_WINDOW_MS = 36 * 3600 * 1000;
 const MIN_CANONICAL_DURATION_SECONDS = 60 * 60;
+// the links this module makes itself ("title_teams_…"); a link with any other method was set by hand and is never replaced here
+const AUTO_METHOD = /^title_teams_/;
 
 const TEAM_ALIASES = {
   ANA:["anaheim","ducks","анахайм","дакс"], BOS:["boston","bruins","бостон","брюинз"], BUF:["buffalo","sabres","баффало","сейбрз"],
@@ -188,23 +190,79 @@ async function ingestPage(env,items,{offset,mode}){
   const eligible=records.filter(x=>x.parsed_home_tri&&x.parsed_away_tri&&(x.scheduled_at||x.published_at)&&broadcastLengthEligible(x));
   const rejected=records.filter(x=>!broadcastLengthEligible(x));
   if(rejected.length)await deleteMappingsForSources(env.DB,rejected.map(x=>x.source_key));
-  let matchable=eligible,alreadyMapped=0;
-  if(mode==="latest"&&eligible.length){
-    const mapped=await loadMappedSourceKeys(env.DB,eligible);
-    matchable=eligible.filter(x=>!mapped.has(x.source_key));
-    alreadyMapped=eligible.length-matchable.length;
-  }
+  const deadUnlinked=mode==="latest"?await unlinkDeletedStreams(env.DB,records):0;
+  const linked=await loadLinks(env.DB,"source_key",eligible.map(x=>x.source_key));
+  const linkedBySource=new Map(linked.map(x=>[x.source_key,x]));
+  const matchable=eligible.filter(x=>{
+    const link=linkedBySource.get(x.source_key);
+    return !link||(mode!=="latest"&&AUTO_METHOD.test(link.match_method));
+  });
+  const alreadyMapped=eligible.length-matchable.length;
   const games=await loadCandidateGames(env.DB,matchable);
-  const mappings=[];
+  const best=new Map();
   let ambiguous=0,unmatched=0;
   for(const record of matchable){
     const match=matchFromCandidates(games,record.parsed_home_tri,record.parsed_away_tri,record.scheduled_at||record.published_at,record);
-    if(match.kind==="matched")mappings.push({game_pk:match.game_pk,source_key:record.source_key,match_method:match.method,match_confidence:match.confidence});
+    if(match.kind==="matched"){
+      const found={...record,game_pk:match.game_pk,match_method:match.method,match_confidence:match.confidence};
+      const rival=best.get(match.game_pk);
+      if(!rival||betterBroadcast(found,rival))best.set(match.game_pk,found);
+    }
     else if(match.kind==="ambiguous")ambiguous++;
     else unmatched++;
   }
+  // A game can have two videos on the channel (the stream was made anew). The linked one gives way only to a better one: without this
+  // the unlinked video replaced the linked one on every run, so the link jumped between the two every two minutes (28 Dec 2026).
+  const current=new Map((await loadLinks(env.DB,"game_pk",[...best.keys()])).map(x=>[Number(x.game_pk),x]));
+  const mappings=[...best.values()].filter(x=>{
+    const link=current.get(x.game_pk);
+    return !link||(AUTO_METHOD.test(link.match_method)&&link.source_key!==x.source_key&&betterBroadcast(x,link));
+  }).map(x=>({game_pk:x.game_pk,source_key:x.source_key,match_method:x.match_method,match_confidence:x.match_confidence}));
   if(mappings.length)await bulkUpsertMappings(env.DB,mappings);
-  return {mode,offset,seen:(items||[]).length,stored:records.length,eligible:eligible.length,already_mapped:alreadyMapped,matched_now:mappings.length,mapped:alreadyMapped+mappings.length,ambiguous,unmatched};
+  return {mode,offset,seen:(items||[]).length,stored:records.length,eligible:eligible.length,already_mapped:alreadyMapped,matched_now:mappings.length,mapped:alreadyMapped+mappings.length,dead_unlinked:deadUnlinked,ambiguous,unmatched};
+}
+
+// on air → just ended or recorded in full → not started yet
+function broadcastRank(x){
+  const status=norm(x?.status);
+  if(/^(started|live|online)$/.test(status))return 3;
+  return /^(upcoming|scheduled)$/.test(status)?1:2;
+}
+// Which of two videos of one game to link. A clearly surer match first (1 / .97 / .92; the small additions of matchFromCandidates do not
+// count), then the state of the stream, then the longer recording, then the one made later.
+export function betterBroadcast(a,b){
+  const sure=x=>Math.floor(Number(x.match_confidence)*20+1e-6);
+  const diff=sure(a)-sure(b)||broadcastRank(a)-broadcastRank(b)||Number(a.duration_seconds||0)-Number(b.duration_seconds||0)||Number(a.video_id)-Number(b.video_id);
+  return diff>0;
+}
+
+// A stream deleted on the channel stays in the table as "upcoming" for good, it only stops being updated. The page of VK is the newest
+// videos in the order of their numbers, so a stream newer than the oldest one of the page has to be on it. An older stream may
+// just have left the page: it is dead only when its game is long over. Ten minutes are several runs: one odd answer unlinks nothing.
+async function unlinkDeletedStreams(db,records){
+  const oldest=Math.min(...records.map(x=>Number(x.video_id)));
+  const done=await db.prepare(`
+    DELETE FROM game_vk_broadcasts
+    WHERE match_method LIKE 'title\\_teams\\_%' ESCAPE '\\' AND source_key IN (
+      SELECT b.source_key FROM game_vk_broadcasts m
+      JOIN vk_broadcasts b ON b.source_key=m.source_key
+      JOIN games g ON g.game_pk=m.game_pk
+      WHERE LOWER(b.status) IN ('upcoming','scheduled','live','online','started','waiting')
+        AND b.updated_at<datetime('now','-10 minutes')
+        AND (CAST(b.video_id AS INTEGER)>? OR julianday(g.scheduled_start_utc)<julianday('now','-12 hours'))
+    );
+  `).bind(oldest).run();
+  return Number(done?.meta?.changes||0);
+}
+
+async function loadLinks(db,column,keys){
+  if(!keys.length)return [];
+  const rows=await db.prepare(`
+    SELECT m.game_pk,m.source_key,m.match_method,m.match_confidence,b.video_id,b.status,b.duration_seconds
+    FROM game_vk_broadcasts m JOIN vk_broadcasts b ON b.source_key=m.source_key
+    WHERE m.${column==="game_pk"?"game_pk":"source_key"} IN (SELECT value FROM json_each(?));
+  `).bind(JSON.stringify(keys)).all();
+  return rows.results||[];
 }
 
 async function bulkUpsertBroadcasts(db,records){
@@ -245,9 +303,8 @@ async function bulkUpsertMappings(db,mappings){
            CAST(json_extract(value,'$.match_confidence') AS REAL),CURRENT_TIMESTAMP,CURRENT_TIMESTAMP
     FROM json_each(?) WHERE 1
     ON CONFLICT(game_pk) DO UPDATE SET
-      source_key=CASE WHEN excluded.match_confidence>=game_vk_broadcasts.match_confidence THEN excluded.source_key ELSE game_vk_broadcasts.source_key END,
-      match_method=CASE WHEN excluded.match_confidence>=game_vk_broadcasts.match_confidence THEN excluded.match_method ELSE game_vk_broadcasts.match_method END,
-      match_confidence=MAX(game_vk_broadcasts.match_confidence,excluded.match_confidence),updated_at=CURRENT_TIMESTAMP;
+      source_key=excluded.source_key,match_method=excluded.match_method,match_confidence=excluded.match_confidence,
+      matched_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP;
   `).bind(payload).run();
 }
 
@@ -258,14 +315,6 @@ async function deleteMappingsForSources(db,keys){
     const part=clean.slice(i,i+80),q=part.map(()=>"?").join(",");
     await db.prepare("DELETE FROM game_vk_broadcasts WHERE source_key IN ("+q+");").bind(...part).run();
   }
-}
-async function loadMappedSourceKeys(db,records){
-  if(!records.length)return new Set();
-  const keys=records.map(x=>String(x.source_key||"")).filter(Boolean);
-  if(!keys.length)return new Set();
-  const placeholders=keys.map(()=>"?").join(",");
-  const rows=await db.prepare("SELECT source_key FROM game_vk_broadcasts WHERE source_key IN ("+placeholders+");").bind(...keys).all();
-  return new Set((rows.results||[]).map(x=>String(x.source_key||"")).filter(Boolean));
 }
 async function loadCandidateGames(db,records){
   const times=records.map(x=>Date.parse(x.scheduled_at||x.published_at||"")).filter(Number.isFinite);
