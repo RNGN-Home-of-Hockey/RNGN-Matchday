@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { JSDOM } from "jsdom";
 import { SCRIPT_PATH, BUILD, handleTelegramCenterV56 } from "../cloudflare-worker/src/telegram-center-v56-home.js";
+import { DatabaseSync } from "node:sqlite";
+import { airOf, broadcastsNow, onAirNow } from "../cloudflare-worker/src/telegram-center-v44-air.js";
+import { TOURNAMENT as T } from "../cloudflare-worker/src/telegram-center-v44-bracket-data.js";
 import { predictionsApp } from "../cloudflare-worker/src/telegram-center-v29-predictions-ui.js";
 
 const script = await handleTelegramCenterV56(new Request("https://x.test" + SCRIPT_PATH), SCRIPT_PATH).text();
@@ -22,7 +25,7 @@ async function page({ at, featured, games = [], slate = [], wjc = [], spoilers =
   w.HOHV27 = { state: { data: { featured, games } } };
   w.HOHNoSpoilers = () => spoilers;
   w.HOHV15 = { api: async (u) => { if (broken) throw new Error("503"); return u.includes("v44") ? { games: wjc } : { games: slate }; } };
-  w.HOHV44 = { nm: (k) => ({ SVK: "Словакия", USA: "США" })[k], open: (x) => opened.push("wjc:" + x) };
+  w.HOHV44 = { nm: (k) => T.teams[k].name, open: (x) => opened.push("wjc:" + x) };
   w.HOHV42 = { go: (x) => opened.push(x) };
   w.HOHV29 = { give: (list) => { w.given = list.map((x) => x.game_pk); } };
   w.eval(script);
@@ -77,6 +80,94 @@ const wjc = [{ no: 8, home: "SVK", away: "USA", start: iso("2026-12-28T23:30") }
   const am = await page({ at: "2026-12-28T06:00", featured: on, games: [on], slate: [early] });
   assert.ok(!am.$(".v27Home").classList.contains("v56Am"), "a game on air in the morning stays first");
   am.close();
+}
+
+// ---- a game of МЧМ on air ---------------------------------------------------------------------------------------------------------
+{
+  const on = { no: 9, home: "SVK", away: "USA", start: iso("2026-12-28T23:30"), broadcast: { url: "https://vkvideo.ru/video-1_9", live: true, over: false } };
+  const after = { no: 10, home: "CAN", away: "LAT", start: iso("2026-12-29T02:00") };
+  const p = await page({ at: "2026-12-28T23:50", featured: next, slate: [next], wjc: [on, after] });
+  assert.equal(p.text("#v56Live"), "Сейчас в эфиреМЧМСловакия — СШАСмотреть трансляцию", "no score: nobody gives it");
+  assert.equal(p.$("#v56Live a").getAttribute("href"), "https://vkvideo.ru/video-1_9");
+  assert.deepEqual([p.$("#v56Live .v55").dataset.v55, p.$("#v56Live .v55").dataset.word], ["wjc:9", "1"]);
+  assert.equal(p.$("#v56Live [data-game]"), null, "not a game of the НХЛ");
+  assert.equal(p.text(".v56Tile.wjc"), "МЧМ ночьюКанада — Латвия02:00", "the tile names the next game, not the same one");
+  p.$("#v56Live a").addEventListener("click", (e) => e.preventDefault());
+  p.$("#v56Live a").click();
+  assert.deepEqual(p.opened, [], "the link is only a link");
+  p.$("#v56Live .v56Pair").click();
+  assert.deepEqual(p.opened, ["wjc:m"]);
+  p.close();
+
+  // no link that is known to work: the page of the streams of the channel; the last game of the day: no tile
+  const bare = await page({ at: "2026-12-28T23:50", featured: next, slate: [next], wjc: [{ ...on, broadcast: { url: null, live: false, over: false } }] });
+  assert.equal(bare.$("#v56Live a").getAttribute("href"), "https://vkvideo.ru/@nhl_home_of_hockey/lives");
+  assert.equal(bare.$(".v56Tile.wjc"), null);
+  bare.close();
+
+  const nhl = [g(1, TBL, CAR, "2026-12-28T23:00", "LIVE", { away_score: 1, home_score: 2 }), g(3, STL, NYR, "2026-12-28T23:00", "LIVE")];
+  const both = await page({ at: "2026-12-28T23:50", featured: nhl[0], games: nhl, wjc: [on] });
+  const cards = [...both.w.document.querySelectorAll("#v56Live>.v56Card")];
+  assert.deepEqual(cards.map((c) => c.classList.contains("v56Small")), [false, true], "МЧМ is big, the НХЛ is short under it");
+  assert.equal(cards[1].textContent, "НХЛ в эфире1:2Тампа-Бэй — КаролинаСмотретьЕщё 1 матч в эфире ›");
+  assert.equal(both.$(".v27Hero[data-game]"), cards[1], "the line of the partner (v32) finds the game of the НХЛ");
+  both.close();
+  const hidden = await page({ at: "2026-12-28T23:50", featured: nhl[0], games: nhl, wjc: [on], spoilers: true });
+  assert.match(hidden.text("#v56Live .v56Small"), /• : •/);
+  hidden.close();
+
+  const am = await page({ at: "2026-12-29T06:00", featured: g(5, NYR, STL, "2026-12-29T22:00"), wjc: [{ ...on, start: iso("2026-12-29T04:30") }] });
+  assert.ok(am.$("#v56Live") && !am.$(".v27Home").classList.contains("v56Am"), "in the morning it stays first");
+  am.close();
+  const alone = await page({ at: "2026-12-28T23:50", featured: null, wjc: [on] });
+  assert.ok(alone.$(".v27Home").classList.contains("v56") && alone.$("#v56Live"), "also on a day without the НХЛ");
+  alone.close();
+  const off = await page({ at: "2026-12-28T23:50", featured: next, wjc: [on], wjcOn: false });
+  assert.equal(off.$("#v56Live"), null, "without the tab of МЧМ there is no card");
+  off.close();
+
+  // when it ends
+  const live = async (at, wjc) => { const q = await page({ at, featured: next, wjc }); const n = [...q.w.document.querySelectorAll("#v56Live .v55")].map((x) => x.dataset.v55).join() + (q.$("#v56Live .v56More") ? "+more" : ""); q.close(); return n; };
+  const quiet = { ...on, broadcast: undefined };
+  assert.equal(await live("2026-12-28T23:29", [on]), "", "not before the start");
+  assert.equal(await live("2026-12-29T01:40", [{ ...on, result: { home_score: 1, away_score: 2, ending: "REG" } }]), "");
+  assert.equal(await live("2026-12-29T01:40", [{ ...on, broadcast: { url: null, live: false, over: true } }]), "");
+  assert.equal(await live("2026-12-29T03:20", [on]), "wjc:9", "a long overtime: VK says it is on");
+  assert.equal(await live("2026-12-29T03:20", [quiet]), "");
+  assert.equal(await live("2026-12-29T02:10", [quiet, after]), "wjc:10", "the next one has started: the one before is not kept");
+  assert.equal(await live("2026-12-29T02:10", [on, after]), "wjc:10+more", "both are really on");
+}
+
+// ---- which video is the game (telegram-center-v44-air.js) -----------------------------------------------------------------------------
+{
+  const G = { no: 9, home: "SVK", away: "USA", start: "2026-12-28T20:30:00.000Z", result: null }, start = Date.parse(G.start), MIN = 60000;
+  const row = (status, more = {}) => ({ title: "Словакия — США | Групповой этап МЧМ 2027 | 28.12.2026", status, web_url: `https://vk.test/${status}`, duration_seconds: 0, updated_at: "2026-12-28 21:00:00", published_at: "2026-12-26T10:00:00.000Z", ...more });
+  const at = start + 31 * MIN, air = (rows, now = at) => airOf(rows, G, T.teams, now), none = { url: null, live: false, over: false };
+  assert.deepEqual(air([row("upcoming"), row("started")]), { url: "https://vk.test/started", live: true, over: false });
+  assert.deepEqual(air([row("upcoming")]), { url: "https://vk.test/upcoming", live: false, over: false });
+  assert.deepEqual(air([row("upcoming", { updated_at: "2026-12-28 18:02:05" })]), none, "a deleted stream is not updated any more: no link to it");
+  for (const title of ["Словакия — США | Групповой этап МЧМ 2027 | 27.12.2026", "Словакия — США | Хайлайты: обзор матча | МЧМ 2027 | 28.12.2026", "Словакия — Швеция | Групповой этап МЧМ 2027 | 28.12.2026", "Словакия — США | Олимпиада | 28.12.2026"]) assert.deepEqual(air([row("started", { title })]), none, title);
+  assert.deepEqual(air([row("finished", { duration_seconds: 9000 })]), none, "a stream that broke off is not the end of the game");
+  assert.deepEqual(air([row("finished", { duration_seconds: 9000 }), row("upcoming")], start + 160 * MIN), { url: null, live: false, over: true });
+  assert.equal(air([row("waiting")], start + 160 * MIN).over, true);
+  assert.deepEqual([start - 1, start, start + 299 * MIN, start + 300 * MIN].map((n) => onAirNow(G, n)), [false, true, true, false]);
+  assert.equal(onAirNow({ ...G, result: {} }, at), false);
+  // the day of Moscow: 23:00 UTC is the next day there
+  assert.equal(airOf([row("started", { title: "Канада — Латвия | Групповой этап МЧМ 2027 | 29.12.2026", updated_at: "2026-12-28 23:10:00" })], { home: "CAN", away: "LAT", start: "2026-12-28T23:00:00.000Z" }, T.teams, Date.parse("2026-12-28T23:12:00Z")).live, true);
+
+  // the real table, through the answer of the server
+  const raw = new DatabaseSync(":memory:");
+  raw.exec(fs.readFileSync(new URL("../migrations/0016_vk_game_broadcasts.sql", import.meta.url), "utf8").match(/CREATE TABLE IF NOT EXISTS vk_broadcasts \([\s\S]*?\n\);/)[0]);
+  const add = raw.prepare("INSERT INTO vk_broadcasts(source_key,title,status,web_url,duration_seconds,updated_at,published_at) VALUES(?,?,?,?,?,?,?)");
+  [row("started"), row("upcoming", { title: "Нью-Джерси Девилз — Бостон Брюинз | 28.12.2026" })].forEach((r, i) => add.run(String(i), r.title, r.status, r.web_url, 0, r.updated_at, r.published_at));
+  const db = { prepare: (sql) => ({ bind: (...a) => ({ all: async () => ({ results: raw.prepare(sql).all(...a) }) }) }) };
+  assert.deepEqual(await broadcastsNow(db, [G], T.teams, at), { 9: { url: "https://vk.test/started", live: true, over: false } });
+  const never = { prepare: () => { throw new Error("asked"); } }, said = console.error;
+  assert.deepEqual(await broadcastsNow(never, [G], T.teams, start - MIN), {}, "nothing is on: the table is not read");
+  console.error = () => {};
+  assert.deepEqual(await broadcastsNow(never, [G], T.teams, at), {}, "a trouble with the videos does not stop the schedule");
+  console.error = said;
+  assert.match(fs.readFileSync(new URL("../cloudflare-worker/src/telegram-center-v44-bracket.js", import.meta.url), "utf8"), /air\[g\.no\] \? \{ broadcast: air\[g\.no\] \}/);
 }
 
 // ---- the morning -----------------------------------------------------------------------------------------------------------------

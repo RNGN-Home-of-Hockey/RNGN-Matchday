@@ -132,6 +132,7 @@ raw.exec(migration("0062_tournament_brackets.sql"));
 raw.exec(migration("0073_late_brackets.sql"));
 raw.exec(migration("0074_tournament_goals.sql"));
 raw.exec(migration("0065_host_profiles.sql"));
+raw.exec(createOf("0016_vk_game_broadcasts.sql", "vk_broadcasts"));
 const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
   all: async () => ({ results: raw.prepare(sql).all(...args).map((x) => ({ ...x })) }),
