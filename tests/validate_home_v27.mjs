@@ -607,6 +607,8 @@ const sec = (ctx, name) => ctx.document.querySelector(`.v27Home [data-sec="${nam
   assert.match(css, /\.v27Chip\.vk \.v27ChipTop\{justify-self:start;margin-left:3px;max-width:calc\(100% - 34px\)\}/);
 
   assert.equal(sec(ctx, "russians").style.order, "2", "the Russians come right under the strip");
+  assert.match(sec(ctx, "days").querySelector(".v27NhlT").textContent, /^(Вчера|Сегодня|Завтра) в НХЛ$|^НХЛ, \d/, "the name of the block of v56");
+  assert.equal(sec(ctx, "russians").querySelector(".v27RusT").textContent, "Наши");
   assert.equal(sec(ctx, "goals").style.order, "3", "results: the goals come before the match of the day");
   assert.equal(sec(ctx, "hero").style.order, "4");
   assert.ok(!sec(ctx, "predict"), "the votes of the night moved to the Матчи tab (the owner)");

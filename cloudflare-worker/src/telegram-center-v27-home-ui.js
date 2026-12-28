@@ -324,6 +324,7 @@ html.v15Light .v27Wl{border-color:#e4a176;background:#fff7f0}
 .v27Reel>.v27GoalAll .v27Poster{display:grid;place-content:center}
 .v27Reel>.v27GoalAll .v27Poster b{font-size:44px}
 .v27Reel>.v27GoalAll .v27Poster span{font-size:15px}
+.v27NhlT,.v27RusT,.v27Home:not(.v56)>[data-sec="days"]:not(:has(.v27Days)){display:none}
 .v27Days{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-card)}
 .v27Days button{display:grid;gap:1px;justify-items:center;padding:7px 6px;border:0;border-radius:10px;background:none;color:var(--c-text);font:inherit;cursor:pointer}
 .v27Days button b{font-size:14px;font-weight:800}
@@ -468,12 +469,13 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     if (prevDay(date) === today) return "Завтра";
     return shortDate(date);
   }
-  function daysHtml(d) {
-    const days = d.days;
-    if (!days || !days.other || !days.main) return "";
-    const today = d.today || localToday();
+  // the name of the day (.v27NhlT, .v27RusT below) is seen only on «Главное» of v56, where the days, the scores and the Russians are one block
+  function daysHtml(d, view) {
+    const days = d.days, today = d.today || localToday(), shown = view.strip_day, word = shown ? relDay(shown, today) : "";
+    const title = !word || !(view.loadingOther || (view.games || []).length) ? "" : `<b class="v27NhlT">${/^(Вчера|Сегодня|Завтра)$/.test(word) ? `${word} в НХЛ` : `НХЛ, ${esc(word)}`}</b>`;
+    if (!days || !days.other || !days.main) return title;
     const btn = (key, x) => `<button type="button" data-v27-day="${key}" class="${st.dayView === key ? "on" : ""}"><b>${esc(relDay(x.date, today))}</b><span>${esc(x.count)} ${plural(x.count, "матч", "матча", "матчей")}</span></button>`;
-    return `<div class="v27Days">${btn("other", days.other)}${btn("main", days.main)}</div>`;
+    return `${title}<div class="v27Days">${btn("other", days.other)}${btn("main", days.main)}</div>`;
   }
   // what the strip and the Russians show: the day of the page or, after a tap on the other button, that day
   function viewData(d) {
@@ -537,7 +539,7 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     const items = r.items.map((p) => ({ p, mine: mineIds.has(p.player_id) }));
     items.sort((a, b) => Number(b.mine) - Number(a.mine));
     const hasStats = !hide && r.items.some((p) => p.line);
-    return `<div class="v27Rus v27Shelf" aria-label="${esc(russiansTitle(d))}${hasStats ? " · голы + передачи" : ""}">${items.map((x) => russianHtml(x.p, hide, x.mine)).join("")}</div>`;
+    return `<div class="v27RusT">Наши</div><div class="v27Rus v27Shelf" aria-label="${esc(russiansTitle(d))}${hasStats ? " · голы + передачи" : ""}">${items.map((x) => russianHtml(x.p, hide, x.mine)).join("")}</div>`;
   }
 
   function oddHtml(label, value, gamePk) {
@@ -866,7 +868,7 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     }
     // the goals always come before the match of the day (the owner: «Голы вчера переносим выше, между русские сегодня и матчем дня»)
     const view = viewData(d);
-    setSec("days", daysHtml(d), 0);
+    setSec("days", daysHtml(d, view), 0);
     setSec("strip", view.loadingOther ? SKEL_STRIP : stripHtml(view), 1);
     setSec("russians", view.loadingOther ? "" : russiansHtml(view), 2);
     setSec("goals", goalsHtml(d), 3);

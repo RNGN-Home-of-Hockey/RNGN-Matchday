@@ -463,7 +463,7 @@ const OTHER = { ...FULL, c: "CAN" };
   const $ = (s) => w.document.querySelector(s);
   const tap = (s) => { const el = typeof s === "string" ? $(s) : s; assert.ok(el, `no ${s}`); el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); };
   await tick();
-  assert.match($("#v44Card").textContent, /Молодёжный чемпионат мира[\s\S]*26 декабря, 21:00/);
+  assert.equal($("#v44Card").textContent, "Сетка МЧМЗаполнить сетку ›", "one thin line while the bracket is not filled in (the owner, 2026-12-28)");
   assert.equal(w.document.querySelectorAll("#v44Card .v44Rw").length, 0, "no list of the games on «Главное»");
   assert.equal($("#v44Card").nextElementSibling.id, "v42Bar");
   // the tab of its own, the third in the bar
@@ -690,6 +690,7 @@ const OTHER = { ...FULL, c: "CAN" };
   tap("[data-v44-save]");
   await tick();
   assert.equal(posted.length, 1);
+  assert.equal($("#v44Card"), null, "the bracket is saved: no line on «Главное»");
   assert.deepEqual([posted[0].A, posted[0].B, facts.q.every((k) => posted[0].q.includes(k))], [known.places.A, known.places.B, true]);
   w.close();
 }

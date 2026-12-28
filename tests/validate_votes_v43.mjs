@@ -289,7 +289,7 @@ function makeApp({ signed = true, week = WEEK([]), fail = false } = {}) {
   window.close();
   const monday = makeApp({ week: WEEK([], [best(`${GAME}:9`, 9, "Лучший прошлой")]) });
   await tick(250);
-  assert.match(monday.document.querySelector("#v43Best .v43BestHead b").textContent, /Лучшие голы прошлой недели/);
+  assert.match(monday.document.querySelector("#v43Best .v43BestHead b").textContent, /Лучшие голы недели/);
   monday.window.close();
 }
 {

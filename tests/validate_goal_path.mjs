@@ -76,7 +76,7 @@ const plain = (v) => JSON.parse(JSON.stringify(v)), wait = (ms = 20) => new Prom
     : p.includes("/players/") ? { ok: true, player: { ...man, team: "CAN", season: [] } }
     : /\/teams\/CAN$/.test(p) ? { ok: true, team: { code: "CAN", status: "final" }, players: [man] }
     : p.endsWith("/teams") ? { ok: true, teams: [{ code: "CAN", players: 1, status: "final" }] }
-    : { ok: true, signed_in: false, locked: true, truth: truthOf(T, []), test: null, my: null, fill: null }) };
+    : { ok: true, signed_in: false, locked: true, truth: truthOf(T, []), test: null, my: null, fill: { games: [] } }) };
   w.eval(await (await handleTelegramCenterV44(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).text());
   const $ = (s) => w.document.querySelector(s);
   const tap = async (s) => { const el = $(s); assert.ok(el, `no ${s}`); el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); await wait(); };

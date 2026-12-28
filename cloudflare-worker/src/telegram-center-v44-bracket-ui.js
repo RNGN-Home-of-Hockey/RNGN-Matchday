@@ -72,15 +72,13 @@ html.v42.v44Open body #v42Nav{display:grid}
 html.v44Tab #v42Nav #v44Nav{background:linear-gradient(var(--m),${L.fade[1]});border-radius:14px;color:#fff}
 html.v44Tab #v42Nav [data-v42-tab].on{color:#8a8fa3}html.v44Tab #v42Nav [data-v42-tab].on svg{filter:none}
 @media (max-width:340px){#v42Nav.v44Six button{font-size:9.5px}}
-#v44Card{padding:14px;border:1px solid color-mix(in srgb,var(--b) 40%,transparent);border-radius:18px;background:var(--fade);color:#fff}
+#v44Card{display:block}
 .v44H{display:flex;gap:12px;align-items:center}.v44H .v44Logo{height:66px;width:auto;flex:none;display:block}
-#v44Card b{display:block;font-size:20px;font-weight:900;line-height:1.15}#v44Card small{display:block;margin-top:3px;font-size:14px!important;font-weight:700;line-height:1.35;color:var(--b)}
-.v44Two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-#v44Card button{min-height:48px;padding:0 8px;border:0;border-radius:14px;background:var(--go);color:#fff;font:inherit;font-size:16px;font-weight:900;cursor:pointer}#v44Card button+button{background:rgba(255,255,255,.18)}
+#v44Card button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:0 14px;border:1px solid #1f5b55;border-radius:16px;background:#0f2325;color:#f7f7fb;font:inherit;font-size:16px;font-weight:800;text-align:left;cursor:pointer}#v44Card i{font-style:normal;color:#4fe0bd;white-space:nowrap}html.v15Light #v44Card button{border-color:#bfe5dc;background:#eefaf6;color:#0c0d14}html.v15Light #v44Card i{color:#0b6f5a}
 #v44Page{position:fixed;inset:0;z-index:55;overflow-y:auto;overscroll-behavior:contain;background:#0b0d14 linear-gradient(170deg,#1d1533 0,#0f0f1a 340px,#0b0d14 700px) no-repeat;color:#f7f7fb;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
 #v44Page *{box-sizing:border-box;min-width:0}
 #v44Page button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#v44Page button:focus-visible,#v44Card button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#v44Page button:focus-visible,#v44Card button:focus-visible{outline:3px solid #ff8a45;outline-offset:2px}
 .v44In{max-width:560px;margin:auto;min-height:100%}
 .v44Top{padding:calc(12px + max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px)) 14px 14px;background:var(--fade)}
 .v44Top button{min-height:44px;border:0;background:none;padding:0 12px 0 0;font-weight:800!important}
@@ -777,12 +775,11 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     }
     if (st.open) { if (b.getAttribute("aria-current") !== "page") b.setAttribute("aria-current", "page"); } else if (b.hasAttribute("aria-current")) b.removeAttribute("aria-current");
   }
+  // one thin line, and only while this person can still fill in the bracket; the tournament has its own tab (the owner, 2026-12-28)
   function cardHtml() {
-    // only the name, the start and the two buttons: the list of the games lives in the tab (the owner, 2026-12-21)
     const d = st.d;
-    const line = d && d.locked ? (d.me ? `${points(d.me.points)} · место ${d.me.rank}` : d.fill ? "Сетку ещё можно заполнить" : "Турнир идёт") : `Старт ${T.start_ru}`;
-    return `<div class="v44H">${logoHtml()}<span><b>Молодёжный чемпионат мира</b><small>${esc(line)}</small></span></div>`
-      + `<div class="v44Two"><button type="button" data-v44-open="b">${d && d.my ? "Моя сетка" : d && d.locked && d.fill ? "Заполнить" : "Сетка"}</button><button type="button" data-v44-open="m">Прогнозы</button></div>`;
+    if (!d || d.my || (d.locked && !d.fill)) return "";
+    return '<button type="button" data-v44-open="b"><span>Сетка МЧМ</span><i>Заполнить сетку ›</i></button>';
   }
   // one element for the whole life of the page: «Главное» is put aside while a player is open (V15.keep), and a second card would come back with it
   let onlyCard = null;
@@ -794,6 +791,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
       if (!st.busy && Date.now() - st.at > FRESH_MS) load();
     }
     const html = cardHtml();
+    if (!html) { if (card) card.remove(); return; }
     if (!card) {
       card = onlyCard;
       if (!card) {

@@ -53,11 +53,12 @@ const wjc = [{ no: 8, home: "SVK", away: "USA", start: iso("2026-12-28T23:30") }
   assert.deepEqual(tiles, ["НХЛ сегодня ночью|2 матча|первый в 22:00", "МЧМ сегодня|Словакия — США|23:30"]);
   p.w.document.querySelectorAll(".v56Tile").forEach((b) => b.click());
   assert.deepEqual(p.opened, ["matches", "wjc:m"]);
-  assert.equal(p.$("#v44Card").parentNode, p.$(".v27Home"), "the banner is not lost, it stands lower");
+  assert.equal(p.$("#v44Card").parentNode, p.$(".v27Home"), "the line about the bracket goes under the tiles");
   const css = p.$("#v56css").textContent;
   assert.match(css, /\[data-sec="hero"\],\.v27Home\.v56>#v39Me\.guest\{display:none!important\}/, "no request to sign in, no second card of the same game");
   assert.deepEqual([...p.w.given], [2, 1], "the vote gets the games without a request of its own");
   assert.ok(css.includes("#v56Ask:has(.v29Slot:empty){display:none!important}"), "never a question without the buttons");
+  assert.ok(css.includes(".v56>:is(#v56Day,#v44Card){order:3!important}"), "the evening the owner approved: the question, the tiles, the line, the goals");
   const node = p.$("#v56Ask .v29Slot");
   p.w.HOHV56.paint();
   assert.equal(p.$("#v56Ask .v29Slot"), node, "a repaint keeps the vote on the screen");
@@ -176,7 +177,7 @@ const wjc = [{ no: 8, home: "SVK", away: "USA", start: iso("2026-12-28T23:30") }
   assert.ok(p.$(".v27Home").classList.contains("v56Am"));
   assert.match(p.text("#v56Ask"), /^Прогнозы на вечерВсе ›Кто победит\?/);
   const css = p.$("#v56css").textContent;
-  for (const [s, n] of [['[data-sec="goals"]', 1], ["#v56Day", 2], ["#v56Ask", 3]]) assert.ok(css.includes(`.v56Am>${s}{order:${n}!important}`), s);
+  for (const [s, n] of [['[data-sec="goals"]', 1], [':is([data-sec="days"],[data-sec="strip"],[data-sec="russians"])', 2], ["#v56Ask", 4]]) assert.ok(css.includes(`.v56Am>${s}{order:${n}!important}`), s);
   p.$('#v56Ask [data-v56="game"]').click();
   assert.deepEqual(p.opened, ["game"]);
   p.close();

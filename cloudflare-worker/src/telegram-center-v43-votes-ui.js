@@ -77,15 +77,19 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
 .v43BestHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .v43BestHead b{font-size:18px;font-weight:900;color:var(--v42-ink,#f7f7fb)}
 .v43BestHead small{font-size:12px;font-weight:700;color:var(--v42-muted,#9094a8);white-space:nowrap}
-.v43List{display:grid;gap:8px}
-.v43Row{display:grid;grid-template-columns:22px 74px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px 8px 8px;border:1px solid var(--v42-line,#282b38);border-radius:16px;background:var(--v42-card,rgba(18,20,29,.84));color:var(--v42-ink,#f7f7fb);min-width:0}
-.v43Row.top{border-color:rgba(255,106,26,.55);background:linear-gradient(120deg,rgba(255,90,0,.16),transparent 70%),var(--v42-card,rgba(18,20,29,.84))}
-.v43Rank{font-size:17px;font-weight:900;text-align:center;color:var(--v42-muted,#9094a8)}
-.v43Row.top .v43Rank{color:#ff6a1a}
-.v43Thumb{position:relative;display:block;width:74px;height:46px;padding:0;border:0;border-radius:10px;overflow:hidden;background:#0c0e14;cursor:pointer}
+/* a ribbon to the edge of the screen (the owner, 2026-12-28); the dates in the head say which week it is */
+.v43List{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin-right:calc(-1*var(--v27-pad,0px));padding-right:var(--v27-pad,0px);scroll-padding-right:var(--v27-pad,0px);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.v43List::-webkit-scrollbar{display:none}
+.v43Row{position:relative;flex:0 0 min(236px,72vw);scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;overflow:hidden;border:1px solid var(--v42-line,#282b38);border-radius:16px;background:var(--v42-card,rgba(18,20,29,.84));color:var(--v42-ink,#f7f7fb);min-width:0}
+.v43Row.top{border-color:rgba(255,106,26,.55)}
+.v43Rank{position:absolute;left:8px;top:8px;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(11,13,20,.8);color:#fff;font-size:15px;font-weight:900;pointer-events:none}
+.v43Row.top .v43Rank{background:#d04600}
+.v43Thumb{grid-column:1/-1;position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;overflow:hidden;background:#0c0e14;cursor:pointer}
 .v43Thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.v43Thumb::after{content:"";position:absolute;left:50%;top:50%;margin:-8px 0 0 -5px;border-style:solid;border-width:8px 0 8px 12px;border-color:transparent transparent transparent rgba(255,255,255,.92)}
-.v43Thumb.none::after{display:none}
+.v43Thumb::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#ff5a00}
+.v43Thumb::after{content:"";position:absolute;left:50%;top:50%;margin:-8px 0 0 -5px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff}
+.v43Thumb.none::before,.v43Thumb.none::after{display:none}
+.v43Row>.v43Who{padding:9px 0 10px 10px}.v43Row>.v43Fire{margin-right:10px}
 .v43Who{display:grid;gap:2px;min-width:0}
 .v43Who b{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v43Who small{font-size:12px;font-weight:700;color:var(--v42-muted,#9094a8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -247,7 +251,7 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
   function bestHtml() {
     const d = st.week;
     if (!d) return "";
-    const use = d.week && d.week.goals.length ? { w: d.week, title: "Лучшие голы недели" } : d.previous && d.previous.goals.length ? { w: d.previous, title: "Лучшие голы прошлой недели" } : null;
+    const use = d.week && d.week.goals.length ? { w: d.week, title: "Лучшие голы недели" } : d.previous && d.previous.goals.length ? { w: d.previous, title: "Лучшие голы недели" } : null;
     if (!use) return '<div class="v43BestHead"><b>🔥 Лучшие голы недели</b></div><p class="v43Empty">Ставьте огонёк голам, которые понравились: один болельщик — один огонёк за гол. Самые «горячие» голы недели соберутся здесь.</p>';
     const rows = use.w.goals.slice(0, 3).map((g, i) => { // three best goals, no more (owner 2026-12-14)
       const name = g.scorer_ru || g.scorer_en || "Гол";
@@ -276,8 +280,10 @@ html.v15Light .v43Sheet{background:#fff;color:#10121c;border-color:#ffc9a6;box-s
       if (goals) { box.style.order = goals.style.order || ""; goals.after(box); } else home.appendChild(box);
     }
     if (box.dataset.v43Html !== html) {
+      const left = (box.querySelector(".v43List") || {}).scrollLeft || 0; // a new number does not throw the ribbon back
       box.innerHTML = html;
       box.dataset.v43Html = html;
+      if (left && box.querySelector(".v43List")) box.querySelector(".v43List").scrollLeft = left;
       // the week list knows the numbers: they go to the same memory as the buttons of the feed
       for (const w of [st.week.week, st.week.previous]) for (const g of (w && w.goals) || []) { const v = votes.get(g.key); if (!v || (!v.busy && v.at <= st.weekAsked)) votes.set(g.key, { n: Number(g.votes) || 0, mine: Boolean(g.mine), at: Date.now() }); }
     }
