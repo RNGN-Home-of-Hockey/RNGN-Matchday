@@ -285,7 +285,10 @@ const OTHER = { ...FULL, c: "CAN" };
   const kept = raw.prepare("SELECT * FROM tournament_brackets WHERE telegram_user_id<>? ORDER BY 1,2").all(LATE.id).map((x) => ({ ...x }));
   assert.deepEqual(kept, before, "the old brackets are the same to the last letter");
   assert.ok(kept.every((x) => x.scored === null));
-  assert.ok(!JSON.stringify((await call("/board")).body).includes("91"), "no Telegram id in the table");
+  // whole ids only: the random page ids of the brackets have "91" in them by chance, and the check failed every fifth time
+  const board = JSON.stringify((await call("/board")).body);
+  for (const u of [FAN, HIDDEN, HOST, LATE]) assert.doesNotMatch(board, new RegExp(`(?<![\\w-])${u.id}(?![\\w-])`), "no Telegram id in the table");
+  assert.ok(!board.includes("telegram_user_id"), "nor its field");
   assert.equal((await call("/board")).body.rows.filter((x) => x.late).length, 1, "the late one is marked, the others are not");
 
   // the groups are over: another order of them is refused, the real one goes through; then the final starts and it is too late
