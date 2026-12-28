@@ -194,7 +194,7 @@ html.v15Light .v26Wl{border-color:#e4a176;background:#fff8f2}
         : "";
     const meta = [ph === "upcoming" ? "" : when(g.scheduled_start_utc), g.venue_name || ""].filter(Boolean).join(" · ");
     const vk = !cover && vkLink() ? `<a class="v26Vk" data-link="${esc(vkLink())}" href="${esc(vkLink())}" target="_blank" rel="noopener">Смотреть матч в VK Видео</a>` : "";
-    return `${cover}<div class="v26Head"><div class="v26Pills">${pill}</div><div class="v26Teams">${team(g.away)}<div class="v26Score">${esc(scoreText())}</div>${team(g.home)}</div>${shots}${meta ? `<div class="v26When2">${esc(meta)}</div>` : ""}</div>${vk}`;
+    return `${cover}<div class="v26Head"><div class="v26Pills">${pill}</div><div class="v26Teams">${team(g.away)}<div class="v26Score">${esc(scoreText())}</div>${team(g.home)}</div>${shots}${meta ? `<div class="v26When2">${esc(meta)}</div>` : ""}<div class="v55" data-v55="nhl:${esc(g.game_pk)}"></div></div>${vk}`;
   }
 
   // Winline line for the game: П1 Н П2 (home / draw / away). After the game the chip that won on regulation time is orange.

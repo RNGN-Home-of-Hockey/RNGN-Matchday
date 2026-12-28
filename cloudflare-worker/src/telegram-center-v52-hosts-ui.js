@@ -30,7 +30,7 @@ html.v15Light :is(#v52Row,#v52Page){--bg:#f6f3f1;--av:#ffe7d8;--avt:#b34208}
 html.v15Light #v52Page{background:linear-gradient(160deg,#e9edf4,#f5f6f9 52%,#fbf1ea)}
 html.v52Open,html.v52Open body{overflow:hidden!important}
 /* the bracket of a commentator lies over the profile it was opened from */
-html:has(#v44Page) #v52Page{display:none}
+html:not(.v55Over):has(#v44Page) #v52Page{display:none}
 :is(#v52Row,#v52Page) *{box-sizing:border-box;min-width:0}
 :is(#v52Row,#v52Page) button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :is(#v52Row,#v52Page) :is(button,textarea):focus-visible{outline:2px solid var(--a);outline-offset:2px}

@@ -1,0 +1,11 @@
+[Unit]
+Description=HOH: look for new goals of МЧМ every minute
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=60s
+AccuracySec=10s
+Unit=hoh-wjc-clips.service
+
+[Install]
+WantedBy=timers.target

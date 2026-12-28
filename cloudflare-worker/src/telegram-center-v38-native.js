@@ -2,7 +2,7 @@
 import { nativeApp } from "./telegram-center-v38-native-ui.js";
 
 export const SCRIPT_PATH = "/telegram-app/v38-native.js";
-export const BUILD = "38.3";
+export const BUILD = "38.4";
 
 export async function handleTelegramCenterV38(request, env, path) {
   if (path !== SCRIPT_PATH) return null;

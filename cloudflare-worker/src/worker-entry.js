@@ -30,6 +30,7 @@ import { getPostgameIngestionStatus, runPostgameFinalizer } from "./postgame-fin
 import { broadcastInsightAnalyticsSummary } from "./broadcast-insight-history.js";
 import { runFeedbackDelivery } from "./telegram-center-v54-feedback.js";
 import { runBracketResults } from "./telegram-center-v44-bracket.js";
+import { runCommentators } from "./telegram-center-v55-hosts.js";
 import { runFanPredictionDigest, runFanPredictionSettlement } from "./telegram-center-v29-predictions.js";
 import { isProtectedServicePath, isServiceAuthorized } from "./service-auth.js";
 import { serveIcon, withIcons } from "./site-icons.js";
@@ -226,6 +227,12 @@ const entry = {
           await runBracketResults(env);
         } catch (error) {
           console.error("scheduled tournament results failed", error);
+        }
+        // who commentates the games: the schedule of the broadcasts (does nothing without its address in the settings)
+        try {
+          await runCommentators(env);
+        } catch (error) {
+          console.error("scheduled commentators failed", String(error?.message || error));
         }
         if (envFlag(env.FAN_PREDICTIONS_DIGEST_ENABLED, false)) {
           try {

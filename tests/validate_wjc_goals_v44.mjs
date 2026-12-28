@@ -90,10 +90,10 @@ const cron = (text, now = clock) => runBracketResults(env, { now, load: async ()
   await cron(night(""));
   let d = await goals();
   assert.deepEqual([d.day, d.title, d.items.length, d.waiting], ["2026-12-26", "Голы вчера", 5, [["CAN", "SUI"]]], "the list of one game is not complete: it is named, not shown by half");
-  assert.deepEqual(plain(d.items.at(-2)), { key: "w2:1", team: "FIN", scorer_ru: "Илмо Ахо", scorer_en: "Ilmo Aho", assists: [], period_short: "1-й", time: "00:09", tag_ru: null, left: "SWE", right: "FIN", left_score: 0, right_score: 1 });
+  assert.deepEqual(plain(d.items.at(-2)), { key: "w2:1", team: "FIN", scorer_ru: "Илмо Ахо", scorer_en: "Ilmo Aho", assists: [], period_short: "1-й", time: "00:09", tag_ru: null, left: "SWE", right: "FIN", left_score: 0, right_score: 1, clip_url: null, poster_url: null, duration: null });
   assert.deepEqual([d.items[1].tag_ru, d.items[1].period_short, d.items[1].time, d.items[2].scorer_en, d.items[2].scorer_ru, d.items[2].assists], ["в большинстве", "3-й", "01:00", "Adam Ek", null, ["Bo Dahl"]]);
   assert.equal(d.items[0].key, "w4:1", "the newest first");
-  assert.ok(d.items.every((x) => !("clip_url" in x)), "no video, and none is promised");
+  assert.ok(d.items.every((x) => x.clip_url === null && x.poster_url === null), "no video, and none is promised");
 
   // the rest of the night comes later; the page with a broken list does not wipe what is kept
   await cron(night("E. Eff – 30:00"));
@@ -141,7 +141,7 @@ const cron = (text, now = clock) => runBracketResults(env, { now, load: async ()
   w.HTMLCanvasElement.prototype.getContext = () => null;
   w.HOHNoSpoilers = () => hide;
   w.HOHAuth = { signedIn: () => true, needLogin: (t) => t };
-  w.HOHV15 = { state: {}, view: () => w.document.getElementById("view"), currentTab: () => "games", api: async (path, o = {}) => {
+  w.HOHV15 = { state: {}, view: () => w.document.getElementById("view"), currentTab: () => "games", tabsVisible: () => {}, api: async (path, o = {}) => {
     if (path.endsWith("v44/goals")) return plain(answer);
     if (path.endsWith("v44/games") && o.method === "POST") { const b = JSON.parse(o.body); return { ok: true, no: b.no, my: { winner: b.winner, home_score: null, away_score: null, points: null } }; }
     if (path.endsWith("v44/games")) return { ok: true, now: "2026-12-27T06:00:00Z", games: T.games.map((g) => ({ ...g, home: g.home || null, away: g.away || null, open: Boolean(g.home) && g.no > 4, result: null, my: null })) };
@@ -160,7 +160,8 @@ const cron = (text, now = clock) => runBracketResults(env, { now, load: async ()
   assert.ok(reel, "the feed is on the page");
   assert.equal(reel.querySelectorAll(".v27Slide").length, 8, "all the goals of the day");
   assert.match($("#v44Goals .v27Head").textContent, /Голы вчера8 голов/);
-  assert.equal(reel.querySelector("video,[data-v27-play],[data-v27-open]"), null, "nothing to play");
+  assert.equal(reel.querySelector("video,[data-v27-play],[data-v27-open],.v27Stage"), null, "nothing to play and nothing that looks like a video");
+  assert.equal(reel.querySelectorAll(".v27Txt").length, 8, "cards of text");
   assert.match(reel.children[1].textContent, /Германия|Швеция|Канада|США/);
   assert.match([...reel.children].map((x) => x.textContent).join("|"), /Передача: Dahl[\s\S]*Без передач/);
   assert.ok($("#v44Goals").compareDocumentPosition($("[data-v44-win]")) & 4, "above the guesses");
@@ -189,6 +190,27 @@ const cron = (text, now = clock) => runBracketResults(env, { now, load: async ()
   assert.equal($("#v44Goals .v27Slide"), null);
   tap("[data-v44-reveal]");
   assert.equal(w.document.querySelectorAll("#v44Goals .v27Slide").length, 8);
+  // the video of a goal has come: the card of the NHL, it plays in the card and stops with the page
+  hide = false;
+  w.HTMLMediaElement.prototype.play = async () => {};
+  w.HTMLMediaElement.prototype.pause = () => {};
+  w.HTMLMediaElement.prototype.load = () => {};
+  answer = { ...answer, items: answer.items.map((x, i) => (i === 2 ? { ...x, clip_url: "/wjc-clips/20261226/usa-ger/a.mp4", poster_url: "/wjc-clips/20261226/usa-ger/a.jpg", duration: 46.5 } : x)) };
+  w.HOHV44.close();
+  w.HOHV44.state.goalsAt = 0;
+  w.HOHV44.open("m");
+  await tick();
+  assert.equal(w.document.querySelectorAll("#v44Goals .v27Txt").length, 7);
+  assert.equal($("#v44Goals .v27Poster img.cover").getAttribute("src"), "/wjc-clips/20261226/usa-ger/a.jpg");
+  tap("#v44Goals [data-v27-play]");
+  assert.equal($("#v44Goals video").getAttribute("src"), "/wjc-clips/20261226/usa-ger/a.mp4");
+  tap("#v44Goals [data-v27-full]");
+  assert.match($("#v27Ov").textContent, /Гол 1 из 1/, "the goals without a video are not in the player");
+  assert.equal($('#v27Ov [data-v27-ov="match"]'), null, "there is no page of the game");
+  tap('#v27Ov [data-v27-ov="close"]');
+  tap("#v44Goals [data-v27-play]");
+  w.HOHV44.close();
+  assert.equal(w.document.querySelector("video"), null);
   // no goals: no block at all
   answer = { ok: true, day: null, items: [], waiting: [] };
   w.HOHV44.close();
