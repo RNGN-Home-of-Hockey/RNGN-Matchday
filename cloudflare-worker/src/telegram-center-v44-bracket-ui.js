@@ -698,6 +698,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   // one bracket opened from outside (the profile of a commentator, v52): «Назад» closes the page
   S.openOne = (id) => api(`/brackets/${encodeURIComponent(id)}`).then((r) => { open("t"); st.other = r; st.direct = true; st.step = "po"; toTop(); paint(); });
   S.close = close;
+  S.nm = nm; // «Главное» (v56) names the teams on its tile
   const alive = () => Date.now() < SHOW_UNTIL;
   function paintTab() {
     const nav = document.getElementById("v42Nav");

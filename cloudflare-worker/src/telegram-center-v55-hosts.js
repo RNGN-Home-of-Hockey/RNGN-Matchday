@@ -5,7 +5,7 @@ import { commentatorsPayload, syncCommentators } from "./telegram-center-v55-hos
 import { commentatorsApp } from "./telegram-center-v55-hosts-ui.js";
 
 export const SCRIPT_PATH = "/telegram-app/v55-commentators.js";
-export const BUILD = "55.0";
+export const BUILD = "55.1";
 const API = "/api/telegram-center-v55/commentators";
 
 function json(payload, status = 200) {

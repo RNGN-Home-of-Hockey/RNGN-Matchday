@@ -22,7 +22,7 @@ export function commentatorsApp() {
 html #view .v19Broadcast>.v55{grid-column:1/-1;font-size:13px}`;
   document.head.appendChild(style);
 
-  const html = (list, links) => !list || !list.length ? "" : `${MIC}<span>${list.map((c) => (links && c.host && window.HOHV52 ? `<button type="button" data-v55-host="${esc(c.host)}" aria-label="Комментатор ${esc(c.name)}, открыть профиль">${esc(c.name)}</button>` : esc(c.name))).join(", ")}</span>`;
+  const html = (list, links, word) => !list || !list.length ? "" : `${MIC}<span>${word ? (list.length > 1 ? "Комментаторы: " : "Комментатор: ") : ""}${list.map((c) => (links && c.host && window.HOHV52 ? `<button type="button" data-v55-host="${esc(c.host)}" aria-label="Комментатор ${esc(c.name)}, открыть профиль">${esc(c.name)}</button>` : esc(c.name))).join(", ")}</span>`;
   function paint() {
     // the cards of «Матчи» are drawn by an old layer: the line is put there from here. The whole card opens the game, so no link inside
     for (const card of document.querySelectorAll("#view .v19Broadcast[data-v19-game]")) {
@@ -32,7 +32,7 @@ html #view .v19Broadcast>.v55{grid-column:1/-1;font-size:13px}`;
       card.appendChild(el);
     }
     for (const el of document.querySelectorAll("[data-v55]")) {
-      const list = st.games[el.dataset.v55], want = html(list, !el.dataset.plain);
+      const list = st.games[el.dataset.v55], want = html(list, !el.dataset.plain, el.dataset.word);
       if ((el.v55Html || "") === want) continue;
       el.innerHTML = want;
       el.v55Html = want;
