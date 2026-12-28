@@ -2,6 +2,8 @@
 // голы за вчерашний игровой день, все»). The cards, the arrows and the 🔥 are those of «Главное» (v27 and v43), here is only the data.
 //   - the source is the same page of Wikipedia the results come from: the scorer, the assists, the time
 //   - the video is our own broadcast cut by the clip server (deploy/app/hoh-wjc-clips.py sends the list); a goal without one is a card of text
+//   - a game Wikipedia has no scorers of (27.12.2026: all four) takes them from the clip server, which reads the page of the match;
+//     as soon as Wikipedia has the whole list, that one is kept
 //   - a game is taken when its list is complete (as many goals as the score says), never half of it
 //   GET  /api/telegram-center-v44/goals   the goals of the last finished game day, the newest first
 //   POST /api/telegram-center-v44/clips   the list of the clips, only from the clip server
@@ -38,7 +40,9 @@ function readSide(field, team) {
 // r = a finished game of parseWiki(): the sides of the schedule, the score; first, second = the teams as the box has them.
 // The winning shot of a shootout is in the score and not in the list
 export function readGoals(r, first, second, goals1, goals2) {
-  const list = [...readSide(goals1, first), ...readSide(goals2, second)].sort((a, b) => a.second - b.second);
+  return numbered(r, [...readSide(goals1, first), ...readSide(goals2, second)].sort((a, b) => a.second - b.second));
+}
+function numbered(r, list) {
   const score = { [r.home]: 0, [r.away]: 0 };
   const goals = list.map((g, i) => { score[g.team] += 1; return { ...g, n: i + 1, home_score: score[r.home], away_score: score[r.away] }; });
   const so = r.ending === "SO" ? (r.home_score > r.away_score ? [1, 0] : [0, 1]) : [0, 0];
@@ -119,9 +123,34 @@ async function loadClips(db) {
 }
 // the same two teams within a day, the same scoring team, the same second of the game: nothing near is taken instead
 export function clipFor(clips, game, goal) {
-  const teams = [game.home, game.away].sort().join("-"), at = Date.parse(game.start);
+  const teams = [game.home, game.away].sort().join("-");
   return clips.find((c) => c.teams === teams && c.team === goal.team && c.second === Number(goal.second)
-    && Math.abs(Date.parse(`${c.day.slice(0, 4)}-${c.day.slice(4, 6)}-${c.day.slice(6)}T18:00:00Z`) - at) < 30 * HOUR) || null;
+    && dayNear(c.day, game.start)) || null;
+}
+const dayNear = (day, start) => Math.abs(Date.parse(`${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}T18:00:00Z`) - Date.parse(start)) < 30 * HOUR;
+
+// ---- the scorers of the clip server --------------------------------------------------------------------------------------------------------
+const PERSON = /^[\p{L}\p{M} .'’-]{2,60}$/u;
+export function cleanGames(doc) {
+  return (Array.isArray(doc?.games) ? doc.games : []).slice(0, 60).map((g) => ({
+    teams: (Array.isArray(g?.teams) ? g.teams : []).map(String), day: String(g?.day || ""),
+    goals: (Array.isArray(g?.goals) ? g.goals : []).slice(0, 40).map((x) => ({
+      team: String(x?.team || ""), second: Number(x?.second), scorer: String(x?.scorer || "").trim(),
+      assists: (Array.isArray(x?.assists) ? x.assists : []).map((a) => String(a).trim()).filter((a) => PERSON.test(a)).slice(0, 2), tag: TAGS[String(x?.tag || "").toUpperCase()] || null,
+    })),
+  })).filter((g) => g.teams.length === 2 && /^\d{8}$/.test(g.day) && g.goals.length
+    && g.goals.every((x) => g.teams.includes(x.team) && Number.isInteger(x.second) && x.second > 0 && PERSON.test(x.scorer)));
+}
+// the finished games that have no list of goals yet: only a list that makes the score of the result is kept (numbered())
+export async function fillGoals(db, results, sent) {
+  if (!sent.length || !results.length) return 0;
+  const have = new Set(((await db.prepare("SELECT DISTINCT game_no FROM tournament_goals WHERE tournament=?").bind(T.id).all()).results || []).map((x) => Number(x.game_no)));
+  const found = results.filter((r) => !have.has(Number(r.game_no))).map((r) => {
+    const game = T.games.find((g) => g.no === Number(r.game_no)), pair = [r.home, r.away].sort().join("-");
+    const list = game && sent.find((s) => [...s.teams].sort().join("-") === pair && dayNear(s.day, game.start));
+    return { ...r, game_no: Number(r.game_no), goals: list ? numbered(r, [...list.goals].sort((a, b) => a.second - b.second)) : null };
+  });
+  return keepGoals(db, found);
 }
 
 export async function goalsPayload(db, results, now, base = "") {

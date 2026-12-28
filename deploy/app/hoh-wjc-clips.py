@@ -6,6 +6,8 @@ The highlights engine cuts every goal of our own broadcasts (RNGN-HoH-Highlights
 This script only reads them. Next to them, in its own folder, it keeps what a phone needs:
   /var/lib/hoh-wjc-clips/<YYYYMMDD>/<aaa-bbb>/<clip>.{mp4,jpg}      served by Caddy at /wjc-clips/ (app.caddy)
 and sends the app the list: which two teams, who scored, at which second of the game, which file. No secrets.
+With it goes the whole list of goals of every finished game (games()): Wikipedia has the scores of some games for days
+without the scorers, the engine has them from the page of the match, and a goal in the app belongs to its player.
 Run every minute by hoh-wjc-clips.timer. The app takes the list only from this server's own address.
 """
 import hashlib
@@ -87,8 +89,28 @@ def build(now, make=encode):
     return clips, made
 
 
-def push(clips, now):
-    body = json.dumps({"clips": clips}).encode()
+def games():
+    """The finished games whose every goal has a scorer: [{day, teams, score, goals: [{team, second, scorer, assists, tag}]}]."""
+    out = []
+    for path in sorted(SRC.glob("*/*/manifest.json")):
+        day, game = path.parent.parent.name, path.parent.name
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        listed = [g for g in doc.get("goals") or [] if not g.get("so_winner")]
+        if not (DAY.fullmatch(day) and GAME.fullmatch(game) and doc.get("protocol_complete") and doc.get("score") and listed):
+            continue
+        if not all(g.get("scorer") and isinstance(g.get("elapsed"), int) for g in listed):
+            continue            # read from the scoreboard alone: nobody is guessed
+        out.append({"day": day, "teams": [doc.get("away"), doc.get("home")], "score": doc["score"],
+                    "goals": [{"team": g.get("team"), "second": g["elapsed"], "scorer": g["scorer"], "assists": (g.get("assists") or [])[:2],
+                               "tag": g.get("strength")} for g in listed]})
+    return out
+
+
+def push(clips, now, played=()):
+    body = json.dumps({"clips": clips, "games": list(played)}).encode()
     digest, state = hashlib.sha256(body).hexdigest(), OUT / "last-push"
     try:
         if state.read_text() == digest and now - state.stat().st_mtime < RESEND_S:
@@ -120,7 +142,7 @@ def main():
         return 0
     if made:
         print(f"made {made} light copies")
-    return 0 if push(clips, now) else 1
+    return 0 if push(clips, now, games()) else 1
 
 
 if __name__ == "__main__":

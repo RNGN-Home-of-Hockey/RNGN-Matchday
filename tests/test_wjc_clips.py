@@ -35,6 +35,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert made == ["g1.mp4", "g2.mp4"] and n == 2
     assert [(c["teams"], c["team"], c["second"], c["day"]) for c in out] == [(["SWE", "FIN"], "SWE", 100, "20261226")]
     assert out[0]["file"].startswith("20261226/swe-fin/g1.mp4?v=") and out[0]["poster"].startswith("20261226/swe-fin/g1.jpg?v=")
+    listed = [goal(1, scorer="Adam Ek", assists=["Bo Dahl"], strength="PP"), goal(2, scorer="Carl Lind", status="REJECT"), goal(9, so_winner=True)]
+    full = {"away": "SWE", "home": "FIN", "score": [2, 0], "protocol_complete": True, "goals": listed}
+    (game / "manifest.json").write_text(json.dumps(full))
+    sent = clips.games()
+    assert [(g["score"], [(x["scorer"], x["second"], x["assists"], x["tag"]) for x in g["goals"]]) for g in sent] == [
+        ([2, 0], [("Adam Ek", 100, ["Bo Dahl"], "PP"), ("Carl Lind", 200, [], None)])], "a goal without a clip has its scorer too"
+    (game / "manifest.json").write_text(json.dumps({**full, "goals": [{**listed[0], "scorer": None}, listed[1]]}))
+    assert clips.games() == [], "nobody is guessed"
+    (game / "manifest.json").write_text(json.dumps({"away": "SWE", "home": "FIN", "goals": goals}))
     made.clear()
     clips.build(1000.0, make)
     assert made == ["g2.mp4"], "a ready copy is not made again"
