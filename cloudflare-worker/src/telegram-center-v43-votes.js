@@ -18,7 +18,7 @@ import { goalVotes, parseGoalKey, voteGoal } from "./telegram-center-v44-goals.j
 import { clipsBaseOf } from "./telegram-center-v26-covers.js";
 
 export const SCRIPT_PATH = "/telegram-app/v43-votes.js";
-export const BUILD = "43.1";
+export const BUILD = "43.2";
 const API = "/api/telegram-center-v43";
 export const MAX_GOALS = 60;
 const MAX_GAMES = 30;

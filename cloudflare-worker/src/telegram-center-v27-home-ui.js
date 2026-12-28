@@ -311,10 +311,11 @@ html.v15Light .v27Wl{border-color:#e4a176;background:#fff7f0}
 .v27TxtNav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;font-size:13px;font-weight:700;color:var(--c-muted)}
 .v27TxtNav .v27Step{position:static;margin:0}.v27TxtNav .v27Step svg{background:none;stroke:var(--c-text)}.v27TxtNav .v27Step.prev{grid-column:1}.v27TxtNav .at{grid-column:2;grid-row:1}.v27TxtNav .v27Step.next{grid-column:3;grid-row:1}
 .v27SlideInfo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:0 var(--v27-pad)}
-.v27Slide .v27SlideInfo .nm{padding:0;font-size:18px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v27Slide .v27SlideInfo .nm{grid-column:1/-1;padding:0;font-size:18px;font-weight:900;line-height:24px;white-space:nowrap}.v27Slide .v27SlideInfo .nm.s{font-size:16px}.v27Slide .v27SlideInfo .nm.xs{font-size:13.5px;letter-spacing:-.01em}
+.v27Who{display:inline;margin:-10px 0;padding:10px 0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;text-decoration:underline;text-decoration-color:#9094a8;text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer}
 .v27Slide .v27SlideInfo .sc{grid-row:2;padding:0;font-size:13px;white-space:nowrap}
 .v27Slide .v27SlideInfo .tm{padding:0;font-size:12px;font-weight:600}
-.v27Full{grid-column:2;grid-row:1/3;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 11px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-card);color:var(--c-text);font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.v27Full{grid-column:2;grid-row:2;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 11px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-card);color:var(--c-text);font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
 .v27Full svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .v27Slide .v27FireSlot{margin:0 var(--v27-pad)}
 .v27FireSlot{display:grid;min-height:50px}
@@ -670,13 +671,28 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
   // ---- the goals feed of the home page: one goal is as wide as the screen, its clip plays in the card ------------------------
   const goalKey = (t) => t.key || (t.game_pk && t.event_id ? `${t.game_pk}:${t.event_id}` : "");
   const stepHtml = (dir) => `<button type="button" class="v27Step ${dir}" data-v27-step="${dir}" aria-label="${dir === "next" ? "Следующий гол" : "Предыдущий гол"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir === "next" ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"}"/></svg></button>`;
+  // the name of the scorer leads to his page: a link like the name of the commentator (v55)
+  const whoHtml = (t, i) => { const name = esc(t.scorer_ru || t.scorer_en || "Гол"); return t.scorer_id ? `<button type="button" class="v27Who" data-v27-who="${i}">${name}</button>` : name; };
+  // the name is never cut: a long one is written smaller, on the same line, so the cards stay of one height
+  const fit = (name) => (name.length > 27 ? " xs" : name.length > 21 ? " s" : "");
+  function openWho(t, wide) {
+    if (!t || !t.scorer_id) return;
+    const queue = st.queue, index = st.goalIndex;
+    if (wide) closeGoal(); else stopInline();
+    if (typeof t.open === "function") { t.open(); return; } // another layer knows its own players (v44)
+    if (typeof H.openPlayer !== "function") return;
+    // back at the same goal; from the whole screen, to the whole screen
+    if (H.keep) H.keep(wide ? () => { st.queue = queue; showGoal(index); st.fromReel = reel(); } : null);
+    H.openPlayer(t.scorer_id);
+  }
+  S.who = (button, items) => openWho(items[Number(button.dataset.v27Who)], false);
   function slideHtml(t, i, total, last, mine) {
     const name = t.scorer_ru || t.scorer_en || "Гол";
     if (!t.clip_url) {
       const as = (t.assists || []).map(surname), own = t.home && t.home.tri === t.team ? t.home : t.away || {};
       const club = (x) => esc((x && (x.name || x.tri)) || "");
       return `<article class="v27Goal v27Slide" data-v27-slide="${i}"${t.key ? ` data-v27-key="${esc(t.key)}"` : ""}><div class="v27Txt"><div class="v27TxtTop"><span class="v27TxtSc">${club(t.away)} ${n0(t.away_score)}:${n0(t.home_score)} ${club(t.home)}</span><span>${esc([t.period_short, t.time].filter(Boolean).join(" · "))}</span></div>`
-        + `<div class="v27TxtWho"><img src="${esc(own.logo || "")}" alt=""><b>${esc(name)}</b><span>${club(own)}${t.tag_ru ? ` · ${esc(t.tag_ru)}` : ""}</span></div><p>${as.length ? `${as.length > 1 ? "Передачи" : "Передача"}: ${esc(as.join(", "))}` : "Без передач"}</p>`
+        + `<div class="v27TxtWho"><img src="${esc(own.logo || "")}" alt=""><b>${whoHtml(t, i)}</b><span>${club(own)}${t.tag_ru ? ` · ${esc(t.tag_ru)}` : ""}</span></div><p>${as.length ? `${as.length > 1 ? "Передачи" : "Передача"}: ${esc(as.join(", "))}` : "Без передач"}</p>`
         + `<div class="v27TxtNav">${i > 0 ? stepHtml("prev") : ""}<span class="at">${i + 1} из ${total}</span>${last ? "" : stepHtml("next")}</div></div>${t.key ? '<div class="v27FireSlot" data-v43-slot></div>' : ""}</article>`;
     }
     const logo = t.team && t.home && t.team === t.home.tri ? t.home.logo : t.away && t.away.logo;
@@ -685,7 +701,7 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
       : `<span class="logos"><img src="${esc(t.away && t.away.logo)}" alt=""><img src="${esc(t.home && t.home.logo)}" alt=""></span>`;
     const dur = duration(t.duration);
     const key = goalKey(t);
-    return `<article class="v27Goal v27Slide" data-v27-slide="${i}"${key ? ` data-v27-key="${esc(key)}"` : ""}><div class="v27Stage"><button type="button" class="v27Poster" data-v27-play="${i}" aria-label="Смотреть гол: ${esc(name)}">${poster}<span class="play">${PLAY_SVG}</span><span class="at">${i + 1} из ${total}${dur ? ` · ${dur}` : ""}</span></button>${i > 0 ? stepHtml("prev") : ""}${last ? "" : stepHtml("next")}</div><div class="v27SlideInfo"><span class="nm">${mine ? '<span class="v27Mine">★</span> ' : ""}${esc(surname(name))}${t.season_goal ? ` <span class="v27Cnt">(${t.season_goal}-я)</span>` : ""}</span><span class="sc"><img src="${esc(logo || "")}" alt="">${esc(t.away && t.away.tri)} ${n0(t.away_score)}:${n0(t.home_score)} ${esc(t.home && t.home.tri)}<span class="tm">${esc(t.period_short)}${t.time ? ` · ${esc(t.time)}` : ""}</span></span><button type="button" class="v27Full" data-v27-full="${i}" aria-label="Развернуть на весь экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>На весь экран</button></div>${key ? '<div class="v27FireSlot" data-v43-slot></div>' : ""}</article>`;
+    return `<article class="v27Goal v27Slide" data-v27-slide="${i}"${key ? ` data-v27-key="${esc(key)}"` : ""}><div class="v27Stage"><button type="button" class="v27Poster" data-v27-play="${i}" aria-label="Смотреть гол: ${esc(name)}">${poster}<span class="play">${PLAY_SVG}</span><span class="at">${i + 1} из ${total}${dur ? ` · ${dur}` : ""}</span></button>${i > 0 ? stepHtml("prev") : ""}${last ? "" : stepHtml("next")}</div><div class="v27SlideInfo"><span class="nm${fit(name)}">${mine ? '<span class="v27Mine">★</span> ' : ""}${whoHtml(t, i)}${t.season_goal ? ` <span class="v27Cnt">(${t.season_goal}-я)</span>` : ""}</span><span class="sc"><img src="${esc(logo || "")}" alt="">${esc(t.away && t.away.tri)} ${n0(t.away_score)}:${n0(t.home_score)} ${esc(t.home && t.home.tri)}<span class="tm">${esc(t.period_short)}${t.time ? ` · ${esc(t.time)}` : ""}</span></span><button type="button" class="v27Full" data-v27-full="${i}" aria-label="Развернуть на весь экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>На весь экран</button></div>${key ? '<div class="v27FireSlot" data-v43-slot></div>' : ""}</article>`;
   }
 
   // the feed itself, for the pages of other layers too (v44, the goals of МЧМ): they put it into an element with the class v27Away
@@ -1090,7 +1106,7 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     const name = t.scorer_ru || t.scorer_en || "Гол";
     const score = `${t.away && t.away.tri} ${n0(t.away_score)}:${n0(t.home_score)} ${t.home && t.home.tri}`;
     const key = goalKey(t);
-    return `<div class="v27OvBox"${key ? ` data-v27-key="${esc(key)}"` : ""}><div class="v27OvTop"><span>Гол ${i + 1} из ${total}</span><button type="button" data-v27-ov="close" aria-label="Закрыть">✕</button></div><video controls playsinline webkit-playsinline preload="metadata"${t.poster_url ? ` poster="${esc(t.poster_url)}"` : ""} src="${esc(t.clip_url)}"></video><div class="v27OvErr" hidden></div><div class="v27OvInfo"><b>${esc(name)}</b><span>${esc(score)} · ${esc(t.period_short)}${t.time ? ` ${esc(t.time)}` : ""}${t.season_goal ? ` · ${t.season_goal}-я шайба в сезоне` : ""}</span></div>${key ? '<div class="v27FireSlot" data-v43-slot></div>' : ""}<div class="v27OvBtns"><button type="button" data-v27-ov="prev"${i <= 0 ? " disabled" : ""}>‹ Назад</button>${t.game_pk ? '<button type="button" class="main" data-v27-ov="match">К матчу</button>' : ""}<button type="button" data-v27-ov="next"${i >= total - 1 ? " disabled" : ""}>Дальше ›</button></div></div>`;
+    return `<div class="v27OvBox"${key ? ` data-v27-key="${esc(key)}"` : ""}><div class="v27OvTop"><span>Гол ${i + 1} из ${total}</span><button type="button" data-v27-ov="close" aria-label="Закрыть">✕</button></div><video controls playsinline webkit-playsinline preload="metadata"${t.poster_url ? ` poster="${esc(t.poster_url)}"` : ""} src="${esc(t.clip_url)}"></video><div class="v27OvErr" hidden></div><div class="v27OvInfo"><b>${t.scorer_id ? `<button type="button" class="v27Who" data-v27-ov="who">${esc(name)}</button>` : esc(name)}</b><span>${esc(score)} · ${esc(t.period_short)}${t.time ? ` ${esc(t.time)}` : ""}${t.season_goal ? ` · ${t.season_goal}-я шайба в сезоне` : ""}</span></div>${key ? '<div class="v27FireSlot" data-v43-slot></div>' : ""}<div class="v27OvBtns"><button type="button" data-v27-ov="prev"${i <= 0 ? " disabled" : ""}>‹ Назад</button>${t.game_pk ? '<button type="button" class="main" data-v27-ov="match">К матчу</button>' : ""}<button type="button" data-v27-ov="next"${i >= total - 1 ? " disabled" : ""}>Дальше ›</button></div></div>`;
   }
 
   // a goal without a video is not in the queue of the player
@@ -1138,6 +1154,7 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     if (action === "close") closeGoal();
     else if (action === "prev" && st.goalIndex > 0) showGoal(st.goalIndex - 1);
     else if (action === "next" && st.goalIndex < st.queue.length - 1) showGoal(st.goalIndex + 1);
+    else if (action === "who") openWho(st.queue[st.goalIndex], true);
     else if (action === "match") {
       const t = st.queue[st.goalIndex];
       closeGoal();
@@ -1157,6 +1174,8 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
     if (chip) return openGame(chip.dataset.v27Game);
     const step = t.closest("[data-v27-step]");
     if (step) return S.step(step);
+    const who = t.closest("[data-v27-who]");
+    if (who) return S.who(who, homeGoals());
     const play = t.closest("[data-v27-play]");
     if (play) return playInline(Number(play.dataset.v27Play));
     const wide = t.closest("[data-v27-full]");

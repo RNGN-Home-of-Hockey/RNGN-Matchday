@@ -130,10 +130,10 @@ export async function goalsPayload(db, results, now, base = "") {
   const games = T.games.filter((g) => nhlDateOf(Date.parse(g.start)) === day);
   const [goals, players, clips] = await Promise.all([
     db.prepare(`SELECT * FROM tournament_goals WHERE tournament=? AND game_no IN (${games.map(() => "?").join(",")}) ORDER BY game_no DESC,n DESC`).bind(T.id, ...games.map((g) => g.no)).all(),
-    db.prepare("SELECT team,name_en,name_ru FROM tournament_players WHERE tournament=?").bind(T.id).all().catch(() => ({ results: [] })),
+    db.prepare("SELECT player_id,team,name_en,name_ru FROM tournament_players WHERE tournament=?").bind(T.id).all().catch(() => ({ results: [] })),
     loadClips(db),
   ]);
-  const ru = nameFinder(players.results || []);
+  const find = playerFinder(players.results || []), ru = (team, name) => find(team, name)?.name_ru ?? null;
   const items = (goals.results || []).flatMap((g) => {
     const r = results.find((x) => Number(x.game_no) === Number(g.game_no));
     if (!r) return []; // the result was taken back
@@ -141,7 +141,7 @@ export async function goalsPayload(db, results, now, base = "") {
     const game = T.games.find((x) => x.no === Number(g.game_no)), playoff = game.stage !== "GR";
     const clip = clipFor(clips, { home: r.home, away: r.away, start: game.start }, g);
     return [{
-      key: `w${g.game_no}:${g.n}`, team: g.team, scorer_ru: ru(g.team, g.scorer), scorer_en: g.scorer,
+      key: `w${g.game_no}:${g.n}`, team: g.team, scorer_ru: ru(g.team, g.scorer), scorer_en: g.scorer, scorer_id: find(g.team, g.scorer)?.player_id ?? null,
       assists: JSON.parse(g.assists_json).map((a) => ru(g.team, a) || a),
       period_short: periodShort(period, playoff ? 3 : 2), time: `${pad2(Math.floor(played / 60))}:${pad2(played % 60)}`, tag_ru: TAG_RU[g.tag] || null,
       // the first team of the schedule stands on the left, as everywhere on the page of the tournament

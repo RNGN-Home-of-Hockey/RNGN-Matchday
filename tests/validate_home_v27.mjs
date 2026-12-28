@@ -8,7 +8,7 @@ import {
   GOALS_WINDOW_MS, MAX_TILES, MIN_TILES, resultsEnd,
 } from "../cloudflare-worker/src/telegram-center-v27-home-data.js";
 import { buildRussians, statLine, MAX_RUSSIANS } from "../cloudflare-worker/src/telegram-center-v27-russians.js";
-import { applyGoalCounts } from "../cloudflare-worker/src/telegram-center-v27-home-data.js";
+import { correctGoals, reportOf } from "../cloudflare-worker/src/telegram-center-v27-home-data.js";
 import { handleTelegramCenterV27, loadHomePayload } from "../cloudflare-worker/src/telegram-center-v27-home.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
 import { handleTelegramCenterV19ProductData } from "../cloudflare-worker/src/telegram-center-v19-product-data.js";
@@ -181,10 +181,19 @@ const BASE = "https://clips.test";
   assert.deepEqual(ruShelf.items.map((t) => t.event_id), [101, 201, 102, 202], "Russians (1 and 4) first: the goal of 1 and the goal of 4, then the others");
   assert.deepEqual(ruShelf.items.map((t) => t.russian), [true, true, false, false]);
   assert.ok(buildGoalTiles({ games, index, indexOk: true, now: NOW, clipsBase: BASE }).items.every((t) => t.russian === false), "no list of Russians: nothing is marked");
-  // the number of the goal in the season is only for Russians
-  applyGoalCounts(ruShelf, new Map([["21:101", 6], ["21:102", 9], ["22:201", 1]]));
-  assert.deepEqual(ruShelf.items.map((t) => t.season_goal), [6, 1, null, null], "known counts for Russians; a count for someone else is ignored");
-  assert.equal(applyGoalCounts({ items: [{ game_pk: 1, event_id: 2, russian: true, season_goal: null }] }, { "1:2": "x" }).items[0].season_goal, null, "a number that is not a number is ignored");
+  // what the league says about the clips (27.12.2026: Tarasenko's goal was cancelled after a challenge, Khusnutdinov's was given to Poitras)
+  const feed = (goals, away, home, type = "REG") => reportOf({ awayTeam: { score: away }, homeTeam: { score: home }, periodDescriptor: { periodType: type }, summary: { scoring: [{ periodDescriptor: { number: 2 }, goals: goals.map(([eventId, playerId, timeInPeriod, awayScore, homeScore, goalsToDate, teamAbbrev = "BOS"]) => ({ eventId, playerId, firstName: { default: "Real" }, lastName: { default: `P${playerId}` }, teamAbbrev: { default: teamAbbrev }, timeInPeriod, awayScore, homeScore, goalsToDate })) }] } });
+  const clips = [goal(598, 2, "13:22", 2, 1, 1, "Khusnutdinov", "BOS"), goal(655, 2, "08:33", 4, 1, 1, "Khusnutdinov", "BOS"), goal(355, 2, "08:33", 3, 1, 5, "Poitras", "BOS")];
+  const night = feed([[598, 1, "06:38", 2, 1, 7], [355, 5, "11:27", 3, 1, 8]], 2, 0);
+  const real = correctGoals(clips, night, 2);
+  assert.deepEqual(real.map((g) => [g.event_id, g.scorer_id, g.season_goal]), [[598, 1, 7], [355, 5, 8]], "a goal the league took back is not shown, every other one has its number");
+  assert.equal(correctGoals(clips, null, 2), clips, "no report: the shelf as the clips have it");
+  assert.deepEqual(correctGoals(clips, feed([[598, 1, "06:38", 2, 1, 7]], 4, 1), 2).map((g) => g.season_goal ?? null), [7, null, null], "half a report takes nothing away");
+  assert.deepEqual(correctGoals([clips[1]], feed([[355, 5, "11:27", 3, 1, 8]], 1, 0), 2).map((g) => [g.event_id, g.scorer_id, g.scorer]), [[355, 5, "Real P5"]], "the only clip of a goal that has a new number and a new scorer stays with it");
+  assert.deepEqual(correctGoals([clips[0]], feed([[598, 9, "06:38", 2, 1, 3]], 1, 0), 2).map((g) => [g.scorer_id, g.season_goal]), [[9, 3]], "another scorer under the same number");
+  assert.equal(feed([[1, 1, "01:00", 1, 0, 1]], 1, 1, "SO").complete, true, "the shootout goal has no scorer");
+  assert.equal(correctGoals([clips[0]], night, 3)[0].season_goal, null, "the play-offs are not «the season»");
+  assert.equal(reportOf({}).complete, false);
 
   // the clip server is down: no shelf, no failure
   assert.deepEqual(buildGoalTiles({ games, index: null, indexOk: false, now: NOW }), { ok: false, day: null, live: false, total: 0, items: [] });
@@ -261,7 +270,7 @@ const BASE = "https://clips.test";
     loadHeroLive: async () => { throw new Error("not live"); },
     loadRussians: async (_env, dayGames) => { calls.push(["russians", dayGames.map((g) => g.game_pk)]); return [{ player_id: 1, team: "VGK" }]; },
     loadRussianIds: async () => new Set([9]),
-    loadGoalCounts: async (tiles) => { calls.push(["counts", tiles.map((t) => t.event_id)]); return new Map([["41:701", 7]]); },
+    loadReports: async (tiles) => { calls.push(["reports", [...new Set(tiles.map((t) => t.game_pk))]]); return new Map([[41, { complete: true, goals: [{ event_id: 701, scorer_id: 9, n: 7 }, { event_id: 702, scorer_id: 10, n: 12 }] }]]); },
   };
   const payload = await loadHomePayload({ HOH_CLIPS_BASE: "https://other.test/" }, { now: NOW, deps });
   assert.deepEqual(plain(payload.russians), { ok: true, day: payload.strip_day, items: [{ player_id: 1, team: "VGK" }] });
@@ -278,7 +287,8 @@ const BASE = "https://clips.test";
   assert.equal(payload.goals.items[1].russian, false, "the other scorer is not Russian and comes second");
   assert.equal(payload.goals.items[0].russian, true, "the scorer is in the list of Russians");
   assert.equal(payload.goals.items[0].season_goal, 7, "and the number of his goal in the season is on the tile");
-  assert.deepEqual(calls.find((c) => c[0] === "counts"), ["counts", [701]], "goal counts are asked only for goals of Russians");
+  assert.equal(payload.goals.items[1].season_goal, 12, "of everybody, not only of the Russians");
+  assert.deepEqual(calls.filter((c) => c[0] === "reports"), [["reports", [41]]], "the report of a game is asked once");
   assert.equal(payload.goals.items[0].scorer_ru, "Юэль Эрикссон Эк");
   assert.equal(payload.goals.items[0].clip_url, "https://other.test/tg/701.mp4");
 
@@ -288,10 +298,10 @@ const BASE = "https://clips.test";
   assert.equal(broken.featured, null);
   assert.equal(broken.goals.ok, false);
   assert.equal(broken.games.length, 1);
-  const noIds = await loadHomePayload({}, { now: NOW, deps: { ...deps, loadRussianIds: async () => { throw new Error("db"); }, loadGoalCounts: async () => { throw new Error("nhl"); } } });
+  const noIds = await loadHomePayload({}, { now: NOW, deps: { ...deps, loadRussianIds: async () => { throw new Error("db"); }, loadReports: async () => { throw new Error("nhl"); } } });
   assert.equal(noIds.ok, true, "no list of Russians: the shelf is in the usual order");
   assert.equal(noIds.goals.items[0].russian, false);
-  const noCounts = await loadHomePayload({}, { now: NOW, deps: { ...deps, loadGoalCounts: async () => { throw new Error("nhl"); } } });
+  const noCounts = await loadHomePayload({}, { now: NOW, deps: { ...deps, loadReports: async () => { throw new Error("nhl"); } } });
   assert.equal(noCounts.goals.items[0].season_goal, null, "the NHL does not answer: the goal is there without a number");
   const noRussians = await loadHomePayload({}, { now: NOW, deps: { ...deps, loadRussians: async () => { throw new Error("db"); } } });
   assert.equal(noRussians.ok, true, "no Russians: the rest of the page is fine");
@@ -1081,8 +1091,12 @@ const sec = (ctx, name) => ctx.document.querySelector(`.v27Home [data-sec="${nam
   const ctx = makeHome({ data: homeData({ goals: { ok: true, day: localDay(), live: false, total: 2, items } }) });
   await tick(420);
   const tiles = [...sec(ctx, "goals").querySelectorAll(".v27Goal")];
-  assert.equal(text(tiles[0].querySelector(".nm")), "Капризов (6-я)", "the number of the goal in brackets");
-  assert.equal(text(tiles[1].querySelector(".nm")), "Доан", "others have none");
+  assert.equal(text(tiles[0].querySelector(".nm")), "Кирилл Капризов (6-я)", "the full name, the number of the goal in brackets");
+  assert.equal(text(tiles[1].querySelector(".nm")), "Джош Доан", "a goal without a number has none");
+  assert.ok(tiles[0].querySelector("button.v27Who, a.v27Who"), "the name leads to the player");
+  tiles[0].querySelector(".v27Who").click();
+  assert.equal(ctx.players.length, 1, "his page is opened");
+  assert.ok(!ctx.document.getElementById("v27Ov"), "and not the video");
   tiles[0].querySelector("[data-v27-full]").click();
   assert.match(text(ctx.document.getElementById("v27Ov")), /6-я шайба в сезоне/);
   ctx.window.close();

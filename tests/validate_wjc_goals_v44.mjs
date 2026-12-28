@@ -90,7 +90,7 @@ const cron = (text, now = clock) => runBracketResults(env, { now, load: async ()
   await cron(night(""));
   let d = await goals();
   assert.deepEqual([d.day, d.title, d.items.length, d.waiting], ["2026-12-26", "Голы вчера", 5, [["CAN", "SUI"]]], "the list of one game is not complete: it is named, not shown by half");
-  assert.deepEqual(plain(d.items.at(-2)), { key: "w2:1", team: "FIN", scorer_ru: "Илмо Ахо", scorer_en: "Ilmo Aho", assists: [], period_short: "1-й", time: "00:09", tag_ru: null, left: "SWE", right: "FIN", left_score: 0, right_score: 1, clip_url: null, poster_url: null, duration: null });
+  assert.deepEqual(plain(d.items.at(-2)), { key: "w2:1", team: "FIN", scorer_ru: "Илмо Ахо", scorer_en: "Ilmo Aho", scorer_id: "x", assists: [], period_short: "1-й", time: "00:09", tag_ru: null, left: "SWE", right: "FIN", left_score: 0, right_score: 1, clip_url: null, poster_url: null, duration: null });
   assert.deepEqual([d.items[1].tag_ru, d.items[1].period_short, d.items[1].time, d.items[2].scorer_en, d.items[2].scorer_ru, d.items[2].assists], ["в большинстве", "3-й", "01:00", "Adam Ek", null, ["Bo Dahl"]]);
   assert.equal(d.items[0].key, "w4:1", "the newest first");
   assert.ok(d.items.every((x) => x.clip_url === null && x.poster_url === null), "no video, and none is promised");

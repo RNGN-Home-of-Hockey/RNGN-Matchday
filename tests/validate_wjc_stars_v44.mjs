@@ -3,23 +3,23 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { TOURNAMENT as T, truthOf } from "../cloudflare-worker/src/telegram-center-v44-bracket-data.js";
-import { STARS, forgetPhotos, nextOf, photoOf, pickStars } from "../cloudflare-worker/src/telegram-center-v44-stars.js";
+import { FOLLOW, forgetPhotos, nextOf, photoOf, pickStars } from "../cloudflare-worker/src/telegram-center-v44-stars.js";
 import { cleanClips, clipFor } from "../cloudflare-worker/src/telegram-center-v44-goals.js";
 import { handleTelegramCenterV44 } from "../cloudflare-worker/src/telegram-center-v44-bracket.js";
 
 const man = (id, team, name, draft = null, o = {}) => ({ player_id: id, team, name_en: name, name_ru: name, draft_overall: draft, ...o });
 const goal = (team, scorer, assists = []) => ({ team, scorer, assists_json: JSON.stringify(assists) });
 
-// ---- the rule: points, goals, draft --------------------------------------------------------------------------------------------------------
+// ---- the players to follow: the list of the editor, whatever they score ------------------------------------------------------------------------
 {
-  const men = [man("a", "SWE", "Adam Ek", 40), man("b", "SWE", "Bo Dahl", 3), man("c", "FIN", "Ilmo Aho"), man("d", "FIN", "Jan Salo", 1), man("e", "SWE", "Carl Berg", 90), man("f", "SWE", "Olle Berg", 91)];
-  const ids = (goals) => pickStars(men, goals).map((x) => x.p.player_id);
-  assert.deepEqual(ids([]), ["d", "b", "a", "e", "f"], "before the first goal: the draft alone, and only the drafted");
-  assert.deepEqual(ids([goal("FIN", "Ilmo Aho"), goal("SWE", "Adam Ek", ["Bo Dahl"])]).slice(0, 4), ["a", "c", "b", "d"], "a point is above the draft, a goal above an assist, then the draft");
-  assert.deepEqual(ids([goal("SWE", "Berg")]), ids([]), "two Bergs in the team: the goal counts for nobody");
-  assert.deepEqual(ids([goal("FIN", "Adam Ek")]), ids([]), "a man of another team is not taken");
-  assert.equal(pickStars(Array.from({ length: 30 }, (_, i) => man(`p${i}`, "CAN", `N ${i}`, i + 1)), []).length, STARS);
-  assert.deepEqual(pickStars([], []), []);
+  const men = [man("a", "SWE", "Adam Ek", 40), man("b", "SWE", "Bo Dahl", 3), man("c", "FIN", "Ilmo Aho"), man("e", "SWE", "Carl Berg", 90), man("f", "SWE", "Olle Berg", 91)];
+  const list = [{ id: "c", why: "1" }, { id: "gone", why: "2" }, { id: "b", why: "3" }, { id: "e", why: "4" }];
+  const show = (goals) => pickStars(men, goals, list).map((x) => `${x.p.player_id}${x.g}${x.a}${x.why}`);
+  assert.deepEqual(show([]), ["c001", "b003", "e004"], "the order of the list, no points is fine, one without a roster is left out");
+  assert.deepEqual(show([goal("SWE", "Adam Ek", ["Bo Dahl"]), goal("SWE", "Berg"), goal("FIN", "Bo Dahl")]), ["c001", "b013", "e004"], "the best scorer is not added; two Bergs, another team: nobody");
+  assert.ok(FOLLOW.length >= 5 && new Set(FOLLOW.map((x) => x.id)).size === FOLLOW.length && FOLLOW.every((x) => /^[a-z]{3}-[a-z-]+$/.test(x.id) && x.why && x.why.length <= 32));
+  const rosters = fs.readdirSync(new URL("../migrations/", import.meta.url)).map((f) => fs.readFileSync(new URL(`../migrations/${f}`, import.meta.url), "utf8")).join("\n");
+  for (const x of FOLLOW) assert.ok(rosters.includes(`'${x.id}'`), `${x.id} is in the rosters`);
 }
 
 // ---- the next game ---------------------------------------------------------------------------------------------------------------------------
@@ -84,9 +84,9 @@ const goal = (team, scorer, assists = []) => ({ team, scorer, assists_json: JSON
   const call = async (path, o) => { const r = await handleTelegramCenterV44(new Request(`https://x.test${path}`, o), env, path, { now: () => Date.parse("2026-12-26T06:00:00Z") }); return { status: r.status, body: await r.json() }; };
   const empty = await call("/api/telegram-center-v44/stars");
   assert.deepEqual([empty.status, empty.body.items], [200, []], "no rosters: no stars, no error");
-  raw.prepare("INSERT INTO tournament_players(tournament,player_id,team,name_en,name_ru,name_ru_source,position,draft_overall,sources_json,updated_at) VALUES('wjc2027','x','FIN','Ilmo Aho','Илмо Ахо','transcription','F',5,'[]','2026-12-20')").run();
+  raw.prepare("INSERT INTO tournament_players(tournament,player_id,team,name_en,name_ru,name_ru_source,position,draft_overall,sources_json,updated_at) VALUES('wjc2027','can-landon-dupont','FIN','Ilmo Aho','Илмо Ахо','transcription','F',5,'[]','2026-12-20')").run();
   const one = (await call("/api/telegram-center-v44/stars")).body.items;
-  assert.deepEqual(Object.keys(one[0]).sort(), ["assists", "goals", "id", "name_en", "name_ru", "next", "photo", "team"], "nothing else leaves the server");
+  assert.deepEqual(Object.keys(one[0]).sort(), ["assists", "games", "goals", "id", "name_en", "name_ru", "next", "photo", "team", "why"], "nothing else leaves the server");
   assert.deepEqual([one[0].name_ru, one[0].photo, one[0].next.state], ["Илмо Ахо", null, "next"]);
   const body = JSON.stringify({ clips: [] }), post = (ip) => call("/api/telegram-center-v44/clips", { method: "POST", body, headers: ip ? { "CF-Connecting-IP": ip } : {} });
   assert.equal((await post(null)).status, 403);
