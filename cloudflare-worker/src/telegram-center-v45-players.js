@@ -5,7 +5,7 @@
 //   GET /api/telegram-center-v45/players/<id>  the whole profile of a player
 // null = the source does not have it.
 import { photoOf } from "./telegram-center-v44-stars.js";
-import { ownAudio, ownAudioSource } from "./telegram-center-v45-media.js";
+import { ownAudio, ownAudioSource, ownPhotoCredit } from "./telegram-center-v45-media.js";
 
 const API = "/api/telegram-center-v45";
 export const TOURNAMENT_ID = "wjc2027";
@@ -76,7 +76,7 @@ export async function handleTelegramCenterV45(request, env, path, { load = fetch
     if (player) {
       const r = await db.prepare("SELECT * FROM tournament_players WHERE tournament=? AND player_id=?").bind(TOURNAMENT_ID, player[1]).first();
       if (!r) return json({ ok: false, error: "not_found" }, 404);
-      return json({ ok: true, tournament: TOURNAMENT_ID, team: await oneTeam(db, r.team), player: { ...fullOf(r), photo: await photoOf(r, Date.now(), load) } });
+      return json({ ok: true, tournament: TOURNAMENT_ID, team: await oneTeam(db, r.team), player: { ...fullOf(r), photo: await photoOf(r, Date.now(), load), photo_credit: ownPhotoCredit(r.player_id) } });
     }
     const rows = (await db.prepare(`${TEAMS} ORDER BY t.group_code,t.name_ru`).bind(TOURNAMENT_ID).all()).results || [];
     return json({ ok: true, tournament: TOURNAMENT_ID, updated_at: rows.map((r) => r.updated_at).sort().pop() || null, teams: rows.map(teamOf) });
