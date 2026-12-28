@@ -131,7 +131,10 @@ const livePayload = (away, home, label, code = "LIVE", phase = "live") => ({ ok:
   const dom = new JSDOM('<!doctype html><body><nav id="tabs"><button class="tab active" data-tab="games"></button><button class="tab" data-tab="teams"></button></nav><main id="view"></main></body>',
     { url: "https://example.test/telegram-app-v24", pretendToBeVisual: true, runScripts: "outside-only" });
   const { window } = dom;
-  const d = new Date();
+  // the clock of the page: 15:00 of today, so that the night of the games and the day of the calendar are one
+  const noon = new Date(); noon.setUTCHours(15, 0, 0, 0);
+  window.eval(`{ const D = Date; window.clock = ${noon.getTime()}; window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(window.clock); } static now() { return window.clock; } }; }`);
+  const d = noon;
   const localToday = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const mk = (pk, state, vk) => ({
     calendar_date: localToday, game_pk: pk, game_type: 2, is_playoff: false, scheduled_start_utc: new Date().toISOString(), game_state: state, home_score: 1, away_score: 0, period_type: "REG",
@@ -156,6 +159,22 @@ const livePayload = (away, home, label, code = "LIVE", phase = "live") => ({ ok:
   assert.equal(todayButtons.length, 1, "exactly one day is today");
   assert.equal(todayButtons[0].dataset.v19Date, localToday, "today by the clock of the device");
   assert.ok(todayButtons[0].classList.contains("sel"), "and it is the selected day by default");
+  // 08:00 in Moscow (05:00 UTC): the night just played is still the day of the calendar before; «Сегодня» goes there and back
+  {
+    const S = window.HOHV19, keep = window.clock;
+    window.clock = Date.parse(`${localToday}T05:00:00Z`);
+    const night = new Date(window.clock - 8 * 3600000).toISOString().slice(0, 10);
+    window.document.getElementById("v19Today").click();
+    await tick(30);
+    assert.equal(S.broadcastDate, night, "before 08:00 UTC the games of the night, as calendar_date counts them");
+    window.document.getElementById("v19Today").click();
+    await tick(30);
+    assert.equal(S.broadcastDate, new Date(window.clock - new Date(window.clock).getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+    window.clock = keep;
+    S.broadcastDate = localToday; S.month = `${localToday.slice(0, 7)}-01`;
+    window.document.querySelector('.tab[data-tab="broadcasts"]').click();
+    await tick(60);
+  }
   const badges = [...window.document.querySelectorAll(".v19Broadcast")].map((a) => ({ pk: a.dataset.v19Game, live: Boolean(a.querySelector(".v19LiveBadge")), order: [...a.querySelectorAll(".top > span")].map((s) => s.className) }));
   assert.deepEqual(badges.map((b) => [b.pk, b.live]), [["1", true], ["2", false], ["3", true], ["4", false]], "LIVE only on games that are on (LIVE and CRIT)");
   assert.deepEqual(badges[0].order, ["v19VkBadge", "v19LiveBadge"], "LIVE stands right next to the VK badge");

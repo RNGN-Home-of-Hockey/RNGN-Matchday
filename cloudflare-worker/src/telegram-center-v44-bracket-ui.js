@@ -2,7 +2,7 @@
 //   Матчи    the stars and their next games (telegram-center-v44-stars.js), the goals of the last game day (the feed of «Главное», v27) and who wins: one tap on a team saves it, the exact score is asked after it and may be skipped, as on the match of the day
 //            (the owner, 2026-12-21). May be changed until the game starts
 //   Сетка    one bracket for the whole tournament, final once saved; the picture for a story
-//   Таблица  the fans against the commentators · Сборные  the rosters and the players (data: telegram-center-v45)
+//   Рейтинг  the fans against the commentators · Сборные  the rosters and the players (data: telegram-center-v45)
 // The page lies over the app and under the bar, so the older layers know nothing about it.
 // The function is served as text (toString) with its two arguments: RULES = bracketRules() and T = the settings of the tournament
 // (telegram-center-v44-bracket-data.js: the teams, the colours, the logo, the sponsor). It must not use anything else from outside.
@@ -21,7 +21,7 @@ export function bracketApp(RULES, T) {
   // sc: the scores typed but not saved · gSaving: the guesses on their way, gRev grows with each · gLogin: the guess that waits for the sign-in
   //  other: the bracket of another person · data: the answers of v45
   // wait: the page is made out of sight, the old tab is still on the screen · hold: another tab is on its way, the page stays until it is whole
-  const st = { open: false, wait: false, hold: false, view: "m", step: "grp", b: null, d: null, at: 0, busy: false, stars: null, starsAt: 0, goals: null, goalsAt: 0, g: null, gAt: 0, gBusy: false, gSkew: null, gRev: 0, gStep: {}, sc: {}, gLogin: null, gNote: {}, gSaving: {},
+  const st = { open: false, past: false, wait: false, hold: false, view: "m", step: "grp", b: null, d: null, at: 0, busy: false, stars: null, starsAt: 0, goals: null, goalsAt: 0, g: null, gAt: 0, gBusy: false, gSkew: null, gRev: 0, gStep: {}, sc: {}, gLogin: null, gNote: {}, gSaving: {},
     board: null, boardAt: 0, boardBusy: false, other: null, team: null, player: null, data: {}, manGoals: {}, teamTop: 0, note: "", login: false, ask: false };
   S.state = st;
   const tg = () => (window.Telegram && window.Telegram.WebApp) || null;
@@ -113,6 +113,8 @@ html.v44Tab #v42Nav [data-v42-tab].on{color:#8a8fa3}html.v44Tab #v42Nav [data-v4
 .v44D small{display:block;font-size:13px;font-weight:700;color:var(--mut)}.v44D b{font-weight:900}.v44Nb{white-space:nowrap}
 .v44D button,.v44Add{min-height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.24);border-radius:12px;background:rgba(255,255,255,.09);color:#ff9a57!important;font-size:14px!important;font-weight:800!important}
 .v44Add{display:block;width:100%;margin-top:8px;border-style:dashed;border-color:color-mix(in srgb,#ff9a57 70%,transparent);background:none}
+.v44Pl{display:grid;grid-template-columns:26px minmax(0,1fr) auto minmax(0,1fr) 26px;gap:7px;align-items:center;min-height:38px;font-size:13.5px;font-weight:800}.v44Pl .v44F{width:26px;height:17px}.v44Pl span{overflow-wrap:anywhere;line-height:1.15}.v44Pl span:nth-of-type(2){text-align:right}.v44Pl b{font-size:17px;font-weight:900;white-space:nowrap}
+.v44All{display:block;width:100%;min-height:44px;margin:0 0 18px;border:1px solid var(--line);border-radius:14px;background:none;color:inherit;font-size:14px;font-weight:800!important}
 .v44Ok{margin:6px 0 0;font-size:14px;font-weight:800;color:#6fe3a1}
 .v44P{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
 .v44P>*{display:flex;align-items:center;gap:8px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 10px;font-weight:800!important;font-size:15px!important;text-align:left;color:#f7f7fb}
@@ -400,7 +402,17 @@ html.v44Held .app>*,html.v44Held #view,html.v44Held #v42Top{visibility:hidden!im
     const unknown = (g) => `<div class="v44G"><div class="v44M" style="margin:0"><span>${msk(g.start).time} МСК</span><span>${STAGE[g.stage]}</span></div><p class="v44N" style="margin:4px 0 0">Прогноз откроется, когда станет известна пара</p></div>`;
     const byDay = (list) => { let day = ""; return list.map((g) => { const w = msk(g.start), h = w.day !== day ? `<h3>${w.day}</h3>` : ""; day = w.day; return h + (g.home ? gameHtml(g) : unknown(g)); }).join(""); };
     const done = st.g.filter((g) => g.result), next = st.g.filter((g) => !g.result), P = T.pick;
-    return `${starsHtml()}<div id="v44GoalsAt"></div><p class="v44N">Нажмите на команду, которая победит: +${points(P.vote + P.winner)}. Точный счёт по желанию, ещё +${P.exact}. Овертайм и буллиты считаются.</p>${byDay(next)}${done.length ? `<h3>Сыгранные матчи</h3>${byDay([...done].reverse())}` : ""}`;
+    return `${starsHtml()}<div id="v44GoalsAt"></div>${playedHtml(done, byDay)}<p class="v44N">Нажмите на команду, которая победит: +${points(P.vote + P.winner)}. Точный счёт по желанию, ещё +${P.exact}. Овертайм и буллиты считаются.</p>${byDay(next)}`;
+  }
+  // the games played, above the games to come: the scores of the last game day in a line each, all the cards on a tap
+  function playedHtml(done, byDay) {
+    if (!done.length) return "";
+    const hide = window.HOHV27 && window.HOHV27.hidden && window.HOHV27.hidden();
+    const dayOf = (g) => new Date(Date.parse(g.start) - 8 * 3600000).toISOString().slice(0, 10); // a night is one game day
+    const last = done.map(dayOf).sort().pop(), rows = done.filter((g) => dayOf(g) === last);
+    const line = (g) => `<div class="v44Pl">${flag(g.home)}<span>${esc(nm(g.home))}</span><b>${g.result.home_score}:${g.result.away_score}${{ OT: " ОТ", SO: " Б" }[g.result.ending] || ""}</b><span>${esc(nm(g.away))}</span>${flag(g.away)}</div>`;
+    const more = `<button type="button" class="v44All" data-v44-past aria-expanded="${st.past}">${st.past ? "Свернуть" : `Все сыгранные матчи · ${done.length}`}</button>`;
+    return `<h3>Сыгранные матчи</h3>${st.past ? byDay([...done].reverse()) : hide ? "" : `<div class="v44G v44Past">${rows.map(line).join("")}</div>`}${more}`;
   }
 
   // ---- the bracket on the screen ------------------------------------------------------------------------------------------------
@@ -466,7 +478,7 @@ html.v44Held .app>*,html.v44Held #view,html.v44Held #v42Top{visibility:hidden!im
       + `<h3>Матч за 3-е место</h3>${pairs([v.bronze], [v.third], "t", !isOff("third") && one(t && t.third), 1)}<h3>Финал</h3><p class="v44N">${esc(T.final_ru)}</p>${pairs([v.final], [v.champion], "c", one(t && t.champion), 1)}`;
     if (v.champion) html += `<div class="v44C"><img src="${uri[v.champion]}" alt=""><span>${esc(nm(v.champion))} — чемпион</span></div>`;
     if (readOnly()) return html;
-    if (st.login) html += loginHtml("Сетка готова. Войдите через Telegram, чтобы сохранить её и попасть в таблицу.");
+    if (st.login) html += loginHtml("Сетка готова. Войдите через Telegram, чтобы сохранить её и попасть в рейтинг.");
     if (st.note) html += `<div class="v44Msg" role="alert">${esc(st.note)}</div>`;
     const ready = v.done === v.total;
     return `${html}<button type="button" class="v44Go" data-v44-ask${ready && !st.saving ? "" : " disabled"}>${st.saving ? "Сохраняем…" : ready ? "Сохранить сетку" : `Осталось выбрать: ${v.total - v.done}`}</button>`;
@@ -493,7 +505,7 @@ html.v44Held .app>*,html.v44Held #view,html.v44Held #v42Top{visibility:hidden!im
   // ---- the table -----------------------------------------------------------------------------------------------------------------
   function boardHtml() {
     const b = st.board;
-    if (!b) return `<p class="v44N">${st.boardAt ? "Таблица не загрузилась. Откройте её ещё раз чуть позже." : "Загружаем таблицу…"}</p>`;
+    if (!b) return `<p class="v44N">${st.boardAt ? "Рейтинг не загрузился. Откройте его ещё раз чуть позже." : "Загружаем рейтинг…"}</p>`;
     const side = (s, name) => `<div>${name}<b>${b.started ? (s.average == null ? "—" : dec(s.average)) : s.players}</b>${b.started ? "очков в среднем" : word(s.players, "участник", "участника", "участников")}</div>`;
     const line = (r) => {
       const inner = `${b.started ? `<span>${r.rank || ""}</span>` : ""}<span>${esc(r.name)}${r.verified ? window.HOHCHECK || "" : ""}${r.me ? " (вы)" : ""}${r.host && b.started ? " <mark>HOH</mark>" : ""}${b.started ? `<small>${r.late ? `сетка с ${msk(r.late).day}: ` : "сетка "}${r.bracket} · матчи ${r.picks}</small>` : ""}</span>${r.champion ? flag(r.champion) : "<span></span>"}<b>${b.started ? r.score : r.id ? "›" : ""}</b>`;
@@ -604,13 +616,13 @@ html.v44Held .app>*,html.v44Held #view,html.v44Held #v42Top{visibility:hidden!im
   const logoHtml = () => (T.look.logo ? `<img class="v44Logo" src="${esc(T.look.logo)}" alt="">` : "");
   function pageHtml() {
     let title = T.short, line = "26 декабря — 6 января", body = "", back = "", sign = logoHtml();
-    if (st.other) { title = st.other.name; line = st.other.host ? "Комментатор Home of Hockey" : "Сетка болельщика"; back = st.direct ? "Назад" : "К таблице"; body = bracketHtml(); }
+    if (st.other) { title = st.other.name; line = st.other.host ? "Комментатор Home of Hockey" : "Сетка болельщика"; back = st.direct ? "Назад" : "К рейтингу"; body = bracketHtml(); }
     else if (st.player) { const d = st.data[st.player], p = d && d.player; title = p ? nameOf(p) : "Игрок"; line = nm(st.team || st.starTeam); back = st.team ? nm(st.team) : "К матчам"; body = playerHtml(st.player); }
     else if (st.team) { title = nm(st.team); line = `Группа ${T.teams[st.team].group}`; back = st.fromMan ? "К игроку" : "К сборным"; body = teamHtml(st.team); }
     else {
       const me = st.d && st.d.me;
       if (locked() && me) line = `${points(me.points)} · место ${me.rank}`;
-      body = seg([["m", "Матчи"], ["b", "Сетка"], ["t", "Таблица"], ["s", "Сборные"]], st.view, "view") + testHtml() + { m: matchesHtml, b: bracketHtml, t: boardHtml, s: teamsHtml }[st.view]();
+      body = seg([["m", "Матчи"], ["b", "Сетка"], ["t", "Рейтинг"], ["s", "Сборные"]], st.view, "view") + testHtml() + { m: matchesHtml, b: bracketHtml, t: boardHtml, s: teamsHtml }[st.view]();
     }
     const its = st.team || (st.player && st.starTeam);
     if (its && !st.other) sign = `<img class="v44F" style="width:60px;height:40px" src="${uri[its]}" alt="">`;
@@ -880,6 +892,7 @@ html.v44Held .app>*,html.v44Held #view,html.v44Held #v42Top{visibility:hidden!im
     if (d.v44Close !== undefined) close();
     else if (d.v44View) { go(d.v44View); paint(); }
     else if (d.v44Step) { st.step = d.v44Step; st.note = ""; toTop(); paint(); }
+    else if (d.v44Past !== undefined) { st.past = !st.past; paint(); }
     else if (d.v44Retry !== undefined) { load(); loadGames(); }
     else if (d.v44Save !== undefined) save();
     else if (d.v44Share) share(d.v44Share);

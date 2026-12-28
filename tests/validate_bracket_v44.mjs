@@ -472,8 +472,27 @@ const OTHER = { ...FULL, c: "CAN" };
   await tick();
   assert.ok($("#v44Page"));
   assert.equal($("#v44Nav").getAttribute("aria-current"), "page");
-  assert.deepEqual([...w.document.querySelectorAll("[data-v44-view]")].map((b) => b.textContent), ["Матчи", "Сетка", "Таблица", "Сборные"]);
+  assert.deepEqual([...w.document.querySelectorAll("[data-v44-view]")].map((b) => b.textContent), ["Матчи", "Сетка", "Рейтинг", "Сборные"]);
   assert.equal($("[data-v44-close]"), null, "nothing to go back to on the first screen");
+  // the games played stand above the games to come: a line each for the last game day (a night is one day), all of them on a tap
+  {
+    const st = w.HOHV44.state, was = st.g, [a, b, c, ...rest] = was, res = (home_score, away_score, ending) => ({ home_score, away_score, ending });
+    assert.ok(!$("[data-v44-past]"), "nothing is played: no block");
+    st.g = [{ ...a, start: "2026-12-26T18:00:00Z", open: false, result: res(1, 0, "REG") }, { ...b, start: "2026-12-27T18:00:00Z", open: false, result: res(2, 5, "REG") }, { ...c, start: "2026-12-28T01:30:00Z", open: false, result: res(3, 2, "OT") }, ...rest];
+    w.HOHV44.paint();
+    assert.deepEqual([...w.document.querySelectorAll(".v44Pl b")].map((x) => x.textContent), ["2:5", "3:2 ОТ"], "the last game day, past midnight too");
+    const heads = [...w.document.querySelectorAll("#v44Page h3")].map((x) => x.textContent);
+    assert.equal(heads.filter((x) => x === "Сыгранные матчи").length, 1);
+    assert.ok(heads.indexOf("Сыгранные матчи") < heads.findIndex((x) => /декабря/.test(x)), "above the games to come");
+    assert.equal($("[data-v44-past]").textContent, "Все сыгранные матчи · 3");
+    tap("[data-v44-past]");
+    assert.ok(!$(".v44Pl") && /Итог 1:0/.test($("#v44Page").textContent) && $("[data-v44-past]").textContent === "Свернуть", "all the cards");
+    tap("[data-v44-past]");
+    const v27 = w.HOHV27; w.HOHV27 = { hidden: () => true, reveal() {} };
+    w.HOHV44.paint();
+    assert.ok($("[data-v44-past]") && !$(".v44Pl"), "without spoilers no score is shown until a tap");
+    w.HOHV27 = v27; st.g = was; w.HOHV44.paint();
+  }
   // the teams are buttons; no counters before the choice
   assert.equal(w.document.querySelectorAll("[data-v44-win]").length, 40, "two teams in each of the 20 games with a known pair");
   assert.equal($("[data-v44-sc]"), null);
