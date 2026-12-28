@@ -1,5 +1,7 @@
 // Live Center v56 on the screen: «Главное» starts with hockey (the owner, 2026-12-28: «вот как ты нарисовал главную страницу, это хорошо»).
 //   evening: the game on air → «Кто победит?» → two tiles, НХЛ and МЧМ → the goals → everything else
+//            a game of МЧМ on air has the same card; when both are on, МЧМ is the big one (one game at a time, ten days a year) and the НХЛ
+//            stands under it in a short card
 //   morning (5:00–15:00 on the clock of the phone, nothing on air): the goals of the night → the tiles → «Прогнозы на вечер» → everything else
 // The blocks of the other layers are not removed, they stand lower. Two things go: the match of the day of v27 (these cards take its place;
 // it stays when there is no game to show) and the request of v39 to sign in: a guest is asked after a tap on a team (v29).
@@ -8,7 +10,7 @@ export function homeOrderApp() {
   const H = window.HOHV15;
   if (!H || window.HOHV56) return;
   const S = (window.HOHV56 = {});
-  const HOUR = 3600000, FRESH_MS = 60000, WJC_GAME_MS = 3.5 * HOUR;
+  const HOUR = 3600000, FRESH_MS = 60000, WJC_GAME_MS = 3.5 * HOUR, LIVES = "https://vkvideo.ru/@nhl_home_of_hockey/lives";
   const st = (S.state = { slate: null, wjc: null, at: 0, busy: false });
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const noSpoilers = () => typeof window.HOHNoSpoilers === "function" && window.HOHNoSpoilers() === true;
@@ -42,16 +44,33 @@ export function homeOrderApp() {
     const waits = (g) => g && /^(FUT|PRE)$/.test(codeOf(g)) && Date.parse(startOf(g)) > now;
     return { live, ask: waits(f) ? f : slate.find(waits) || all.find(waits) || null, slate };
   }
-  S.morning = () => { const h = new Date().getHours(); return h >= 5 && h < 15 && !games().live.length; };
+  // МЧМ: nobody gives us a live score. A game is on from its start until the result, the end of the stream (broadcast.over) or 3.5 hours;
+  // the end of the one before may come late, so once the next has started it stays only while VK says it is still on
+  const wjcReady = () => { const T = window.HOHV44 && document.getElementById("v44Nav") ? window.HOHV44 : null; return T && typeof T.nm === "function" ? T : null; };
+  function wjcLive() {
+    if (!wjcReady()) return [];
+    const now = Date.now(), air = (x) => x.broadcast || {};
+    const on = (st.wjc || []).filter((x) => !x.result && x.home && x.away && !air(x).over && Date.parse(x.start) <= now && (air(x).live || Date.parse(x.start) + WJC_GAME_MS > now)).reverse();
+    return on.filter((x, i) => !i || air(x).live);
+  }
+  S.morning = () => { const h = new Date().getHours(); return h >= 5 && h < 15 && !games().live.length && !wjcLive().length; };
 
   // ---- the blocks --------------------------------------------------------------------------------------------------------------
   const micHtml = (g) => `<div class="v55" data-v55="nhl:${esc(g.game_pk)}" data-word="1"></div>`;
-  function liveHtml(list) {
+  const goHtml = (url, label) => `<a class="v56Go" href="${esc(url || LIVES)}" target="_blank" rel="noopener"${label ? ` aria-label="${esc(label)}"` : ""}>Смотреть${label ? "" : " трансляцию"}</a>`;
+  function wjcLiveHtml(list) {
+    const g = list[0], T = wjcReady();
+    if (!g || !T) return "";
+    return `<article class="v27Hero v56Card" data-v56="wjc"><div class="v27HeroBody"><div class="v56Top"><span class="v27LiveBadge"><i></i>Сейчас в эфире</span><b>МЧМ</b></div><div class="v27HeroTeams v56Pair">${esc(T.nm(g.home))} — ${esc(T.nm(g.away))}</div><div class="v55" data-v55="wjc:${esc(g.no)}" data-word="1"></div>${goHtml(g.broadcast && g.broadcast.url)}${list.length > 1 ? `<button type="button" class="v56More" data-v56="wjc">Ещё ${list.length - 1} ${plural(list.length - 1, "матч", "матча", "матчей")} МЧМ в эфире ›</button>` : ""}</div></article>`;
+  }
+  // small: under the card of МЧМ
+  function liveHtml(list, small) {
     const g = list[0];
     if (!g) return "";
+    const pair = `${esc(short(g.away))} — ${esc(short(g.home))}`;
     const score = noSpoilers() ? "• : •" : `${Number(g.away_score) || 0}:${Number(g.home_score) || 0}`;
     const more = list.length - 1;
-    return `<article class="v27Hero v56Card" data-game="${esc(g.game_pk)}"><div class="v27HeroBody"><div class="v56Top"><span class="v27LiveBadge"><i></i>Сейчас в эфире</span><b>${score}</b></div><div class="v27HeroTeams v56Pair">${esc(short(g.away))} — ${esc(short(g.home))}</div>${micHtml(g)}<a class="v56Go" href="${esc(g.vk_url || "https://vkvideo.ru/@nhl_home_of_hockey/lives")}" target="_blank" rel="noopener">Смотреть трансляцию</a>${more > 0 ? `<button type="button" class="v56More" data-v56="matches">Ещё ${more} ${plural(more, "матч", "матча", "матчей")} в эфире ›</button>` : ""}</div></article>`;
+    return `<article class="v27Hero v56Card${small ? " v56Small" : ""}" data-game="${esc(g.game_pk)}"><div class="v27HeroBody"><div class="v56Top"><span class="v27LiveBadge"><i></i>${small ? "НХЛ в эфире" : "Сейчас в эфире"}</span><b>${score}</b></div><div class="v27HeroTeams v56Pair">${pair}</div>${micHtml(g)}${goHtml(g.vk_url, small ? `Смотреть трансляцию: ${short(g.away)} — ${short(g.home)}` : "")}${more > 0 ? `<button type="button" class="v56More" data-v56="matches">Ещё ${more} ${plural(more, "матч", "матча", "матчей")} в эфире ›</button>` : ""}</div></article>`;
   }
   function askHtml(g, morning) {
     if (!g) return "";
@@ -68,13 +87,11 @@ export function homeOrderApp() {
     return `<button type="button" class="v56Tile" data-v56="matches"><span>НХЛ ${word}</span><b>${n} ${plural(n, "матч", "матча", "матчей")}</b><span>${line}</span></button>`;
   }
   function wjcTile() {
-    const T = window.HOHV44 && document.getElementById("v44Nav") ? window.HOHV44 : null;
-    if (!T || typeof T.nm !== "function") return "";
-    const now = Date.now();
-    const g = (st.wjc || []).find((x) => !x.result && x.home && x.away && Date.parse(x.start) + WJC_GAME_MS > now);
+    // the game that is on has its own card above, the tile names the next one
+    const T = wjcReady(), now = Date.now();
+    const g = T && (st.wjc || []).find((x) => !x.result && x.home && x.away && Date.parse(x.start) > now);
     if (!g) return "";
-    const on = Date.parse(g.start) <= now;
-    return `<button type="button" class="v56Tile wjc" data-v56="wjc"><span>МЧМ ${on ? "сейчас" : dayWord(g.start)}</span><b>${esc(T.nm(g.home))} — ${esc(T.nm(g.away))}</b><span>${on ? "матч идёт" : clock(g.start)}</span></button>`;
+    return `<button type="button" class="v56Tile wjc" data-v56="wjc"><span>МЧМ ${dayWord(g.start)}</span><b>${esc(T.nm(g.home))} — ${esc(T.nm(g.away))}</b><span>${clock(g.start)}</span></button>`;
   }
 
   // ---- painting ----------------------------------------------------------------------------------------------------------------
@@ -95,10 +112,10 @@ export function homeOrderApp() {
     const home = document.querySelector("#view>.v27Home");
     if (!home || !data()) return;
     if (!st.busy && Date.now() - st.at > FRESH_MS) load();
-    const g = games(), morning = S.morning(), shown = Boolean(g.live.length || g.ask);
+    const g = games(), wjc = wjcLive(), morning = S.morning(), shown = Boolean(g.live.length || wjc.length || g.ask);
     if (home.classList.contains("v56") !== shown) home.classList.toggle("v56", shown);
     if (home.classList.contains("v56Am") !== (shown && morning)) home.classList.toggle("v56Am", shown && morning);
-    put(home, "v56Live", liveHtml(g.live));
+    put(home, "v56Live", wjcLiveHtml(wjc) + liveHtml(g.live, wjc.length > 0));
     put(home, "v56Ask", askHtml(g.ask, morning));
     const tiles = shown ? nhlTile(g.slate) + wjcTile() : "";
     put(home, "v56Day", tiles && `<div class="v56Tiles">${tiles}</div>`);
@@ -133,6 +150,10 @@ html.v42 #view .v27Home.v56Am>[data-sec="goals"]{order:1!important}html.v42 #vie
 html.v42 .v56Card .v27LiveBadge{position:static;display:inline-flex;align-items:center;gap:7px;padding:0;border:0;background:none;box-shadow:none;color:#ff7083;font-size:16px;font-weight:800;letter-spacing:0;text-transform:none}
 html.v42 .v56Card .v56Pair{display:block;margin:0;font-size:21px;font-weight:900;line-height:1.2;text-align:left;color:#fff}
 .v56Go{display:grid;place-items:center;min-height:50px;border-radius:14px;background:#d04600;color:#fff!important;font-size:16px;font-weight:800;text-decoration:none}
+#v56Live{display:grid;gap:10px}
+.v56Small .v27HeroBody{grid-template-columns:auto minmax(0,1fr);gap:6px 14px}.v56Small .v27HeroBody>*{grid-column:1/-1}
+.v56Small .v27HeroBody>.v56Go{grid-column:1;min-height:44px;padding:0 18px;font-size:15px}.v56Small .v27HeroBody>.v56More{grid-column:2;margin:0;text-align:right}
+html.v42 .v56Small .v56Pair{font-size:18px}
 .v56More{min-height:44px;margin:-4px 0 -8px;padding:0;border:0;background:none;color:#ffb184;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .v56Tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .v56Tile{display:grid;gap:4px;align-content:start;min-height:92px;padding:13px 12px;border:1px solid var(--v42-line,#2a2e3d);border-radius:18px;background:var(--v42-card,#141722);color:var(--v42-ink,#f7f7fb);font:inherit;text-align:left;cursor:pointer}
@@ -151,6 +172,9 @@ html.v42 .v56Ask .v56Two .v29Btn b{font-size:16px;font-weight:800;line-height:1.
   window.addEventListener("click", (e) => {
     const b = e.target && e.target.closest ? e.target.closest("[data-v56]") : null;
     if (!b) return;
+    // the card of МЧМ opens the page of the tournament, the link and the commentator inside it work by themselves
+    const own = e.target.closest("a,button");
+    if (own && own !== b && b.contains(own)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (b.dataset.v56 === "wjc") { if (window.HOHV44) window.HOHV44.open("m"); } else if (window.HOHV42) window.HOHV42.go(b.dataset.v56);

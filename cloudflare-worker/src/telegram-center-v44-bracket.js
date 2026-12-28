@@ -24,13 +24,14 @@ import { bracketApp } from "./telegram-center-v44-bracket-ui.js";
 import { TOURNAMENT as T, bracketRules, closeOf, factsOf, lockOf, maxOf, openParts, parseWiki, scoreOf, scorePick, testResults, truthOf } from "./telegram-center-v44-bracket-data.js";
 import { cleanClips, goalsPayload, keepGoals, readGoals, saveClips } from "./telegram-center-v44-goals.js";
 import { starsPayload } from "./telegram-center-v44-stars.js";
+import { broadcastsNow } from "./telegram-center-v44-air.js";
 import { clipsBaseOf } from "./telegram-center-v26-covers.js";
 import { bodyText, fromClipServer } from "./telegram-center-v26-clip-push.js";
 import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predictions.js";
 import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 
 export const SCRIPT_PATH = "/telegram-app/v44-bracket.js";
-export const BUILD = "44.9"; // 44.9: the names of the teams for «Главное» (v56); 44.8: the commentators on the cards (v55); 44.7: the stars, the videos of the goals; 44.6: the bracket on any day of the tournament, the goals of the last game day
+export const BUILD = "44.10"; // 44.10: the broadcast of the game that is on (v56); 44.9: the names of the teams for «Главное» (v56); 44.8: the commentators on the cards (v55); 44.7: the stars, the videos of the goals; 44.6: the bracket on any day of the tournament, the goals of the last game day
 const API = "/api/telegram-center-v44";
 const ONE = /^\/api\/telegram-center-v44\/brackets\/([a-f0-9]{16})$/;
 export const BOARD_LIMIT = 100;
@@ -154,6 +155,7 @@ async function games(request, env, now) {
   const auth = await whoIs(request, env, false);
   const list = await gamesNow(db, await resultsOf(db));
   const my = auth.ok ? (await db.prepare("SELECT game_no,home,away,home_score,away_score FROM tournament_picks WHERE tournament=? AND telegram_user_id=?").bind(T.id, auth.user.id).all()).results || [] : [];
+  const air = await broadcastsNow(db, list, T.teams, now);
   return json({
     ok: true, signed_in: auth.ok, now: new Date(now).toISOString(),
     games: list.map(({ result: r, ...g }) => {
@@ -162,6 +164,7 @@ async function games(request, env, now) {
         ...g, open: Boolean(g.home) && !r && now < Date.parse(g.start),
         result: r ? { home_score: r.home_score, away_score: r.away_score, ending: r.ending } : null,
         my: p ? publicPick(p, scorePick(p, r, T.pick)) : null,
+        ...(air[g.no] ? { broadcast: air[g.no] } : {}), // only the game that is on: telegram-center-v44-air.js
       };
     }),
   });
