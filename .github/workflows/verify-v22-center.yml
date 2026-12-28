@@ -200,7 +200,7 @@ jobs:
           if(bgPool.length<20)throw new Error('background player pool too small '+bgPool.length);
           console.log('BACKGROUND_POOL_OK',bgPool.length,bgPool.slice(0,3).map(x=>x.full_name_en).join(', '));
           const v23=await text('/telegram-app/v23-player.js');
-          for(const x of ['lockCanonicalPlayer','capturePlayerClick','blockedLegacyOpenPlayer','HOH_CANONICAL_PLAYER_UI','COUNTRY_GRADIENT','rankVisual','v23RankLeagueTop','v23RecOdds','data-v23-rec-market','strength(b)-strength(a)','goals_per_60','shot_attempts_per_60','v23LastCover','grid-template-columns:repeat(4,minmax(0,1fr))','Вся статистика игрока','v23Country','Контракт 2026/27','renderFullStats','power_play_points'])if(!v23.includes(x))throw new Error('V23 player UI missing '+x);
+          for(const x of ['lockCanonicalPlayer','capturePlayerClick','blockedLegacyOpenPlayer','HOH_CANONICAL_PLAYER_UI','const FLAG={','rankVisual','v23RankLeagueTop','v23RecOdds','data-v23-rec-market','strength(b)-strength(a)','goals_per_60','shot_attempts_per_60','v23LastCover','grid-template-columns:repeat(4,minmax(0,1fr))','Вся статистика игрока','v23Card','Контракт в год','renderFullStats','power_play_points'])if(!v23.includes(x))throw new Error('V23 player UI missing '+x);
           if(v23.includes('По умолчанию открывается последний сезон'))throw new Error('player profile still contains explanatory season note');
           if(v23.includes('ближайший вариант по силе сигнала'))throw new Error('player Winline card still contains explanatory footer');
           const v21=await text('/telegram-app/v21.js');

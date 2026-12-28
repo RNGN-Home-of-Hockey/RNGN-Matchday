@@ -6,6 +6,7 @@
 //     as soon as Wikipedia has the whole list, that one is kept
 //   - a game is taken when its list is complete (as many goals as the score says), never half of it
 //   GET  /api/telegram-center-v44/goals   the goals of the last finished game day, the newest first
+//   GET  /api/telegram-center-v44/players/<id>/goals   all goals of one player at the tournament
 //   POST /api/telegram-center-v44/clips   the list of the clips, only from the clip server
 import { TOURNAMENT as T } from "./telegram-center-v44-bracket-data.js";
 import { nhlDateOf, periodShort } from "./telegram-center-v27-home-data.js";
@@ -153,17 +154,10 @@ export async function fillGoals(db, results, sent) {
   return keepGoals(db, found);
 }
 
-export async function goalsPayload(db, results, now, base = "") {
-  const day = lastDay(results, now);
-  if (!day) return { ok: true, day: null, items: [], waiting: [] };
-  const games = T.games.filter((g) => nhlDateOf(Date.parse(g.start)) === day);
-  const [goals, players, clips] = await Promise.all([
-    db.prepare(`SELECT * FROM tournament_goals WHERE tournament=? AND game_no IN (${games.map(() => "?").join(",")}) ORDER BY game_no DESC,n DESC`).bind(T.id, ...games.map((g) => g.no)).all(),
-    db.prepare("SELECT player_id,team,name_en,name_ru FROM tournament_players WHERE tournament=?").bind(T.id).all().catch(() => ({ results: [] })),
-    loadClips(db),
-  ]);
-  const find = playerFinder(players.results || []), ru = (team, name) => find(team, name)?.name_ru ?? null;
-  const items = (goals.results || []).flatMap((g) => {
+// goals: rows of tournament_goals → the cards of the feed
+function cardsOf(goals, results, players, clips, base) {
+  const find = playerFinder(players), ru = (team, name) => find(team, name)?.name_ru ?? null;
+  return goals.flatMap((g) => {
     const r = results.find((x) => Number(x.game_no) === Number(g.game_no));
     if (!r) return []; // the result was taken back
     const second = Number(g.second), period = second > 3600 ? 4 : Math.max(1, Math.ceil(second / 1200)), played = second - (period - 1) * 1200;
@@ -178,8 +172,28 @@ export async function goalsPayload(db, results, now, base = "") {
       clip_url: clip ? `${base}/wjc-clips/${clip.file}` : null, poster_url: clip && clip.poster ? `${base}/wjc-clips/${clip.poster}` : null, duration: clip ? clip.duration : null,
     }];
   });
+}
+const rosterOf = (db) => db.prepare("SELECT player_id,team,name_en,name_ru FROM tournament_players WHERE tournament=?").bind(T.id).all().catch(() => ({ results: [] }));
+
+export async function goalsPayload(db, results, now, base = "") {
+  const day = lastDay(results, now);
+  if (!day) return { ok: true, day: null, items: [], waiting: [] };
+  const games = T.games.filter((g) => nhlDateOf(Date.parse(g.start)) === day);
+  const [goals, players, clips] = await Promise.all([
+    db.prepare(`SELECT * FROM tournament_goals WHERE tournament=? AND game_no IN (${games.map(() => "?").join(",")}) ORDER BY game_no DESC,n DESC`).bind(T.id, ...games.map((g) => g.no)).all(),
+    rosterOf(db), loadClips(db),
+  ]);
+  const items = cardsOf(goals.results || [], results, players.results || [], clips, base);
   const waiting = results.filter((r) => games.some((g) => g.no === Number(r.game_no)) && !items.some((i) => i.key.startsWith(`w${r.game_no}:`))).map((r) => [r.home, r.away]);
   return { ok: true, day, title: dayTitle(day, now), items, waiting };
+}
+// the goals of one player of the tournament, the newest first (the owner, 2026-12-28); a goal without a video stays in the list.
+export async function playerGoals(db, results, id, base = "") {
+  const [goals, players, clips] = await Promise.all([db.prepare("SELECT * FROM tournament_goals WHERE tournament=? ORDER BY game_no DESC,n DESC").bind(T.id).all(), rosterOf(db), loadClips(db)]);
+  const men = players.results || [], man = men.find((p) => p.player_id === id);
+  if (!man) return null;
+  const items = cardsOf((goals.results || []).filter((g) => g.team === man.team), results, men, clips, base).filter((x) => x.scorer_id === id);
+  return { ok: true, id, items: items.map((x) => ({ ...x, start: T.games.find((g) => g.no === Number(/^w(\d+):/.exec(x.key)[1])).start })) };
 }
 
 // ---- the 🔥, asked by v43 ----------------------------------------------------------------------------------------------------------------
