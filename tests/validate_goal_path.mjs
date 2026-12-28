@@ -80,7 +80,18 @@ const plain = (v) => JSON.parse(JSON.stringify(v)), wait = (ms = 20) => new Prom
   w.eval(await (await handleTelegramCenterV44(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).text());
   const $ = (s) => w.document.querySelector(s);
   const tap = async (s) => { const el = $(s); assert.ok(el, `no ${s}`); el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); await wait(); };
-  await wait(); await tap("#v44Nav"); await wait(60);
+  await wait();
+  // «Главное» is put aside with the card inside (V15.keep) and comes back: one card, not one more each time
+  const view = $("#view"), home = w.document.createElement("div");
+  for (let i = 0; i < 3; i += 1) {
+    home.append($("#v44Card")); view.replaceChildren(home); await wait();
+    view.innerHTML = "<p>player</p>";
+    for (let t = 0; t < 100 && !$("#v44Card"); t += 1) await wait(); // the next painting of the layer, late on a slow machine
+    assert.equal(w.document.querySelectorAll("#v44Card").length, 1, "the card is on the page while the player is open");
+    view.replaceChildren(home); await wait(60);
+    assert.equal(w.document.querySelectorAll("#v44Card").length, 1, "one card after the way back");
+  }
+  await tap("#v44Nav"); await wait(60);
   assert.match($(".v44Star").textContent, /Надежда[\s\S]*2 матча, 0 очков/, "no points is not a reason to leave him out");
   await tap(".v44Star");
   assert.match($("#v44Page h2").textContent, /Тест Игрок/);
