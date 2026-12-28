@@ -642,11 +642,21 @@ const OTHER = { ...FULL, c: "CAN" };
   assert.ok(!$("#v44Page").classList.contains("v44Wait") && html.contains("v44Open"));
   tap('#v42Nav [data-v42-tab="home"]');
   assert.ok($("#v44Page") && html.contains("v44Open") && !html.contains("v44Tab") && w.HOHV44.state.hold, "the page stays while the other tab loads");
+  // the other tab is made under it: its blocks come one by one and must neither jump in the open nor take a tap meant for the page
+  const under = w.document.createElement("div");
+  under.className = "app"; under.innerHTML = "<section><button>x</button></section>";
+  w.document.body.appendChild(under);
+  const seenUnder = () => w.getComputedStyle(under.firstElementChild).visibility;
+  assert.ok(html.contains("v44Held") && seenUnder() === "hidden", "the tab under the page is hidden while it is made");
   tap("#v44Nav");
   assert.ok(w.HOHV44.state.open && !w.HOHV44.state.hold && html.contains("v44Tab"), "back at once: it was still there");
+  assert.ok(!html.contains("v44Held") && seenUnder() === "visible", "nothing stays hidden after the way back");
   tap('#v42Nav [data-v42-tab="home"]');
+  assert.ok(html.contains("v44Held"));
   w.HOHV44.release();
   assert.equal($("#v44Page"), null);
+  assert.ok(!html.contains("v44Held") && seenUnder() === "visible", "the whole tab is shown the moment the page leaves");
+  under.remove();
   tap("#v44Nav");
   job.drop(); job = null; // another tab was tapped meanwhile
   assert.ok(!$("#v44Page") && !w.HOHV44.state.open);
