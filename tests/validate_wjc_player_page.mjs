@@ -61,6 +61,7 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8")
   w.eval(await (await handleTelegramCenterV44(new Request(`https://x.test${SCRIPT_PATH}`), {}, SCRIPT_PATH)).text());
   const S = w.HOHV44, $ = (q) => w.document.querySelector(`#v44Page ${q}`), tap = async (q) => { $(q).dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); await wait(); };
   const open = async () => { S.state.data = {}; S.open("s"); await wait(); await tap('[data-v44-team="CAN"]'); $("[data-v44-player]"); w.document.getElementById("v44Page").scrollTop = 70; await tap("[data-v44-player]"); };
+  assert.equal(w.document.getElementById("v44Card"), null, "too late to fill in the bracket: no line on «Главное»");
   await open();
   assert.ok(!$(".v44Man") && !$(".v44Say") && !$(".v44MG"), "no photo, no recording, no goals: nothing is shown in their place");
   await tap("[data-v44-close]");

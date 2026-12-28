@@ -1,8 +1,9 @@
 // Live Center v56 on the screen: «Главное» starts with hockey (the owner, 2026-12-28: «вот как ты нарисовал главную страницу, это хорошо»).
-//   evening: the game on air → «Кто победит?» → two tiles, НХЛ and МЧМ → the goals → everything else
+//   evening: the game on air → «Кто победит?» → two tiles, НХЛ and МЧМ → the bracket of МЧМ → the goals → «Вчера в НХЛ» → everything else
 //            a game of МЧМ on air has the same card; when both are on, МЧМ is the big one (one game at a time, ten days a year) and the НХЛ
 //            stands under it in a short card
-//   morning (5:00–15:00 on the clock of the phone, nothing on air): the goals of the night → the tiles → «Прогнозы на вечер» → everything else
+//   morning (5:00–15:00 on the clock of the phone, nothing on air): the goals of the night → «Вчера в НХЛ» → the tiles → the bracket → «Прогнозы на вечер» → everything else
+// «Вчера в НХЛ» is one block for the eye: the days, the scores and the Russians of v27 stay three sections, only the frame is common
 // The blocks of the other layers are not removed, they stand lower. Two things go: the match of the day of v27 (these cards take its place;
 // it stays when there is no game to show) and the request of v39 to sign in: a guest is asked after a tap on a team (v29).
 // The function is served as text (toString), so it must not use anything from outside itself.
@@ -119,7 +120,7 @@ export function homeOrderApp() {
     put(home, "v56Ask", askHtml(g.ask, morning));
     const tiles = shown ? nhlTile(g.slate) + wjcTile() : "";
     put(home, "v56Day", tiles && `<div class="v56Tiles">${tiles}</div>`);
-    // the banner of the tournament (v44) stands above the page: here it goes down among the other blocks
+    // the line about the bracket (v44) stands above the page: here it goes under the tiles
     const card = document.getElementById("v44Card");
     if (shown && card && card.parentNode !== home) home.appendChild(card);
   }
@@ -137,12 +138,21 @@ export function homeOrderApp() {
   style.id = "v56css";
   style.textContent = `
 html.v42 #view .v27Home.v56>*{order:9!important}
-html.v42 #view .v27Home.v56>#v56Live{order:1!important}html.v42 #view .v27Home.v56>#v56Ask{order:2!important}html.v42 #view .v27Home.v56>#v56Day{order:3!important}
+html.v42 #view .v27Home.v56>#v56Live{order:1!important}html.v42 #view .v27Home.v56>#v56Ask{order:2!important}html.v42 #view .v27Home.v56>:is(#v56Day,#v44Card){order:3!important}
 html.v42 #view .v27Home.v56>[data-sec="goals"]{order:4!important}html.v42 #view .v27Home.v56>#v39Me{order:5!important}
 html.v42 #view .v27Home.v56>:is([data-sec="days"],[data-sec="strip"],[data-sec="russians"]){order:6!important}
 html.v42 #view .v27Home.v56>#v43Best{order:7!important}html.v42 #view .v27Home.v56>#v37Week{order:8!important}
 html.v42 #view .v27Home.v56>:is([data-sec="news"],[data-sec="videos"]){order:10!important}
-html.v42 #view .v27Home.v56Am>[data-sec="goals"]{order:1!important}html.v42 #view .v27Home.v56Am>#v56Day{order:2!important}html.v42 #view .v27Home.v56Am>#v56Ask{order:3!important}
+html.v42 #view .v27Home.v56Am>[data-sec="goals"]{order:1!important}html.v42 #view .v27Home.v56Am>:is([data-sec="days"],[data-sec="strip"],[data-sec="russians"]){order:2!important}html.v42 #view .v27Home.v56Am>#v56Ask{order:4!important}
+.v27Home.v56>:is([data-sec="days"],[data-sec="strip"],[data-sec="russians"]){padding:0 0 12px 14px;border:solid var(--v42-line,#2a2e3d);border-width:0 1px;background:var(--v42-card,#141722);overflow:hidden}
+.v27Home.v56>[data-sec="days"]:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 13px 12px 14px;border-top-width:1px;border-radius:20px 20px 0 0}
+.v27Home.v56>[data-sec="days"]:not([hidden])~:is([data-sec="strip"],[data-sec="russians"]){margin-top:-18px}
+.v27Home.v56>[data-sec="russians"],.v27Home.v56:not(:has(>[data-sec="russians"]:not([hidden])))>[data-sec="strip"]{border-bottom-width:1px;border-radius:0 0 20px 20px}
+.v27Home.v56:not(:has(>:is([data-sec="strip"],[data-sec="russians"]):not([hidden])))>[data-sec="days"]:not([hidden]){border-bottom-width:1px;border-radius:20px}
+.v27Home.v56 .v27NhlT{display:block;font-size:18px;font-weight:900;line-height:1.2;color:var(--v42-ink,#f7f7fb)}.v27Home.v56 .v27RusT{display:block;padding:0 0 8px;font-size:14px;font-weight:800;color:var(--v42-muted,#a3a8ba)}
+html.v42 .v27Home.v56 .v27Days{display:flex;flex:none;gap:0;padding:3px;border:0;border-radius:14px;background:rgba(127,130,160,.2)}
+html.v42 .v27Home.v56 .v27Days button{min-height:38px;padding:0 12px;border-radius:11px;align-content:center}.v27Home.v56 .v27Days button span{display:none}
+.v27Home.v56>:is([data-sec="strip"],[data-sec="russians"]) :is(.v27Strip,.v27Rus){padding-right:14px}.v27Home.v56>[data-sec="strip"]>:is(.v27HeadSeg,.v27Hint){margin-right:13px}
 /* no buttons (the vote did not load): no question either */
 .v27Home.v56>#v56Ask:has(.v29Slot:empty){display:none!important}
 .v27Home.v56>[data-sec="hero"],.v27Home.v56>#v39Me.guest{display:none!important}
