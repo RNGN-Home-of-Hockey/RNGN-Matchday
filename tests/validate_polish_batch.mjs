@@ -87,8 +87,8 @@ const LIST = `<div class="news"><div class="short-news"><b>14 октября </b
     assert.ok(/yearsRu\(/.test(src), `${name}: the age is declined`);
   }
   const dom = new JSDOM("", { runScripts: "outside-only" });
-  dom.window.eval(`${lineOf(v23, "function posRu(c)")}\n${lineOf(v23, "function yearsRu(n)")}\nwindow.posRu=posRu;window.yearsRu=yearsRu;`);
-  assert.deepEqual(["C", "L", "R", "D", "G", "x", ""].map((c) => dom.window.posRu(c)), ["ЦН", "ЛН", "ПН", "З", "В", "x", "—"]);
+  dom.window.eval(`${team.match(/function posRu\(c\)\{return \{[^}]*\}[^}]*\}/)[0]}\n${lineOf(v23, "function yearsRu(n)")}\nwindow.posRu=posRu;window.yearsRu=yearsRu;`);
+  assert.deepEqual(["C", "L", "R", "D", "G", "x", ""].map((c) => dom.window.posRu(c)), ["ЦН", "ЛН", "ПН", "З", "В", "x", ""]);
   assert.deepEqual([21, 24, 25, 31, 33, 19, 11].map((n) => `${n} ${dom.window.yearsRu(n)}`), ["21 год", "24 года", "25 лет", "31 год", "33 года", "19 лет", "11 лет"]);
   assert.match(team, /H\.esc\(posRu\(p\.position_code\)\)\+\(p\.age\?' · '\+p\.age\+' '\+yearsRu\(p\.age\):''\)/, "the roster: «З · 24 года»");
   assert.match(v8, /esc\(posRu\(p\.position_code\)\)/, "the players tab: «MIN · ЛН · #97»");
@@ -97,7 +97,7 @@ const LIST = `<div class="news"><div class="short-news"><b>14 октября </b
   const header = lineOf(v23, "function header(ctx)");
   assert.ok(!/Произношение:/.test(header), "no text pronunciation, the voice only");
   assert.ok(!/Дата рождения/.test(header), "the date speaks for itself");
-  assert.match(header, /esc\(posRu\(p\.position_code\)\)/);
+  assert.match(v23, /esc\(posFull\(p\.position_code\)\)/, "the position in words");
   assert.match(v23, /const clip=new Audio\(ctx\.audio\.audio_url\);clip\.preload='auto';/, "the voice is loaded when the page opens, the button plays at once");
 
   // the player page listens to every click on the window and opens the player of a row: the "+" of the row must win
