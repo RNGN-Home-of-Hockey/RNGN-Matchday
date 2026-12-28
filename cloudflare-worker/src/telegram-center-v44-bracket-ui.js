@@ -157,6 +157,8 @@ html.v44Tab #v42Nav [data-v42-tab].on{color:#8a8fa3}html.v44Tab #v42Nav [data-v4
 html.v44Open,html.v44Open body{overflow:hidden!important}
 /* made out of sight while the line on top fills (v48) */
 #v44Page.v44Wait{visibility:hidden!important;pointer-events:none}#v44Page.v44Hold{pointer-events:none}
+/* the tab under the page that stays: not seen and not to be tapped until it is whole (as under the picture of the old screen in v48) */
+html.v44Held .app>*,html.v44Held #view,html.v44Held #v42Top{visibility:hidden!important}
 `;
     document.head.appendChild(style);
   }
@@ -817,6 +819,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (!st.open && st.wait) { st.wait = false; if (window.HOHV48) window.HOHV48.cancel(); } // «Назад» while it was on its way
     rootCls.toggle("v44Tab", st.open);
     rootCls.toggle("v44Open", shown);
+    rootCls.toggle("v44Held", Boolean(st.hold && page));
     // a clip goes only while its feed is on the screen
     if ((!st.open || st.view !== "m" || st.player || st.team || st.other) && feed && feed.querySelector("video") && window.HOHV27.stop) window.HOHV27.stop();
     if (st.hold && page) { page.classList.add("v44Hold"); return; }
