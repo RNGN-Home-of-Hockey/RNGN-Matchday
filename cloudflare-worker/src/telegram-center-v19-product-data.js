@@ -296,6 +296,7 @@ export async function findBroadcastByPairTime(db,game){
         OR (
           COALESCE(b.duration_seconds,0)=0
           AND LOWER(COALESCE(b.status,'')) IN ('upcoming','live','scheduled','online','started','waiting')
+          AND b.updated_at>=datetime('now','-10 minutes') -- a deleted stream stays "upcoming" but is not updated any more
         )
       )
       AND LOWER(COALESCE(b.title,'')) NOT LIKE '%хайлайт%'
