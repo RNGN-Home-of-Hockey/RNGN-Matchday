@@ -22,7 +22,7 @@
 // The bot (admins only): /wjc · /wjc Швеция Финляндия 3:2 от · /wjc чф SWE LAT 6:3 · /wjc_undo 12 · /wjc_pair 22 Швеция Латвия
 import { bracketApp } from "./telegram-center-v44-bracket-ui.js";
 import { TOURNAMENT as T, bracketRules, closeOf, factsOf, lockOf, maxOf, openParts, parseWiki, scoreOf, scorePick, testResults, truthOf } from "./telegram-center-v44-bracket-data.js";
-import { cleanClips, goalsPayload, keepGoals, readGoals, saveClips } from "./telegram-center-v44-goals.js";
+import { cleanClips, cleanGames, fillGoals, goalsPayload, keepGoals, readGoals, saveClips } from "./telegram-center-v44-goals.js";
 import { starsPayload } from "./telegram-center-v44-stars.js";
 import { broadcastsNow } from "./telegram-center-v44-air.js";
 import { clipsBaseOf } from "./telegram-center-v26-covers.js";
@@ -440,11 +440,13 @@ async function testAction(request, env, now) {
 
 async function takeClips(request, env) {
   if (!fromClipServer(request, env)) return json({ ok: false, error: "forbidden" }, 403);
-  let clips = null;
-  try { clips = cleanClips(JSON.parse(await bodyText(request))); } catch { /* not json */ }
+  let clips = null, games = [];
+  try { const doc = JSON.parse(await bodyText(request)); clips = cleanClips(doc); games = cleanGames(doc); } catch { /* not json */ }
   if (!clips) return json({ ok: false, error: "invalid_body" }, 400);
   await saveClips(env.DB, clips);
-  return json({ ok: true, clips: clips.length });
+  // the videos stand apart from the scorers: a trouble with these must not stop those
+  const goals = await resultsOf(env.DB).then((rows) => fillGoals(env.DB, rows, games)).catch((error) => { console.error("v44 goals of the clip server not kept", error); return 0; });
+  return json({ ok: true, clips: clips.length, goals });
 }
 
 export async function handleTelegramCenterV44(request, env, path, { now = () => Date.now() } = {}) {

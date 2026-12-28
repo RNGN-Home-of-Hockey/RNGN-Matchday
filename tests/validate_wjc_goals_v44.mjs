@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { JSDOM } from "jsdom";
 import { TOURNAMENT as T, parseWiki, truthOf } from "../cloudflare-worker/src/telegram-center-v44-bracket-data.js";
 import { SCRIPT_PATH, handleTelegramCenterV44, runBracketResults } from "../cloudflare-worker/src/telegram-center-v44-bracket.js";
-import { dayTitle, lastDay, nameFinder, parseGoalKey, readGoals } from "../cloudflare-worker/src/telegram-center-v44-goals.js";
+import { cleanGames, dayTitle, fillGoals, lastDay, nameFinder, parseGoalKey, readGoals } from "../cloudflare-worker/src/telegram-center-v44-goals.js";
 import { handleTelegramCenterV43 } from "../cloudflare-worker/src/telegram-center-v43-votes.js";
 import { homeScreenApp } from "../cloudflare-worker/src/telegram-center-v27-home-ui.js";
 import { votesApp } from "../cloudflare-worker/src/telegram-center-v43-votes-ui.js";
@@ -94,6 +94,16 @@ const cron = (text, now = clock) => runBracketResults(env, { now, load: async ()
   assert.deepEqual([d.items[1].tag_ru, d.items[1].period_short, d.items[1].time, d.items[2].scorer_en, d.items[2].scorer_ru, d.items[2].assists], ["в большинстве", "3-й", "01:00", "Adam Ek", null, ["Bo Dahl"]]);
   assert.equal(d.items[0].key, "w4:1", "the newest first");
   assert.ok(d.items.every((x) => x.clip_url === null && x.poster_url === null), "no video, and none is promised");
+
+  // the clip server knows the scorers of the game Wikipedia has none of: kept only when they make the score, and never over the list of Wikipedia
+  const sent = (teams, ...list) => cleanGames({ games: [{ day: "20261226", teams, goals: list.map(([team, second, scorer]) => ({ team, second, scorer, assists: ["Gil Hay", "<b>"], tag: "PP" })) }] });
+  const results = raw.prepare("SELECT * FROM tournament_results").all(), all = [["SUI", 700, "Eli Eff"], ["CAN", 600, "Al Bee"], ["CAN", 660, "Al Bee"]];
+  assert.equal(await fillGoals(env.DB, results, sent(["CAN", "SUI"], ...all.slice(1))), 0, "half of a game is not shown");
+  assert.equal(await fillGoals(env.DB, results, sent(["CZE", "NOR"], ["CZE", 5, "Jan Other"])), 0, "Wikipedia has this one");
+  assert.deepEqual([sent(["CAN", "SUI"], ["CAN", 1, "<img src=x>"]), sent(["CAN", "SUI"], ["USA", 1, "Al Bee"]), cleanGames(null)], [[], [], []]);
+  assert.equal(await fillGoals(env.DB, results, sent(["SUI", "CAN"], ...all)), 1);
+  d = await goals();
+  assert.deepEqual([d.items.length, d.waiting, d.items.filter((x) => x.key.startsWith("w3:")).map((x) => [x.scorer_en, x.assists, x.tag_ru])], [8, [], [["Eli Eff", ["Gil Hay"], "в большинстве"], ["Al Bee", ["Gil Hay"], "в большинстве"], ["Al Bee", ["Gil Hay"], "в большинстве"]]]);
 
   // the rest of the night comes later; the page with a broken list does not wipe what is kept
   await cron(night("E. Eff – 30:00"));
