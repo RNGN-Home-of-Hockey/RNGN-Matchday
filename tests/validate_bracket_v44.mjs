@@ -626,6 +626,37 @@ const OTHER = { ...FULL, c: "CAN" };
   w.document.documentElement.dataset.v42Tab = "matches";
   w.HOHV44.paint();
   assert.equal($("#v44Card"), null, "the card is only on «Главное»");
+  // the line on top (v48): the page is made out of sight and shown by the line, the old one stays till the other tab is whole
+  let job = null, off = 0;
+  w.HOHV42 = { state: { tab: "matches" } };
+  let early = 0;
+  w.HOHV48 = { load: (j) => { job = j; if (!w.HOHV44.state.open) early += 1; }, going: () => Boolean(job), cancel: () => { off += 1; job = null; } };
+  const html = w.document.documentElement.classList;
+  w.HOHV44.state.view = "m";
+  tap("#v44Nav");
+  assert.ok($("#v44Page").classList.contains("v44Wait") && !html.contains("v44Open") && html.contains("v44Tab"), "the tab is marked, the old screen stays");
+  await tick();
+  assert.equal(job.ready(), true, "the games, the stars and the goals are there");
+  assert.equal(early, 1, "the line starts before the page asks for its data");
+  job.show(); job = null;
+  assert.ok(!$("#v44Page").classList.contains("v44Wait") && html.contains("v44Open"));
+  tap('#v42Nav [data-v42-tab="home"]');
+  assert.ok($("#v44Page") && html.contains("v44Open") && !html.contains("v44Tab") && w.HOHV44.state.hold, "the page stays while the other tab loads");
+  tap("#v44Nav");
+  assert.ok(w.HOHV44.state.open && !w.HOHV44.state.hold && html.contains("v44Tab"), "back at once: it was still there");
+  tap('#v42Nav [data-v42-tab="home"]');
+  w.HOHV44.release();
+  assert.equal($("#v44Page"), null);
+  tap("#v44Nav");
+  job.drop(); job = null; // another tab was tapped meanwhile
+  assert.ok(!$("#v44Page") && !w.HOHV44.state.open);
+  tap("#v44Nav");
+  w.HOHV44.close();
+  assert.ok(!$("#v44Page") && off === 1, "«Назад» on the way takes the load off");
+  assert.equal(w.HOHV44.open("b"), true);
+  assert.ok(html.contains("v44Open") && !job, "a link opens the page at once");
+  w.HOHV44.close();
+  delete w.HOHV48; delete w.HOHV42;
   // after the start: the points, no buttons to change anything
   const t = truthOf(T, testResults(T, 3));
   server = { ...server, locked: true, truth: t, my: { ...server.my, score: scoreOf(FULL, t, T.points), rank: 2 } };

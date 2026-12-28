@@ -3,7 +3,7 @@
 import { homeOrderApp } from "./telegram-center-v56-home-ui.js";
 
 export const SCRIPT_PATH = "/telegram-app/v56-home.js";
-export const BUILD = "56.1";
+export const BUILD = "56.2";
 
 export function handleTelegramCenterV56(request, path) {
   if (path !== SCRIPT_PATH) return null;

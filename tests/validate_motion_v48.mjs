@@ -30,6 +30,9 @@ function makeWindow({ reduce = false, html = '<main id="view"></main>' } = {}) {
   const dom = new JSDOM(`<!doctype html><html><head></head><body>${html}</body></html>`, { url: "https://x.test/app", runScripts: "outside-only", pretendToBeVisual: true });
   const { window } = dom;
   windows.push(window);
+  // requests that wait until the test answers them: pending[n](data), null is a network failure
+  window.pending = [];
+  window.fetch = () => new Promise((done, fail) => window.pending.push((d) => (d ? done({ ok: true, json: async () => d }) : fail(new Error("Failed to fetch")))));
   window.matchMedia = (q) => ({ matches: reduce && /reduce/.test(q), addEventListener() {}, removeEventListener() {} });
   return window;
 }
@@ -122,7 +125,7 @@ for (const reduce of [false, true]) {
   assert.deepEqual([...wrap.querySelectorAll(".v47Av")].map((a) => a.classList.contains("host")), [true, false], "only the commentator is ringed");
 }
 
-// ---- 3. the tab switch: the old screen stays, the line runs, the new tab comes in from the side ---------------------------------
+// ---- 3. the tab switch: the old screen stays, the line fills, then the new tab is there ---------------------------------
 {
   const window = makeWindow({ html: '<header id="v42Top"><b id="v42Title">Главное</b></header><main id="view"><section id="v37Week" class="card">старый экран</section><div class="v29Slot" data-v29-game="5"></div></main>' });
   const { document } = window;
@@ -141,32 +144,93 @@ for (const reduce of [false, true]) {
   assert.match(gcss, /#v48g-view ?> ?#v48g-v37Week\s*\{\s*color: red;?\s*\}/, "the rules of the page dress the picture too");
   assert.match(gcss, /@media \(min-width: ?1px\)\s*\{\s*#v48g-view \.card/, "inside @media as well");
   assert.ok(!/plain/.test(gcss), "rules without those ids are not copied");
-  assert.equal(document.getElementById("v48Bar").style.opacity, "1", "the line runs on top");
-  // meanwhile the old app draws the new tab into the real page
-  document.getElementById("view").innerHTML = "<section>новая вкладка</section>";
-  M.tabEnd(1);
+  assert.equal(M.tabStart(), true);
+  assert.equal(document.querySelectorAll("#v48Ghost").length, 1, "a second tap keeps the picture of the screen the person sees");
+  assert.equal(document.getElementById("v48Ghost"), ghost);
+  // the line fills with the answers, the blocks and the pictures; the page changes only when it is at the end
+  let ready = false, shown = 0, wide = "";
+  const answers = [];
+  window.fetch("https://x.test/before"); // asked before the tap: not waited for
+  M.load({ root: () => document.getElementById("view"), ready: () => ready, show: () => { shown += 1; wide = document.getElementById("v48Bar").style.width; } });
+  const width = () => parseFloat(document.getElementById("v48Bar").style.width);
+  const widths = [width()];
+  assert.equal(document.getElementById("v48Bar").style.opacity, "1", "the line is there at the tap");
+  assert.ok(widths[0] >= 10);
+  for (let i = 0; i < 2; i += 1) window.fetch(`https://x.test/${i}`).then((r) => r.json()).then(() => answers.push(i));
+  await tick(200);
+  widths.push(width());
+  assert.ok(widths[1] < 50 && document.getElementById("v48Ghost"), "nothing answered: the line is far from the end, the old screen is there");
+  window.pending[1]({ ok: true });
+  await tick(200);
+  widths.push(width());
+  assert.ok(widths[2] >= 30, "half of the answers");
+  ready = true;
+  window.pending[2]({ ok: true });
+  await tick(100);
+  document.getElementById("view").innerHTML = "<section>новая</section>"; // still being made: not whole yet
+  await tick(100);
+  widths.push(width());
+  assert.equal(shown, 0, "not before the page has come to rest");
+  assert.ok(document.getElementById("v48Ghost"));
+  await tick(450);
+  assert.deepEqual([shown, wide, answers.length], [1, "100%", 2], "shown once, with the line at the end; the answers reach those who asked");
+  assert.deepEqual(widths, [...widths].sort((a, b) => a - b), "the line never goes back");
+  assert.equal(M.going(), false);
   assert.equal(document.getElementById("v48Ghost"), null, "the picture goes");
   assert.ok(!document.documentElement.classList.contains("v48Going"));
-  assert.ok(document.documentElement.classList.contains("v48InR"), "the new tab comes in from the right (a tab to the right was tapped)");
-  M.slide(-1);
-  assert.ok(document.documentElement.classList.contains("v48InL") && !document.documentElement.classList.contains("v48InR"), "and from the left for a tab to the left");
   await tick(450);
-  assert.ok(!document.documentElement.classList.contains("v48InL"), "the class goes once it is in");
+  assert.equal(document.getElementById("v48Bar").style.opacity, "0", "the line goes");
   const mcss = document.getElementById("v48css").textContent;
   assert.ok(/\.v48Rise\[style\] \.v47Av,[^{]*\{animation:v48Pop/.test(mcss) && !/\.v48Rise \.v47Av/.test(mcss), "the circles move only right after a vote, never on a later repaint");
-  assert.match(mcss, /@keyframes v48InR\{from\{opacity:0;transform:translateX\(30px\)\}/, "about 30px and a fade");
-  assert.match(mcss, /html\.v48InR #view[^{]*\{animation:v48InR \.3s/, "0.3 s");
-  assert.match(mcss, /@media \(prefers-reduced-motion:reduce\)\{[^}]*\.v48Fill\.go[^}]*html\.v48InR #view[^}]*\{animation:none!important\}#v48Bar\{display:none!important\}\}/, "reduced motion: no motion at all");
+  assert.ok(!/v48In[RL]/.test(mcss), "no fade from an empty screen: the new tab is simply there");
+  assert.match(mcss, /@media \(prefers-reduced-motion:reduce\)\{[^}]*\.v48Fill\.go[^}]*\{animation:none!important\}#v48Bar\{transition:none!important\}\}/, "reduced motion: nothing slides, the line stays and grows by steps");
 }
 {
-  // reduced motion: the old screen still waits for the new one whole, but nothing slides and no line runs
+  // reduced motion: the old screen waits for the new one whole, the line is there, nothing slides
   const window = makeWindow({ reduce: true, html: '<main id="view"><p>старый</p></main>' });
+  const { document } = window;
   window.eval(V48);
-  window.HOHV48.tabStart();
-  assert.ok(window.document.getElementById("v48Ghost"), "the old screen stays until the new one is whole");
-  assert.equal(window.document.getElementById("v48Bar"), null, "no line");
-  window.HOHV48.tabEnd(1);
-  assert.ok(!window.document.documentElement.classList.contains("v48InR"), "no slide");
+  const M = window.HOHV48, log = [];
+  const job = (name, more = {}) => ({ root: () => document.getElementById("view"), ready: () => true, known: () => true, show: () => log.push(`show ${name}`), drop: () => log.push(`drop ${name}`), ...more });
+  M.tabStart();
+  assert.ok(document.getElementById("v48Ghost"), "the old screen stays until the new one is whole");
+  M.load(job("a"));
+  assert.equal(document.getElementById("v48Bar").style.opacity, "1", "the line is seen");
+  await tick(400);
+  assert.deepEqual(log, ["show a"]);
+  // a tap while the line of the last switch is still fading: the old timer does not empty the new line
+  M.load(job("a2", { ready: () => false }));
+  window.fetch("https://x.test/slow");
+  await tick(350);
+  assert.ok(parseFloat(document.getElementById("v48Bar").style.width) >= 10);
+  M.cancel();
+  log.length = 0;
+  assert.equal(document.getElementById("v48Ghost"), null);
+  // quick taps: the last one wins, the line does not go back
+  log.length = 0;
+  M.load(job("b", { ready: () => false }));
+  window.fetch("https://x.test/slow");
+  await tick(300);
+  const was = parseFloat(document.getElementById("v48Bar").style.width);
+  M.load(job("c"));
+  assert.ok(parseFloat(document.getElementById("v48Bar").style.width) >= was);
+  await tick(400);
+  assert.deepEqual(log, ["drop b", "show c"]);
+  // an answer that never comes: the page is not kept back for ever
+  log.length = 0;
+  M.load(job("d", { ready: () => false, limit: 400 }));
+  window.fetch("https://x.test/hangs");
+  await tick(250);
+  assert.deepEqual(log, []);
+  await tick(500);
+  assert.deepEqual(log, ["show d"]);
+  // no network: every request fails, the page opens with what there is
+  log.length = 0;
+  M.load(job("e", { ready: () => false }));
+  window.fetch("https://x.test/no").catch(() => {});
+  window.pending.at(-1)(null);
+  await tick(1100);
+  assert.deepEqual(log, ["show e"]);
 }
 
 for (const w of windows) w.close();

@@ -288,7 +288,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
       "/telegram-app/v37-week.js?build=37.5",
       "/telegram-app/v38-native.js?build=38.4",
       "/telegram-app/v39-me.js?build=39.0",
-      "/telegram-app/v40-guest.js?build=40.0",
+      "/telegram-app/v40-guest.js?build=40.1",
       "/telegram-app/v41-first.js?build=41.0",
       "/telegram-app/v43-votes.js?build=43.1",
       `/telegram-app/v44-bracket.js?build=${V44_BUILD}`,

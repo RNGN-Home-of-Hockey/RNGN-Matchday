@@ -208,7 +208,7 @@ html:not(.v55Over):has(#v44Page) #v52Page{display:none}
   // ---- painting --------------------------------------------------------------------------------------------------------------------
   function paintRow() {
     const holder = document.getElementById("v42Top"), old = document.getElementById("v52Row");
-    if (!holder || root.dataset.v42Tab !== "game") { if (old) old.remove(); return; }
+    if (!holder || ((window.HOHV42 && window.HOHV42.state.tab) || root.dataset.v42Tab) !== "game") { if (old) old.remove(); return; }
     if (!st.busy && Date.now() - st.at > 60000) load();
     const html = rowHtml();
     if (!html) { if (old) old.remove(); return; }

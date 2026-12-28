@@ -366,51 +366,51 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
   // through all of that. Now the state of the new tab is set before the old button is pressed, and the page stays hidden until
   // the new tab has real content (at most GOING_MS), then it fades in at once.
   //
-  // v48 (2026-12-22, the owner chose «полоска сверху»): the page no longer goes blank. Why it jumped: the old app draws its own
-  // «Загрузка…» at once, then the content, and every layer adds its part later at its own moment (the strips of the head, the
-  // question of the week on top of «Трибуна», the votes in the cards), so the page grew and moved in pieces; ready() let «Трибуна»,
-  // «Таблица» and «Профиль» show as soon as anything at all was there. Now (with window.HOHV48) a picture of the old screen stays on
-  // top, a thin orange line runs along the top, the new tab is made out of sight and shown only whole: ready, and nothing changed
-  // in it for QUIET_MS (at most GHOST_MS), then it comes in from the side of the tapped tab.
+  // v48 («полоска сверху»; 2026-12-28, the owner: «полоса должна заполняться по мере того, как загружается страница», the page changes only
+  // after that). The old app draws its «Загрузка…» at once, then the content, and every layer adds its part at its own moment. Now (with
+  // window.HOHV48) the old screen stays, the new tab is made out of sight, and HOHV48.load shows it whole when the line is at the end.
+  // The old screen is a picture of it (tabStart), or the page of МЧМ itself (v44), which leaves only then.
   const GOING_MS = 1400;
-  const GHOST_MS = 2500;
-  const QUIET_MS = 140;
   const LOADING = ".empty,.v15Loading,.loading,.v42Wait";
   function ready(tab) {
     const view = document.getElementById("view");
     if (!view) return true;
     const real = [...view.children].some((c) => !c.matches(LOADING));
     if (!real) return false;
-    if (tab === "home") return Boolean(view.querySelector(".v27Home"));
+    if (tab === "home") return Boolean(view.querySelector(".v27Home")) && !view.querySelector(".v27Skel");
+    // «Загрузка…» of an older layer next to the blocks that are there already
+    if ([...view.querySelectorAll(LOADING)].some((x) => /^\s*Загру/.test(x.textContent))) return false;
     if (tab === "matches") return Boolean(view.querySelector(".v19Archive,.v19BroadcastList,.v19Cal"));
     if (tab === "game") {
       if (st.busy && !st.slate) return false; // today's games of the cards
+      if (st.meBusy && !st.me) return false; // «Мой сезон»
       const w = window.HOHV37 && window.HOHV37.state;
       if (w && w.busy && !w.d) return false; // the question of the week comes on top
     }
+    if (tab === "me" && st.meBusy && !st.me) return false;
     return true;
   }
+  // The blocks of the page as they stand: when all of the last time are there again, the tab is whole and need not wait for the answers
+  // that only refresh it.
+  const seen = {};
+  function blocks() {
+    const view = document.getElementById("view"), home = view && view.querySelector(":scope>.v27Home");
+    const out = new Set([...((home || view) ? (home || view).children : []), ...document.querySelectorAll("#v42Bar>*,#v42Top>[id]")].filter((x) => !x.hidden && !x.matches(LOADING))
+      .map((x) => x.id || x.dataset.sec || String(x.className).split(" ")[0] || x.tagName));
+    if (view && !view.querySelector(".v29Slot:empty")) out.add("votes");
+    return out;
+  }
+  const known = (key) => { if (!seen[key]) return false; const now = blocks(); return [...seen[key]].every((x) => now.has(x)); };
+  const keyOf = (id) => (id === "table" ? st.sub : id);
   // the html marks of the tab (they choose what #view shows): kept as they were while the picture of the old screen is up
-  const ghosting = () => Boolean(st.going && st.going.ghost);
+  const ghosting = () => Boolean(window.HOHV48 && window.HOHV48.ghosting && window.HOHV48.ghosting());
   function settle() {
     const g = st.going;
     if (!g) return;
-    if (Date.now() - g.at < (g.ghost ? GHOST_MS : GOING_MS)) {
-      if (oldTab() !== g.old || !ready(g.tab)) return;
-      const calm = Date.now() - g.quiet;
-      if (g.ghost && calm < QUIET_MS) {
-        clearTimeout(g.timer);
-        g.timer = setTimeout(sync, QUIET_MS - calm + 10);
-        return;
-      }
-    }
-    clearTimeout(g.timer);
+    if (g.load) return; // v48 shows it
+    if (Date.now() - g.at < GOING_MS && (oldTab() !== g.old || !ready(g.tab))) return;
     st.going = null;
     root.classList.remove("v42Going");
-    if (g.ghost) {
-      marks();
-      if (window.HOHV48) window.HOHV48.tabEnd(g.dir);
-    }
   }
   S.settle = settle;
 
@@ -419,24 +419,36 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
     if (!t) return;
     const old = id === "table" ? st.sub : t.old;
     const same = atRoot() && oldTab() === old;
-    const M = window.HOHV48;
-    const at = (x) => TABS.findIndex((y) => y.id === x);
-    const dir = at(id) >= at(st.tab) ? 1 : -1; // the new tab comes from the side of its button
-    const moved = id !== st.tab;
+    const M = window.HOHV48, W = window.HOHV44;
+    const held = Boolean(W && W.state && W.state.hold); // the page of МЧМ is the old screen, it stays by itself
+    const moved = id !== st.tab || held;
+    const busy = Boolean(M && M.going());
+    const load = Boolean(M && M.load && (moved || !same || busy));
+    if (load && !busy && !held) seen[keyOf(st.tab === "table" ? oldTab() : st.tab)] = blocks(); // the page the person leaves is whole
     st.deck = null; // a tap on any tab closes the cards, a tap on «Трибуна» itself leads back to its first screen
-    if (st.going && st.going.ghost && M) M.tabEnd(0); // a second tap while the first is coming
     // the picture is taken before the page goes to the top
-    const ghost = !same && M ? M.tabStart() : false;
+    if (load && !held) M.tabStart();
     st.tab = id;
-    if (!ghost) root.dataset.v42Tab = id;
+    if (!ghosting()) root.dataset.v42Tab = id;
     try { window.scrollTo(0, 0); } catch {}
-    if (!same) {
-      st.going = { tab: id, old, from: atRoot() ? oldTab() : "", at: Date.now(), ghost, dir, quiet: Date.now(), timer: 0 };
-      if (!ghost) root.classList.add("v42Going");
-      setTimeout(() => sync(), (ghost ? GHOST_MS : GOING_MS) + 20);
-      const b = oldButton(old);
+    if (!same || load) {
+      const going = (st.going = { tab: id, old, from: atRoot() ? oldTab() : "", at: Date.now(), load });
+      if (load) {
+        const mine = () => { if (st.going === going) st.going = null; };
+        M.load({
+          root: () => document.querySelector(".app") || document.getElementById("view"),
+          ready: () => oldTab() === old && ready(id),
+          known: () => known(keyOf(id)),
+          drop: mine,
+          show: () => { mine(); if (W && W.release) W.release(); sync(); },
+        });
+      } else {
+        root.classList.add("v42Going");
+        setTimeout(() => sync(), GOING_MS + 20);
+      }
+      const b = same ? null : oldButton(old);
       if (b) b.click();
-    } else if (moved && M) M.slide(dir); // «Трибуна» ↔ «Профиль»: the content is there already, it only comes in
+    }
     sync();
   }
   S.go = go;
@@ -445,12 +457,12 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
   function derive() {
     const cur = oldTab();
     if (st.going) {
-      if (cur === st.going.from) return; // the switch in progress knows its tab; the old app may not have switched yet
+      if (cur === st.going.from && cur !== st.going.old) return; // the switch in progress knows its tab; the old app may not have switched yet
       if (cur !== st.going.old) { // someone else pressed another tab
-        const had = st.going.ghost;
+        const had = st.going.load;
         st.going = null;
         root.classList.remove("v42Going");
-        if (had && window.HOHV48) window.HOHV48.tabEnd(0);
+        if (had && window.HOHV48) setTimeout(() => { if (!st.going) window.HOHV48.cancel(); }, 0);
       }
       else return;
     }
@@ -761,10 +773,7 @@ html.v42Root.v42Season[data-v42-tab="game"] #v29Me .v29Prof>:is(.k,.top,.xp,.v29
   root.classList.add("v42");
   let pending = null;
   const soon = (ms) => { if (pending) return; pending = setTimeout(() => { pending = null; sync(); }, ms); };
-  // while a new tab is made out of sight, any change in #view says «not whole yet» (the picture of the old screen is not counted)
-  const inView = (n) => { const v = document.getElementById("view"); return Boolean(v && n && (n === v || v.contains(n))); };
-  if (typeof MutationObserver === "function" && document.body) new MutationObserver((list) => {
-    if (st.going && st.going.ghost && list.some((m) => inView(m.target))) st.going.quiet = Date.now();
+  if (typeof MutationObserver === "function" && document.body) new MutationObserver(() => {
     if (st.going) sync(); else soon(80);
   }).observe(document.body, { childList: true, subtree: true });
   // on window: several older layers stop the event on document before it could reach a listener there

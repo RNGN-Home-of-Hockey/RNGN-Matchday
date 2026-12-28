@@ -75,9 +75,12 @@ html.v15Light .v40Acts button{border-color:#cfd2e0}
     const me = view ? view.querySelector(":scope > #v29Me") : null;
     const anchor = me || (view ? view.querySelector(":scope > #v15Theme") : null);
     if (!anchor) { if (old) old.remove(); return; }
-    if (old && old.parentNode === view && view.firstElementChild === old) return;
+    // the question of the week is the very first in «Трибуна» (the owner, 2026-12-22; v37 puts it back there): this card is right after it,
+    // else the two layers move each other away again and again and the page never comes to rest
+    const week = view.querySelector(":scope > #v37Week");
+    if (old && old.parentNode === view && old.previousElementSibling === week) return;
     if (old) old.remove();
-    view.insertAdjacentHTML("afterbegin", JOIN);
+    if (week) week.insertAdjacentHTML("afterend", JOIN); else view.insertAdjacentHTML("afterbegin", JOIN);
   }
   S.paint = paint;
 

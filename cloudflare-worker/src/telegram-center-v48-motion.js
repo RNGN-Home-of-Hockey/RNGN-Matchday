@@ -4,7 +4,7 @@
 import { motionApp } from "./telegram-center-v48-motion-ui.js";
 
 export const SCRIPT_PATH = "/telegram-app/v48-motion.js";
-export const BUILD = "48.0";
+export const BUILD = "48.1"; // 48.1: the line on top fills as the tab loads, the tab is shown when it is full (2026-12-28)
 
 export function handleTelegramCenterV48(request, path) {
   if (path !== SCRIPT_PATH) return null;

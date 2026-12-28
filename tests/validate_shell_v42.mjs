@@ -60,7 +60,7 @@ const game = (pk, over = {}) => ({ game_pk: pk, start: new Date(Date.now() + 90 
   away: { tri: "EDM", name_ru: "Эдмонтон Ойлерз", logo: "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg" },
   home: { tri: "MTL", name_ru: "Монреаль Канадиенс", logo: "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg" }, ...over });
 
-function makeApp({ view = "", slate = null, answers = null, auth = null } = {}) {
+function makeApp({ view = "", slate = null, answers = null, auth = null, before = "" } = {}) {
   const dom = new JSDOM(`<!doctype html><html><head></head><body><div class="app"><div class="v22NavRow"><nav class="tabs" id="tabs" style="display:grid">
 ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" data-tab="${id}">${label}</button>`).join("")}</nav>
 <button id="v21SpoilerToggle"></button><button id="v22SettingsToggle"></button></div><main id="view">${view}</main></div></body></html>`,
@@ -80,6 +80,7 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
     api: async (url) => { asked.push(url); if (answers && url in answers) return answers[url]; if (!slate) throw new Error("no data"); return slate; },
   };
   if (auth) window.HOHAuth = auth;
+  if (before) window.eval(before);
   window.eval(script);
   const root = document.documentElement;
   const nav = (id) => document.querySelector(`#v42Nav [data-v42-tab="${id}"]`);
@@ -402,6 +403,60 @@ ${OLD_TABS.map(([id, label], i) => `<button class="tab${i ? "" : " active"}" dat
   await tick(1500);
   assert.ok(!late.root.classList.contains("v42Going"), "at most 1.4 s of waiting");
   late.window.close();
+}
+
+// ---- 7) with the line on top (v48) every switch waits for the whole tab (the owner, 2026-12-28) -------------------------------------
+{
+  const { handleTelegramCenterV48, SCRIPT_PATH: V48_PATH } = await import("../cloudflare-worker/src/telegram-center-v48-motion.js");
+  const motion = await (await handleTelegramCenterV48(new Request(`https://x.test${V48_PATH}`), V48_PATH)).text();
+  const { window, document, root, nav, pressed } = makeApp({ view: '<section class="v27Home"><div data-sec="goals">голы</div></section>', before: motion });
+  const view = document.getElementById("view"), title = () => document.getElementById("v42Title").textContent;
+  const ghost = () => document.getElementById("v48Ghost"), bar = () => document.getElementById("v48Bar"), M = window.HOHV48;
+  let delay = 300;
+  document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+    view.innerHTML = '<div class="empty">Загрузка...</div>';
+    setTimeout(() => { if (b.classList.contains("active")) view.innerHTML = b.dataset.tab === "games" ? '<section class="v27Home"><div data-sec="goals">голы</div></section>' : b.dataset.tab === "follows" ? FOLLOWS : b.dataset.tab === "broadcasts" ? MATCHES : '<div class="division">таблица</div>'; }, delay);
+  }));
+  nav("table").click();
+  assert.ok(nav("table").classList.contains("on") && !nav("home").classList.contains("on"), "the tapped tab is marked at once");
+  assert.match(ghost().textContent, /голы/, "the old screen stays");
+  assert.equal(bar().style.opacity, "1", "the line is there at once");
+  assert.equal(root.dataset.v42Tab, "home", "the old screen keeps its look");
+  await tick(250);
+  assert.ok(ghost(), "only «Загрузка…» so far: the page does not change");
+  await tick(700);
+  assert.deepEqual([ghost(), root.dataset.v42Tab, title()], [null, "table", "Таблица"]);
+  // the way back: the same blocks as the last time are enough, no longer wait
+  delay = 0;
+  nav("home").click();
+  await tick(400);
+  assert.deepEqual([ghost(), root.dataset.v42Tab], [null, "home"]);
+  // «Трибуна» and «Профиль» live in the same old tab: the line runs there too
+  nav("game").click();
+  await tick(900);
+  nav("me").click();
+  assert.ok(ghost() && M.going(), "one more switch like the others");
+  await tick(900);
+  assert.deepEqual([ghost(), root.dataset.v42Tab], [null, "me"]);
+  // three quick taps: the last one wins, the first screen stays until then
+  delay = 100;
+  nav("home").click(); await tick(30); nav("matches").click(); await tick(30); nav("table").click();
+  assert.equal(document.querySelectorAll("#v48Ghost").length, 1);
+  await tick(900);
+  assert.deepEqual([ghost(), root.dataset.v42Tab, pressed.at(-1), M.going()], [null, "table", "teams", false]);
+  // a tap on the tab that is open: nothing to load
+  nav("table").click();
+  assert.ok(!ghost() && !M.going());
+  // from the page of МЧМ: it is the old screen itself and leaves when the tab is whole
+  let left = 0;
+  window.HOHV44 = { state: { hold: true }, release: () => { left += 1; window.HOHV44.state.hold = false; } };
+  nav("table").click();
+  assert.ok(M.going() && !ghost(), "no picture is needed");
+  await tick(20);
+  assert.equal(left, 0);
+  await tick(800);
+  assert.equal(left, 1);
+  window.close();
 }
 
 // a signed-in row with a pick keeps the team names: the pick goes under them, not instead of them

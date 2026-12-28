@@ -2,7 +2,7 @@
 import { guestApp } from "./telegram-center-v40-guest-ui.js";
 
 export const SCRIPT_PATH = "/telegram-app/v40-guest.js";
-export const BUILD = "40.0";
+export const BUILD = "40.1";
 
 export async function handleTelegramCenterV40(request, env, path) {
   if (path !== SCRIPT_PATH) return null;
