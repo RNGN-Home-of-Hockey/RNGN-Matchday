@@ -24,6 +24,7 @@ async function page({ at, featured, games = [], slate = [], wjc = [], spoilers =
   w.HOHV15 = { api: async (u) => { if (broken) throw new Error("503"); return u.includes("v44") ? { games: wjc } : { games: slate }; } };
   w.HOHV44 = { nm: (k) => ({ SVK: "Словакия", USA: "США" })[k], open: (x) => opened.push("wjc:" + x) };
   w.HOHV42 = { go: (x) => opened.push(x) };
+  w.HOHV29 = { give: (list) => { w.given = list.map((x) => x.game_pk); } };
   w.eval(script);
   await settle();
   const $ = (s) => w.document.querySelector(s);
@@ -52,6 +53,8 @@ const wjc = [{ no: 8, home: "SVK", away: "USA", start: iso("2026-12-28T23:30") }
   assert.equal(p.$("#v44Card").parentNode, p.$(".v27Home"), "the banner is not lost, it stands lower");
   const css = p.$("#v56css").textContent;
   assert.match(css, /\[data-sec="hero"\],\.v27Home\.v56>#v39Me\.guest\{display:none!important\}/, "no request to sign in, no second card of the same game");
+  assert.deepEqual([...p.w.given], [2, 1], "the vote gets the games without a request of its own");
+  assert.ok(css.includes("#v56Ask:has(.v29Slot:empty){display:none!important}"), "never a question without the buttons");
   const node = p.$("#v56Ask .v29Slot");
   p.w.HOHV56.paint();
   assert.equal(p.$("#v56Ask .v29Slot"), node, "a repaint keeps the vote on the screen");

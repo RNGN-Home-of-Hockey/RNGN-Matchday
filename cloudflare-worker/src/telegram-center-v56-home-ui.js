@@ -111,7 +111,7 @@ export function homeOrderApp() {
     st.busy = true;
     try {
       const [a, b] = await Promise.allSettled([H.api("/api/telegram-center-v29/slate"), H.api("/api/telegram-center-v44/games")]);
-      if (a.status === "fulfilled" && a.value && Array.isArray(a.value.games)) st.slate = a.value;
+      if (a.status === "fulfilled" && a.value && Array.isArray(a.value.games)) { st.slate = a.value; if (window.HOHV29 && window.HOHV29.give) window.HOHV29.give(a.value.games); }
       if (b.status === "fulfilled" && b.value && Array.isArray(b.value.games)) st.wjc = b.value.games;
     } finally { st.at = Date.now(); st.busy = false; paint(); }
   }
@@ -126,6 +126,8 @@ html.v42 #view .v27Home.v56>:is([data-sec="days"],[data-sec="strip"],[data-sec="
 html.v42 #view .v27Home.v56>#v43Best{order:7!important}html.v42 #view .v27Home.v56>#v37Week{order:8!important}
 html.v42 #view .v27Home.v56>:is([data-sec="news"],[data-sec="videos"]){order:10!important}
 html.v42 #view .v27Home.v56Am>[data-sec="goals"]{order:1!important}html.v42 #view .v27Home.v56Am>#v56Day{order:2!important}html.v42 #view .v27Home.v56Am>#v56Ask{order:3!important}
+/* no buttons (the vote did not load): no question either */
+.v27Home.v56>#v56Ask:has(.v29Slot:empty){display:none!important}
 .v27Home.v56>[data-sec="hero"],.v27Home.v56>#v39Me.guest{display:none!important}
 .v56Top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;font-weight:800;color:#fff}.v56Top>b{flex:none;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}.v56Top small{font-size:14px;font-weight:600;color:#c3c6d4}
 html.v42 .v56Card .v27LiveBadge{position:static;display:inline-flex;align-items:center;gap:7px;padding:0;border:0;background:none;box-shadow:none;color:#ff7083;font-size:16px;font-weight:800;letter-spacing:0;text-transform:none}

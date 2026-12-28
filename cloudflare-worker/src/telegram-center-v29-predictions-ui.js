@@ -910,6 +910,12 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
   }, REFRESH_MS);
 
   S.state = st;
+  // «Главное» (v56) has the games of the day already: a failed request for one of them must not leave its card without the buttons
+  S.give = (list) => {
+    const fresh = (list || []).filter((g) => g && g.game_pk && !st.games.has(g.game_pk));
+    fresh.forEach(setGame);
+    if (fresh.length) paintAll();
+  };
   S.voteHtml = voteHtml;
   S.factsOf = factsOf;
   S.betFor = betFor;
