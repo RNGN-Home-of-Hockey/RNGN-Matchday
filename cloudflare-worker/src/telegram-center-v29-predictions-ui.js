@@ -337,7 +337,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
     const t = g[g.my.pick] || {};
     const sc = g.my.score ? ` · <b>${esc(g.my.score.away)}:${esc(g.my.score.home)}</b>` : "";
     const total = g.votes ? Number(g.votes.total) || 0 : 0;
-    const when = mode === "hero" ? "" : startText(g.start);
+    const when = mode === "hero" || mode === "home" ? "" : startText(g.start);
     const share = (k) => Math.round((100 * (Number(g.votes[k]) || 0)) / total);
     const invite = g.my.score ? "" : `<button type="button" class="v29ScOpen" data-v29-sc-open="${esc(g.game_pk)}">🎯 Угадать точный счёт${bonusText(mode, " · ")}</button>`;
     const bars = splitHtml(g, mode);
@@ -349,6 +349,9 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
   // the tick, the circles of each side (v47) come in one by one under its name. The shares only from MIN_SPLIT_VOTES votes; with fewer
   // the buttons stay plain, with the tick and the circles. The narrow list of «Матчи» has no circles. They are not buttons any more:
   // a tap on them changes nothing (that is «Изменить»), a long press shows who voted.
+  // «Главное» (v56, the owner, 2026-12-28): two big buttons, the emblem and the name, the question stands above them
+  const homeName = (t) => (window.HOHV56 ? window.HOHV56.short(t) : t.tri) || t.tri;
+  const homeLogo = (t) => String(t.logo || "").replace("_light.svg", "_dark.svg"); // the card is dark in both themes
   const whoOf = (g, k) => (window.HOHV47 && g.voters && g.voters[k] ? window.HOHV47.who(g.voters[k]) : "");
   function splitHtml(g, mode) {
     const v = g.votes;
@@ -366,12 +369,12 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
       const fill = !pct ? "" : M ? M.fill(key, share(k), mine) : `<span class="v29Share" style="width:${share(k)}%"></span>`;
       const num = pct ? `<span class="v29Pc">${M ? M.num(key, share(k)) : `${share(k)}%`}</span>` : "";
       const label = `${t.name_ru || t.tri || ""}${pct ? ` ${share(k)}%` : ""}${mine ? ", ваш прогноз" : ""}`;
-      return `<div class="v29Btn v29Scale${mine ? " mine" : ""}" role="img" aria-label="${esc(label)}">${fill}<img src="${esc(t.logo)}" alt=""><span class="v29T"><b>${esc(t.tri)}</b>${mine ? '<i class="v29Tick">✓</i>' : ""}</span>${num}</div>`;
+      return `<div class="v29Btn v29Scale${mine ? " mine" : ""}" role="img" aria-label="${esc(label)}">${fill}<img src="${esc(mode === "home" ? homeLogo(t) : t.logo)}" alt=""><span class="v29T"><b>${esc(mode === "home" ? homeName(t) : t.tri)}</b>${mine ? '<i class="v29Tick">✓</i>' : ""}</span>${num}</div>`;
     };
     // the circles under each button, as in the prototype: a long press on them shows who voted
     const whoCell = (k) => { const w = whoOf(g, k); return `<span class="v29ScaleSide"${w ? " data-v47-hold" : ""}>${w ? `<span class="v48Rise"${M ? M.rise(key) : ""}>${w}</span>` : ""}</span>`; };
     const row = circles && (whoOf(g, "away") || whoOf(g, "home")) ? `<div class="v29ScaleWho">${whoCell("away")}${whoCell("home")}</div>` : "";
-    return `<div class="v29Split v29Scales${circles ? "" : " slim"}" data-v29-scales="${esc(g.game_pk)}">${side("away")}${side("home")}</div>${row}`;
+    return `<div class="v29Split v29Scales${circles ? "" : " slim"}${mode === "home" ? " v56Two" : ""}" data-v29-scales="${esc(g.game_pk)}">${side("away")}${side("home")}</div>${row}`;
   }
 
   // full: the match screen; hero / cover: the match of the day with the time above the vote / with the picture of the broadcast in the
@@ -397,12 +400,12 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
       const cls = `v29Btn${mine ? " mine" : ""}${winner === k ? " won" : ""}${st.pending.has(g.game_pk) ? " busy" : ""}`;
       // the share of the fans goes under the name
       const who = hide || mode === "list" ? "" : whoOf(g, k);
-      return `<button type="button" class="${cls}" data-v29-pick="${k}" data-v29-game="${esc(g.game_pk)}"${who ? " data-v47-hold" : ""}${g.open ? "" : " disabled"} aria-pressed="${mine}" aria-label="${esc(t.name_ru || t.tri)}">${share != null ? `<span class="v29Share" style="width:${share}%"></span>` : ""}<img src="${esc(t.logo)}" alt=""><span class="v29Nm"><span class="v29T"><b>${esc(t.tri)}</b>${mine ? '<i class="v29Tick">✓</i>' : ""}</span>${share != null ? `<small class="v29Pc">${share}%</small>` : ""}${who}</span></button>`;
+      return `<button type="button" class="${cls}" data-v29-pick="${k}" data-v29-game="${esc(g.game_pk)}"${who ? " data-v47-hold" : ""}${g.open ? "" : " disabled"} aria-pressed="${mine}" aria-label="${esc(t.name_ru || t.tri)}">${share != null ? `<span class="v29Share" style="width:${share}%"></span>` : ""}<img src="${esc(mode === "home" ? homeLogo(t) : t.logo)}" alt=""><span class="v29Nm"><span class="v29T"><b>${esc(mode === "home" ? homeName(t) : t.tri)}</b>${mine ? '<i class="v29Tick">✓</i>' : ""}</span>${share != null ? `<small class="v29Pc">${share}%</small>` : ""}${who}</span></button>`;
     };
     // «← Назад» from the score: the teams again, the pick still marked; the same team goes on to the score, another one is a new pick
-    const line = stage === "pick" ? { text: "" } : lineOf(g);
-    const row = card ? `<div class="v29Btns">${side("away")}${side("home")}</div>` : `<div class="v29Row3">${side("away")}<span class="v29Mid">Кто<br>победит?</span>${side("home")}</div>`;
-    const tally = g.open && !g.my && !hide && mode !== "list" && g.votes && g.votes.home == null ? tallyHtml() : "";
+    const line = stage === "pick" || (mode === "home" && g.open && !g.my) ? { text: "" } : lineOf(g);
+    const row = mode === "home" ? `<div class="v56Two">${side("away")}${side("home")}</div>` : card ? `<div class="v29Btns">${side("away")}${side("home")}</div>` : `<div class="v29Row3">${side("away")}<span class="v29Mid">Кто<br>победит?</span>${side("home")}</div>`;
+    const tally = g.open && !g.my && !hide && mode !== "list" && mode !== "home" && g.votes && g.votes.home == null ? tallyHtml() : "";
     return `<div class="${cls}"${stage ? ' data-v29-stage="pick"' : ""}>${row}${tally}${line.text ? `<div class="v29Line${line.ok ? " ok" : ""}">${esc(line.text)}</div>` : ""}${line.fact ? `<div class="v29Fact">${esc(line.fact)}</div>` : ""}</div>`;
   }
 
@@ -564,7 +567,7 @@ html:not(.v15Light) .v29OfWin{color:#ff9a5c}
         return;
       }
       const hero = slot.closest(".v27Hero");
-      const html = voteHtml(g, slot.closest(".v19Broadcast") ? "list" : slot.classList.contains("v29CardSlot") ? "card" : !hero ? "full" : hero.querySelector(".v27HeroMid") ? "hero" : "cover");
+      const html = voteHtml(g, slot.closest(".v19Broadcast") ? "list" : slot.classList.contains("v29CardSlot") ? "card" : !hero ? "full" : hero.classList.contains("v56Ask") ? "home" : hero.querySelector(".v27HeroMid") ? "hero" : "cover");
       slot.hidden = !html;
       const box = slot.closest(".v27Hero,.v19Broadcast,#v26Root");
       if (box) box.classList.toggle("v29Asked", Boolean(html) && g.open && signedIn());

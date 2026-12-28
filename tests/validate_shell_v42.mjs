@@ -44,7 +44,7 @@ assert.doesNotThrow(() => new Function(script), "valid browser script");
   assert.equal(classicRes.headers.get("X-Robots-Tag"), "noindex");
   const classic = await classicRes.text();
   assert.ok(!classic.includes("v42-shell"), "the look before v42 is kept for a comparison and as the way back");
-  assert.equal(main.replace(tag, ""), classic, "the new look is the same app plus one layer");
+  assert.equal(main.replace(tag, "").replace(/<script src="\/telegram-app\/v56-home\.js\?build=[\d.]+"><\/script>/, ""), classic, "the new look is the same app plus the shell and the order of «Главное» (v56)");
   assert.equal((await page(SCRIPT_PATH)).status, 200, "reachable through the main router");
   assert.equal((await handleTeamCurrentRequest(new Request(`https://x.test${APP_PATH}`, { method: "POST" }), {}, APP_PATH))?.status ?? 404, 404, "only GET is a page");
 }

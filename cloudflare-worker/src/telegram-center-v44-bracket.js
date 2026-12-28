@@ -30,7 +30,7 @@ import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predicti
 import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 
 export const SCRIPT_PATH = "/telegram-app/v44-bracket.js";
-export const BUILD = "44.8"; // 44.8: the commentators on the cards (v55); 44.7: the stars, the videos of the goals; 44.6: the bracket on any day of the tournament, the goals of the last game day
+export const BUILD = "44.9"; // 44.9: the names of the teams for «Главное» (v56); 44.8: the commentators on the cards (v55); 44.7: the stars, the videos of the goals; 44.6: the bracket on any day of the tournament, the goals of the last game day
 const API = "/api/telegram-center-v44";
 const ONE = /^\/api\/telegram-center-v44\/brackets\/([a-f0-9]{16})$/;
 export const BOARD_LIMIT = 100;

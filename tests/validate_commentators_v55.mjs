@@ -125,6 +125,12 @@ const DAL = "28.12.2026;3:00;НХЛ;Даллас Старз;Бостон Брю�
   $("#view").insertAdjacentHTML("beforeend", '<div data-v55="nhl:5"></div>');
   await tick();
   assert.equal($('[data-v55="nhl:5"]').textContent, "Иван Петров");
+  // on «Главное» the name stands next to «Кто победит?»: it says who this is (the owner, 2026-12-28)
+  $("#view").insertAdjacentHTML("beforeend", '<div id="one" data-v55="nhl:5" data-word="1"></div><div id="two" data-v55="wjc:7" data-word="1"></div>');
+  await tick();
+  assert.equal($("#one").textContent, "Комментатор: Иван Петров");
+  assert.ok($("#one svg"), "with the microphone");
+  assert.match($("#two").textContent, /^Комментаторы: Олег/);
   games = {};
   await w.HOHV55.load();
   assert.equal($('[data-v55="wjc:7"]').innerHTML, "", "the name was taken away");

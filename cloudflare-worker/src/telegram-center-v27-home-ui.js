@@ -653,7 +653,7 @@ html.v15Light .v27Settings{--c-card:rgba(255,255,255,.8);--c-line:#e2e4ec;--c-te
   function goalsTitle(gl, today) {
     if (gl.live) return "Голы в эфире";
     if (gl.day === today) return "Голы сегодня";
-    if (gl.day === prevDay(today)) return "Голы вчера";
+    if (gl.day === prevDay(today)) return window.HOHV56 && window.HOHV56.morning() ? "Голы ночи" : "Голы вчера"; // v56: the morning page starts with them
     return `Голы · ${shortDate(gl.day)}`;
   }
 
