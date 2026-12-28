@@ -20,7 +20,8 @@ export function bracketApp(RULES, T) {
   // stars: the strip of the players · goals: the goals of the last game day · g: the games · gSkew: the clock of the server minus the one of the phone · gStep: the open step of a game, no → pick | score
   // sc: the scores typed but not saved · gSaving: the guesses on their way, gRev grows with each · gLogin: the guess that waits for the sign-in
   //  other: the bracket of another person · data: the answers of v45
-  const st = { open: false, view: "m", step: "grp", b: null, d: null, at: 0, busy: false, stars: null, starsAt: 0, goals: null, goalsAt: 0, g: null, gAt: 0, gBusy: false, gSkew: null, gRev: 0, gStep: {}, sc: {}, gLogin: null, gNote: {}, gSaving: {},
+  // wait: the page is made out of sight, the old tab is still on the screen · hold: another tab is on its way, the page stays until it is whole
+  const st = { open: false, wait: false, hold: false, view: "m", step: "grp", b: null, d: null, at: 0, busy: false, stars: null, starsAt: 0, goals: null, goalsAt: 0, g: null, gAt: 0, gBusy: false, gSkew: null, gRev: 0, gStep: {}, sc: {}, gLogin: null, gNote: {}, gSaving: {},
     board: null, boardAt: 0, boardBusy: false, other: null, team: null, player: null, data: {}, note: "", login: false, ask: false };
   S.state = st;
   const tg = () => (window.Telegram && window.Telegram.WebApp) || null;
@@ -68,8 +69,8 @@ export function bracketApp(RULES, T) {
 html.v15Light #v42Nav #v44Nav{color:var(--m)}
 html.v42.v44Open body #v42Nav{display:grid}
 #v44Nav img{display:block;height:36px;width:auto}
-html.v44Open #v42Nav #v44Nav{background:linear-gradient(var(--m),${L.fade[1]});border-radius:14px;color:#fff}
-html.v44Open #v42Nav [data-v42-tab].on{color:#8a8fa3}html.v44Open #v42Nav [data-v42-tab].on svg{filter:none}
+html.v44Tab #v42Nav #v44Nav{background:linear-gradient(var(--m),${L.fade[1]});border-radius:14px;color:#fff}
+html.v44Tab #v42Nav [data-v42-tab].on{color:#8a8fa3}html.v44Tab #v42Nav [data-v42-tab].on svg{filter:none}
 @media (max-width:340px){#v42Nav.v44Six button{font-size:9.5px}}
 #v44Card{padding:14px;border:1px solid color-mix(in srgb,var(--b) 40%,transparent);border-radius:18px;background:var(--fade);color:#fff}
 .v44H{display:flex;gap:12px;align-items:center}.v44H .v44Logo{height:66px;width:auto;flex:none;display:block}
@@ -152,6 +153,8 @@ html.v44Open #v42Nav [data-v42-tab].on{color:#8a8fa3}html.v44Open #v42Nav [data-
 .v44Ask>div{width:100%;max-width:560px;padding:20px 16px calc(78px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:#1a1d2b}
 .v44Ask h3{margin:0 0 8px!important;font-size:22px!important}.v44Ask p{margin:0 0 8px}
 html.v44Open,html.v44Open body{overflow:hidden!important}
+/* made out of sight while the line on top fills (v48) */
+#v44Page.v44Wait{visibility:hidden!important;pointer-events:none}#v44Page.v44Hold{pointer-events:none}
 `;
     document.head.appendChild(style);
   }
@@ -669,6 +672,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   }
   function open(view) {
     st.open = true;
+    st.wait = st.hold = false;
     st.other = st.team = st.player = null;
     st.direct = false;
     if (!st.b) {
@@ -684,6 +688,27 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     paint();
     return true;
   }
+  // the tab is tapped: the line on top fills and the page is shown whole (v48); a link to the page (open) shows it at once
+  function enter(view) {
+    const M = window.HOHV48, there = (st.open && !st.wait) || st.hold;
+    if (!M || !M.load || there) { if (M && M.going && M.going()) { open(view); M.cancel(); return true; } return open(view); }
+    const all = () => Boolean(st.d && (st.view !== "m" || (st.g && st.stars && st.goals)));
+    const had = all();
+    // before open(): the line counts what is asked from here on
+    M.load({
+      root: () => document.getElementById("v44Page"),
+      ready: () => !st.busy && (st.view === "m" ? !st.gBusy && Boolean(st.g || st.gAt) && !(st.starsAt && !st.stars) && !(st.goalsAt && !st.goals) : st.view === "t" ? !st.boardBusy : st.view === "s" ? Boolean(st.data.teams) : true),
+      known: () => had && all(),
+      drop: () => { if (st.wait) { st.open = st.wait = false; paint(); } },
+      show: () => { st.wait = false; paint(); },
+    });
+    open(view);
+    st.wait = true;
+    paint();
+    return true;
+  }
+  S.tab = enter;
+  S.release = () => { if (st.hold) { st.hold = false; paint(); } };
   // one step back; on the first screen of the tab there is nothing to go back to
   function close() {
     if (st.ask) st.ask = false;
@@ -723,7 +748,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
       + `<div class="v44Two"><button type="button" data-v44-open="b">${d && d.my ? "Моя сетка" : d && d.locked && d.fill ? "Заполнить" : "Сетка"}</button><button type="button" data-v44-open="m">Прогнозы</button></div>`;
   }
   function paintCard() {
-    const bar = document.getElementById("v42Bar"), tab = document.documentElement.dataset.v42Tab;
+    const bar = document.getElementById("v42Bar"), tab = (window.HOHV42 && window.HOHV42.state.tab) || document.documentElement.dataset.v42Tab;
     let card = document.getElementById("v44Card");
     if (!bar || !alive() || tab !== "home") { if (card) card.remove(); return; }
     if (!st.open) {
@@ -742,9 +767,13 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     paintTab();
     paintCard();
     let page = document.getElementById("v44Page");
-    document.documentElement.classList.toggle("v44Open", st.open);
+    const rootCls = document.documentElement.classList, shown = (st.open && !st.wait) || st.hold;
+    if (!st.open && st.wait) { st.wait = false; if (window.HOHV48) window.HOHV48.cancel(); } // «Назад» while it was on its way
+    rootCls.toggle("v44Tab", st.open);
+    rootCls.toggle("v44Open", shown);
     // a clip goes only while its feed is on the screen
     if ((!st.open || st.view !== "m" || st.player || st.team || st.other) && feed && feed.querySelector("video") && window.HOHV27.stop) window.HOHV27.stop();
+    if (st.hold && page) { page.classList.add("v44Hold"); return; }
     if (!st.open) { if (page) page.remove(); return; }
     if (!page) {
       page = document.createElement("main");
@@ -752,6 +781,8 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
       page.setAttribute("aria-label", T.short);
       document.body.appendChild(page);
     }
+    page.classList.toggle("v44Wait", st.wait);
+    page.classList.remove("v44Hold");
     const html = pageHtml();
     if (page.v44Html === html) { if (feed && feed.isConnected && feed.v44Html !== goalsHtml()) placeAgain(); else placeGoals(); return; }
     const top = page.scrollTop, strip = page.querySelector(".v44Stars"), left = strip ? strip.scrollLeft : st.starLeft || 0;
@@ -775,7 +806,14 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     const t = e.target && e.target.closest ? e.target : null;
     if (!t) return;
     // another tab of the app: the page goes away and the tap does its own work
-    if (st.open && t.closest("#v42Nav [data-v42-tab]")) { st.open = false; st.ask = false; paint(); return; }
+    if (st.open && t.closest("#v42Nav [data-v42-tab]")) {
+      // before v42 takes the tap: with the line on top the page stays until the other tab is whole
+      const M = window.HOHV48;
+      if (!st.wait) st.hold = Boolean(M && M.load && window.HOHV42);
+      st.open = st.wait = st.ask = false;
+      paint();
+      return;
+    }
     const el = t.closest("#v44Nav,#v44Card button,#v44Page button");
     if (!el || el.disabled) return;
     const d = el.dataset;
@@ -786,8 +824,8 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (d.v27Play !== undefined) { window.HOHV27.play(el, goalTiles()); return; }
     if (d.v27Full !== undefined) { window.HOHV27.full(el, goalTiles()); return; }
     if (d.v44Reveal) { window.HOHV27.reveal(); placeAgain(); paint(); return; }
-    if (el.id === "v44Nav") { open(st.open ? "m" : undefined); return; }
-    if (d.v44Open) { open(d.v44Open); return; }
+    if (el.id === "v44Nav") { enter(st.open ? "m" : undefined); return; }
+    if (d.v44Open) { enter(d.v44Open); return; }
     if (d.v44Close !== undefined) close();
     else if (d.v44View) { go(d.v44View); paint(); }
     else if (d.v44Step) { st.step = d.v44Step; st.note = ""; toTop(); paint(); }

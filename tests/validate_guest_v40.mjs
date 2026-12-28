@@ -84,6 +84,14 @@ function makeApp({ telegram = false, auth = { signedIn: false }, tab = "follows"
   await tick(250);
   assert.equal(document.getElementById("view").firstElementChild.id, "v40Join");
   assert.equal(document.querySelectorAll("#v40Join").length, 1);
+  // the question of the week (v37) keeps itself the very first: the card stands after it and both come to rest
+  document.getElementById("view").insertAdjacentHTML("afterbegin", '<section id="v37Week"></section>');
+  window.HOHV40.paint();
+  const rest = document.getElementById("v40Join");
+  assert.deepEqual([...document.getElementById("view").children].slice(0, 2).map((x) => x.id), ["v37Week", "v40Join"]);
+  window.HOHV40.paint();
+  assert.equal(document.getElementById("v40Join"), rest, "not moved again");
+  document.getElementById("v37Week").remove();
   // another tab: the card leaves
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === "games"));
   document.getElementById("view").innerHTML = '<section class="v27Home"></section>';

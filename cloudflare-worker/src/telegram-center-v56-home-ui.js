@@ -177,7 +177,7 @@ html.v42 .v56Ask .v56Two .v29Btn b{font-size:16px;font-weight:800;line-height:1.
     if (own && own !== b && b.contains(own)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (b.dataset.v56 === "wjc") { if (window.HOHV44) window.HOHV44.open("m"); } else if (window.HOHV42) window.HOHV42.go(b.dataset.v56);
+    if (b.dataset.v56 === "wjc") { if (window.HOHV44) (window.HOHV44.tab || window.HOHV44.open)("m"); } else if (window.HOHV42) window.HOHV42.go(b.dataset.v56);
   }, true);
   let waits = false;
   new MutationObserver(() => { if (waits) return; waits = true; queueMicrotask(() => { waits = false; paint(); }); }).observe(document.body, { childList: true, subtree: true });

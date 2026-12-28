@@ -19,7 +19,7 @@ import { PUBLIC_TALK, QUESTION_MAX, QUESTION_MIN, VISIBLE, ask, cleanQuestion, s
 import { spareMode } from "./server-copy-mode.js";
 
 export const SCRIPT_PATH = "/telegram-app/v52-hosts.js";
-export const BUILD = "52.1";
+export const BUILD = "52.2";
 const API = "/api/telegram-center-v52";
 const RULES = bracketRules();
 const percent = (s) => (s && s.settled > 0 ? Math.round((100 * s.correct) / s.settled) : null);
