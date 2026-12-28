@@ -9,7 +9,8 @@ const { handleTeamCurrentRequest: handle } = await import(`data:text/javascript;
 const get = async (path) => (await handle(new Request(`https://x.test${path}`), {}, path.split("?")[0])).text();
 
 const page = await get("/app");
-const scripts = [...new Set([...page.matchAll(/\/telegram-app\/[a-z0-9-]+\.js[^"']*/g)].map((m) => m[0]))];
+const scripts = [...new Set([...page.matchAll(/\/telegram-app\/[a-z0-9-]+\.js[^"']*/g)].map((m) => m[0]))]
+  .filter((s) => !s.startsWith("/telegram-app/telegram-web-app.js")); // Telegram's own file, served as it is, not bundled
 assert.ok(scripts.length > 20, `the page has its scripts: ${scripts.length}`);
 let checked = 0;
 for (const path of scripts) {
