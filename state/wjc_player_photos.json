@@ -1,1 +1,1152 @@
-{}
+{
+ "can-beckett-hamilton": {
+  "photo": "/wjc-photos/can-beckett-hamilton.jpg",
+  "source_url": "https://chl.ca/whl/players/29516",
+  "source_name": "WHL stat feed (HockeyTech)"
+ },
+ "can-brek-liske": {
+  "photo": "/wjc-photos/can-brek-liske.jpg",
+  "source_url": "https://chl.ca/whl/players/29404",
+  "source_name": "WHL stat feed (HockeyTech)"
+ },
+ "can-caleb-malhotra": {
+  "photo": "/wjc-photos/can-caleb-malhotra.jpg",
+  "source_url": "https://goterriers.com/sports/mens-ice-hockey/roster/caleb-malhotra/27818",
+  "source_name": "goterriers.com (university athletics roster)"
+ },
+ "can-carson-carels": {
+  "photo": "/wjc-photos/can-carson-carels.jpg",
+  "source_url": "https://fightinghawks.com/sports/mens-ice-hockey/roster/carson-carels/13833",
+  "source_name": "fightinghawks.com (university athletics roster)"
+ },
+ "can-daxon-rudolph": {
+  "photo": "/wjc-photos/can-daxon-rudolph.jpg",
+  "source_url": "https://denverpioneers.com/sports/mens-ice-hockey/roster/daxon-rudolph/6505",
+  "source_name": "denverpioneers.com (university athletics roster)"
+ },
+ "can-dima-zhilkin": {
+  "photo": "/wjc-photos/can-dima-zhilkin.jpg",
+  "source_url": "https://chl.ca/ohl/players/9118",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "can-jack-ivankovic": {
+  "photo": "/wjc-photos/can-jack-ivankovic.jpg",
+  "source_url": "https://mgoblue.com/sports/mens-ice-hockey/roster/jack-ivankovic/28317",
+  "source_name": "mgoblue.com (university athletics roster)"
+ },
+ "can-keaton-verhoeff": {
+  "photo": "/wjc-photos/can-keaton-verhoeff.jpg",
+  "source_url": "https://fightinghawks.com/sports/mens-ice-hockey/roster/keaton-verhoeff/13829",
+  "source_name": "fightinghawks.com (university athletics roster)"
+ },
+ "can-landon-dupont": {
+  "photo": "/wjc-photos/can-landon-dupont.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Dupont_Landon_Silvertips_2024_(cropped).jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Andy Glass",
+  "licence": "CC0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "can-maddox-schultz": {
+  "photo": "/wjc-photos/can-maddox-schultz.jpg",
+  "source_url": "https://chl.ca/whl/players/30069",
+  "source_name": "WHL stat feed (HockeyTech)"
+ },
+ "can-ryan-lin": {
+  "photo": "/wjc-photos/can-ryan-lin.jpg",
+  "source_url": "https://denverpioneers.com/sports/mens-ice-hockey/roster/ryan-lin/6501",
+  "source_name": "denverpioneers.com (university athletics roster)"
+ },
+ "can-william-lacelle": {
+  "photo": "/wjc-photos/can-william-lacelle.jpg",
+  "source_url": "https://omahamavs.com/sports/mens-ice-hockey/roster/will-lacelle/16932",
+  "source_name": "omahamavs.com (university athletics roster)"
+ },
+ "cze-adam-novotny": {
+  "photo": "/wjc-photos/cze-adam-novotny.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (ČSLH, federation)"
+ },
+ "cze-dominik-ripa": {
+  "photo": "/wjc-photos/cze-dominik-ripa.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-jakub-frolo": {
+  "photo": "/wjc-photos/cze-jakub-frolo.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-jakub-lev": {
+  "photo": "/wjc-photos/cze-jakub-lev.jpg",
+  "source_url": "https://ceskyhokej.cz/player/detail/403",
+  "source_name": "Český hokej (Czech federation, U20 roster 2026/27)"
+ },
+ "cze-jakub-vanecek": {
+  "photo": "/wjc-photos/cze-jakub-vanecek.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (ČSLH, federation)"
+ },
+ "cze-jan-matous-kucharcik": {
+  "photo": "/wjc-photos/cze-jan-matous-kucharcik.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-jiri-kamas": {
+  "photo": "/wjc-photos/cze-jiri-kamas.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-lukas-kachlir": {
+  "photo": "/wjc-photos/cze-lukas-kachlir.jpg",
+  "source_url": "https://ceskyhokej.cz/player/detail/3325",
+  "source_name": "Český hokej (Czech federation, U20 roster 2026/27)"
+ },
+ "cze-matyas-michalek": {
+  "photo": "/wjc-photos/cze-matyas-michalek.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-michal-orsulak": {
+  "photo": "/wjc-photos/cze-michal-orsulak.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-michal-sebesta": {
+  "photo": "/wjc-photos/cze-michal-sebesta.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-ondrej-ruml": {
+  "photo": "/wjc-photos/cze-ondrej-ruml.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-ondrej-stebetak": {
+  "photo": "/wjc-photos/cze-ondrej-stebetak.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-petr-tomek": {
+  "photo": "/wjc-photos/cze-petr-tomek.jpg",
+  "source_url": "https://ceskyhokej.cz/player/detail/3364",
+  "source_name": "Český hokej (Czech federation, U20 roster 2026/27)"
+ },
+ "cze-teodor-vapenik": {
+  "photo": "/wjc-photos/cze-teodor-vapenik.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-tobias-tvrznik": {
+  "photo": "/wjc-photos/cze-tobias-tvrznik.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-tomas-poletin": {
+  "photo": "/wjc-photos/cze-tomas-poletin.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (ČSLH, federation)"
+ },
+ "cze-vaclav-nestrasil": {
+  "photo": "/wjc-photos/cze-vaclav-nestrasil.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (ČSLH, federation)"
+ },
+ "cze-viktor-samal": {
+  "photo": "/wjc-photos/cze-viktor-samal.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "cze-vit-macek": {
+  "photo": "/wjc-photos/cze-vit-macek.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2026-12-02_Eisb%C3%A4ren_Berlin_gegen_HC_Dynamo_Pardubice_(Champions_Hockey_League_2026-27)_by_Sandro_Halank%E2%80%93098.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "cze-vit-zahejsky": {
+  "photo": "/wjc-photos/cze-vit-zahejsky.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (ČSLH, federation)"
+ },
+ "cze-vladimir-dravecky": {
+  "photo": "/wjc-photos/cze-vladimir-dravecky.jpg",
+  "source_url": "https://ceskyhokej.cz/national-team/detail/161",
+  "source_name": "Czech Ice Hockey (federation, U20 roster 2026/27)"
+ },
+ "fin-aapo-katavisto": {
+  "photo": "/wjc-photos/fin-aapo-katavisto.jpg",
+  "source_url": "https://nmuwildcats.com/sports/mens-ice-hockey/roster/aapo-katavisto/8304",
+  "source_name": "nmuwildcats.com (university athletics roster)"
+ },
+ "fin-anttoni-uronen": {
+  "photo": "/wjc-photos/fin-anttoni-uronen.jpg",
+  "source_url": "https://liiga.fi/api/v2/players/info?tournament=runkosarja&fromSeason=2027&toSeason=2027",
+  "source_name": "Liiga (league API)"
+ },
+ "fin-atte-joki": {
+  "photo": "/wjc-photos/fin-atte-joki.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2025-09-05_Eisb%C3%A4ren_Berlin_gegen_Lukko_Rauma_(Champions_Hockey_League_2025-26)_by_Sandro_Halank%E2%80%93107.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "fin-eetu-orpana": {
+  "photo": "/wjc-photos/fin-eetu-orpana.jpg",
+  "source_url": "https://uwbadgers.com/sports/mens-ice-hockey/roster/eetu-orpana/16034",
+  "source_name": "uwbadgers.com (university athletics roster)"
+ },
+ "fin-jere-somervuori": {
+  "photo": "/wjc-photos/fin-jere-somervuori.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/40118855",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "fin-jeremi-virtanen": {
+  "photo": "/wjc-photos/fin-jeremi-virtanen.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/40289276",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "fin-jesper-kotajarvi": {
+  "photo": "/wjc-photos/fin-jesper-kotajarvi.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/40132448",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "fin-jesse-parssinen": {
+  "photo": "/wjc-photos/fin-jesse-parssinen.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/40185541",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "fin-jester-rossi": {
+  "photo": "/wjc-photos/fin-jester-rossi.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/40123142",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "fin-jooa-sammalniemi": {
+  "photo": "/wjc-photos/fin-jooa-sammalniemi.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/60321984",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "fin-juho-piiparinen": {
+  "photo": "/wjc-photos/fin-juho-piiparinen.jpg",
+  "source_url": "https://chl.ca/ohl/players/10103",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "fin-julius-saari": {
+  "photo": "/wjc-photos/fin-julius-saari.jpg",
+  "source_url": "https://chl.ca/ohl/players/9413",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "fin-lasse-boelius": {
+  "photo": "/wjc-photos/fin-lasse-boelius.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/40200601",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "fin-lenni-kokkonen": {
+  "photo": "/wjc-photos/fin-lenni-kokkonen.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/40174123",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "fin-luca-santala": {
+  "photo": "/wjc-photos/fin-luca-santala.jpg",
+  "source_url": "https://chl.ca/ohl/players/9921",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "fin-max-laatikainen": {
+  "photo": "/wjc-photos/fin-max-laatikainen.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/40175796",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "fin-oscar-hemming": {
+  "photo": "/wjc-photos/fin-oscar-hemming.jpg",
+  "source_url": "https://bceagles.com/sports/mens-ice-hockey/roster/oscar-hemming/27448",
+  "source_name": "Boston College Athletics"
+ },
+ "fin-paavo-fugleberg": {
+  "photo": "/wjc-photos/fin-paavo-fugleberg.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/40225344",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "fin-patrik-kerkola": {
+  "photo": "/wjc-photos/fin-patrik-kerkola.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/40252781",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "fin-rasmus-kamarainen": {
+  "photo": "/wjc-photos/fin-rasmus-kamarainen.jpg",
+  "source_url": "https://chl.ca/whl/players/30687",
+  "source_name": "WHL stat feed (HockeyTech)"
+ },
+ "fin-veeti-ruotsalainen": {
+  "photo": "/wjc-photos/fin-veeti-ruotsalainen.jpg",
+  "source_url": "https://liiga.fi/api/v2/players/info?tournament=runkosarja&fromSeason=2027&toSeason=2027",
+  "source_name": "Liiga (league API)"
+ },
+ "fin-vertti-svensk": {
+  "photo": "/wjc-photos/fin-vertti-svensk.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/40281297",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "ger-dustin-willhoft": {
+  "photo": "/wjc-photos/ger-dustin-willhoft.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2026-08-30_Dresdner_Eisl%C3%B6wen_gegen_Grizzlys_Wolfsburg_(Sachsenlotto-Cup_2026)_by_Sandro_Halank%E2%80%93087.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-elias-schneider": {
+  "photo": "/wjc-photos/ger-elias-schneider.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2025-01-23_Eisb%C3%A4ren_Berlin_gegen_EHC_Red_Bull_M%C3%BCnchen_(Deutsche_Eishockey-Liga_2024-25)_by_Sandro_Halank%E2%80%93092.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-fabio-kose": {
+  "photo": "/wjc-photos/ger-fabio-kose.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2025-08-29_Dresdner_Eisl%C3%B6wen_gegen_L%C3%B6wen_Frankfurt_(Sachsenlotto-Cup_2025)_by_Sandro_Halank%E2%80%93077.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-felix-kruger": {
+  "photo": "/wjc-photos/ger-felix-kruger.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2025-08-08_Dresdner_Eisl%C3%B6wen_%E2%80%93_Media_Day_2025_by_Sandro_Halank%E2%80%93071.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-gordejs-radionovs": {
+  "photo": "/wjc-photos/ger-gordejs-radionovs.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2026-08-30_B%C3%ADl%C3%AD_Tyg%C5%99i_Liberec_gegen_Iserlohn_Roosters_(Sachsenlotto-Cup_2026)_by_Sandro_Halank%E2%80%93015.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-gregor-stocker": {
+  "photo": "/wjc-photos/ger-gregor-stocker.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2026-10-14_Eisb%C3%A4ren_Berlin_gegen_EC_KAC_(Champions_Hockey_League_2026-27)_by_Sandro_Halank%E2%80%93090.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-gustavs-griva": {
+  "photo": "/wjc-photos/ger-gustavs-griva.jpg",
+  "source_url": "https://ushl.com/view#/player/10922",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "ger-jonas-schwarz": {
+  "photo": "/wjc-photos/ger-jonas-schwarz.jpg",
+  "source_url": "https://www.adler-mannheim.de/die-adler/team/player/show/jonas-schwarz",
+  "source_name": "Adler Mannheim (club)"
+ },
+ "ger-kimi-saffran": {
+  "photo": "/wjc-photos/ger-kimi-saffran.jpg",
+  "source_url": "https://ushl.com/view#/player/11266",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "ger-luis-becker": {
+  "photo": "/wjc-photos/ger-luis-becker.jpg",
+  "source_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/luis_becker-4325/details",
+  "source_name": "PENNY DEL (league site)"
+ },
+ "ger-lukas-steinhauser": {
+  "photo": "/wjc-photos/ger-lukas-steinhauser.jpg",
+  "source_url": "https://ehcf.de/spieler/lukas-steinhauser/",
+  "source_name": "EHC Freiburg (club)"
+ },
+ "ger-lukas-stuhrmann": {
+  "photo": "/wjc-photos/ger-lukas-stuhrmann.jpg",
+  "source_url": "https://ushl.com/view#/player/11476",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "ger-mateu-spath-mariscal": {
+  "photo": "/wjc-photos/ger-mateu-spath-mariscal.jpg",
+  "source_url": "https://www.flashscore.com/player/spath-mateu/40Z80hKm/",
+  "source_name": "Flashscore"
+ },
+ "ger-max-bleicher": {
+  "photo": "/wjc-photos/ger-max-bleicher.jpg",
+  "source_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/max_bleicher-4314/details",
+  "source_name": "PENNY DEL (league site)"
+ },
+ "ger-max-bolle": {
+  "photo": "/wjc-photos/ger-max-bolle.jpg",
+  "source_url": "https://www.penny-del.org/statistik/spielerdetails/hauptrunde-2627/max_bolle-4326/details",
+  "source_name": "PENNY DEL (league site)"
+ },
+ "ger-max-calce": {
+  "photo": "/wjc-photos/ger-max-calce.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2025-10-29_Eisb%C3%A4ren_Berlin_gegen_Adler_Mannheim_(Deutsche_Eishockey-Liga_2025-26)_by_Sandro_Halank%E2%80%93031.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-moritz-warnecke": {
+  "photo": "/wjc-photos/ger-moritz-warnecke.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2025-12-28_Dresdner_Eisl%C3%B6wen_gegen_EHC_Red_Bull_M%C3%BCnchen_(Deutsche_Eishockey-Liga_2025-26)_by_Sandro_Halank%E2%80%93017.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-niclas-hempel": {
+  "photo": "/wjc-photos/ger-niclas-hempel.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2026-09-27_Dresdner_Eisl%C3%B6wen_gegen_Ravensburg_Towerstars_(DEL2)_by_Sandro_Halank%E2%80%93150.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-nikita-knaus": {
+  "photo": "/wjc-photos/ger-nikita-knaus.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2026-11-27_Dresdner_Eisl%C3%B6wen_gegen_Lausitzer_F%C3%BCchse_(DEL2)_by_Sandro_Halank%E2%80%93030.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-pepino-langmeier": {
+  "photo": "/wjc-photos/ger-pepino-langmeier.jpg",
+  "source_url": "https://www.eisbaeren-regensburg.com/team",
+  "source_name": "Eisbären Regensburg (club)"
+ },
+ "ger-rihards-griva": {
+  "photo": "/wjc-photos/ger-rihards-griva.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2026-08-14_Training_Eisb%C3%A4ren_Berlin_by_Sandro_Halank%E2%80%93069.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-timo-kose": {
+  "photo": "/wjc-photos/ger-timo-kose.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2026-11-24_Eisb%C3%A4ren_Berlin_gegen_L%C3%B6wen_Frankfurt_(Deutsche_Eishockey-Liga_2026-27)_by_Sandro_Halank%E2%80%93041.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ger-tobias-krestan": {
+  "photo": "/wjc-photos/ger-tobias-krestan.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2026-09-11_Eisb%C3%A4ren_Berlin_gegen_Graz99ers_(Champions_Hockey_League_2026-27)_by_Sandro_Halank%E2%80%93070.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "lat-adrians-klavins": {
+  "photo": "/wjc-photos/lat-adrians-klavins.jpg",
+  "source_url": "https://hkzemgale.lv/player/adrians-klavins/",
+  "source_name": "HK Zemgale (club)"
+ },
+ "lat-andrejs-losans": {
+  "photo": "/wjc-photos/lat-andrejs-losans.jpg",
+  "source_url": "https://lhf.lv/lv/speletajs/andrejs-losans",
+  "source_name": "lhf.lv (Latvian Ice Hockey Federation)"
+ },
+ "lat-daniels-reidzans": {
+  "photo": "/wjc-photos/lat-daniels-reidzans.jpg",
+  "source_url": "https://lhf.lv/lv/speletajs/daniels-reidzans",
+  "source_name": "lhf.lv (Latvian Ice Hockey Federation)"
+ },
+ "lat-daniels-serkins": {
+  "photo": "/wjc-photos/lat-daniels-serkins.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2026-11-07_Deutschland_gegen_Lettland_(Deutschland_Cup_2026)_by_Sandro_Halank%E2%80%93228.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "lat-davids-tarvids": {
+  "photo": "/wjc-photos/lat-davids-tarvids.jpg",
+  "source_url": "https://lhf.lv/lv/speletajs/davids-tarvids",
+  "source_name": "lhf.lv (Latvian Ice Hockey Federation)"
+ },
+ "lat-henrijs-girts-upenieks": {
+  "photo": "/wjc-photos/lat-henrijs-girts-upenieks.jpg",
+  "source_url": "https://lhf.lv/lv/speletajs/henrijs-girts-upenieks",
+  "source_name": "lhf.lv (Latvian Ice Hockey Federation)"
+ },
+ "lat-herberts-laugalis": {
+  "photo": "/wjc-photos/lat-herberts-laugalis.jpg",
+  "source_url": "https://www.lhf.lv/lv/speletajs/herberts-laugalis",
+  "source_name": "Latvian Ice Hockey Federation (lhf.lv)"
+ },
+ "lat-ilja-nikitins": {
+  "photo": "/wjc-photos/lat-ilja-nikitins.jpg",
+  "source_url": "https://ushl.com/view#/player/11149",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "lat-ivans-kufterins": {
+  "photo": "/wjc-photos/lat-ivans-kufterins.jpg",
+  "source_url": "https://ushl.com/view#/player/11384",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "lat-karlis-flugins": {
+  "photo": "/wjc-photos/lat-karlis-flugins.jpg",
+  "source_url": "https://www.lhf.lv/lv/speletajs/karlis-flugins",
+  "source_name": "Latvian Ice Hockey Federation (lhf.lv)"
+ },
+ "lat-karlis-tamenieks": {
+  "photo": "/wjc-photos/lat-karlis-tamenieks.jpg",
+  "source_url": "https://lhf.lv/lv/speletajs/karlis-tamenieks",
+  "source_name": "lhf.lv (Latvian Ice Hockey Federation)"
+ },
+ "lat-krisjanis-sarts": {
+  "photo": "/wjc-photos/lat-krisjanis-sarts.jpg",
+  "source_url": "https://bchl.ca/stats/player/9468",
+  "source_name": "BCHL stat feed (HockeyTech)"
+ },
+ "lat-kristers-obuks": {
+  "photo": "/wjc-photos/lat-kristers-obuks.jpg",
+  "source_url": "https://bchl.ca/stats/player/10200",
+  "source_name": "BCHL stat feed (HockeyTech)"
+ },
+ "lat-leonards-aleksandrs-grundmanis": {
+  "photo": "/wjc-photos/lat-leonards-aleksandrs-grundmanis.jpg",
+  "source_url": "https://www.lhf.lv/lv/speletajs/leonards-aleksandrs-grundmanis",
+  "source_name": "Latvian Ice Hockey Federation (lhf.lv)"
+ },
+ "lat-magnuss-avotins": {
+  "photo": "/wjc-photos/lat-magnuss-avotins.jpg",
+  "source_url": "https://www.lhf.lv/lv/speletajs/magnuss-avotins",
+  "source_name": "Latvian Ice Hockey Federation (lhf.lv)"
+ },
+ "lat-markuss-saviels": {
+  "photo": "/wjc-photos/lat-markuss-saviels.jpg",
+  "source_url": "https://www.lhf.lv/lv/speletajs/markuss-saviels",
+  "source_name": "Latvian Ice Hockey Federation (lhf.lv)"
+ },
+ "lat-martins-klaucans": {
+  "photo": "/wjc-photos/lat-martins-klaucans.jpg",
+  "source_url": "https://chl.ca/ohl/players/10015",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "lat-oskars-luks": {
+  "photo": "/wjc-photos/lat-oskars-luks.jpg",
+  "source_url": "https://chl.ca/whl/players/30728",
+  "source_name": "WHL stat feed (HockeyTech)"
+ },
+ "lat-patriks-plumins": {
+  "photo": "/wjc-photos/lat-patriks-plumins.jpg",
+  "source_url": "https://www.lhf.lv/lv/speletajs/patriks-plumins",
+  "source_name": "Latvian Ice Hockey Federation (lhf.lv)"
+ },
+ "lat-reinholds-circenis": {
+  "photo": "/wjc-photos/lat-reinholds-circenis.jpg",
+  "source_url": "https://lhf.lv/lv/speletajs/reinholds-circenis",
+  "source_name": "lhf.lv (Latvian Ice Hockey Federation)"
+ },
+ "lat-reinis-auzins": {
+  "photo": "/wjc-photos/lat-reinis-auzins.jpg",
+  "source_url": "https://www.lhf.lv/lv/speletajs/reinis-auzins",
+  "source_name": "Latvian Ice Hockey Federation (lhf.lv)"
+ },
+ "lat-ricards-lisovskis": {
+  "photo": "/wjc-photos/lat-ricards-lisovskis.jpg",
+  "source_url": "https://www.lhf.lv/lv/speletajs/ricards-lisovskis",
+  "source_name": "Latvijas Hokeja federācija (federation)"
+ },
+ "lat-roberts-freidenfelds": {
+  "photo": "/wjc-photos/lat-roberts-freidenfelds.jpg",
+  "source_url": "https://lhf.lv/lv/speletajs/roberts-freidenfelds",
+  "source_name": "lhf.lv (Latvian Ice Hockey Federation)"
+ },
+ "lat-roberts-janis-polis": {
+  "photo": "/wjc-photos/lat-roberts-janis-polis.jpg",
+  "source_url": "https://bchl.ca/stats/player/10530",
+  "source_name": "BCHL stat feed (HockeyTech)"
+ },
+ "lat-roberts-naudins": {
+  "photo": "/wjc-photos/lat-roberts-naudins.jpg",
+  "source_url": "https://chl.ca/whl/players/30624",
+  "source_name": "WHL stat feed (HockeyTech)"
+ },
+ "lat-rolands-naglis": {
+  "photo": "/wjc-photos/lat-rolands-naglis.jpg",
+  "source_url": "https://lhf.lv/lv/speletajs/rolands-naglis",
+  "source_name": "lhf.lv (Latvian Ice Hockey Federation)"
+ },
+ "lat-rudolfs-berzkalns": {
+  "photo": "/wjc-photos/lat-rudolfs-berzkalns.jpg",
+  "source_url": "https://ushl.com/view#/player/10588",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "lat-stefans-rots": {
+  "photo": "/wjc-photos/lat-stefans-rots.jpg",
+  "source_url": "https://www.lhf.lv/lv/speletajs/stefans-rots",
+  "source_name": "Latvian Ice Hockey Federation (lhf.lv)"
+ },
+ "nor-alexander-moltu-kionig": {
+  "photo": "/wjc-photos/nor-alexander-moltu-kionig.jpg",
+  "source_url": "https://ushl.com/view#/player/11258",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "nor-august-jones-nilsson": {
+  "photo": "/wjc-photos/nor-august-jones-nilsson.jpg",
+  "source_url": "https://www.flashscore.com/player/nilsson-august/pOp9ntnB/",
+  "source_name": "Flashscore"
+ },
+ "nor-axel-eker-christoffersen": {
+  "photo": "/wjc-photos/nor-axel-eker-christoffersen.jpg",
+  "source_url": "https://www.flashscore.com/player/christoffersen-axel-eker/Ii1zbqTO/",
+  "source_name": "Flashscore"
+ },
+ "nor-birk-hjelmas": {
+  "photo": "/wjc-photos/nor-birk-hjelmas.jpg",
+  "source_url": "https://www.oilers.no/api/sports-v2/athletes/by-team-uuid/971a-5344SRBya",
+  "source_name": "Stavanger Oilers squad feed (club site, s8y)"
+ },
+ "nor-casper-kjolmoen": {
+  "photo": "/wjc-photos/nor-casper-kjolmoen.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/1a71-fe5anZv1p",
+  "source_name": "Luleå HF squad feed (Swedish club platform, s8y)"
+ },
+ "nor-felix-timraz-wesin": {
+  "photo": "/wjc-photos/nor-felix-timraz-wesin.jpg",
+  "source_url": "https://www.flashscore.com/player/westin-timraz-felix/C6Mlpb0k/",
+  "source_name": "Flashscore"
+ },
+ "nor-fredrik-tunge-lunde": {
+  "photo": "/wjc-photos/nor-fredrik-tunge-lunde.jpg",
+  "source_url": "https://fargoforce.com/sports/mens-ice-hockey/roster/fredrik-lunde/252",
+  "source_name": "fargoforce.com (USHL club roster)"
+ },
+ "nor-jonas-frostestad-gulbrandsen": {
+  "photo": "/wjc-photos/nor-jonas-frostestad-gulbrandsen.jpg",
+  "source_url": "https://chl.ca/ohl/players/9992",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "nor-linus-loob-trygg": {
+  "photo": "/wjc-photos/nor-linus-loob-trygg.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/752c-97a6zxydY",
+  "source_name": "Färjestad BK squad feed (Swedish club platform, s8y)"
+ },
+ "nor-marius-maattanen": {
+  "photo": "/wjc-photos/nor-marius-maattanen.jpg",
+  "source_url": "https://www.vif-hockey.no/api/sports-v2/athletes/by-team-uuid/9397-1312TmjDj",
+  "source_name": "Vålerenga Ishockey squad feed (club site, s8y)"
+ },
+ "nor-mathias-wetlesen-lierhagen": {
+  "photo": "/wjc-photos/nor-mathias-wetlesen-lierhagen.jpg",
+  "source_url": "https://www.flashscore.com/player/lierhagen-mathias/4YnSZzB7/",
+  "source_name": "Flashscore"
+ },
+ "nor-maximilian-vatn-aas": {
+  "photo": "/wjc-photos/nor-maximilian-vatn-aas.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/752c-97a6zxydY",
+  "source_name": "Färjestad BK squad feed (Swedish club platform, s8y)"
+ },
+ "nor-niclas-kylevik-ekeland": {
+  "photo": "/wjc-photos/nor-niclas-kylevik-ekeland.jpg",
+  "source_url": "https://www.oilers.no/api/sports-v2/athletes/by-team-uuid/9397-a2eb7KOTG",
+  "source_name": "Stavanger Oilers squad feed (club site, s8y)"
+ },
+ "nor-niklas-aaram-olsen": {
+  "photo": "/wjc-photos/nor-niklas-aaram-olsen.jpg",
+  "source_url": "https://goterriers.com/sports/mens-ice-hockey/roster/niklas-aaramolsen/27817",
+  "source_name": "goterriers.com (university athletics roster)"
+ },
+ "nor-nils-sunde": {
+  "photo": "/wjc-photos/nor-nils-sunde.jpg",
+  "source_url": "https://www.friskaskerhockey.no/api/sports-v2/athletes/by-team-uuid/680f-680fiIO7y",
+  "source_name": "Frisk Asker squad feed (club site, s8y)"
+ },
+ "nor-noah-sando-gagnas": {
+  "photo": "/wjc-photos/nor-noah-sando-gagnas.jpg",
+  "source_url": "https://www.nidaroshockey.no/api/sports-v2/athletes/by-team-uuid/c7a9-D3bFh6JkP",
+  "source_name": "Nidaros Hockey squad feed (club site, s8y)"
+ },
+ "nor-ola-hyldmo": {
+  "photo": "/wjc-photos/nor-ola-hyldmo.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/110b-97a6ivKEv",
+  "source_name": "MoDo Hockey squad feed (Swedish club platform, s8y)"
+ },
+ "nor-olivers-freimanis": {
+  "photo": "/wjc-photos/nor-olivers-freimanis.jpg",
+  "source_url": "https://www.oilers.no/api/sports-v2/athletes/by-team-uuid/971a-5344SRBya",
+  "source_name": "Stavanger Oilers squad feed (club site, s8y)"
+ },
+ "nor-philip-tollefsen": {
+  "photo": "/wjc-photos/nor-philip-tollefsen.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/752c-90fapDM4M",
+  "source_name": "Färjestad BK squad feed (Swedish club platform, s8y)"
+ },
+ "nor-romeo-edvardsen-sorensen": {
+  "photo": "/wjc-photos/nor-romeo-edvardsen-sorensen.jpg",
+  "source_url": "https://www.vf.se/2026/05/21/farjestad-varvar-norska-landslagstalangen-romeo-edvardsen-sorensen-80d0e/",
+  "source_name": "VF (Varmlands Folkblad)",
+  "author": "Daniel Eriksson"
+ },
+ "nor-sondre-berg": {
+  "photo": "/wjc-photos/nor-sondre-berg.jpg",
+  "source_url": "https://www.flashscore.com/player/berg-sondre/j55WlwHE/",
+  "source_name": "Flashscore"
+ },
+ "nor-tinus-luc-koblar": {
+  "photo": "/wjc-photos/nor-tinus-luc-koblar.jpg",
+  "source_url": "https://www.shl.se/team/ee93-ee93uy4oW/rbk1_rbk/squad",
+  "source_name": "SHL (league)"
+ },
+ "nor-tobias-aase-stensland": {
+  "photo": "/wjc-photos/nor-tobias-aase-stensland.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/dcba-dcbaXSrRU",
+  "source_name": "Mora IK squad feed (Swedish club platform, s8y)"
+ },
+ "nor-tor-elis-viking-hansson": {
+  "photo": "/wjc-photos/nor-tor-elis-viking-hansson.jpg",
+  "source_url": "https://www.skellefteaaik.se/api/sports-v2/athletes/by-team-uuid/50e6-97a6zY6np",
+  "source_name": "Skellefteå AIK (club site)"
+ },
+ "sui-anton-besanidis": {
+  "photo": "/wjc-photos/sui-anton-besanidis.jpg",
+  "source_url": "https://www.hclugano.ch/anton_besanidis.php8",
+  "source_name": "HC Lugano (club)"
+ },
+ "sui-cyrill-henry": {
+  "photo": "/wjc-photos/sui-cyrill-henry.jpg",
+  "source_url": "https://www.nationalleague.ch/player/316541",
+  "source_name": "National League (league API)"
+ },
+ "sui-dennis-van-gessel": {
+  "photo": "/wjc-photos/sui-dennis-van-gessel.jpg",
+  "source_url": "https://www.evz.ch/news/medientyp/news/2026/12/medical-update-1789984323-1796132878799/",
+  "source_name": "EV Zug (club)"
+ },
+ "sui-elia-liniger": {
+  "photo": "/wjc-photos/sui-elia-liniger.jpg",
+  "source_url": "https://www.nationalleague.ch/player/322061",
+  "source_name": "National League (league API)"
+ },
+ "sui-elia-pedrotti": {
+  "photo": "/wjc-photos/sui-elia-pedrotti.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/8e6f-8e6fUXJvi",
+  "source_name": "Malmö Redhawks squad feed (Swedish club platform, s8y)"
+ },
+ "sui-finn-bichsel": {
+  "photo": "/wjc-photos/sui-finn-bichsel.jpg",
+  "source_url": "https://www.ehcb.ch/de/teams/1-mannschaft/finn-bichsel",
+  "source_name": "EHC Biel-Bienne (club)"
+ },
+ "sui-flavien-etter": {
+  "photo": "/wjc-photos/sui-flavien-etter.jpg",
+  "source_url": "https://www.gotteron.ch/fr/Juniors/Equipes/U21-ELIT",
+  "source_name": "HC Fribourg-Gottéron (club)"
+ },
+ "sui-florian-schenk": {
+  "photo": "/wjc-photos/sui-florian-schenk.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/dcba-97a6fQTL2",
+  "source_name": "Mora IK squad feed (Swedish club platform, s8y)"
+ },
+ "sui-gael-haas": {
+  "photo": "/wjc-photos/sui-gael-haas.jpg",
+  "source_url": "https://www.nationalleague.ch/player/323719",
+  "source_name": "National League (league API)"
+ },
+ "sui-gian-andri-steinmann": {
+  "photo": "/wjc-photos/sui-gian-andri-steinmann.jpg",
+  "source_url": "https://www.flashscore.com/player/steinmann-gian-andri/rV6gWOe2/",
+  "source_name": "Flashscore"
+ },
+ "sui-guus-van-der-kaaij": {
+  "photo": "/wjc-photos/sui-guus-van-der-kaaij.jpg",
+  "source_url": "https://www.nationalleague.ch/player/322240",
+  "source_name": "National League (league API)"
+ },
+ "sui-jan-kneubuhler": {
+  "photo": "/wjc-photos/sui-jan-kneubuhler.jpg",
+  "source_url": "https://www.flashscore.com/player/kneubuhler-jan/nFVMJjAB/",
+  "source_name": "Flashscore"
+ },
+ "sui-jonah-neuenschwander": {
+  "photo": "/wjc-photos/sui-jonah-neuenschwander.jpg",
+  "source_url": "https://www.ehcb.ch/de/teams/1-mannschaft/jonah-neuenschwander",
+  "source_name": "EHC Biel-Bienne (club)"
+ },
+ "sui-jovin-trachsel": {
+  "photo": "/wjc-photos/sui-jovin-trachsel.jpg",
+  "source_url": "https://www.flashscore.com/player/trachsel-jovin/jZOiM4Sf/",
+  "source_name": "Flashscore"
+ },
+ "sui-laurin-fuhrer": {
+  "photo": "/wjc-photos/sui-laurin-fuhrer.jpg",
+  "source_url": "https://www.lakers.ch/de/news/geschafft-laurin-fuhrer-ist-der-u20-wm-dabei",
+  "source_name": "SC Rapperswil-Jona Lakers (club)"
+ },
+ "sui-lionel-dedial": {
+  "photo": "/wjc-photos/sui-lionel-dedial.jpg",
+  "source_url": "https://www.nau.ch/ort/zurich/zurich-mit-16-jahren-an-die-u20-wm-nach-kanada-67213251",
+  "source_name": "nau.ch (ZSC Lions supplied photo, \"zVg\")"
+ },
+ "sui-lou-bachler": {
+  "photo": "/wjc-photos/sui-lou-bachler.jpg",
+  "source_url": "https://www.hcd.ch/de/teams/mens-team",
+  "source_name": "HC Davos (club)"
+ },
+ "sui-luca-nappiot": {
+  "photo": "/wjc-photos/sui-luca-nappiot.jpg",
+  "source_url": "https://chl.ca/lhjmq/players/23756",
+  "source_name": "QMJHL stat feed (HockeyTech)"
+ },
+ "sui-marc-bissig": {
+  "photo": "/wjc-photos/sui-marc-bissig.jpg",
+  "source_url": "https://www.kookoo.fi/u20/u20-joukkue/",
+  "source_name": "KooKoo (club, U20 page)"
+ },
+ "sui-mattia-birchler": {
+  "photo": "/wjc-photos/sui-mattia-birchler.jpg",
+  "source_url": "https://www.nationalleague.ch/player/325209",
+  "source_name": "National League (league API)"
+ },
+ "sui-maxime-sauthier": {
+  "photo": "/wjc-photos/sui-maxime-sauthier.jpg",
+  "source_url": "https://chl.ca/lhjmq/players/23736",
+  "source_name": "QMJHL stat feed (HockeyTech)"
+ },
+ "sui-mike-aeschlimann": {
+  "photo": "/wjc-photos/sui-mike-aeschlimann.jpg",
+  "source_url": "https://www.nationalleague.ch/player/324668",
+  "source_name": "National League (league API)"
+ },
+ "sui-nik-lehmann": {
+  "photo": "/wjc-photos/sui-nik-lehmann.jpg",
+  "source_url": "https://www.nationalleague.ch/api/player/team/102127",
+  "source_name": "National League (league)"
+ },
+ "sui-niklas-aebli": {
+  "photo": "/wjc-photos/sui-niklas-aebli.jpg",
+  "source_url": "https://www.hcd.ch/de/teams/mens-team",
+  "source_name": "HC Davos (club)"
+ },
+ "sui-noah-franzina": {
+  "photo": "/wjc-photos/sui-noah-franzina.jpg",
+  "source_url": "https://bchl.ca/stats/player/10303",
+  "source_name": "BCHL stat feed (HockeyTech)"
+ },
+ "sui-simon-bar": {
+  "photo": "/wjc-photos/sui-simon-bar.jpg",
+  "source_url": "https://www.nationalleague.ch/player/321902",
+  "source_name": "National League (league API)"
+ },
+ "sui-sol-fueter": {
+  "photo": "/wjc-photos/sui-sol-fueter.jpg",
+  "source_url": "https://www.evz.ch/news/teams/nachwuchs/2026/12/drei-zuger-an-der-u20-wm/",
+  "source_name": "EV Zug (club)"
+ },
+ "sui-thierry-andrey": {
+  "photo": "/wjc-photos/sui-thierry-andrey.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/60955694",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "svk-adam-goljer": {
+  "photo": "/wjc-photos/svk-adam-goljer.jpg",
+  "source_url": "https://chl.ca/ohl/players/10082",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "svk-adam-kalman": {
+  "photo": "/wjc-photos/svk-adam-kalman.jpg",
+  "source_url": "https://www.flashscore.com/player/kalman-adam/I5AjOpjn/",
+  "source_name": "Flashscore"
+ },
+ "svk-adam-nemec": {
+  "photo": "/wjc-photos/svk-adam-nemec.jpg",
+  "source_url": "https://chl.ca/ohl/players/9685",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "svk-andreas-straka": {
+  "photo": "/wjc-photos/svk-andreas-straka.jpg",
+  "source_url": "https://chl.ca/lhjmq/players/21600",
+  "source_name": "QMJHL stat feed (HockeyTech)"
+ },
+ "svk-filip-kovalcik": {
+  "photo": "/wjc-photos/svk-filip-kovalcik.jpg",
+  "source_url": "https://chl.ca/lhjmq/players/23742",
+  "source_name": "QMJHL stat feed (HockeyTech)"
+ },
+ "svk-ivan-bercik": {
+  "photo": "/wjc-photos/svk-ivan-bercik.jpg",
+  "source_url": "https://hknitra.sk/supiska/",
+  "source_name": "HK Nitra (club)"
+ },
+ "svk-ivan-matta": {
+  "photo": "/wjc-photos/svk-ivan-matta.jpg",
+  "source_url": "https://hkduklamichalovce.sk/hraci/",
+  "source_name": "HK Dukla Michalovce (club)"
+ },
+ "svk-jakub-dubravik": {
+  "photo": "/wjc-photos/svk-jakub-dubravik.jpg",
+  "source_url": "https://ushl.com/view#/player/11142",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "svk-jakub-floris": {
+  "photo": "/wjc-photos/svk-jakub-floris.jpg",
+  "source_url": "https://liiga.fi/fi/pelaajat/60848590",
+  "source_name": "Liiga (liiga.fi public player API)"
+ },
+ "svk-jan-chovan": {
+  "photo": "/wjc-photos/svk-jan-chovan.jpg",
+  "source_url": "https://chl.ca/ohl/players/9388",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "svk-lucian-bernat": {
+  "photo": "/wjc-photos/svk-lucian-bernat.jpg",
+  "source_url": "https://chl.ca/ohl/players/9980",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "svk-luka-radivojevic": {
+  "photo": "/wjc-photos/svk-luka-radivojevic.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:2026-04-23_Deutschland_gegen_Slowakei_(Eishockey-L%C3%A4nderspiel)_by_Sandro_Halank%E2%80%93039.jpg",
+  "source_name": "Wikimedia Commons",
+  "author": "Sandro Halank",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "svk-lukas-tomka": {
+  "photo": "/wjc-photos/svk-lukas-tomka.jpg",
+  "source_url": "https://www.hc05.sk/muzstvo/supiska",
+  "source_name": "HC Banská Bystrica (club)"
+ },
+ "svk-matus-lisy": {
+  "photo": "/wjc-photos/svk-matus-lisy.jpg",
+  "source_url": "https://chl.ca/whl/players/30269",
+  "source_name": "WHL stat feed (HockeyTech)"
+ },
+ "svk-maxim-simko": {
+  "photo": "/wjc-photos/svk-maxim-simko.jpg",
+  "source_url": "https://ushl.com/view#/player/11337",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "svk-michal-capos": {
+  "photo": "/wjc-photos/svk-michal-capos.jpg",
+  "source_url": "https://chl.ca/whl/players/30304",
+  "source_name": "WHL stat feed (HockeyTech)"
+ },
+ "svk-michal-pradel": {
+  "photo": "/wjc-photos/svk-michal-pradel.jpg",
+  "source_url": "https://cctigers.com/sports/mens-ice-hockey/roster/michal-pradel/8631",
+  "source_name": "cctigers.com (university athletics roster)"
+ },
+ "svk-michal-svrcek": {
+  "photo": "/wjc-photos/svk-michal-svrcek.jpg",
+  "source_url": "https://chl.ca/ohl/players/9793",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "svk-patrik-brezani": {
+  "photo": "/wjc-photos/svk-patrik-brezani.jpg",
+  "source_url": "https://www.flashscore.com/player/brezani-patrik/MLPuAsPP/",
+  "source_name": "Flashscore"
+ },
+ "svk-patrik-rusznyak": {
+  "photo": "/wjc-photos/svk-patrik-rusznyak.jpg",
+  "source_url": "https://ushl.com/view#/player/11410",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "svk-patryk-zubek": {
+  "photo": "/wjc-photos/svk-patryk-zubek.jpg",
+  "source_url": "https://www.hcsparta.cz/article/zubek-pred-ms-nic-vic-si-mlady-hrac-nemuze-prat",
+  "source_name": "HC Sparta Praha (club)"
+ },
+ "svk-samuel-hybsky": {
+  "photo": "/wjc-photos/svk-samuel-hybsky.jpg",
+  "source_url": "https://ushl.com/view#/player/11103",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "svk-samuel-karsay": {
+  "photo": "/wjc-photos/svk-samuel-karsay.jpg",
+  "source_url": "https://chl.ca/whl/players/30572",
+  "source_name": "WHL stat feed (HockeyTech)"
+ },
+ "svk-samuel-murin": {
+  "photo": "/wjc-photos/svk-samuel-murin.jpg",
+  "source_url": "https://ushl.com/view#/player/10899",
+  "source_name": "USHL stat feed (HockeyTech)"
+ },
+ "svk-timothy-kazda": {
+  "photo": "/wjc-photos/svk-timothy-kazda.jpg",
+  "source_url": "https://chl.ca/ohl/players/10034",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "svk-tobias-tomik": {
+  "photo": "/wjc-photos/svk-tobias-tomik.jpg",
+  "source_url": "https://chl.ca/whl/players/30134",
+  "source_name": "WHL stat feed (HockeyTech)"
+ },
+ "swe-axel-elofsson": {
+  "photo": "/wjc-photos/swe-axel-elofsson.jpg",
+  "source_url": "https://www.orebrohockey.se/article/4b9atex-3afc1/view",
+  "source_name": "Örebro Hockey (club news)"
+ },
+ "swe-bosse-meijer": {
+  "photo": "/wjc-photos/swe-bosse-meijer.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/087a-97a66tEWH",
+  "source_name": "Frölunda HC (club site)"
+ },
+ "swe-casper-juustovaara-karlsson": {
+  "photo": "/wjc-photos/swe-casper-juustovaara-karlsson.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/1a71-1a71gTHKh",
+  "source_name": "Luleå Hockey squad feed (Swedish club platform, s8y)"
+ },
+ "swe-david-lovgren": {
+  "photo": "/wjc-photos/swe-david-lovgren.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/1a71-1a71gTHKh",
+  "source_name": "Luleå Hockey squad feed (Swedish club platform, s8y)"
+ },
+ "swe-eddie-genborg": {
+  "photo": "/wjc-photos/swe-eddie-genborg.jpg",
+  "source_url": "https://www.shl.se/team/31d1-31d1NbSlR/tik1_tik/squad",
+  "source_name": "SHL (league)"
+ },
+ "swe-isak-sorqvist": {
+  "photo": "/wjc-photos/swe-isak-sorqvist.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/d53c-cd81tOBRi",
+  "source_name": "Vimmerby Hockey squad feed (Swedish club platform, s8y)"
+ },
+ "swe-leo-sundqvist": {
+  "photo": "/wjc-photos/swe-leo-sundqvist.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/1ab8-1ab8bfj7N",
+  "source_name": "Brynäs IF squad feed (Swedish club platform, s8y)"
+ },
+ "swe-liam-pettersson": {
+  "photo": "/wjc-photos/swe-liam-pettersson.jpg",
+  "source_url": "https://www.shl.se/team/2459-2459QTs1f/dif1_dif/squad",
+  "source_name": "SHL (league)"
+ },
+ "swe-malte-gustafsson": {
+  "photo": "/wjc-photos/swe-malte-gustafsson.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/3db0-3db09jXTE",
+  "source_name": "HV71 squad feed (Swedish club platform, s8y)"
+ },
+ "swe-mans-goos": {
+  "photo": "/wjc-photos/swe-mans-goos.jpg",
+  "source_url": "https://www.flashscore.com/player/goos-mans/dASGYIG6/",
+  "source_name": "Flashscore"
+ },
+ "swe-milan-sundstrom": {
+  "photo": "/wjc-photos/swe-milan-sundstrom.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/110b-110bJcIAI",
+  "source_name": "MoDo Hockey squad feed (Swedish club platform, s8y)"
+ },
+ "swe-morgan-anderberg": {
+  "photo": "/wjc-photos/swe-morgan-anderberg.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/fe02-fe02mf1FN",
+  "source_name": "Växjö Lakers squad feed (Swedish club platform, s8y)"
+ },
+ "swe-oliwer-sjostrom": {
+  "photo": "/wjc-photos/swe-oliwer-sjostrom.jpg",
+  "source_url": "https://www.shl.se/team/1a71-1a71gTHKh/lhf1_lhf/squad",
+  "source_name": "SHL (league)"
+ },
+ "swe-rocky-langvardt": {
+  "photo": "/wjc-photos/swe-rocky-langvardt.jpg",
+  "source_url": "https://www.flashscore.com/player/langvardt-rocky/I92SHJxH/",
+  "source_name": "Flashscore"
+ },
+ "swe-theo-stockselius": {
+  "photo": "/wjc-photos/swe-theo-stockselius.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/2459-2459QTs1f",
+  "source_name": "Djurgårdens IF squad feed (Swedish club platform, s8y)"
+ },
+ "swe-william-hakansson": {
+  "photo": "/wjc-photos/swe-william-hakansson.jpg",
+  "source_url": "https://www.frolundahockey.com/api/sports-v2/athletes/by-team-uuid/1a71-1a71gTHKh",
+  "source_name": "Luleå Hockey squad feed (Swedish club platform, s8y)"
+ },
+ "usa-asher-barnett": {
+  "photo": "/wjc-photos/usa-asher-barnett.jpg",
+  "source_url": "https://mgoblue.com/sports/mens-ice-hockey/roster/asher-barnett/28313",
+  "source_name": "mgoblue.com (university athletics roster)"
+ },
+ "usa-brady-knowling": {
+  "photo": "/wjc-photos/usa-brady-knowling.jpg",
+  "source_url": "https://chl.ca/ohl/players/9809",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "usa-brooks-rogowski": {
+  "photo": "/wjc-photos/usa-brooks-rogowski.jpg",
+  "source_url": "https://chl.ca/ohl/players/9126",
+  "source_name": "OHL stat feed (HockeyTech)"
+ },
+ "usa-carter-sanderson": {
+  "photo": "/wjc-photos/usa-carter-sanderson.jpg",
+  "source_url": "https://chl.ca/whl/players/30765",
+  "source_name": "WHL stat feed (HockeyTech)"
+ },
+ "usa-cole-mckinney": {
+  "photo": "/wjc-photos/usa-cole-mckinney.jpg",
+  "source_url": "https://mgoblue.com/sports/mens-ice-hockey/roster/cole-mckinney/28318",
+  "source_name": "University of Michigan Athletics"
+ },
+ "usa-ethan-wyttenbach": {
+  "photo": "/wjc-photos/usa-ethan-wyttenbach.jpg",
+  "source_url": "https://gobobcats.com/sports/mens-ice-hockey/roster/ethan-wyttenbach/15348",
+  "source_name": "Quinnipiac University Athletics"
+ },
+ "usa-jack-hextall": {
+  "photo": "/wjc-photos/usa-jack-hextall.jpg",
+  "source_url": "https://msuspartans.com/sports/mens-ice-hockey/roster/jack-hextall/17642",
+  "source_name": "msuspartans.com (university athletics roster)"
+ },
+ "usa-jacob-kvasnicka": {
+  "photo": "/wjc-photos/usa-jacob-kvasnicka.jpg",
+  "source_url": "https://gophersports.com/sports/mens-ice-hockey/roster/jacob-kvasnicka/24093",
+  "source_name": "gophersports.com (university athletics roster)"
+ },
+ "usa-jacob-rombach": {
+  "photo": "/wjc-photos/usa-jacob-rombach.jpg",
+  "source_url": "https://gophersports.com/sports/mens-ice-hockey/roster/jacob-rombach/24084",
+  "source_name": "gophersports.com (university athletics roster)"
+ },
+ "usa-jp-hurlbert": {
+  "photo": "/wjc-photos/usa-jp-hurlbert.jpg",
+  "source_url": "https://mgoblue.com/sports/mens-ice-hockey/roster/jp-hurlbert/28333",
+  "source_name": "mgoblue.com (university athletics roster)"
+ },
+ "usa-lj-mooney": {
+  "photo": "/wjc-photos/usa-lj-mooney.jpg",
+  "source_url": "https://gophersports.com/sports/mens-ice-hockey/roster/lj-mooney/24081",
+  "source_name": "gophersports.com (university athletics roster)"
+ },
+ "usa-mikey-berchild": {
+  "photo": "/wjc-photos/usa-mikey-berchild.jpg",
+  "source_url": "https://denverpioneers.com/sports/mens-ice-hockey/roster/mikey-berchild/6498",
+  "source_name": "denverpioneers.com (university athletics roster)"
+ },
+ "usa-patrick-quinlan": {
+  "photo": "/wjc-photos/usa-patrick-quinlan.jpg",
+  "source_url": "https://fightingirish.com/sports/mhockey/roster/player/patrick-quinlan",
+  "source_name": "fightingirish.com (university athletics roster)"
+ },
+ "usa-ryder-fetterolf": {
+  "photo": "/wjc-photos/usa-ryder-fetterolf.jpg",
+  "source_url": "https://gopsusports.com/sports/mens-ice-hockey/roster/player/ryder-fetterolf",
+  "source_name": "gopsusports.com (university athletics roster)"
+ },
+ "usa-sammy-nelson": {
+  "photo": "/wjc-photos/usa-sammy-nelson.jpg",
+  "source_url": "https://fightingirish.com/sports/mhockey/roster/player/sammy-nelson",
+  "source_name": "fightingirish.com (university athletics roster)"
+ },
+ "usa-tommy-bleyl": {
+  "photo": "/wjc-photos/usa-tommy-bleyl.jpg",
+  "source_url": "https://msuspartans.com/sports/mens-ice-hockey/roster/tommy-bleyl/17644",
+  "source_name": "msuspartans.com (university athletics roster)"
+ },
+ "usa-victor-plante": {
+  "photo": "/wjc-photos/usa-victor-plante.jpg",
+  "source_url": "https://umdbulldogs.com/sports/mens-ice-hockey/roster/victor-plante/9052",
+  "source_name": "umdbulldogs.com (university athletics roster)"
+ },
+ "usa-wyatt-cullen": {
+  "photo": "/wjc-photos/usa-wyatt-cullen.jpg",
+  "source_url": "https://gophersports.com/sports/mens-ice-hockey/roster/wyatt-cullen/24090",
+  "source_name": "University of Minnesota Athletics"
+ }
+}

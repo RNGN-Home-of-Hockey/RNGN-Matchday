@@ -576,6 +576,12 @@ html.v44Held .app>*,html.v44Held #view,html.v44Held #v42Top{visibility:hidden!im
     const p = a.play();
     if (p && p.catch) p.catch(() => { if (voice === a) lit(false); });
   }
+  // «Фото: author, licence, кадрировано»: a free licence asks for it
+  function creditHtml(c) {
+    if (!c) return "";
+    const link = (u, text) => (web(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="color:inherit">${esc(text)}</a>` : esc(text));
+    return `<p class="v44N v44Cr">Фото: ${link(c.source_url, `${c.author}, Wikimedia Commons`)}, ${link(c.licence_url, c.licence)}, кадрировано</p>`;
+  }
   function playerHtml(id) {
     const d = st.data[id], p = d && d.player;
     if (!p) return waitHtml(d, "Профиль не загрузился. Попробуйте позже.");
@@ -587,7 +593,7 @@ html.v44Held .app>*,html.v44Held #view,html.v44Held #v42Top{visibility:hidden!im
     const draft = dr ? fact(`Драфт НХЛ ${dr.year || ""}`, [dr.round ? `${dr.round}-й раунд` : "", dr.overall ? `№ ${dr.overall}` : "", dr.team].filter(Boolean).join(", ")) : fact("Драфт НХЛ", p.draft_eligible ? `доступен в ${p.draft_eligible}` : null);
     const own = !st.team && st.starTeam ? `<button type="button" class="v44K" data-v44-team="${esc(st.starTeam)}">${flag(st.starTeam)}<span>${esc(nm(st.starTeam))}<small>Состав сборной</small></span>›</button>` : "";
     const sayHtml = audio ? `<button type="button" class="v44Say" data-v44-say="${esc(audio)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/></svg>Как произносится</button>` : "";
-    const top = photo || audio ? `<div class="v44Man">${photo ? `<span class="ph"><img src="${esc(photo)}" alt="${esc(nameOf(p))}" onerror="this.parentNode.remove()"></span>` : ""}${sayHtml}</div>` : "";
+    const top = photo || audio ? `<div class="v44Man">${photo ? `<span class="ph"><img src="${esc(photo)}" alt="${esc(nameOf(p))}" onerror="this.parentNode.remove()"></span>` : ""}${sayHtml}</div>${photo ? creditHtml(p.photo_credit) : ""}` : "";
     return `${top}${manGoalsHtml(id)}${own}<div class="v44S"><div style="font-size:18px"><span>${esc(p.position_ru || (POS[p.position] || [])[1] || "")}</span><span>${p.number == null ? "" : `№ ${esc(p.number)}`}</span></div>${fact("Латиницей", p.name_ru ? p.name_en : null)}${fact("Клуб", [p.club, p.league].filter(Boolean).join(", "))}${fact("Дата рождения", date(p.birth_date))}${fact("Место рождения", p.birth_city)}${fact("Рост", p.height_cm ? `${p.height_cm} см` : null)}${fact("Вес", p.weight_kg ? `${p.weight_kg} кг` : null)}${fact("Хват", SIDE[p.shoots])}${draft}${fact("Права в НХЛ", p.nhl_rights && p.nhl_rights !== (dr && dr.team) ? p.nhl_rights : null)}</div>`
       + (!audio && p.pronunciation && p.pronunciation.text ? `<h3>Как произносится</h3><p>${esc(p.pronunciation.text)}</p><p class="v44N">Запись английскими буквами${p.pronunciation.source_url && web(p.pronunciation.source_url) ? `, <a href="${esc(p.pronunciation.source_url)}" target="_blank" rel="noopener" style="color:inherit">источник</a>` : ""}</p>` : "")
       + (season ? `<h3>Сезон 2026/27</h3>${season}` : "")
