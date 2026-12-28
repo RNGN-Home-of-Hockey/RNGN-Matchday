@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { handleTelegramCenterV45, TOURNAMENT_ID } from "../cloudflare-worker/src/telegram-center-v45-players.js";
 import { handleTeamCurrentRequest } from "../cloudflare-worker/src/team-current-routes.js";
 
+globalThis.fetch = async () => ({ status: 302 }); // the NHL is not asked for 260 portraits here
 const MIG = new URL("../migrations/", import.meta.url);
 const files = fs.readdirSync(MIG).filter((f) => f === "0063_tournament_players.sql" || /^\d{4}_wjc2027_players_data.*\.sql$/.test(f)).sort();
 assert.ok(files.length >= 2, "the tables and the data");

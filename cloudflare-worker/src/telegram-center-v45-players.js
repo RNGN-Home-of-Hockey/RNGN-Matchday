@@ -4,6 +4,9 @@
 //   GET /api/telegram-center-v45/teams/SWE     a team and its players
 //   GET /api/telegram-center-v45/players/<id>  the whole profile of a player
 // null = the source does not have it.
+import { photoOf } from "./telegram-center-v44-stars.js";
+import { ownAudio, ownAudioSource } from "./telegram-center-v45-media.js";
+
 const API = "/api/telegram-center-v45";
 export const TOURNAMENT_ID = "wjc2027";
 const TEAM = /^\/api\/telegram-center-v45\/teams\/([A-Z]{3})$/;
@@ -26,11 +29,12 @@ const teamOf = (r) => ({
   players: Number(r.players) || 0, updated_at: r.updated_at,
 });
 
+const audioOf = (r) => ownAudio(r.player_id) || r.audio_url;
 const shortOf = (r) => ({
   id: r.player_id, team: r.team, name_en: r.name_en, name_ru: r.name_ru, number: r.number, position: r.position, position_ru: POSITION_RU[r.position],
   birth_date: r.birth_date, height_cm: r.height_cm, weight_kg: r.weight_kg, club: r.club, league: r.league, nhl_id: r.nhl_id, nhl_rights: r.nhl_rights,
   draft: r.draft_year ? { year: r.draft_year, round: r.draft_round, overall: r.draft_overall, team: r.draft_team } : null,
-  has_audio: Boolean(r.audio_url), has_summary: Boolean(r.summary_ru),
+  has_audio: Boolean(audioOf(r)), has_summary: Boolean(r.summary_ru),
 });
 
 const fullOf = (r) => ({
@@ -38,7 +42,7 @@ const fullOf = (r) => ({
   name_ru_source: r.name_ru_source, position_detail: r.position_detail, shoots: r.shoots,
   birth_city: r.birth_city, birth_country: r.birth_country, draft_eligible: r.draft_eligible,
   season_id: r.season_id, season: list(r.season_json), stats_source_url: r.stats_source_url, stats_as_of: r.stats_as_of,
-  pronunciation: r.audio_url || r.pronunciation_text ? { audio_url: r.audio_url, text: r.pronunciation_text, source_url: r.pronunciation_source_url } : null,
+  pronunciation: audioOf(r) || r.pronunciation_text ? { audio_url: audioOf(r), text: r.pronunciation_text, source_url: ownAudioSource(r.player_id) || r.pronunciation_source_url } : null,
   summary_ru: r.summary_ru, summary_source_name: r.summary_source_name, summary_source_url: r.summary_source_url,
   sources: list(r.sources_json), updated_at: r.updated_at,
 });
@@ -55,7 +59,7 @@ const oneTeam = async (db, code) => {
   return r ? teamOf(r) : null;
 };
 
-export async function handleTelegramCenterV45(request, env, path) {
+export async function handleTelegramCenterV45(request, env, path, { load = fetch } = {}) {
   if (path !== API && !path.startsWith(`${API}/`)) return null;
   const team = TEAM.exec(path), player = PLAYER.exec(path);
   if (path !== `${API}/teams` && !team && !player) return json({ ok: false, error: "not_found" }, 404);
@@ -72,7 +76,7 @@ export async function handleTelegramCenterV45(request, env, path) {
     if (player) {
       const r = await db.prepare("SELECT * FROM tournament_players WHERE tournament=? AND player_id=?").bind(TOURNAMENT_ID, player[1]).first();
       if (!r) return json({ ok: false, error: "not_found" }, 404);
-      return json({ ok: true, tournament: TOURNAMENT_ID, team: await oneTeam(db, r.team), player: fullOf(r) });
+      return json({ ok: true, tournament: TOURNAMENT_ID, team: await oneTeam(db, r.team), player: { ...fullOf(r), photo: await photoOf(r, Date.now(), load) } });
     }
     const rows = (await db.prepare(`${TEAMS} ORDER BY t.group_code,t.name_ru`).bind(TOURNAMENT_ID).all()).results || [];
     return json({ ok: true, tournament: TOURNAMENT_ID, updated_at: rows.map((r) => r.updated_at).sort().pop() || null, teams: rows.map(teamOf) });

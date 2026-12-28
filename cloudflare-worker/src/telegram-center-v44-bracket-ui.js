@@ -22,7 +22,7 @@ export function bracketApp(RULES, T) {
   //  other: the bracket of another person · data: the answers of v45
   // wait: the page is made out of sight, the old tab is still on the screen · hold: another tab is on its way, the page stays until it is whole
   const st = { open: false, wait: false, hold: false, view: "m", step: "grp", b: null, d: null, at: 0, busy: false, stars: null, starsAt: 0, goals: null, goalsAt: 0, g: null, gAt: 0, gBusy: false, gSkew: null, gRev: 0, gStep: {}, sc: {}, gLogin: null, gNote: {}, gSaving: {},
-    board: null, boardAt: 0, boardBusy: false, other: null, team: null, player: null, data: {}, note: "", login: false, ask: false };
+    board: null, boardAt: 0, boardBusy: false, other: null, team: null, player: null, data: {}, manGoals: {}, teamTop: 0, note: "", login: false, ask: false };
   S.state = st;
   const tg = () => (window.Telegram && window.Telegram.WebApp) || null;
   const inTelegram = () => Boolean(tg() && tg().initData);
@@ -148,6 +148,10 @@ html.v44Tab #v42Nav [data-v42-tab].on{color:#8a8fa3}html.v44Tab #v42Nav [data-v4
 .v44Star .ph>span img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}.v44Star .ph .v44F{position:absolute;right:-5px;bottom:0;width:27px;height:18px;border-radius:4px;box-shadow:0 0 0 2px var(--card)}
 .v44Star i,.v44Star b,.v44Star small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v44Star i{font-style:normal;font-size:13px;font-weight:600;color:#d5d8e4;line-height:1.25}.v44Star b{font-size:15px;font-weight:900;line-height:1.25}
 .v44Star small{font-size:13px;font-weight:700;color:var(--mut);line-height:1.35}.v44Star small.why{white-space:normal;min-height:2.7em;margin-top:2px;color:#d5d8e4;font-weight:600}.v44Star strong{margin-top:4px;font-size:13px;font-weight:900}.v44Star .nx{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);width:100%;font-size:13px;font-weight:700;line-height:1.35}.v44Star .nx em{display:block;font-style:normal;color:var(--b);font-weight:800}
+.v44Man{display:flex;align-items:center;gap:14px;margin:0 0 12px}.v44Man .ph{position:relative;flex:none;width:92px;height:92px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#3a2a68,#151823 85%)}.v44Man .ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.v44Say{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);font-size:15px!important;font-weight:800!important}.v44Say svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.v44Say.on{border-color:var(--go);background:var(--go);color:#fff!important}
+.v44MG{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:72px;margin-bottom:8px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left}.v44MG .pic{position:relative;display:grid;place-items:center;height:63px;border-radius:10px;overflow:hidden;background:#151823}.v44MG .pic>img:not(.v44F){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.v44MG .pic i{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.62)}.v44MG .pic svg{width:16px;height:16px;fill:#fff;margin-left:2px}
+.v44MG b{display:block;font-size:15px;font-weight:900;line-height:1.3}.v44MG small{display:block;color:var(--mut);font-size:13px;font-weight:700;line-height:1.35}
 .v44Sp{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px;color:var(--mut);font-size:13px}.v44Sp img{max-height:28px}
 .v44Ask{position:fixed;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,6,12,.74)}
 .v44Ask>div{width:100%;max-width:560px;padding:20px 16px calc(78px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:#1a1d2b}
@@ -364,7 +368,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     return `<div class="v44StarsH"><h3>Звёзды МЧМ</h3><small>за кем следить</small></div><div class="v44Stars">${items.map(one).join("")}</div>`;
   }
   // the page of a player over the games: «‹» leads back to the same place
-  function openMan(id, team) { st.player = id; st.starTeam = team; const page = document.getElementById("v44Page"); st.backTop = page ? page.scrollTop : 0; loadData(id, `/players/${encodeURIComponent(id)}`); toTop(); paint(); }
+  function openMan(id, team) { st.player = id; st.starTeam = team; const page = document.getElementById("v44Page"); st.backTop = page ? page.scrollTop : 0; loadData(id, `/players/${encodeURIComponent(id)}`); loadMan(id); toTop(); paint(); }
   // the feed is one element for the whole life of the page: a guess saved below must not throw the fan back to the first goal
   let feed = null;
   function goalTiles() {
@@ -513,6 +517,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
   const fact = (label, v) => (v == null || v === "" ? "" : `<div><span>${label}</span><span>${esc(v)}</span></div>`);
   const date = (s) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(s || "")); return m ? `${Number(m[3])} ${MONTH[Number(m[2]) - 1]} ${m[1]}` : null; };
   const web = (u) => (/^https:\/\//.test(String(u || "")) ? String(u) : "");
+  const file = (u) => (/^\/(player-audio|wjc-photos)\/[\w/-]+\.\w+$/.test(String(u || "")) ? String(u) : web(u)); // ours, or a whole address
   const nameOf = (p) => p.name_ru || p.name_en;
   const POS = { G: ["Вратари", "вратарь"], D: ["Защитники", "защитник"], F: ["Нападающие", "нападающий"] };
   async function loadData(key, path) {
@@ -543,18 +548,47 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
       return list.length ? `<h3>${POS[pos][0]}</h3>${list.map(row).join("")}` : "";
     }).join("")}${src ? `<p class="v44N">Источник: <a href="${esc(src)}" target="_blank" rel="noopener" style="color:inherit">${esc(t.source_name || "состав сборной")}</a></p>` : ""}`;
   }
+  // the goals of the player at the tournament: asked at every visit, the last answer stays on the screen meanwhile
+  async function loadMan(id) {
+    try { const d = await api(`/players/${encodeURIComponent(id)}/goals`); st.manGoals[id] = d.items || []; } catch { return; }
+    if (st.player === id) paint();
+  }
+  const manTiles = () => { const side = (k) => ({ tri: k, name: nm(k), logo: uri[k] }); return (st.manGoals[st.player] || []).map((g) => ({ ...g, scorer_id: null, away: side(g.left), home: side(g.right), away_score: g.left_score, home_score: g.right_score })); };
+  function manGoalsHtml(id) {
+    const items = st.manGoals[id] || [], quiet = window.HOHV27 && window.HOHV27.hidden && window.HOHV27.hidden();
+    if (!items.length) return "";
+    if (quiet) return '<h3>Голы на турнире</h3><p class="v44N">Включён режим «без спойлеров»: голы скрыты.</p>';
+    const none = items.filter((g) => !g.clip_url).length, can = Boolean(window.HOHV27 && window.HOHV27.full);
+    const row = (g, i) => {
+      const opp = g.left === g.team ? g.right : g.left, play = g.clip_url && can;
+      const inner = `<span class="pic">${play && g.poster_url ? `<img loading="lazy" decoding="async" src="${esc(g.poster_url)}" alt="">` : play ? "" : flag(opp)}${play ? '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></i>' : ""}</span>`
+        + `<span><b>${esc(nm(g.left))} — ${esc(nm(g.right))}</b><small>счёт стал ${g.left_score}:${g.right_score}, ${esc(msk(g.start).day)}</small><small>${esc(g.period_short)} ${esc(g.time)}${g.tag_ru ? `, ${esc(g.tag_ru)}` : ""}${play ? "" : " · без видео"}</small></span>`;
+      return play ? `<button type="button" class="v44MG" data-v27-full="${i}" aria-label="Смотреть гол">${inner}</button>` : `<div class="v44MG">${inner}</div>`;
+    };
+    return `<h3>Голы на турнире: ${items.length}</h3>${items.map(row).join("")}${none && none < items.length ? `<p class="v44N">Видео есть не для всех голов: ${items.length - none} из ${items.length}.</p>` : ""}`;
+  }
+  let voice = null;
+  function say(el) {
+    if (voice) voice.pause();
+    const a = (voice = new Audio(el.dataset.v44Say)), lit = (on) => document.querySelectorAll(".v44Say").forEach((b) => b.classList.toggle("on", on));
+    a.onended = a.onpause = () => { if (voice === a) lit(false); };
+    lit(true);
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { if (voice === a) lit(false); });
+  }
   function playerHtml(id) {
     const d = st.data[id], p = d && d.player;
     if (!p) return waitHtml(d, "Профиль не загрузился. Попробуйте позже.");
-    const dr = p.draft, SIDE = { L: "левый", R: "правый" }, audio = p.pronunciation && web(p.pronunciation.audio_url);
+    const dr = p.draft, SIDE = { L: "левый", R: "правый" }, audio = p.pronunciation && file(p.pronunciation.audio_url), photo = file(p.photo);
     const season = (p.season || []).map((s) => {
       const line = p.position === "G" ? [["Матчи", s.gp], ["Пропускает за матч", s.gaa], ["Доля отражённых", s.sv_pct]] : [["Матчи", s.gp], ["Голы", s.g], ["Передачи", s.a], ["Очки", s.p], ["Плюс-минус", s.plus_minus], ["Штраф", s.pim]];
       return `<div class="v44S"><div style="font-size:16px"><span>${esc([s.team, s.league].filter(Boolean).join(", "))}</span></div>${line.map(([l, v]) => fact(l, typeof v === "number" ? dec(v) : v)).join("")}</div>`;
     }).join("");
     const draft = dr ? fact(`Драфт НХЛ ${dr.year || ""}`, [dr.round ? `${dr.round}-й раунд` : "", dr.overall ? `№ ${dr.overall}` : "", dr.team].filter(Boolean).join(", ")) : fact("Драфт НХЛ", p.draft_eligible ? `доступен в ${p.draft_eligible}` : null);
     const own = !st.team && st.starTeam ? `<button type="button" class="v44K" data-v44-team="${esc(st.starTeam)}">${flag(st.starTeam)}<span>${esc(nm(st.starTeam))}<small>Состав сборной</small></span>›</button>` : "";
-    return `${own}<div class="v44S"><div style="font-size:18px"><span>${esc(p.position_ru || (POS[p.position] || [])[1] || "")}</span><span>${p.number == null ? "" : `№ ${esc(p.number)}`}</span></div>${fact("Латиницей", p.name_ru ? p.name_en : null)}${fact("Клуб", [p.club, p.league].filter(Boolean).join(", "))}${fact("Дата рождения", date(p.birth_date))}${fact("Место рождения", p.birth_city)}${fact("Рост", p.height_cm ? `${p.height_cm} см` : null)}${fact("Вес", p.weight_kg ? `${p.weight_kg} кг` : null)}${fact("Хват", SIDE[p.shoots])}${draft}${fact("Права в НХЛ", p.nhl_rights && p.nhl_rights !== (dr && dr.team) ? p.nhl_rights : null)}</div>`
-      + (audio ? `<h3>Как произносится</h3><audio controls preload="none" src="${esc(audio)}" style="width:100%"></audio>` : "")
+    const sayHtml = audio ? `<button type="button" class="v44Say" data-v44-say="${esc(audio)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/></svg>Как произносится</button>` : "";
+    const top = photo || audio ? `<div class="v44Man">${photo ? `<span class="ph"><img src="${esc(photo)}" alt="${esc(nameOf(p))}" onerror="this.parentNode.remove()"></span>` : ""}${sayHtml}</div>` : "";
+    return `${top}${manGoalsHtml(id)}${own}<div class="v44S"><div style="font-size:18px"><span>${esc(p.position_ru || (POS[p.position] || [])[1] || "")}</span><span>${p.number == null ? "" : `№ ${esc(p.number)}`}</span></div>${fact("Латиницей", p.name_ru ? p.name_en : null)}${fact("Клуб", [p.club, p.league].filter(Boolean).join(", "))}${fact("Дата рождения", date(p.birth_date))}${fact("Место рождения", p.birth_city)}${fact("Рост", p.height_cm ? `${p.height_cm} см` : null)}${fact("Вес", p.weight_kg ? `${p.weight_kg} кг` : null)}${fact("Хват", SIDE[p.shoots])}${draft}${fact("Права в НХЛ", p.nhl_rights && p.nhl_rights !== (dr && dr.team) ? p.nhl_rights : null)}</div>`
       + (!audio && p.pronunciation && p.pronunciation.text ? `<h3>Как произносится</h3><p>${esc(p.pronunciation.text)}</p><p class="v44N">Запись английскими буквами${p.pronunciation.source_url && web(p.pronunciation.source_url) ? `, <a href="${esc(p.pronunciation.source_url)}" target="_blank" rel="noopener" style="color:inherit">источник</a>` : ""}</p>` : "")
       + (season ? `<h3>Сезон 2026/27</h3>${season}` : "")
       + (p.summary_ru ? `<h3>Об игроке</h3><p>${esc(p.summary_ru)}</p>${p.summary_source_name ? `<p class="v44N">Источник: ${esc(p.summary_source_name)}</p>` : ""}` : "");
@@ -717,7 +751,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (st.ask) st.ask = false;
     else if (st.other && st.direct) { st.other = null; st.direct = false; st.open = false; }
     else if (st.other) { st.other = null; go("t"); }
-    else if (st.player) { const top = st.team ? 0 : st.backTop || 0; st.player = null; toTop(); if (top) { st.backTop = 0; paint(); document.getElementById("v44Page").scrollTop = top; } }
+    else if (st.player) { const at = st.team ? "teamTop" : "backTop", top = st[at] || 0; st.player = null; toTop(); if (top) { st[at] = 0; paint(); document.getElementById("v44Page").scrollTop = top; } }
     else if (st.team) { st.team = null; if (st.fromMan) { st.player = st.fromMan.id; st.starTeam = st.fromMan.team; st.fromMan = null; } toTop(); }
     else st.open = false;
     paint();
@@ -831,7 +865,8 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     if (d.v27Step) { window.HOHV27.step(el); return; }
     if (d.v27Who !== undefined) { window.HOHV27.who(el, goalTiles()); return; }
     if (d.v27Play !== undefined) { window.HOHV27.play(el, goalTiles()); return; }
-    if (d.v27Full !== undefined) { window.HOHV27.full(el, goalTiles()); return; }
+    if (d.v27Full !== undefined) { window.HOHV27.full(el, st.player ? manTiles() : goalTiles()); return; }
+    if (d.v44Say) { say(el); return; }
     if (d.v44Reveal) { window.HOHV27.reveal(); placeAgain(); paint(); return; }
     if (el.id === "v44Nav") { enter(st.open ? "m" : undefined); return; }
     if (d.v44Open) { enter(d.v44Open); return; }
@@ -843,7 +878,7 @@ html.v44Open,html.v44Open body{overflow:hidden!important}
     else if (d.v44Share) share(d.v44Share);
     else if (d.v44Team) { st.fromMan = st.player ? { id: st.player, team: st.starTeam } : null; st.player = null; st.team = d.v44Team; loadData(d.v44Team, `/teams/${d.v44Team}`); toTop(); paint(); }
     else if (d.v44Star) openMan(d.v44Star, d.t);
-    else if (d.v44Player) { st.player = d.v44Player; loadData(d.v44Player, `/players/${encodeURIComponent(d.v44Player)}`); toTop(); paint(); }
+    else if (d.v44Player) { st.teamTop = document.getElementById("v44Page").scrollTop; st.player = d.v44Player; loadMan(d.v44Player); loadData(d.v44Player, `/players/${encodeURIComponent(d.v44Player)}`); toTop(); paint(); }
     else if (d.v44Sc) {
       const [no, i, step] = d.v44Sc.split(",").map(Number), g = gameOf(no);
       if (!g || !g.open || !g.my || st.gSaving[no]) return;

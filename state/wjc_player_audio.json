@@ -1,0 +1,32 @@
+{
+ "cze-adam-benak": {
+  "audio": "/player-audio/wjc/cze-adam-benak.mp3",
+  "source_url": "https://files.eliteprospects.com/layout/player_audio/adam_benak.mp3",
+  "eliteprospects_url": "https://www.eliteprospects.com/player/748423/adam-benak"
+ },
+ "cze-michal-orsulak": {
+  "audio": "/player-audio/wjc/cze-michal-orsulak.mp3",
+  "source_url": "https://files.eliteprospects.com/layout/player_audio/michal_orsulak.mp3",
+  "eliteprospects_url": "https://www.eliteprospects.com/player/878267/michal-orsulak"
+ },
+ "cze-radim-mrtka": {
+  "audio": "/player-audio/wjc/cze-radim-mrtka.mp3",
+  "source_url": "https://files.eliteprospects.com/layout/player_audio/radim_mrtka.mp3",
+  "eliteprospects_url": "https://www.eliteprospects.com/player/872673/radim-mrtka"
+ },
+ "cze-tomas-poletin": {
+  "audio": "/player-audio/wjc/cze-tomas-poletin.mp3",
+  "source_url": "https://files.eliteprospects.com/layout/player_audio/tomas_poletin.mp3",
+  "eliteprospects_url": "https://www.eliteprospects.com/player/888488/tomas-poletin"
+ },
+ "cze-vaclav-nestrasil": {
+  "audio": "/player-audio/wjc/cze-vaclav-nestrasil.mp3",
+  "source_url": "https://files.eliteprospects.com/layout/player_audio/vaclav_nestrasil.mp3",
+  "eliteprospects_url": "https://www.eliteprospects.com/player/690444/vaclav-nestrail"
+ },
+ "cze-vojtech-cihar": {
+  "audio": "/player-audio/wjc/cze-vojtech-cihar.mp3",
+  "source_url": "https://files.eliteprospects.com/layout/player_audio/vojtech_cihar.mp3",
+  "eliteprospects_url": "https://www.eliteprospects.com/player/690449/vojtech-cihar"
+ }
+}

@@ -5,6 +5,7 @@
 //   GET /api/telegram-center-v44/stars
 import { TOURNAMENT as T, truthOf } from "./telegram-center-v44-bracket-data.js";
 import { playerFinder } from "./telegram-center-v44-goals.js";
+import { ownPhoto } from "./telegram-center-v45-media.js";
 
 export const FOLLOW = [
   { id: "can-landon-dupont", why: "Вероятный № 1 драфта-2027" },
@@ -40,9 +41,11 @@ export function pickStars(players, goals, list = FOLLOW) {
 }
 
 // ---- the portrait ----------------------------------------------------------------------------------------------------------------------
-// The NHL has one of many drafted players; for the rest its address leads to a grey figure (a redirect), and then there is no photo at all
+// Our own file first. The NHL has one of many drafted players; for the rest its address leads to a grey figure (a redirect), and then there is no photo at all
 const seen = new Map(); // player → { url, until }
 export async function photoOf(p, now, load = fetch) {
+  const kept = ownPhoto(p.player_id);
+  if (kept) return kept;
   const id = Number(p.nhl_id), team = String(p.nhl_rights || p.draft_team || "").toUpperCase();
   if (!id || !/^[A-Z]{3}$/.test(team)) return null;
   const old = seen.get(id);

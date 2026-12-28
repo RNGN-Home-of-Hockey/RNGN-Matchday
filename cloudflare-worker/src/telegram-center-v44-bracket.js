@@ -22,7 +22,7 @@
 // The bot (admins only): /wjc · /wjc Швеция Финляндия 3:2 от · /wjc чф SWE LAT 6:3 · /wjc_undo 12 · /wjc_pair 22 Швеция Латвия
 import { bracketApp } from "./telegram-center-v44-bracket-ui.js";
 import { TOURNAMENT as T, bracketRules, closeOf, factsOf, lockOf, maxOf, openParts, parseWiki, scoreOf, scorePick, testResults, truthOf } from "./telegram-center-v44-bracket-data.js";
-import { cleanClips, cleanGames, fillGoals, goalsPayload, keepGoals, readGoals, saveClips } from "./telegram-center-v44-goals.js";
+import { cleanClips, cleanGames, fillGoals, goalsPayload, keepGoals, playerGoals, readGoals, saveClips } from "./telegram-center-v44-goals.js";
 import { starsPayload } from "./telegram-center-v44-stars.js";
 import { broadcastsNow } from "./telegram-center-v44-air.js";
 import { clipsBaseOf } from "./telegram-center-v26-covers.js";
@@ -31,8 +31,9 @@ import { telegramAuth, upsertTelegramUser } from "./telegram-center-v29-predicti
 import { fanLabel } from "./telegram-center-v29-predictions-data.js";
 
 export const SCRIPT_PATH = "/telegram-app/v44-bracket.js";
-export const BUILD = "44.13"; // 44.13: one card on «Главное» after the way back from a player; 44.12: the players to follow, a name leads to the player and his team; 44.11: the tab waits for the line of v48; 44.10: the broadcast of the game that is on (v56); 44.9: the names of the teams for «Главное» (v56); 44.8: the commentators on the cards (v55); 44.7: the stars, the videos of the goals; 44.6: the bracket on any day of the tournament, the goals of the last game day
+export const BUILD = "44.14"; // 44.14: the photo, the voice and the goals of a player; 44.13: one card on «Главное» after the way back from a player; 44.12: the players to follow, a name leads to the player and his team; 44.11: the tab waits for the line of v48; 44.10: the broadcast of the game that is on (v56); 44.9: the names of the teams for «Главное» (v56); 44.8: the commentators on the cards (v55); 44.7: the stars, the videos of the goals; 44.6: the bracket on any day of the tournament, the goals of the last game day
 const API = "/api/telegram-center-v44";
+const MAN_GOALS = /^\/api\/telegram-center-v44\/players\/([a-z0-9-]{5,80})\/goals$/;
 const ONE = /^\/api\/telegram-center-v44\/brackets\/([a-f0-9]{16})$/;
 export const BOARD_LIMIT = 100;
 const MAX_BODY = 4000;
@@ -459,13 +460,14 @@ export async function handleTelegramCenterV44(request, env, path, { now = () => 
   }
   if (path !== API && !path.startsWith(`${API}/`)) return null;
   if (!env?.DB) return json({ ok: false, error: "missing_d1_binding" }, 503);
-  const at = now(), method = request.method, person = ONE.exec(path);
+  const at = now(), method = request.method, person = ONE.exec(path), man = MAN_GOALS.exec(path);
   try {
     if (path === `${API}/bracket` && method === "GET") return json(await mine(env, await whoIs(request, env, false), at));
     if (path === `${API}/bracket` && method === "POST") return await save(request, env, at);
     if (path === `${API}/games` && method === "GET") return await games(request, env, at);
     if (path === `${API}/games` && method === "POST") return await savePick(request, env, at);
     if (path === `${API}/goals` && method === "GET") return json(await goalsPayload(env.DB, await resultsOf(env.DB), at, clipsBaseOf(env)));
+    if (man && method === "GET") { const d = await playerGoals(env.DB, await resultsOf(env.DB), man[1], clipsBaseOf(env)); return d ? json(d) : json({ ok: false, error: "not_found" }, 404); }
     if (path === `${API}/clips` && method === "POST") return await takeClips(request, env);
     if (path === `${API}/stars` && method === "GET") { const rows = await resultsOf(env.DB); return json(await starsPayload(env.DB, rows, await gamesNow(env.DB, rows), at)); }
     if (path === `${API}/board` && method === "GET") return await board(request, env, at);
@@ -475,6 +477,6 @@ export async function handleTelegramCenterV44(request, env, path, { now = () => 
     console.error("v44 bracket failed", path, error);
     return json({ ok: false, error: "bracket_failed" }, 503);
   }
-  const known = path === `${API}/bracket` || path === `${API}/games` || path === `${API}/goals` || path === `${API}/clips` || path === `${API}/stars` || path === `${API}/board` || Boolean(person);
+  const known = path === `${API}/bracket` || path === `${API}/games` || path === `${API}/goals` || path === `${API}/clips` || path === `${API}/stars` || path === `${API}/board` || Boolean(person || man);
   return json({ ok: false, error: known ? "method_not_allowed" : "not_found" }, known ? 405 : 404);
 }

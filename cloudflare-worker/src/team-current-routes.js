@@ -73,6 +73,7 @@ import { handleTelegramCenterV42, APP_PATH, CLASSIC_PATH, PREVIEW_PATH as NEXT_L
 import { handleTelegramCenterV43 } from "./telegram-center-v43-votes.js";
 import { handleTelegramCenterV44, BUILD as V44_BUILD } from "./telegram-center-v44-bracket.js";
 import { handleTelegramCenterV45 } from "./telegram-center-v45-players.js";
+import { MEDIA_FILE } from "./telegram-center-v45-media.js";
 import { handleTelegramCenterV46, BUILD as V46_BUILD } from "./telegram-center-v46-hosts.js";
 import { handleTelegramCenterV47, BUILD as V47_BUILD } from "./telegram-center-v47-voters.js";
 import { handleTelegramCenterV48, BUILD as V48_BUILD } from "./telegram-center-v48-motion.js";
@@ -164,7 +165,7 @@ export async function handleTeamCurrentRequest(request, env, path) {
   const manifest = handleInstallManifest(request, path);
   if (manifest) return manifest;
   if (/^\/install\/(?:ios|android)\.mp4$/.test(path) && ["GET", "HEAD"].includes(request.method) && env.ASSETS?.fetch) return env.ASSETS.fetch(request);
-  if (/^\/player-audio\/\d+\.mp3$/.test(path) && request.method === "GET" && env.ASSETS?.fetch) {
+  if ((/^\/player-audio\/\d+\.mp3$/.test(path) || MEDIA_FILE.test(path)) && request.method === "GET" && env.ASSETS?.fetch) {
     return env.ASSETS.fetch(request);
   }
 

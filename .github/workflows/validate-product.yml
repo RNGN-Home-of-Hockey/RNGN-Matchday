@@ -257,6 +257,7 @@ jobs:
           node tests/validate_wjc_stars_v44.mjs
           node tests/validate_goal_path.mjs
           node tests/validate_player_card.mjs
+          node tests/validate_wjc_player_page.mjs
           python tests/test_wjc_clips.py
           node tests/validate_app_scripts_bundled.mjs
           node tests/validate_host_form_v46.mjs
