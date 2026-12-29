@@ -1,7 +1,7 @@
 {
   "audio_storage": "/player-audio/<nhl_player_id>.mp3",
   "eliteprospects_audio_matched": 557,
-  "eliteprospects_profiles_resolved": 780,
+  "eliteprospects_profiles_resolved": 778,
   "matched": 570,
   "nhl_audio_fallback_matched": 13,
   "players": {
@@ -28352,27 +28352,6 @@
       "upstream_verified": true,
       "weight_kg": 78
     },
-    "8483478": {
-      "audio_cached": false,
-      "birth_country": "CAN",
-      "birth_date": "2004-03-30",
-      "eliteprospects_id": "535718",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Rieger%20Lorenz",
-      "eliteprospects_slug": "rieger-lorenz",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/535718/rieger-lorenz",
-      "first_name": "Rieger",
-      "full_name_en": "Rieger Lorenz",
-      "height_cm": 185,
-      "last_name": "Lorenz",
-      "player_id": 8483478,
-      "position_code": "L",
-      "pronunciation_available": false,
-      "reason": "no_verified_audio",
-      "shoots_catches": "L",
-      "sweater_number": 61,
-      "team_tri": "MIN",
-      "weight_kg": 83
-    },
     "8483481": {
       "audio_cached": false,
       "birth_country": "USA",
@@ -29155,27 +29134,6 @@
       "sweater_number": 35,
       "team_tri": "TBL",
       "weight_kg": 103
-    },
-    "8483711": {
-      "audio_cached": false,
-      "birth_country": "CAN",
-      "birth_date": "2004-03-04",
-      "eliteprospects_id": "603777",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Domenic%20DiVincentiis",
-      "eliteprospects_slug": "domenic-divincentiis",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/603777/domenic-divincentiis",
-      "first_name": "Domenic",
-      "full_name_en": "Domenic DiVincentiis",
-      "height_cm": 188,
-      "last_name": "DiVincentiis",
-      "player_id": 8483711,
-      "position_code": "G",
-      "pronunciation_available": false,
-      "reason": "no_verified_audio",
-      "shoots_catches": "L",
-      "sweater_number": 50,
-      "team_tri": "WPG",
-      "weight_kg": 87
     },
     "8483731": {
       "audio_cached": false,
@@ -31184,7 +31142,7 @@
       "weight_kg": 92
     }
   },
-  "roster_players": 806,
+  "roster_players": 804,
   "source": "eliteprospects_player_audio_with_nhl_fallback",
   "source_pattern": "https://files.eliteprospects.com/layout/player_audio/<normalized_player_name>.mp3",
   "unresolved": [
@@ -33287,27 +33245,6 @@
       "sweater_number": 78,
       "team_tri": "MIN",
       "weight_kg": 95
-    },
-    {
-      "audio_cached": false,
-      "birth_country": "CAN",
-      "birth_date": "2004-03-30",
-      "eliteprospects_id": "535718",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Rieger%20Lorenz",
-      "eliteprospects_slug": "rieger-lorenz",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/535718/rieger-lorenz",
-      "first_name": "Rieger",
-      "full_name_en": "Rieger Lorenz",
-      "height_cm": 185,
-      "last_name": "Lorenz",
-      "player_id": 8483478,
-      "position_code": "L",
-      "pronunciation_available": false,
-      "reason": "no_verified_audio",
-      "shoots_catches": "L",
-      "sweater_number": 61,
-      "team_tri": "MIN",
-      "weight_kg": 83
     },
     {
       "audio_cached": false,
@@ -35828,27 +35765,6 @@
       "sweater_number": 45,
       "team_tri": "WPG",
       "weight_kg": 94
-    },
-    {
-      "audio_cached": false,
-      "birth_country": "CAN",
-      "birth_date": "2004-03-04",
-      "eliteprospects_id": "603777",
-      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Domenic%20DiVincentiis",
-      "eliteprospects_slug": "domenic-divincentiis",
-      "eliteprospects_url": "https://www.eliteprospects.com/player/603777/domenic-divincentiis",
-      "first_name": "Domenic",
-      "full_name_en": "Domenic DiVincentiis",
-      "height_cm": 188,
-      "last_name": "DiVincentiis",
-      "player_id": 8483711,
-      "position_code": "G",
-      "pronunciation_available": false,
-      "reason": "no_verified_audio",
-      "shoots_catches": "L",
-      "sweater_number": 50,
-      "team_tri": "WPG",
-      "weight_kg": 87
     },
     {
       "audio_cached": false,
