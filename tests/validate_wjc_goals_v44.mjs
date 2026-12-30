@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { JSDOM } from "jsdom";
 import { TOURNAMENT as T, parseWiki, truthOf } from "../cloudflare-worker/src/telegram-center-v44-bracket-data.js";
 import { SCRIPT_PATH, handleTelegramCenterV44, runBracketResults } from "../cloudflare-worker/src/telegram-center-v44-bracket.js";
-import { cleanGames, dayTitle, fillGoals, lastDay, nameFinder, parseGoalKey, readGoals } from "../cloudflare-worker/src/telegram-center-v44-goals.js";
+import { cleanClips, cleanGames, clipFor, dayTitle, fillGoals, lastDay, nameFinder, parseGoalKey, readGoals } from "../cloudflare-worker/src/telegram-center-v44-goals.js";
 import { handleTelegramCenterV43 } from "../cloudflare-worker/src/telegram-center-v43-votes.js";
 import { homeScreenApp } from "../cloudflare-worker/src/telegram-center-v27-home-ui.js";
 import { votesApp } from "../cloudflare-worker/src/telegram-center-v43-votes-ui.js";
@@ -58,6 +58,17 @@ const played = (from, to) => T.games.slice(from - 1, to).map((g) => ({ game_no: 
   const until = T.games.filter((g) => new Date(at(g.start) - 8 * 3600000).toISOString().slice(0, 10) <= gap).length, rest = at(`${gap}T20:00:00Z`) + 86400000;
   assert.equal(lastDay(played(1, until), rest + 86400000 / 2), gap);
   assert.match(dayTitle(gap, rest + 86400000), /^Голы · \d+ (декабря|января)$/);
+}
+
+// ---- the video of a goal: by the second, else by the score after it ------------------------------------------------------------------------
+{
+  const game = { home: "USA", away: "SVK", start: "2026-12-28T20:30:00Z" };
+  const clip = (o) => ({ day: "20261228", teams: ["SVK", "USA"], team: "SVK", second: 116, score: [1, 0], file: "20261228/svk-usa/a.mp4?v=1", ...o });
+  const goal = { team: "SVK", second: 356, home_score: 0, away_score: 1 };
+  assert.equal(clipFor(cleanClips({ clips: [clip()] }), game, goal)?.second, 116, "Wikipedia has another time: the score finds the clip");
+  assert.equal(clipFor(cleanClips({ clips: [clip(), clip({ second: 356, score: [2, 0] })] }), game, goal).second, 356, "the exact second comes first");
+  assert.equal(clipFor(cleanClips({ clips: [clip({ score: [2, 0] })] }), game, goal), null, "another goal is never taken");
+  assert.equal(clipFor(cleanClips({ clips: [clip({ team: "USA" }), clip({ day: "20261231" }), clip({ score: undefined })] }), game, goal), null, "nor another team, day, or a clip without a score");
 }
 
 // ---- 3) the API ----------------------------------------------------------------------------------------------------------------------------

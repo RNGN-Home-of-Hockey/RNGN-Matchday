@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert clips.build(1000.0) == ([], 0), "an empty source is no error"
     game = clips.SRC / "20261226" / "swe-fin"
     (game / "_thumbs").mkdir(parents=True)
-    goal = lambda n, **o: {"status": "PASS", "team": "SWE", "elapsed": 100 * n, "file": f"g{n}.mp4", "duration": 40.5, **o}
+    goal = lambda n, **o: {"status": "PASS", "team": "SWE", "elapsed": 100 * n, "away_score": n, "home_score": 0, "file": f"g{n}.mp4", "duration": 40.5, **o}
     goals = [goal(1), goal(2), goal(3, status="WAIT"), goal(4, file="../../x.mp4"), goal(5, elapsed=None), goal(6)]
     for n in (1, 2, 3, 5, 6):
         (game / f"g{n}.mp4").write_bytes(b"cut")
@@ -34,6 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
     out, n = clips.build(1000.0, make)
     assert made == ["g1.mp4", "g2.mp4"] and n == 2
     assert [(c["teams"], c["team"], c["second"], c["day"]) for c in out] == [(["SWE", "FIN"], "SWE", 100, "20261226")]
+    assert out[0]["score"] == [1, 0], "the score after the goal finds the clip when the times differ"
     assert out[0]["file"].startswith("20261226/swe-fin/g1.mp4?v=") and out[0]["poster"].startswith("20261226/swe-fin/g1.jpg?v=")
     listed = [goal(1, scorer="Adam Ek", assists=["Bo Dahl"], strength="PP"), goal(2, scorer="Carl Lind", status="REJECT"), goal(9, so_winner=True)]
     full = {"away": "SWE", "home": "FIN", "score": [2, 0], "protocol_complete": True, "goals": listed}

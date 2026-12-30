@@ -85,6 +85,7 @@ def build(now, make=encode):
             poster.write_bytes(thumb.read_bytes())
         link = lambda f: f"{day}/{game}/{f.name}?v={int(f.stat().st_mtime)}"   # a clip that was cut anew gets a new address
         clips.append({"day": day, "teams": [doc.get("away"), doc.get("home")], "team": goal.get("team"), "second": goal["elapsed"],
+                      "score": [goal.get("away_score"), goal.get("home_score")],     # after the goal, in the order of teams
                       "file": link(dst), "poster": link(poster) if poster.exists() else None, "duration": goal.get("duration")})
     return clips, made
 
