@@ -111,8 +111,12 @@ const CLIP_FILE = /^\d{8}\/[a-z]{3}-[a-z]{3}\/[A-Za-z0-9._+-]+\.(mp4|jpg)(\?v=\d
 export function cleanClips(doc) {
   if (!doc || !Array.isArray(doc.clips) || doc.clips.length > 400) return null;
   const file = (v, kind) => { const m = typeof v === "string" ? CLIP_FILE.exec(v) : null; return m && m[1] === kind ? v : null; };
+  const after = (c) => {
+    const t = Array.isArray(c?.teams) ? c.teams.map(String) : [], n = Array.isArray(c?.score) ? c.score : [];
+    return t.length === 2 && n.length === 2 && n.every((x) => Number.isInteger(x) && x >= 0) ? { [t[0]]: n[0], [t[1]]: n[1] } : null;
+  };
   return doc.clips.map((c) => ({
-    teams: (Array.isArray(c?.teams) ? c.teams : []).map(String).sort().join("-"), day: String(c?.day || ""), team: String(c?.team || ""),
+    teams: (Array.isArray(c?.teams) ? c.teams : []).map(String).sort().join("-"), day: String(c?.day || ""), team: String(c?.team || ""), score: after(c),
     second: Number(c?.second), file: file(c?.file, "mp4"), poster: file(c?.poster, "jpg"), duration: Number(c?.duration) || null,
   })).filter((c) => c.file && Number.isInteger(c.second) && /^[A-Z]{3}-[A-Z]{3}$/.test(c.teams) && /^\d{8}$/.test(c.day));
 }
@@ -122,11 +126,12 @@ export async function saveClips(db, clips) {
 async function loadClips(db) {
   try { return JSON.parse((await db.prepare("SELECT meta_value v FROM data_core_meta WHERE meta_key=?").bind(CLIPS_KEY).first())?.v || "[]"); } catch { return []; }
 }
-// the same two teams within a day, the same scoring team, the same second of the game: nothing near is taken instead
+// the same two teams within a day, the same scoring team, the same second of the game; without it the same score after the goal, there is
+// one such goal in a game (SVK-USA 28.12.2026: Wikipedia had the 1:0 at 05:56, the scoreboard at 01:56). Nothing else near is taken instead
 export function clipFor(clips, game, goal) {
-  const teams = [game.home, game.away].sort().join("-");
-  return clips.find((c) => c.teams === teams && c.team === goal.team && c.second === Number(goal.second)
-    && dayNear(c.day, game.start)) || null;
+  const teams = [game.home, game.away].sort().join("-"), own = clips.filter((c) => c.teams === teams && c.team === goal.team && dayNear(c.day, game.start));
+  return own.find((c) => c.second === Number(goal.second))
+    || own.find((c) => c.score && c.score[game.home] === Number(goal.home_score) && c.score[game.away] === Number(goal.away_score)) || null;
 }
 const dayNear = (day, start) => Math.abs(Date.parse(`${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}T18:00:00Z`) - Date.parse(start)) < 30 * HOUR;
 
@@ -160,9 +165,10 @@ function cardsOf(goals, results, players, clips, base) {
   return goals.flatMap((g) => {
     const r = results.find((x) => Number(x.game_no) === Number(g.game_no));
     if (!r) return []; // the result was taken back
-    const second = Number(g.second), period = second > 3600 ? 4 : Math.max(1, Math.ceil(second / 1200)), played = second - (period - 1) * 1200;
     const game = T.games.find((x) => x.no === Number(g.game_no)), playoff = game.stage !== "GR";
     const clip = clipFor(clips, { home: r.home, away: r.away, start: game.start }, g);
+    // the time of the clip is the one its scoreboard shows
+    const second = clip ? clip.second : Number(g.second), period = second > 3600 ? 4 : Math.max(1, Math.ceil(second / 1200)), played = second - (period - 1) * 1200;
     return [{
       key: `w${g.game_no}:${g.n}`, team: g.team, scorer_ru: ru(g.team, g.scorer), scorer_en: g.scorer, scorer_id: find(g.team, g.scorer)?.player_id ?? null,
       assists: JSON.parse(g.assists_json).map((a) => ru(g.team, a) || a),
