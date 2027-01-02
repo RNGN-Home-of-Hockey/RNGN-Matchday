@@ -1,8 +1,8 @@
 {
   "audio_storage": "/player-audio/<nhl_player_id>.mp3",
-  "eliteprospects_audio_matched": 552,
-  "eliteprospects_profiles_resolved": 777,
-  "matched": 565,
+  "eliteprospects_audio_matched": 553,
+  "eliteprospects_profiles_resolved": 778,
+  "matched": 566,
   "nhl_audio_fallback_matched": 13,
   "players": {
     "8470613": {
@@ -10791,6 +10791,29 @@
       "team_tri": "NJD",
       "upstream_verified": true,
       "weight_kg": 90
+    },
+    "8482691": {
+      "audio_cached": true,
+      "audio_local_path": "/player-audio/8482691.mp3",
+      "birth_country": "FIN",
+      "birth_date": "2002-11-14",
+      "eliteprospects_id": "467384",
+      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Aatu%20R%C3%A4ty",
+      "eliteprospects_slug": "aatu-raty",
+      "eliteprospects_url": "https://www.eliteprospects.com/player/467384/aatu-raty",
+      "first_name": "Aatu",
+      "full_name_en": "Aatu Räty",
+      "height_cm": 188,
+      "last_name": "Räty",
+      "player_id": 8482691,
+      "position_code": "C",
+      "pronunciation_source": "eliteprospects_player_audio",
+      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/aatu_raty.mp3",
+      "shoots_catches": "L",
+      "sweater_number": 26,
+      "team_tri": "TOR",
+      "upstream_verified": true,
+      "weight_kg": 93
     },
     "8482699": {
       "audio_cached": true,
@@ -26855,6 +26878,29 @@
       "upstream_verified": true,
       "weight_kg": 90
     },
+    "8482691": {
+      "audio_cached": true,
+      "audio_local_path": "/player-audio/8482691.mp3",
+      "birth_country": "FIN",
+      "birth_date": "2002-11-14",
+      "eliteprospects_id": "467384",
+      "eliteprospects_search_url": "https://autocomplete.eliteprospects.com/players?q=Aatu%20R%C3%A4ty",
+      "eliteprospects_slug": "aatu-raty",
+      "eliteprospects_url": "https://www.eliteprospects.com/player/467384/aatu-raty",
+      "first_name": "Aatu",
+      "full_name_en": "Aatu Räty",
+      "height_cm": 188,
+      "last_name": "Räty",
+      "player_id": 8482691,
+      "position_code": "C",
+      "pronunciation_source": "eliteprospects_player_audio",
+      "pronunciation_url": "https://files.eliteprospects.com/layout/player_audio/aatu_raty.mp3",
+      "shoots_catches": "L",
+      "sweater_number": 26,
+      "team_tri": "TOR",
+      "upstream_verified": true,
+      "weight_kg": 93
+    },
     "8482699": {
       "audio_cached": true,
       "audio_local_path": "/player-audio/8482699.mp3",
@@ -30975,7 +31021,7 @@
       "weight_kg": 92
     }
   },
-  "roster_players": 802,
+  "roster_players": 803,
   "source": "eliteprospects_player_audio_with_nhl_fallback",
   "source_pattern": "https://files.eliteprospects.com/layout/player_audio/<normalized_player_name>.mp3",
   "unresolved": [
