@@ -23,7 +23,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-STATS_BASE="https://api.nhle.com/stats/rest/en"
+from nhl_stats_rest import fetch_report_rows
+
 EDGE_BASE="https://api-web.nhle.com/v1/edge"
 UA="HOH-NHL-EDGE/1.0"
 SEASONS=("20242025","20252026")
@@ -55,14 +56,7 @@ def fetch_json(url,timeout,attempts):
     raise RuntimeError(f"{url}: {last}")
 
 def stats_summary(entity,season,game_type,timeout,attempts):
-    query=urllib.parse.urlencode({
-        "isAggregate":"false","isGame":"false","start":"0","limit":"-1",
-        "cayenneExp":f"seasonId={season} and gameTypeId={game_type}",
-    })
-    url=f"{STATS_BASE}/{entity}/summary?{query}"
-    payload=fetch_json(url,timeout,attempts)
-    data=payload.get("data") if isinstance(payload,dict) else None
-    return data if isinstance(data,list) else []
+    return fetch_report_rows(lambda url:fetch_json(url,timeout,attempts),entity,"summary",season,game_type)
 
 def first_int(row,*keys):
     for key in keys:

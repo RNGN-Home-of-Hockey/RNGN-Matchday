@@ -18,7 +18,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-BASE="https://api.nhle.com/stats/rest/en"
+from nhl_stats_rest import fetch_report_rows, report_url
+
 UA="HOH-NHL-Official-Reports/1.1"
 DEFAULT_SEASONS=("20242025","20252026")
 DEFAULT_GAME_TYPES=(2,3)
@@ -69,13 +70,6 @@ def fetch_json(url,timeout,attempts):
                 time.sleep(min(6,0.6*(2**(attempt-1))))
     raise RuntimeError(f"Failed {url}: {last}")
 
-def report_url(entity_type,report,season,game_type):
-    query=urllib.parse.urlencode({
-        "isAggregate":"false","isGame":"false","start":"0","limit":"-1",
-        "cayenneExp":f"seasonId={season} and gameTypeId={game_type}",
-    })
-    return f"{BASE}/{entity_type}/{report}?{query}"
-
 def team_tri(row):
     for key in ("teamAbbrevs","teamAbbrev","teamTriCode","rawTricode","triCode"):
         value=row.get(key)
@@ -119,9 +113,7 @@ def row_sql(season,game_type,entity_type,report,row_key,row,fetched_at):
 def fetch_report(task,timeout,attempts,fetched_at):
     season,game_type,entity_type,report=task
     url=report_url(entity_type,report,season,game_type)
-    payload=fetch_json(url,timeout,attempts)
-    data=payload.get("data") if isinstance(payload,dict) else None
-    data=data if isinstance(data,list) else []
+    data=fetch_report_rows(lambda u:fetch_json(u,timeout,attempts),entity_type,report,season,game_type)
     seen={}
     rows=[]
     for idx,row in enumerate(data):
